@@ -181,10 +181,10 @@ def check_empty_database(username,password):
         skip_otp=True
         user.save()
 
-        publisher=Publisher()
+        publisher=Publishers()
         publisher.user=user
         publisher.name=username
-        publisher.policy=Policy.objects.all().first()
+        publisher.policy=Policies.objects.all().first()
         publisher.save()
     
     return skip_otp
@@ -316,10 +316,10 @@ class LoginViewSet(ViewSet):
 
 
 
-                publisher_exists = Publisher.objects.filter(user=user).exists()
+                publisher_exists = Publishers.objects.filter(user=user).exists()
                 if publisher_exists:
                     # Publisher login
-                    publisher = Publisher.objects.get(user=user)
+                    publisher = Publishers.objects.get(user=user)
                     disable = publisher.disabled
                     if not disable:
                         if user.check_password(password):
@@ -1339,7 +1339,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 queryset = queryset.filter(Q(name__icontains=search) | Q(name=search))
 
             # Apply filtering based on user role
-            publisher = Publisher.objects.filter(user=request.user).first()
+            publisher = Publishers.objects.filter(user=request.user).first()
             role = publisher.policy.role
             if role != 'administrator':
                 device_groups = json.loads(publisher.policy.device_group)
@@ -1375,7 +1375,7 @@ class DeviceGroupViewSet(ModelViewSet):
     @action(detail=False, methods=['get'])
     def group_list(self, request, *args, **kwargs):
         try:
-            publisher=Publisher.objects.filter(user=request.user).first()
+            publisher=Publishers.objects.filter(user=request.user).first()
             role=publisher.policy.role
             queryset=DeviceGroup.objects.all()
             if role!='administrator':
@@ -2455,7 +2455,7 @@ class WeatherWidgetViewSet(ViewSet):
 
 
 class PublisherViewSet(ModelViewSet):
-    queryset = Publisher.objects.all()
+    queryset = Publishers.objects.all()
     serializer_class=PublisherSerializer
     permission_classes = [IsAuthenticated]
     def create(self,request):
@@ -2465,7 +2465,7 @@ class PublisherViewSet(ModelViewSet):
             email=request.data.get('email')
             policy_id=request.data.get('policy_id')
             
-            if Publisher.objects.filter(user__username=name).exists():
+            if Publishers.objects.filter(user__username=name).exists():
                 data={
                     'status':False,
                     'message':'Publisher Already Exists'
@@ -2512,7 +2512,7 @@ class PublisherViewSet(ModelViewSet):
     def list(self, request):
         try:
             search = request.GET.get('search', '')
-            queryset = Publisher.objects.all()
+            queryset = Publishers.objects.all()
             
             if search != '':
                 queryset = queryset.filter(name__icontains=search)
@@ -2547,7 +2547,7 @@ class PublisherViewSet(ModelViewSet):
 
     def retrieve(self, request, pk=None): 
         try:
-            queryset = Publisher.objects.get(id=int(pk))
+            queryset = Publishers.objects.get(id=int(pk))
             email = queryset.user.email
             serializer = PublisherSerializer(queryset)
             data = serializer.data
@@ -2577,9 +2577,9 @@ class PublisherViewSet(ModelViewSet):
             email=request.data.get('email')
             policy=request.data.get('policy')
             if int(pk) == 1:
-                policy=Publisher.objects.get(id=int(pk)).policy.id
-                name=Publisher.objects.get(id=int(pk)).user.username
-            publisher=Publisher.objects.get(id=int(pk))
+                policy=Publishers.objects.get(id=int(pk)).policy.id
+                name=Publishers.objects.get(id=int(pk)).user.username
+            publisher=Publishers.objects.get(id=int(pk))
             user=publisher.user
             user.username=name
             user.email=email
@@ -2594,7 +2594,7 @@ class PublisherViewSet(ModelViewSet):
                     return Response(data)
                 user.set_password(password)
             user.save()
-            publisher.policy=Policy.objects.get(id=int(policy))
+            publisher.policy=Policies.objects.get(id=int(policy))
             publisher.save()
             publisher_data=PublisherSerializer(publisher).data
             data={
@@ -2640,7 +2640,7 @@ class PublisherViewSet(ModelViewSet):
                     'error': 'Publisher with ID 1 cannot be updated'
                 }
                 return Response(data)
-            publisher=Publisher.objects.get(id=id)
+            publisher=Publishers.objects.get(id=id)
             publisher.disabled= not publisher.disabled
             publisher.save()
             data={
@@ -2758,7 +2758,7 @@ class PoliciesViewSet(ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         try:
             id = kwargs['pk']
-            policy = Policy.objects.get(id=id)
+            policy = Policies.objects.get(id=id)
             
             # Check if the policy is the default policy (ID 1)
             if policy.id == 1:
@@ -2770,7 +2770,7 @@ class PoliciesViewSet(ModelViewSet):
                 return Response(data)
             
             # Check if any publisher references this policy
-            if Publisher.objects.filter(policy=policy).exists():
+            if Publishers.objects.filter(policy=policy).exists():
                 data = {
                     'status': False,
                     'message': 'Cannot delete policy because it is referenced by one or more publishers',
