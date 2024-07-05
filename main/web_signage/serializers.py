@@ -147,14 +147,14 @@ class GridSerializer(serializers.ModelSerializer):
 
 class PublisherSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Publisher
+        model = Publishers
         fields='__all__'
 
 
 
 class PolicySerializer(serializers.ModelSerializer):
     class Meta:
-        model = Policy
+        model = Policies
         fields='__all__'
 
 
@@ -162,9 +162,9 @@ class PoiliciesSerilizersForDashboard(serializers.ModelSerializer):
     user_count=serializers.SerializerMethodField()
 
     def get_user_count(self,obj):
-        return len(Publisher.objects.filter(policy=obj.id))
+        return len(Publishers.objects.filter(policy=obj.id))
     class Meta:
-        model = Policy
+        model = Policies
         fields=[
             'id',
             'name',
@@ -174,7 +174,7 @@ class PoiliciesSerilizersForDashboard(serializers.ModelSerializer):
 class PoiliciesNamesSerilizers(serializers.ModelSerializer):
     
     class Meta:
-        model = Policy
+        model = Policies
         fields=['id','name']
 
 
