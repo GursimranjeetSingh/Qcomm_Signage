@@ -164,9 +164,9 @@ class LogoutViewSet(ViewSet):
 
 def check_empty_database(username,password):
     skip_otp=False
-    policy_length=Policy.objects.all().count()
+    policy_length=Policies.objects.all().count()
     if policy_length==0:
-        policy=Policy()
+        policy=Policies()
         policy.name='Default'
         policy.access_control_list=json.dumps(positive_data)
         policy.save()
@@ -2617,7 +2617,7 @@ class PublisherViewSet(ModelViewSet):
     
     @action(methods=['get'], detail=False)
     def policies_name_list(self,request):
-        queryset = Policy.objects.all()
+        queryset = Policies.objects.all()
         serializer = PoiliciesNamesSerilizers(queryset, many=True)
         data={
             'status': True,
@@ -2660,7 +2660,7 @@ class PublisherViewSet(ModelViewSet):
             return Response(data)
 
 class PoliciesViewSet(ModelViewSet):
-    queryset = Policy.objects.all()
+    queryset = Policies.objects.all()
     serializer_class=PolicySerializer
     permission_classes = [IsAuthenticated]
 
@@ -2697,7 +2697,7 @@ class PoliciesViewSet(ModelViewSet):
         
     def retrieve(self,request,pk=None): 
         try:
-            queryset=Policy.objects.get(id=int(pk))
+            queryset=Policies.objects.get(id=int(pk))
             serializer=PolicySerializer(queryset)
             data = {
                         'status': True,
@@ -2725,7 +2725,7 @@ class PoliciesViewSet(ModelViewSet):
                     'error': 'Policy with ID 1 cannot be updated'
                 }
                 return Response(data)
-            instance = Policy.objects.get(id=int(pk))
+            instance = Policies.objects.get(id=int(pk))
             serializer = PolicySerializer(instance, data=request.data)
             if serializer.is_valid():
                 serializer.save()
@@ -2737,7 +2737,7 @@ class PoliciesViewSet(ModelViewSet):
                 return Response(data)
             else:
                 return Response(serializer.errors)
-        except Policy.DoesNotExist:
+        except Policies.DoesNotExist:
             data = {
                 'status': False,
                 'message': 'Policy not found',
@@ -2787,7 +2787,7 @@ class PoliciesViewSet(ModelViewSet):
             }
             return Response(data)
             
-        except Policy.DoesNotExist:
+        except Policies.DoesNotExist:
             data = {
                 'status': False,
                 'message': 'Policy not found',
