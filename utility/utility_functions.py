@@ -606,6 +606,12 @@ def check_for_empty_database():
     else:
         DefaultSettings.objects.create(id=1)
 
+    user=User.objects.all(id=1)
+    publisher=Publishers()
+    publisher.user=user
+    publisher.policy=Policies.objects.all().first()
+    publisher.save()
+
 
 
 def generate_otp():
