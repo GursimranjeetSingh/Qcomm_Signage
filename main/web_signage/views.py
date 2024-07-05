@@ -7,7 +7,7 @@ import feedparser
 from PIL import Image
 from rest_framework.viewsets import ViewSet,ModelViewSet
 from rest_framework.response import Response
-from Signage.settings import BASE_DIR
+from alerts.settings import BASE_DIR
 from api.models import *
 from utility.utility_functions import *
 from .serializers import *
