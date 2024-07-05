@@ -772,69 +772,8 @@ class AdminProfile(models.Model):
 
 
 
-class DigitialSignageUsers(models.Model):
-    name=models.CharField(max_length=200, default='',unique=True)
-    unique_code=models.CharField(max_length=200, default='',unique=True)
-    link=models.CharField(max_length=500, default='')
-    refresh_time=models.IntegerField(default=0, blank=True, null=True)
-    refresh_time_choice=models.CharField(max_length=100, default='')
-    refresh_time_seconds=models.IntegerField(default=0, blank=True, null=True)
-    media=models.TextField(default='[]')
-    ticker_text=models.TextField(default='', blank=True, null=True)
-    ticker_text_color=models.CharField(max_length=100, default='', blank=True, null=True)
-    ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
-    created_date = models.DateTimeField(auto_now_add=True)
-    updated_date = models.DateTimeField(auto_now=True)
+
     
-    
-class ScrollerMedia(models.Model):
-    name=models.CharField(max_length=200, default='')
-    media_file=models.FileField(upload_to='scroller_media/', blank=True, null=True)
-    type=models.CharField(max_length=100, default='img') #video or img
-    hours=models.IntegerField(default=0, blank=True, null=True)
-    minutes=models.IntegerField(default=0, blank=True, null=True)
-    seconds=models.IntegerField(default=10, blank=True, null=True)
-
-class DigitalSignagePopup(models.Model):
-    name=models.CharField(max_length=200, default='')
-    alert_type=models.CharField(max_length=100, default='DigitalSignagePopup')
-    body=models.TextField(default='', blank=True, null=True)
-    body_text= models.TextField(blank=True, null=True)
-    fullscreen_windowed=models.CharField(max_length=100, default='')
-    height=models.IntegerField(default=0, blank=True, null=True)
-    width=models.IntegerField(default=0, blank=True, null=True)
-    device_type=models.CharField(max_length=100, default='')
-    users_list=models.TextField(default='[]') #json_object
-    closed_users_list=models.TextField(default='[]') #json_object
-    status=models.CharField(max_length=100, default='', blank=True, null=True)
-    skin=models.ForeignKey(AlertSkins, on_delete=models.DO_NOTHING, blank=True, null=True)
-
-
-
-class DigitalSignageTicker(models.Model):
-    name=models.CharField(max_length=200, default='')
-    alert_type=models.CharField(max_length=100, default='DigitalSignageTicker')
-    body=models.TextField(default='', blank=True, null=True)
-    body_text= models.TextField(blank=True, null=True)
-    device_type=models.CharField(max_length=100, default='')
-    users_list=models.TextField(default='[]') #json_object
-    closed_users_list=models.TextField(default='[]') #json_object
-    status=models.CharField(max_length=100, default='', blank=True, null=True)
-    skin=models.ForeignKey(AlertSkins, on_delete=models.DO_NOTHING, blank=True, null=True)
-
-
-
-
-
-class DigitalSignageScroller(models.Model):
-    user_added=models.BooleanField(default=False, blank=True, null=True)
-    name=models.CharField(max_length=200, default='')
-    media=models.TextField(default='[]') #json_object
-    alert_type=models.CharField(max_length=100, default='DigitalSignageScroller')
-    users_list=models.TextField(default='[]') #json_object
-    status=models.CharField(max_length=100, default='', blank=True, null=True)
-
-
 class ColorCode(models.Model):
     name=models.CharField(max_length=100, default='')
     code=models.CharField(max_length=100, default='')
@@ -981,3 +920,76 @@ class OTPModel(models.Model):
     user=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True,related_name='qcommotp')
     otp=models.CharField(max_length=6, blank=True, null=True)
     last_sent=models.DateTimeField(blank=True, null=True)
+
+
+
+
+class GridContent(models.Model):
+    name=models.CharField(max_length=100, default='', blank=True, null=True)
+    media=models.TextField(default='[]')
+    ticker_text=models.TextField(default='', blank=True, null=True)
+    ticker_text_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    ticker_visibility=models.CharField(max_length=100, default='over', blank=True, null=True)  #over or under
+    ticker_position=models.CharField(max_length=100, default='bottom', blank=True, null=True)  #bottom or top
+    ticker_font_size=models.IntegerField(default=10, blank=True, null=True)
+    ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    youtube_video_link=models.CharField(max_length=500, default='', blank=True, null=True)
+    rss_feed_link=models.CharField(max_length=500, default='', blank=True, null=True)
+    marquee_content_type=models.CharField(max_length=100, default='', blank=True, null=True)
+    template=models.BooleanField(default=False,null=True,blank=True)
+
+    created_date = models.DateTimeField(auto_now_add=True,null=True)
+    updated_date = models.DateTimeField(auto_now=True,null=True)
+
+
+
+class Grid(models.Model):
+    type=models.IntegerField(default=1) # 4 grid ids
+    content_1=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_1')
+    content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_2')
+    content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_3')
+    content_4=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_4')
+    last_updated=models.DateTimeField(auto_now=True,null=True,blank=True)
+
+
+
+class DeviceGroup(models.Model):
+    name=models.CharField(max_length=200, default='',unique=True)
+    parent=models.ForeignKey('self', on_delete=models.DO_NOTHING, blank=True, null=True)
+    grid=models.ForeignKey(Grid, on_delete=models.DO_NOTHING, blank=True, null=True)
+
+
+    orientation=models.CharField(max_length=100, default='portrait')
+    refresh_time=models.IntegerField(default=0, blank=True, null=True)
+    refresh_time_choice=models.CharField(max_length=100, default='')
+    refresh_time_seconds=models.IntegerField(default=0, blank=True, null=True)
+
+    widget=models.CharField(max_length=50, default='no_widget')  #clock_widget,weather_widget
+    city=models.CharField(max_length=50,default='',blank=True, null=True)
+    widget_position=models.CharField(max_length=50,default='right')
+
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+
+class DigitialSignageUsers(models.Model):
+    name=models.CharField(max_length=200, default='',unique=True)
+    unique_code=models.CharField(max_length=200, default='',unique=True)
+    last_active=models.DateTimeField(null=True,blank=True)
+    reload=models.BooleanField(default=False)
+
+    groups=models.ManyToManyField(DeviceGroup, related_name='users',blank=True)
+
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+
+
+class ScrollerMedia(models.Model):
+    name=models.CharField(max_length=200, default='')
+    media_file=models.FileField(upload_to='scroller_media/', blank=True, null=True)
+    thumbnail=models.ImageField(upload_to='scroller_media/thumbnails/', blank=True, null=True)
+    type=models.CharField(max_length=100, default='img') #video or img
+    hours=models.IntegerField(default=0, blank=True, null=True)
+    minutes=models.IntegerField(default=0, blank=True, null=True)
+    seconds=models.IntegerField(default=10, blank=True, null=True)

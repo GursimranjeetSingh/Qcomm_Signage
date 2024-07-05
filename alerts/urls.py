@@ -10,6 +10,9 @@ from main.app.urls import router as app_router
 from main.web.urls import router as web_router
 from main.manual_client.urls import router as manual_client_router
 
+from main.web_signage.urls import router as web_signage_router
+from main.screen.urls import router as screen_router
+
 
 
 urlpatterns = [
@@ -17,6 +20,9 @@ urlpatterns = [
     path('', include(client_router.urls),name='client side urls'),
     path('app/', include(app_router.urls),name='app side urls'),
     path('manual_client/', include(manual_client_router.urls),name='manual client side urls'),
+
+    path('', include(web_signage_router.urls),name='web signage side urls'),
+    path('', include(screen_router.urls),name='screen side urls'),
     
     path('vmMRFvLhAd/', admin.site.urls),
     

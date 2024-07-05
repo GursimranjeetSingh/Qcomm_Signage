@@ -1,0 +1,185 @@
+from rest_framework import serializers
+from api.models import *
+from datetime import datetime, timezone
+
+
+
+
+class DigitialSignageUsersSerializer(serializers.ModelSerializer):
+    online=serializers.SerializerMethodField()
+
+    def get_online(self,obj):
+        groups=obj.groups
+        last_active=obj.last_active
+        for group in groups.all(): 
+            refresh_time_seconds=group.refresh_time_seconds
+            current_time=datetime.now(timezone.utc)
+            if last_active==None:
+                return False
+            time_difference = (current_time - last_active).total_seconds()
+            if time_difference<refresh_time_seconds:
+                online=True
+            else:
+                online=False
+            return online
+    class Meta:
+        model = DigitialSignageUsers
+        fields='__all__'
+        extra_fields=['online']
+
+
+
+    
+
+class ScrollerMediaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ScrollerMedia
+        fields='__all__'
+
+
+
+class ScrollerMediaListSerializer(serializers.ModelSerializer):
+
+    audio=serializers.BooleanField(read_only=True,default=False)
+    total_seconds=serializers.SerializerMethodField(read_only=True)
+    # media_file=serializers.SerializerMethodField(read_only=True)
+
+    def get_total_seconds(self,obj):
+        hours=obj.hours*3600
+        minutes=obj.minutes*60
+        seconds=obj.seconds
+
+        total_seconds=hours+minutes+seconds
+        return total_seconds
+
+    # def get_media_file(self,obj):
+    #     # if video return custom url
+    #     if (obj.media_file.url).endswith('.mp4'):
+    #         path='/video_stream/?id='+str(obj.id)
+    #         return path
+    #     return obj.media_file.url
+
+    class Meta:
+        model = ScrollerMedia
+        fields='__all__'
+        extra_fields=['total_seconds','audio']
+
+
+
+# class DigitalSignageScrollerSerializer(serializers.ModelSerializer):
+#     class Meta:
+#         model = DigitalSignageScroller
+#         fields='__all__'
+
+
+
+
+
+class DigitialSignageUsersNamesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DigitialSignageUsers
+        fields=['id','name','unique_code']
+
+
+class DeviceGroupSerializer(serializers.ModelSerializer):
+    parent=serializers.SerializerMethodField(read_only=True)
+    grid=serializers.SerializerMethodField(read_only=True)
+
+    def get_grid(self,obj):
+        if obj.grid==None:
+            return 'null'
+        return GridSerializer(obj.grid).data
+
+    def get_parent(self,obj):
+        if obj.parent==None:
+            return None
+        return obj.parent.name
+
+
+    class Meta:
+        model = DeviceGroup
+        fields='__all__'
+
+
+
+class DeviceGroupWithIDSerializer(serializers.ModelSerializer):
+    
+    class Meta:
+        model = DeviceGroup
+        fields='__all__'
+
+
+
+class DeviceGroupUpdateSerializer(serializers.ModelSerializer):
+    
+    class Meta:
+        model = DeviceGroup
+        fields='__all__'
+
+# class DeviceGroupSerializer(serializers.ModelSerializer):
+#     class Meta:
+#         model = DeviceGroup
+#         fields='__all__'
+
+class DeviceGroupTreeSerializer(serializers.ModelSerializer):
+    checked=serializers.SerializerMethodField(read_only=True)
+    def get_checked(self,obj):
+        return False
+    class Meta:
+        model = DeviceGroup
+        fields=['id','name','parent','checked']
+
+
+
+
+class GridContentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GridContent
+        fields='__all__'
+
+
+class GridSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Grid
+        fields='__all__'
+
+
+
+class PublisherSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Publisher
+        fields='__all__'
+
+
+
+class PolicySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Policy
+        fields='__all__'
+
+
+class PoiliciesSerilizersForDashboard(serializers.ModelSerializer):
+    user_count=serializers.SerializerMethodField()
+
+    def get_user_count(self,obj):
+        return len(Publisher.objects.filter(policy=obj.id))
+    class Meta:
+        model = Policy
+        fields=[
+            'id',
+            'name',
+            'user_count'
+        ]
+
+class PoiliciesNamesSerilizers(serializers.ModelSerializer):
+    
+    class Meta:
+        model = Policy
+        fields=['id','name']
+
+
+class DeviceGroupsSerializer(serializers.ModelSerializer):
+    
+    class Meta:
+        model = DeviceGroup
+        fields=['id','name','parent']

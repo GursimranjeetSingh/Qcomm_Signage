@@ -1972,41 +1972,6 @@ class ScreenSaverSerializerDashboard(serializers.ModelSerializer):
                 ]
 
 
-class DigitialSignageUsersSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = DigitialSignageUsers
-        fields='__all__'
-
-
-class DigitialSignageUsersNamesSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = DigitialSignageUsers
-        fields=['id','name','unique_code']
-
-class DigitalSignagePopupSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = DigitalSignagePopup
-        fields='__all__'
-
-class DigitalSignagePopupSkinSerializer(serializers.ModelSerializer):
-    skin=AlertSkinsSerializer()
-    class Meta:
-        model = DigitalSignagePopup
-        fields='__all__'
-
-class DigitalSignageTickerSkinSerializer(serializers.ModelSerializer):
-    skin=AlertSkinsSerializer()
-    class Meta:
-        model = DigitalSignageTicker
-        fields='__all__'
-
-class DigitalSignageTickerSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = DigitalSignageTicker
-        fields='__all__'
-
-
-
 
 
 class VideoDatabaseSerializer(serializers.ModelSerializer):
@@ -2243,30 +2208,6 @@ class ClientsListSerializer(serializers.ModelSerializer):
 class AlertsForUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = AlertsForUser
-        fields='__all__'
-class ScrollerMediaSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ScrollerMedia
-        fields='__all__'
-class ScrollerMediaListSerializer(serializers.ModelSerializer):
-    total_seconds=serializers.SerializerMethodField(read_only=True)
-
-    def get_total_seconds(self,obj):
-        hours=obj.hours*3600
-        minutes=obj.minutes*60
-        seconds=obj.seconds
-
-        total_seconds=hours+minutes+seconds
-        return total_seconds
-    class Meta:
-        model = ScrollerMedia
-        fields='__all__'
-        extra_fields=['total_seconds']
-
-
-class DigitalSignageScrollerSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = DigitalSignageScroller
         fields='__all__'
 
 
