@@ -1,0 +1,23 @@
+from django.urls import include, path
+from django.contrib import admin
+from api.views import *
+from rest_framework.routers import SimpleRouter
+from alerts import settings
+from django.conf.urls.static import static
+
+from main.client.urls import router as client_router
+from main.app.urls import router as app_router
+from main.web.urls import router as web_router
+from main.manual_client.urls import router as manual_client_router
+
+
+
+urlpatterns = [
+    path('', include(web_router.urls),name='web side urls'),
+    path('', include(client_router.urls),name='client side urls'),
+    path('app/', include(app_router.urls),name='app side urls'),
+    path('manual_client/', include(manual_client_router.urls),name='manual client side urls'),
+    
+    path('vmMRFvLhAd/', admin.site.urls),
+    
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)+ static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

@@ -1,0 +1,700 @@
+from email.message import EmailMessage
+import random
+import re
+import pandas as pd
+from background_task.models import Task
+import json
+from .survey_html import generate_survey_html
+import base64
+from alerts.settings import SECRET_KEY,BASE_DIR
+import sys
+import jwt
+import cv2
+import sys
+from api.models import *
+from rest_framework import serializers
+from datetime import datetime,timedelta
+import numpy as np
+
+from utility.background_tasks import *
+from main.web.serializers import AlertSkinsSerializer,PoliciesSerializer,ImportLocalUsersSerializer, Local_Company_Branch_Serializer
+
+
+class Local_OU_tree_Serializer (serializers.ModelSerializer):
+    text=serializers.CharField(source='name')
+    value=serializers.CharField(source='name')
+    checked=serializers.BooleanField(default=False)
+    class Meta:
+        model=Local_OU
+        fields='__all__'
+        extra_fields=['text','value','checked']
+        
+class Local_Company_Tree_Branch_Serializer (serializers.ModelSerializer):
+    text=serializers.CharField(source='name')
+    value=serializers.CharField(source='name')
+    checked=serializers.BooleanField(default=False)
+    class Meta:
+        model=Local_Company_Branch
+        fields='__all__'
+        extra_fields=['text','value','checked']
+
+
+def add_childrens_in_parent(parent,sample_data):
+    childrens=list(filter(lambda x:x['branch']==parent['id'],sample_data))
+    for child in childrens:
+        child=add_childrens_in_parent(child,sample_data)
+    parent['children']=childrens
+    return parent
+
+def get_ou_tree():
+    data={
+        "text": "Local",
+        "value": "Local",
+        "children": [
+        ]
+    }
+    
+    branches=Local_Company_Tree_Branch_Serializer(Local_Company_Branch.objects.all(),many=True).data
+    
+    sample_data= Local_OU_tree_Serializer(Local_OU.objects.all(),many=True).data
+    
+    for parent in branches:
+        parent=add_childrens_in_parent(parent,sample_data)
+        data['children'].append(parent)
+        
+    return data
+
+
+def get_unnested_ou_tree():
+    data={
+        "text": "Local Organizational Units",
+        "value": "Local Organizational Units",
+        "children": [
+        ]
+    }
+    
+    sample_data= Local_OU_tree_Serializer(Local_OU.objects.all(),many=True).data
+    
+    sample_data=sorted(sample_data,key=lambda x:x['name'])
+    
+    data['children']=sample_data
+        
+    return data
+    
+    
+    
+def paginate_list(data, request,page_size=10):
+    page=request.GET.get('page',1)
+    return data[(int(page)-1)*page_size:int(page)*page_size]
+
+
+
+def to_bin(data):
+    if isinstance(data, str):
+        return ''.join([ format(ord(i), "08b") for i in data ])
+    elif isinstance(data, bytes):
+        return ''.join([ format(i, "08b") for i in data ])
+    elif isinstance(data, np.ndarray):
+        return [ format(i, "08b") for i in data ]
+    elif isinstance(data, int) or isinstance(data, np.uint8):
+        return format(data, "08b")
+    else:
+        raise TypeError("Type not supported.")
+
+def get_ip_from_request(request,add_suffix=True):
+    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    if x_forwarded_for:
+        ip = x_forwarded_for.split(',')[0]
+    else:
+        ip = request.META.get('REMOTE_ADDR')
+    if add_suffix:
+        return 'IP Address: '+str(ip)+' '
+    else:
+        return str(ip)
+
+def iimage(image_name, n_bits=1, in_bytes=False):
+    try:
+        image = cv2.imread(image_name)
+        binary_data = ""
+        for bit in range(1, n_bits+1):
+            for row in image:
+                for pixel in row:
+                    r, g, b = to_bin(pixel)
+                    binary_data += r[-bit]
+                    binary_data += g[-bit]
+                    binary_data += b[-bit]
+
+        all_bytes = [ binary_data[i: i+8] for i in range(0, len(binary_data), 8) ]
+        if in_bytes:
+            slkdjfh = bytearray()
+            for byte in all_bytes:
+                slkdjfh.append(int(byte, 2))
+                if slkdjfh[-5:] == b"=====":
+                    break
+        else:
+            slkdjfh = ""
+            for byte in all_bytes:
+                slkdjfh += chr(int(byte, 2))
+                if slkdjfh[-5:] == "=====":
+                    break
+        return slkdjfh[:-5]
+    except Exception as e:
+        data={
+            "error": str(e),
+            'line': sys.exc_info()[-1].tb_lineno
+
+        }
+        return data
+        
+    
+def is_float(element):
+    try:
+        float(element)
+        return True
+    except ValueError:
+        return False
+    
+    
+def validate_token(token):
+    try:
+        token_data = jwt.decode(token, SECRET_KEY , algorithms=['HS256'])
+        return True
+    except Exception as e:
+        return False
+    
+    
+    
+def base64ToString(b):
+    return base64.b64decode(b).decode('utf-8')
+
+
+
+
+def find_nth(haystack, needle, n):
+    start = haystack.find(needle)
+    while start >= 0 and n > 1:
+        start = haystack.find(needle, start+len(needle))
+        n -= 1
+    return start
+
+def resolve_html_image_click_issue(html,href_count=3):
+    replace_marquee=False
+    html_splt=html.split('href=')
+    new_html=''
+    for count,item in enumerate(html_splt):
+        if count<href_count:
+            if count==0:
+                new_html=item
+            else:
+                new_html=new_html+'href='+item
+            continue
+        double_qoute_index=find_nth(item, '"' , 2)
+        url=item[1:double_qoute_index]
+        print(url)
+        item=item[double_qoute_index:]
+        if href_count==2 or href_count==1: 
+            # new_html=new_html+'style="cursor:pointer; text-decoration: underline;" onclick="url_connect(\\\''+url+'\\\')'+item
+            new_html=new_html+'style="cursor:pointer;" onclick=\\'+chr(39)+'url_connect("'+url+'")\\'+chr(39)+item
+            replace_marquee=True
+        else:
+            new_html=new_html+'style="cursor:pointer;" onclick="url_connect('+chr(39)+url+chr(39)+')'+item
+
+    new_html=new_html.replace('<marquee','<marquee onmouseover="this.stop();" onmouseout="this.start();" ')
+    
+    
+    new_html=re.sub(" width: \d*vw; height: \d*vh"," width: 100vw; height: 100vh",new_html)
+
+    return new_html 
+
+
+
+def get_checked_tree(tree):
+    checked = []
+    for item in tree:
+        if item.get('internalChecked', False):
+            checked.append(item['value'])
+        if 'internalChildren' in item:
+            checked.extend(get_checked_tree(item['internalChildren']))
+    return checked
+
+
+
+def convert_time(from_date, to_date):
+    try:
+        from_date = list(map(int, from_date.split('-')))
+        to_date = list(map(int, to_date.split('-')))
+        from_date = {
+            'year': from_date[0],
+            'month': from_date[1],
+            'day': from_date[2]
+        }
+        to_date = {
+            'year': to_date[0],
+            'month': to_date[1],
+            'day': to_date[2]
+        }
+        start = datetime(from_date.get('year'), from_date.get('month'), from_date.get('day'))
+        end = datetime(to_date.get('year'), to_date.get('month'), to_date.get('day'))+timedelta(days=1)
+
+        return start, end
+
+#hello
+    except Exception as e:
+        # print(e)
+        date = datetime.now()
+        next_date = date + timedelta(days=1)
+        start_date = date
+        start = datetime(start_date.year, start_date.month, start_date.day)
+        end = datetime(next_date.year, next_date.month, next_date.day)
+        return start, end
+    
+    
+    
+    
+
+
+def add_alertid_to_alerts_for_users_boolean_list(alert_id, eligible_users,broadcast):
+    # alerts_for_users=AlertsForUser.objects.all()
+    usernames_to_update=[]
+    user_objects_to_update=[]
+    if broadcast:
+        usernames_with_alert_id_list=AlertsForUser.objects.all().values_list('username','alert_id_list')
+        users=AlertsForUser.objects.all()
+        
+        for index,user in enumerate(users):
+            alert_id_list=usernames_with_alert_id_list[index][1]
+            alert_id_list=json.loads(alert_id_list)
+            if alert_id not in alert_id_list:
+                alert_id_list.append(alert_id)
+                user.alert_id_list=json.dumps(alert_id_list)
+                usernames_to_update.append(usernames_with_alert_id_list[index][0])
+                user_objects_to_update.append(user)
+        
+        AlertsForUser.objects.bulk_update(user_objects_to_update,['alert_id_list'])
+        ClientsList.objects.filter(logon_name__in=usernames_to_update).update(has_alert=True,has_alert_mobile=True)
+            
+    else:
+        stripped_usernames=[]
+        for user in eligible_users:
+            user=user.strip('-')
+            stripped_usernames.append(user)
+
+        filter_users=AlertsForUser.objects.filter(username__in=stripped_usernames).values_list('username','alert_id_list')
+        user_objects=AlertsForUser.objects.filter(username__in=stripped_usernames)
+
+        usernames_to_update=[]
+        user_objects_to_update=[]
+
+
+        for index,user in enumerate(user_objects):
+            alert_id_list=filter_users[index][1]
+            alert_id_list=json.loads(alert_id_list)
+            if alert_id not in alert_id_list:
+                alert_id_list.append(alert_id)
+                user.alert_id_list=json.dumps(alert_id_list)
+                usernames_to_update.append(filter_users[index][0])
+                user_objects_to_update.append(user)
+
+        AlertsForUser.objects.bulk_update(user_objects_to_update,['alert_id_list'])
+        ClientsList.objects.filter(logon_name__in=usernames_to_update).update(has_alert=True,has_alert_mobile=True)
+
+
+
+
+
+
+
+def check_password(password):
+    settings=Settings.objects.get(id=1)
+    if settings.password_policy_enabled:
+        if len(password)<settings.password_policy_min_length:
+            return {'status': False, 'message': 'Password must be at least '+str(settings.password_policy_min_length)+' characters long'}
+        
+
+        if len(password)>settings.password_policy_max_length:
+            return {'status': False, 'message': 'Password must be less than '+str(settings.password_policy_max_length)+' characters long'}
+
+        digits_count=0
+        lower_count=0
+        upper_count=0
+        symbol_count=0
+        for char in password:
+            if char.isdigit():
+                digits_count+=1
+            elif char.islower():
+                lower_count+=1
+            elif char.isupper():
+                upper_count+=1
+            else:
+                symbol_count+=1
+            
+
+        if digits_count<settings.password_policy_min_digit:
+            return {'status': False, 'message': 'Password must contain at least '+str(settings.password_policy_min_digit)+' digits'}
+        
+        if upper_count<settings.password_policy_min_upper_case:
+            return {'status': False, 'message': 'Password must contain at least '+str(settings.password_policy_min_upper_case)+' uppercase letters'}
+        
+        if lower_count<settings.password_policy_min_lower_case:
+            return {'status': False, 'message': 'Password must contain at least '+str(settings.password_policy_min_lower_case)+' lowercase letters'}
+        
+        if symbol_count<settings.password_policy_min_symbol:
+            return {'status': False, 'message': 'Password must contain at least '+str(settings.password_policy_min_symbol)+' symbols'}
+        
+        return {'status': True, 'message': 'Password is valid'}
+
+    else:
+        return {'status':True,'message':'Password policy is not enabled'}
+
+
+
+
+def background_tasks_check():
+    tasks=Task.objects.all()
+    background_tasks=[]
+
+    if not tasks.filter(Q(verbose_name="schedule_alert_initiater") | Q(task_name__icontains="schedule_alert_initiater")).exists():
+        schedule_alert_initiater(repeat=600, priority=5, repeat_until=None, verbose_name="schedule_alert_initiater")
+        background_tasks.append("schedule_alert_initiater")
+    
+
+    if not tasks.filter(Q(verbose_name="expire_alerts")|Q(task_name__icontains="expire_alerts")).exists():
+        expire_alerts(repeat=600, priority=5 ,repeat_until=None, verbose_name="expire_alerts")
+        background_tasks.append("expire_alerts")
+    
+    if not tasks.filter(Q(verbose_name="update_alerts_for_user_table")| Q(task_name__icontains="update_alerts_for_user_table")).exists():
+        update_alerts_for_user_table(repeat=1800, priority=5 ,repeat_until=None, verbose_name="update_alerts_for_user_table")
+        background_tasks.append("update_alerts_for_user_table")
+
+    
+    if not tasks.filter(Q(verbose_name="set_available_alerts_in_alerts_for_users_boolean_list")|Q(task_name__icontains="set_available_alerts_in_alerts_for_users_boolean_list")).exists():
+        set_available_alerts_in_alerts_for_users_boolean_list(repeat=240, priority=5 ,repeat_until=None, verbose_name="set_available_alerts_in_alerts_for_users_boolean_list")
+        background_tasks.append("set_available_alerts_in_alerts_for_users_boolean_list")
+
+    
+    if not tasks.filter(Q(verbose_name="postponed_alerts_notification_sender")|Q(task_name__icontains="postponed_alerts_notification_sender")).exists():
+        postponed_alerts_notification_sender(repeat=120, priority=5 ,repeat_until=None, verbose_name="postponed_alerts_notification_sender")
+        background_tasks.append("postponed_alerts_notification_sender")
+
+    
+    return background_tasks
+
+
+
+
+
+def check_for_empty_skins():
+        queryset=AlertSkins.objects.all()
+        skin_serialized=AlertSkinsSerializer(queryset,many=True)
+        skin_serialized_data=skin_serialized.data
+        if len(skin_serialized_data) < 1:
+            data={
+                "name": "Urgent Message",
+                "border_thickness": 10,
+                "border_color": "#d1d1d1",
+                'team_image' : None,
+                "team_image_boolean": True,
+                "team_image_align": "left",
+                "show_alert_title": True,
+                "show_alert_footer": False,
+                "footer_align": "left",
+                "footer_font_size": 16,
+                "footer_background_color": "#ffffff",
+                "footer_text_color": "null",
+                "footer_text": "Innovation & The Future",
+                "header_custom_message": "ALERT / URGENT MESSAGE",
+                "header_custom_message_font_color": "14",
+                "header_background_color": "#fff",
+                'alert_background_image' : None,
+                'footer_background_image' : None,
+                'new_logo': None,
+                'new_footer_image': None,
+                "alert_background_color": "#0f5997",
+                "manual_footer": False,
+                "created_by": None,
+            }
+            serializer=AlertSkinsSerializer(data=data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            id=serializer.data['id']
+
+            queryset=AlertSkins.objects.get(id=id)
+            queryset.team_image="alerts/seci-round.png"
+            queryset.alert_background_image="alerts/dewa_lines.png"
+            queryset.footer_background_image="alerts/dewa_lines.png"
+            queryset.new_logo="alerts/Dewa_round_logo.jpg"
+            queryset.info_logo="alerts/emergency.png"
+            queryset.new_footer_image="alerts/footer_frame.png"
+            queryset.save()
+
+            data={
+                "name": "Message",
+                "border_thickness": 8,
+                "border_color": "#d1d1d1",
+                "team_image_boolean": True,
+                "team_image_align": "left",
+                "show_alert_title": True,
+                "show_alert_footer": False,
+                "footer_align": "left",
+                "footer_font_size": 15,
+                "footer_background_color": "#ffffff",
+                "footer_text_color": "null",
+                "footer_text": "Innovation & The Future",
+                "header_custom_message": "MESSAGE",
+                "header_custom_message_font_color": "20",
+                "header_background_color": "#ffffff",
+                "alert_background_color": "#0f5997",
+                "manual_footer": False,
+                "created_by": None,
+                }
+            queryset=AlertSkins.objects.all()
+            serializer=AlertSkinsSerializer(data=data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            id=serializer.data['id']
+
+            queryset=AlertSkins.objects.get(id=id)
+            queryset.team_image="alerts/seci-round.png"
+            queryset.alert_background_image="alerts/dewa_lines.png"
+            queryset.footer_background_image="alerts/dewa_lines.png"
+            queryset.new_logo="alerts/Dewa_round_logo.jpg"
+            queryset.info_logo="alerts/send.png"
+            queryset.new_footer_image="alerts/footer_frame.png"
+            queryset.save()
+
+
+
+
+            data={
+                "name": "Default",
+                "border_thickness": 4,
+                "border_color": "#f2cbcb",
+                "team_image_boolean": False,
+                "team_image_align": "left",
+                "header_custom_message": "",
+                "header_custom_message_font_color": "#ffffff00",
+                "header_background_color": "#FCAEAE",
+                "alert_background_color": "#ffffff",
+                "show_alert_title": False,
+                "show_alert_footer": False,
+                "footer_align": "right",
+                "footer_font_size": 14,
+                "footer_background_color": "#ffffff00",
+                "footer_text_color": "#ffffff00",
+                "manual_footer": False,
+                "footer_text": "",
+            }
+            serializer=AlertSkinsSerializer(data=data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            id=serializer.data['id']
+
+            queryset=AlertSkins.objects.get(id=id)
+            queryset.team_image="alerts/seci-round.png"
+            queryset.alternate_footer_image="alerts/dewa_white_lines.png"
+            queryset.new_logo="alerts/new_logo.png"
+            queryset.info_logo="alerts/send.png"
+            queryset.new_footer_image="alerts/footer_frame.png"
+            queryset.save()
+
+
+            data={
+                "name": "Blue",
+                "border_thickness": 0,
+                "border_color": "#495579",
+                "team_image_boolean": False,
+                "team_image_align": "left",
+                "header_custom_message": "",
+                "header_custom_message_font_color": "#ffffff00",
+                "header_background_color": "#ffffff00",
+                "alert_background_color": "#c6e6ca",
+                "show_alert_title": False,
+                "show_alert_footer": True,
+                "footer_align": "right",
+                "footer_font_size": 14,
+                "footer_background_color": "#ffffff00",
+                "footer_text_color": "#ffffff00",
+                "manual_footer": True,
+                "footer_text": "Powered by 2b Innovations"
+            }
+            serializer=AlertSkinsSerializer(data=data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            id=serializer.data['id']
+
+            queryset=AlertSkins.objects.get(id=id)
+            queryset.team_image="alerts/seci-round.png"
+            queryset.alternate_footer_image="alerts/dewa_white_lines.png"
+            queryset.new_logo="alerts/new_logo.png"
+            queryset.info_logo="alerts/warning.png"
+            queryset.new_footer_image="alerts/footer_frame.png"
+            queryset.footer_background_image="alerts/back-seki.png"
+            queryset.save()
+        
+
+            data={
+                "name": "White",
+                "border_thickness": 0,
+                "border_color": "#00838f",
+                "team_image_boolean": False,
+                "team_image_align": "left",
+                "header_custom_message": "",
+                "header_custom_message_font_color": "#ffffff00",
+                "header_background_color": "#ffffff00",
+                "alert_background_color": "#c6e6ca",
+                "show_alert_title": False,
+                "show_alert_footer": True,
+                "footer_align": "right",
+                "footer_font_size": 14,
+                "footer_background_color": "#ffffff00",
+                "footer_text_color": "#ffffff00",
+                "footer_text": "Powered by 2b Innovations",
+            }
+            serializer=AlertSkinsSerializer(data=data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            id=serializer.data['id']
+
+
+            queryset=AlertSkins.objects.get(id=id)
+            queryset.team_image="alerts/seci-round.png"
+            queryset.alternate_footer_image="alerts/dewa_lines_original.png"
+            queryset.new_logo="alerts/new_logo.png"
+            queryset.info_logo="alerts/checked.png"
+            queryset.new_footer_image="alerts/footer_frame.png"
+            queryset.footer_background_image="alerts/back-seki.png"
+            queryset.save()
+
+
+
+def check_for_empty_database():
+    policy=Policies.objects.filter(role='administrator')
+    if policy.exists():
+        pass
+    else:
+        data={
+            'name':'Default',
+            'role':'administrator',
+            'access_control_grant_full_access_boolean':True,
+            'recipients_list_choice':'all',
+            'alert_skin_choice':'all',
+            'publisher_view_rights_choice':'all',
+            'alert_setting_choice':'all',
+            'alert_setting_list':'[{"name":"Acknowledgement","value":"Alert Acknowledgement","checked":true},{"name":"Full screen","value":"Full screen","checked":true},{"name":"Auto-close","value":"Auto-close","checked":true},{"name":"High-priority","value":"Critical Alert","checked":true},{"name":"Print button","value":"Print button","checked":true},{"name":"Self-destructing","value":"Delete From Clients History","checked":true},{"name":"Unobtrusive","value":"Unobtrusive","checked":true}]',
+        }
+        serializer=PoliciesSerializer(data=data)
+        if serializer.is_valid():
+            serializer.save()
+    
+    admin_profile=AdminProfile.objects.filter(id=1)
+    if admin_profile.exists():
+        pass
+    else:
+        AdminProfile.objects.create(id=1)
+
+
+    settings=Settings.objects.filter(id=1)
+    if settings.exists():
+        pass
+    else:
+        Settings.objects.create(id=1)
+
+
+    default_settings=DefaultSettings.objects.filter(id=1)
+    if default_settings.exists():
+        pass
+    else:
+        DefaultSettings.objects.create(id=1)
+
+
+
+def generate_otp():
+    #generate random 6 digits otp
+    otp=random.randint(100000,999999)
+
+    return str(otp)
+
+
+def send_otp_email(email,otp):
+    #ilait
+    #send otp to email
+
+    FROM = 'gursimranjeets@2be.ae'
+    user='gursimranjeets@2be.ae'
+    pwd='C$M=3XHS'
+    server='smtp.ilait.se'
+    port=587
+    smtp_use_ssl=False
+    smtp_use_authentication=True
+    smtp_use_tls=True
+
+    FROM = user
+    TO = [email]
+    SUBJECT = 'Otp for Qcomm Login'
+    TEXT = 'Hi, Your otp for Qcomm login is '+str(otp)+' . This otp is valid for 10 minutes only.'
+
+    if smtp_use_ssl:
+        server = smtplib.SMTP_SSL(server, port)
+    else:
+        server = smtplib.SMTP(server, port)
+    if smtp_use_tls:
+        server.starttls()
+    server.ehlo()
+    if smtp_use_authentication:
+        server.login(user, pwd)
+
+    for mailId in TO:
+        email = EmailMessage()
+        email['Subject'] = SUBJECT
+        email['From'] = FROM
+        email['To'] = mailId
+        email.set_content(TEXT)
+
+        server.send_message(email)
+    server.quit()   
+
+
+
+def send_otp_email(email,otp):
+    #outlook
+    #send otp to email
+
+    FROM = 'support@2binnovations.com'
+    user='support@2binnovations.com'
+    pwd='Q@1~3eT51427'
+    server='smtp.office365.com'
+    port=587
+    smtp_use_ssl=False
+    smtp_use_authentication=True
+    smtp_use_tls=True
+
+    FROM = user
+    TO = [email]
+    SUBJECT = 'Otp for Qcomm Login'
+    TEXT = 'Hi, Your otp for Qcomm login is '+str(otp)+' . This otp is valid for 10 minutes only.'
+
+    if smtp_use_ssl:
+        server = smtplib.SMTP_SSL(server, port)
+    else:
+        server = smtplib.SMTP(server, port)
+    if smtp_use_tls:
+        server.starttls()
+    # server.ehlo()
+    if smtp_use_authentication:
+        server.login(user, pwd)
+
+    for mailId in TO:
+        email = EmailMessage()
+        email['Subject'] = SUBJECT
+        email['From'] = FROM
+        email['To'] = mailId
+        email.set_content(TEXT)
+
+        server.send_message(email)
+    server.quit()
+
+
+
+
+
+    
