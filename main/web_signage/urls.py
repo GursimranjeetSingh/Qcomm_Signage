@@ -2,8 +2,8 @@ from rest_framework.routers import SimpleRouter
 from .views import *
 
 router=SimpleRouter()
-router.register(r'login',LoginViewSet,'login')
-router.register(r'logout',LogoutViewSet,'logout')
+# router.register(r'login',LoginViewSet,'login')
+# router.register(r'logout',LogoutViewSet,'logout')
 
 
 
