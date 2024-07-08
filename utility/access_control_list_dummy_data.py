@@ -163,7 +163,40 @@ negative_data_original=[
                 'view': False,
                 'stop' : None,
                 'approve' : None
-            }
+            },
+            {
+                'name' : 'DigitalSignage Device Groups',
+                'value' : 'device_groups',
+                'create': False,
+                'edit': False,
+                'delete': False,
+                'send' : False,
+                'view': False,
+                'stop' : False,
+                'approve' : False,
+            },
+            {
+                'name' : 'DigitalSignage Devices',
+                'value' : 'devices',
+                'create': None,
+                'edit': None,
+                'delete': None,
+                'send' : False,
+                'view': None,
+                'stop' : None,
+                'approve' : None,
+            },
+            {
+                'name' : 'DigitalSignage ',
+                'value' : 'digitalsignage',
+                'create': None,
+                'edit': None,
+                'delete': None,
+                'send' : None,
+                'view': False,
+                'stop' : None,
+                'approve' : None,
+            },
 
         ]
 
@@ -333,7 +366,41 @@ negative_data=[
                 'view': False,
                 'stop' : None,
                 'approve' : None
-            }
+            },
+            {
+                'name' : 'DigitalSignage Device Groups',
+                'value' : 'device_groups',
+                'create': False,
+                'edit': False,
+                'delete': False,
+                'send' : False,
+                'view': False,
+                'stop' : False,
+                'approve' : False,
+            },
+            {
+                'name' : 'DigitalSignage Devices',
+                'value' : 'devices',
+                'create': False,
+                'edit': False,
+                'delete': False,
+                'send' : False,
+                'view': False,
+                'stop' : False,
+                'approve' : False,
+            },
+            {
+                'name' : 'DigitalSignage ',
+                'value' : 'digitalsignage',
+                'create': None,
+                'edit': None,
+                'delete': None,
+                'send' : None,
+                'view': False,
+                'stop' : None,
+                'approve' : None,
+            },
+            
 
         ]
 
@@ -502,7 +569,40 @@ positive_data=[
                 'view': True,
                 'stop' : None,
                 'approve' : None
-            }
+            },
+            {
+                'name' : 'DigitalSignage Device Groups',
+                'value' : 'device_groups',
+                'create': True,
+                'edit': True,
+                'delete': True,
+                'send' : True,
+                'view': True,
+                'stop' : True,
+                'approve' : True,
+            },
+            {
+                'name' : 'DigitalSignage Devices',
+                'value' : 'devices',
+                'create': True,
+                'edit': True,
+                'delete': True,
+                'send' : True,
+                'view': True,
+                'stop' : True,
+                'approve' : None,
+            },
+            {
+                'name' : 'DigitalSignage ',
+                'value' : 'digitalsignage',
+                'create': None,
+                'edit': None,
+                'delete': None,
+                'send' : None,
+                'view': True,
+                'stop' : None,
+                'approve' : None,
+            },
 
         ]
 
@@ -671,6 +771,39 @@ positive_data_modified=[
                 'view': True,
                 'stop' : None,
                 'approve' : None
-            }
+            },
+            {
+                'name' : 'DigitalSignage Device Groups',
+                'value' : 'device_groups',
+                'create': True,
+                'edit': True,
+                'delete': True,
+                'send' : True,
+                'view': True,
+                'stop' : True,
+                'approve' : True,
+            },
+            {
+                'name' : 'DigitalSignage Devices',
+                'value' : 'devices',
+                'create': None,
+                'edit': None,
+                'delete': None,
+                'send' : True,
+                'view': None,
+                'stop' : None,
+                'approve' : None,
+            },
+            {
+                'name' : 'DigitalSignage ',
+                'value' : 'digitalsignage',
+                'create': None,
+                'edit': None,
+                'delete': None,
+                'send' : None,
+                'view': True,
+                'stop' : None,
+                'approve' : None,
+        },
 
         ]
