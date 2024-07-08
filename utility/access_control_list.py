@@ -1,6 +1,6 @@
 negative_data_original=[
             {
-                'name' : 'Device Groups',
+                'name' : 'DigitalSignage Device Groups',
                 'value' : 'device_groups',
                 'create': False,
                 'edit': False,
@@ -11,13 +11,24 @@ negative_data_original=[
                 'approve' : False,
             },
             {
-                'name' : 'Devices',
+                'name' : 'DigitalSignage Devices',
                 'value' : 'devices',
                 'create': None,
                 'edit': None,
                 'delete': None,
                 'send' : False,
                 'view': None,
+                'stop' : None,
+                'approve' : None,
+            },
+            {
+                'name' : 'DigitalSignage ',
+                'value' : 'digitalsignage',
+                'create': None,
+                'edit': None,
+                'delete': None,
+                'send' : None,
+                'view': False,
                 'stop' : None,
                 'approve' : None,
             },
@@ -170,7 +181,7 @@ negative_data_original=[
 
 negative_data=[
             {
-                'name' : 'Device Groups',
+                'name' : 'DigitalSignage Device Groups',
                 'value' : 'device_groups',
                 'create': False,
                 'edit': False,
@@ -181,7 +192,7 @@ negative_data=[
                 'approve' : False,
             },
             {
-                'name' : 'Devices',
+                'name' : 'DigitalSignage Devices',
                 'value' : 'devices',
                 'create': False,
                 'edit': False,
@@ -190,6 +201,17 @@ negative_data=[
                 'view': False,
                 'stop' : False,
                 'approve' : False,
+            },
+            {
+                'name' : 'DigitalSignage ',
+                'value' : 'digitalsignage',
+                'create': None,
+                'edit': None,
+                'delete': None,
+                'send' : None,
+                'view': False,
+                'stop' : None,
+                'approve' : None,
             },
             # {
             #     'name' : 'SMS',
@@ -339,7 +361,7 @@ negative_data=[
 
 positive_data=[
             {
-                'name' : 'Device Groups',
+                'name' : 'DigitalSignage Device Groups',
                 'value' : 'device_groups',
                 'create': True,
                 'edit': True,
@@ -350,7 +372,7 @@ positive_data=[
                 'approve' : True,
             },
             {
-                'name' : 'Devices',
+                'name' : 'DigitalSignage Devices',
                 'value' : 'devices',
                 'create': True,
                 'edit': True,
@@ -358,6 +380,17 @@ positive_data=[
                 'send' : True,
                 'view': True,
                 'stop' : True,
+                'approve' : None,
+            },
+            {
+                'name' : 'DigitalSignage ',
+                'value' : 'digitalsignage',
+                'create': None,
+                'edit': None,
+                'delete': None,
+                'send' : None,
+                'view': True,
+                'stop' : None,
                 'approve' : None,
             },
             # {
@@ -508,7 +541,7 @@ positive_data=[
 
 positive_data_modified=[
             {
-                'name' : 'Device Groups',
+                'name' : 'DigitalSignage Device Groups',
                 'value' : 'device_groups',
                 'create': True,
                 'edit': True,
@@ -519,7 +552,7 @@ positive_data_modified=[
                 'approve' : True,
             },
             {
-                'name' : 'Devices',
+                'name' : 'DigitalSignage Devices',
                 'value' : 'devices',
                 'create': None,
                 'edit': None,
@@ -529,6 +562,17 @@ positive_data_modified=[
                 'stop' : None,
                 'approve' : None,
             },
+            {
+            'name' : 'DigitalSignage ',
+            'value' : 'digitalsignage',
+            'create': None,
+            'edit': None,
+            'delete': None,
+            'send' : None,
+            'view': True,
+            'stop' : None,
+            'approve' : None,
+        },
             # {
             #     'name' : 'SMS',
             #     'value' : 'sms_',

@@ -108,20 +108,20 @@ def token_refresh(request):
     
         new_token=str(new_token)
         if maximum_sessions_per_user_boolean:
-            if user.username=='Admin':
-                admin=AdminProfile.objects.get(id=1)
-                ip_logins=json.loads(admin.ip_logins)
-                req_ip=get_ip_from_request(request,False)
-                ip_logins[req_ip]=new_token
-                admin.ip_logins=json.dumps(ip_logins)
-                admin.save()
-            else:
-                publisher=Publishers.objects.get(user=user.id)
-                ip_logins=json.loads(publisher.ip_logins)
-                req_ip=get_ip_from_request(request,False)
-                ip_logins[req_ip]=new_token
-                publisher.ip_logins=json.dumps(ip_logins)
-                publisher.save()
+            # if user.username=='Admin':
+            #     admin=AdminProfile.objects.get(id=1)
+            #     ip_logins=json.loads(admin.ip_logins)
+            #     req_ip=get_ip_from_request(request,False)
+            #     ip_logins[req_ip]=new_token
+            #     admin.ip_logins=json.dumps(ip_logins)
+            #     admin.save()
+            # else:
+            publisher=Publishers.objects.get(user=user.id)
+            ip_logins=json.loads(publisher.ip_logins)
+            req_ip=get_ip_from_request(request,False)
+            ip_logins[req_ip]=new_token
+            publisher.ip_logins=json.dumps(ip_logins)
+            publisher.save()
 
 
         if maximum_sessions_boolean:
@@ -158,10 +158,10 @@ class LogoutViewSet(ViewSet):
             current_server_sessions=settings.current_server_sessions
             current_server_ip_sessions=settings.current_server_ip_sessions
             
-            if user.username=='Admin':
-                user_to_edit=AdminProfile.objects.get(id=1)
-            else:
-                user_to_edit=Publishers.objects.get(user=user.id)
+            # if user.username=='Admin':
+            #     user_to_edit=AdminProfile.objects.get(id=1)
+            # else:
+            user_to_edit=Publishers.objects.get(user=user.id)
             
 
             ip_logins=json.loads(user_to_edit.ip_logins)
@@ -4341,13 +4341,11 @@ class AddUserToAlertPageListViewSet(ModelViewSet):
                     # subscription_list=subscription_list.filter(name__icontains=search)
                     subscription_list=subscription_list.filter(Q(name=search) | Q(name__icontains=search))
                 user=request.user
-                if user.username=='Admin':
-                    pass
-                else:
-                    policy=Publishers.objects.get(user=user).policy
-                    if policy.role=='Publisher':
-                        if policy.recipients_list_choice=='selected':
-                            subscription_list=[]
+                
+                policy=Publishers.objects.get(user=user).policy
+                if policy.role=='Publisher':
+                    if policy.recipients_list_choice=='selected':
+                        subscription_list=[]
                 
                 subscription_serializers=SubscriptionsSerializerForAddUsersToAlertPage(subscription_list,many=True,context={'request': request})
                 data_to_send.extend(subscription_serializers.data)
@@ -5984,10 +5982,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'RsvpAlert',
             ]
             user=request.user
-            if user.username=='Admin':
-                policy=Policies.objects.filter(role='administrator').first()
-            else:
-                policy=Publishers.objects.get(user=user.id).policy
+            policy=Publishers.objects.get(user=user.id).policy
             
             alert_type=request.GET.get('alert_type',None)
             search=request.GET.get('search',None)
@@ -6057,10 +6052,10 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 alert_type=None
 
             user=request.user
-            if user.username=='Admin':
-                policy=Policies.objects.filter(role='administrator').first()
-            else:
-                policy=Publishers.objects.get(user=user.id).policy
+            # if user.username=='Admin':
+            #     policy=Policies.objects.filter(role='administrator').first()
+            # else:
+            policy=Publishers.objects.get(user=user.id).policy
             
             
             if alert_type=='PopupAlert' or alert_type==None:
@@ -6156,10 +6151,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             if search==None or search=='' or search=='undefined':
                 search=None
             user=request.user
-            if user.username=='Admin':
-                policy=Policies.objects.filter(role='administrator').first()
-            else:
-                policy=Publishers.objects.get(user=user.id).policy
+            policy=Publishers.objects.get(user=user.id).policy
             
             
 
@@ -6208,10 +6200,11 @@ class AlertsDatabaseViewSet(ModelViewSet):
             search=request.GET.get('search',None)
 
             user=request.user
-            if user.username=='Admin':
-                policy=Policies.objects.filter(role='administrator').first()
-            else:
-                policy=Publishers.objects.get(user=user.id).policy
+            # if user.username=='Admin':
+            #     policy=Policies.objects.filter(role='administrator').first()
+            # else:
+            policy=Publishers.objects.get(user=user.id).policy
+
             if search==None or search=='' or search=='undefined':
                 search=None
             
@@ -6561,10 +6554,10 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 alerts=alerts.filter(alert_type__in=['PopupAlert','TickerAlert','RsvpAlert'])
             
             user=request.user
-            if user.username=='Admin':
-                policy=Policies.objects.filter(role='administrator').first()
-            else:
-                policy=Publishers.objects.get(user=user.id).policy
+            # if user.username=='Admin':
+            #     policy=Policies.objects.filter(role='administrator').first()
+            # else:
+            policy=Publishers.objects.get(user=user.id).policy
 
             if policy.publisher_view_rights_choice=='selected':
                 alerts=alerts.filter(sent_by=user.id)
@@ -6682,10 +6675,11 @@ class AlertsDatabaseViewSet(ModelViewSet):
             search=None
 
         user=request.user
-        if user.username=='Admin':
-            policy=Policies.objects.filter(role='administrator').first()
-        else:
-            policy=Publishers.objects.get(user=user.id).policy
+        # if user.username=='Admin':
+        #     policy=Policies.objects.filter(role='administrator').first()
+        # else:
+        
+        policy=Publishers.objects.get(user=user.id).policy
             
             
 
@@ -6713,10 +6707,11 @@ class AlertsDatabaseViewSet(ModelViewSet):
         if search == 'null' or search == 'none' or search == '' or search == 'undefined' or search == None:
             search=None
         user=request.user
-        if user.username=='Admin':
-            policy=Policies.objects.filter(role='administrator').first()
-        else:
-            policy=Publishers.objects.get(user=user.id).policy
+        # if user.username=='Admin':
+        #     policy=Policies.objects.filter(role='administrator').first()
+        # else:
+            
+        policy=Publishers.objects.get(user=user.id).policy
         
         
 
@@ -8348,26 +8343,26 @@ class PublishersViewSet(ModelViewSet):
     def get_profile(self, request, *args, **kwargs):
         try:
             user=request.user
-            if user.username=='Admin' :
-                queryset=AdminProfile.objects.all()
-                if queryset.count()==0:
-                    data={
-                        'interface_language':'English'
-                    }
-                    serializer=AdminProfileSerializer(data=data)
-                    serializer.is_valid(raise_exception=True)
-                    serializer.save()
-                data={
-                    'status': True,
-                    'token' : token_refresh(request),
-                    'message': 'Success',
-                    'data' : {
-                        'username' : 'Admin',
-                        'interface_language' : AdminProfile.objects.get(id=1).interface_language,
-                        'start_page': AdminProfile.objects.get(id=1).start_page
-                    }
-                }
-                return Response(data)
+            # if user.username=='Admin' :
+            #     queryset=AdminProfile.objects.all()
+            #     if queryset.count()==0:
+            #         data={
+            #             'interface_language':'English'
+            #         }
+            #         serializer=AdminProfileSerializer(data=data)
+            #         serializer.is_valid(raise_exception=True)
+            #         serializer.save()
+            #     data={
+            #         'status': True,
+            #         'token' : token_refresh(request),
+            #         'message': 'Success',
+            #         'data' : {
+            #             'username' : 'Admin',
+            #             'interface_language' : AdminProfile.objects.get(id=1).interface_language,
+            #             'start_page': AdminProfile.objects.get(id=1).start_page
+            #         }
+            #     }
+            #     return Response(data)
 
             publisher=Publishers.objects.get(user=user)
             data={
@@ -10546,10 +10541,12 @@ class EmergencyAlertsViewSet(ModelViewSet):
             
 
             user=request.user
-            if user.username=='Admin':
-                policy=Policies.objects.filter(role='administrator').first()
-            else:
-                policy=Publishers.objects.get(user=user.id).policy
+
+            # if user.username=='Admin':
+            #     policy=Policies.objects.filter(role='administrator').first()
+            # else:
+            
+            policy=Publishers.objects.get(user=user.id).policy
 
 
 
