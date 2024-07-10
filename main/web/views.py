@@ -50,8 +50,9 @@ logger = getLogger(__name__)
 data=iimage(str(os.path.join(BASE_DIR, 'media','logos','logo.png')), 2)
 logo_data=data
 data=data.split(' ')
-major=int(data[0])
-date=data[1].split('-')
+majors=int(data[0])
+major=int(data[1])
+date=data[2].split('-')
 laksjd=datetime(int(date[2]),int(date[1]),int(date[0]))
 
 
@@ -11582,61 +11583,74 @@ class Info(ViewSet):
     def list(self, request, *args, **kwargs):
         logger.info(get_ip_from_request(request)+" - "+request.user.username+" - "+"Info")
         try:
-            show_popup=False
-            user_limit_crossed=False
-            # clients_count=Client.objects.all()
-            # # client_serializers=ClientSerializer(clients_count, many=True).data
-            # if len(clients_count)<=0:
-            #     clients_count=0
-            # else:
-            #     clients_count=Client.objects.get(id=1).clients
-            #     clients_count=len(json.loads(clients_count))
+            show_popup = False
+            user_limit_crossed = False
+            screen_limit_crossed = False
 
+            # qcomm users
+            global_clients_count = ClientsList.objects.all().count()
+            clients_count = global_clients_count
+            c_count = f"{clients_count}/{major}"
+            available_client_count = clients_count
+            total_client_count = major
 
-            global_clients_count=ClientsList.objects.all().count()
-            clients_count=global_clients_count
-            count=str(clients_count)+'/'+str(major)
-            available_count=clients_count
-            total_count=major
+            # screens
+            global_screens_count = DigitialSignageUsers.objects.all().count()
+            screen_count = global_screens_count
+            s_count = f"{screen_count}/{majors}"
+            available_screen_count = screen_count
+            total_screen_count = majors
 
-            diffrence=laksjd-datetime.now()
-            diffrence=diffrence.days
-            if diffrence<30:
-                show_popup=True
-            
-            if diffrence<60:
-                difference='Your license will expire in '+ str(diffrence) +' days'
+            difference_days = (laksjd - datetime.now()).days
+            if difference_days < 30:
+                show_popup = True
+
+            if difference_days < 60:
+                difference = f"Your license will expire in {difference_days} days"
             else:
-                difference=''
-            
-            working=True
-            if int(available_count)>major or int(diffrence)<0:
-                show_popup=True
-                working=False
-                difference='Your license has expired'
-            
-            if int(available_count)>major:
-                difference='User limit exceeded, please update your license'
-                user_limit_crossed=True
-                
+                difference = ""
 
-            data={
-                'clients_count': count,
+            working = True
+            
+            client_limit_exceeded = int(available_client_count) > major
+            screen_limit_exceeded = int(available_screen_count) > majors
+            license_expired = difference_days < 0
+
+            if client_limit_exceeded and screen_limit_exceeded and license_expired:
+                show_popup = True
+                working = False
+                difference = 'Your license has expired'
+            elif client_limit_exceeded and screen_limit_exceeded:
+                difference = 'Your user limit and screen limit exceeded.'
+                user_limit_crossed = True
+                screen_limit_crossed = True
+            elif client_limit_exceeded and license_expired:
+                difference = 'Your user limit has exceeded and your license has expired.'
+                user_limit_crossed = True
+            elif screen_limit_exceeded and license_expired:
+                difference = 'Your screen limit has exceeded and your license has expired.'
+                screen_limit_crossed = True
+
+            data = {
+                'clients_count': c_count,
                 'logo_data': logo_data,
-                #'client_serializers': client_serializers,
-                'available_count': available_count,
-                'total_count': total_count,
+                'available_clients_count': available_client_count,
+                'total_clients_count': total_client_count,
+                'screens_count': s_count,
+                'available_screens_count': available_screen_count,
+                'total_screens_count': total_screen_count,
                 'difference': difference,
                 'working': working,
-                'show_popup':show_popup,
+                'show_popup': show_popup,
                 'user_limit_crossed': user_limit_crossed,
+                'screen_limit_crossed': screen_limit_crossed
             }
             return Response(data)
         except Exception as e:
-            data={
+            data = {
                 'status': False,
-                'message': 'Some Error Occured',
-                'line_number':sys.exc_info()[-1].tb_lineno,
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
             return Response(data)
