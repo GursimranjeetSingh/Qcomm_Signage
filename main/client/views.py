@@ -15,12 +15,13 @@ from datetime import datetime, timedelta
 
 
 
-data=iimage(str(os.path.join(BASE_DIR, 'media','logos','logo.png')), 2)
-logo_data=data
-data=data.split(' ')
-major=int(data[0])
-date=data[1].split('-')
-laksjd=datetime(int(date[2]),int(date[1]),int(date[0]))
+data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logo.png')), 2)
+logo_data = data
+data = data.split(' ')
+majors = int(data[0])
+major = int(data[1])
+date = data[2].split('-')
+laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
 
 
 from logging import getLogger
