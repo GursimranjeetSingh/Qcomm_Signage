@@ -9,7 +9,7 @@ from rest_framework.viewsets import ViewSet,ModelViewSet
 from rest_framework.response import Response
 from alerts.settings import BASE_DIR
 from api.models import *
-from utility.utility_functions import *
+from utility.signage_utility_functions import *
 from .serializers import *
 from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import AccessToken

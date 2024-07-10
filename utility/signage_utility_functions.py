@@ -1,0 +1,201 @@
+import base64
+from api.models import *
+from main.web.serializers import *
+from email.message import EmailMessage
+import jwt
+import cv2
+import sys
+import numpy as np
+import random
+import smtplib
+
+
+def generate_otp():
+    #generate random 6 digits otp
+    otp=random.randint(100000,999999)
+
+    return str(otp)
+
+
+
+def send_otp_email(email,otp):
+    #outlook
+    #send otp to email
+
+    FROM = 'support@2binnovations.com'
+    user='support@2binnovations.com'
+    pwd='Q@1~3eT51427'
+    server='smtp.office365.com'
+    port=587
+    smtp_use_ssl=False
+    smtp_use_authentication=True
+    smtp_use_tls=True
+
+    FROM = user
+    TO = [email]
+    SUBJECT = 'Otp for Digital Signage Login'
+    TEXT = 'Hi, Your otp for Digital Signage Login is '+str(otp)+' . This otp is valid for 10 minutes only.'
+
+    if smtp_use_ssl:
+        server = smtplib.SMTP_SSL(server, port)
+    else:
+        server = smtplib.SMTP(server, port)
+    if smtp_use_tls:
+        server.starttls()
+    # server.ehlo()
+    if smtp_use_authentication:
+        server.login(user, pwd)
+
+    for mailId in TO:
+        email = EmailMessage()
+        email['Subject'] = SUBJECT
+        email['From'] = FROM
+        email['To'] = mailId
+        email.set_content(TEXT)
+
+        server.send_message(email)
+    server.quit()
+
+
+
+def to_bin(data):
+    if isinstance(data, str):
+        return ''.join([ format(ord(i), "08b") for i in data ])
+    elif isinstance(data, bytes):
+        return ''.join([ format(i, "08b") for i in data ])
+    elif isinstance(data, np.ndarray):
+        return [ format(i, "08b") for i in data ]
+    elif isinstance(data, int) or isinstance(data, np.uint8):
+        return format(data, "08b")
+    else:
+        raise TypeError("Type not supported.")
+
+
+def iimage(image_name, n_bits=1, in_bytes=False):
+    try:
+        image = cv2.imread(image_name)
+        binary_data = ""
+        for bit in range(1, n_bits+1):
+            for row in image:
+                for pixel in row:
+                    r, g, b = to_bin(pixel)
+                    binary_data += r[-bit]
+                    binary_data += g[-bit]
+                    binary_data += b[-bit]
+
+        all_bytes = [ binary_data[i: i+8] for i in range(0, len(binary_data), 8) ]
+        if in_bytes:
+            slkdjfh = bytearray()
+            for byte in all_bytes:
+                slkdjfh.append(int(byte, 2))
+                if slkdjfh[-5:] == b"=====":
+                    break
+        else:
+            slkdjfh = ""
+            for byte in all_bytes:
+                slkdjfh += chr(int(byte, 2))
+                if slkdjfh[-5:] == "=====":
+                    break
+        return slkdjfh[:-5]
+    except Exception as e:
+        data={
+            "error": str(e),
+            'line': sys.exc_info()[-1].tb_lineno
+
+        }
+        return data
+
+def with_opencv(filename):
+    import cv2
+    video = cv2.VideoCapture(filename)
+
+    duration = video.get(cv2.CAP_PROP_POS_MSEC)
+    frame_count = video.get(cv2.CAP_PROP_FRAME_COUNT)
+
+    return duration, frame_count
+
+
+def base64ToString(b):
+    return base64.b64decode(b).decode('utf-8')
+
+
+
+# DeviceGroupTreeSerializer
+
+
+def get_group_tree_rec(group,all_groups=None):
+    if all_groups==None:
+        all_groups=DeviceGroupTreeSerializer(DeviceGroup.objects.all(),many=True).data
+    data={
+        "text": group['name'],
+        "value": group['id'],
+        "checked": False,
+        "children": [
+        ]
+    }
+    for child in all_groups:
+        if child['parent']==group['id']:
+            data['children'].append(get_group_tree_rec(child,all_groups))
+    return data
+
+
+def get_group_tree():
+    data={
+        "text": "Groups",
+        "value": "Groups",
+        "checked": False,
+        "children": [
+        ]
+    }
+    all_groups=DeviceGroupTreeSerializer(DeviceGroup.objects.all(),many=True).data
+    for group in all_groups:
+        if group['parent']==None:
+            data['children'].append(get_group_tree_rec(group,all_groups))
+    return data
+
+
+
+
+
+def check_password(password):
+    # Define the minimum requirements
+    min_length = 8
+    max_length = 16
+    min_digits = 1
+    min_uppercase = 1
+    min_lowercase = 1
+    min_symbols = 1
+
+    if len(password) < min_length:
+        return {'status': False, 'message': 'Password must be at least 8 characters long'}
+    
+    if len(password) > max_length:
+        return {'status': False, 'message': 'Password must be less than 16 characters long'}
+
+    digits_count = 0
+    lower_count = 0
+    upper_count = 0
+    symbol_count = 0
+    for char in password:
+        if char.isdigit():
+            digits_count += 1
+        elif char.islower():
+            lower_count += 1
+        elif char.isupper():
+            upper_count += 1
+        else:
+            symbol_count += 1
+
+    if digits_count < min_digits:
+        return {'status': False, 'message': f'Password must contain at least {min_digits} digit(s)'}
+    
+    if upper_count < min_uppercase:
+        return {'status': False, 'message': f'Password must contain at least {min_uppercase} uppercase letter(s)'}
+    
+    if lower_count < min_lowercase:
+        return {'status': False, 'message': f'Password must contain at least {min_lowercase} lowercase letter(s)'}
+    
+    if symbol_count < min_symbols:
+        return {'status': False, 'message': f'Password must contain at least {min_symbols} symbol(s)'}
+    
+    return {'status': True, 'message': 'Password is valid'}
