@@ -50,9 +50,13 @@ logger = getLogger(__name__)
 data=iimage(str(os.path.join(BASE_DIR, 'media','logos','logo.png')), 2)
 logo_data=data
 data=data.split(' ')
+print(data)
 majors=int(data[0])
+print(majors)
 major=int(data[1])
+print(major)
 date=data[2].split('-')
+print(date)
 laksjd=datetime(int(date[2]),int(date[1]),int(date[0]))
 
 
