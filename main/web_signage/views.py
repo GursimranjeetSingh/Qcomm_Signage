@@ -32,18 +32,13 @@ from django.utils import timezone
 
 
 
-data=iimage(str(os.path.join(BASE_DIR, 'media','logos','logo.png')), 2)
-logo_data=data
-print(type(data))
-data=data.split(' ')
-major=int(data[0])
-date=data[1].split('-')
-laksjd=datetime(int(date[2]),int(date[1]),int(date[0]))
-# laksjd=datetime(2024,3,13)
-
-
-print(major)
-print(laksjd)
+data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logo.png')), 2)
+logo_data = data
+data = data.split(' ')
+majors = int(data[0])
+major = int(data[1])
+date = data[2].split('-')
+laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
 
 
 
@@ -510,7 +505,7 @@ class DigitialSignageViewSet(ModelViewSet):
 
             print(data)
             count = DigitialSignageUsers.objects.all().count()
-            if count >= major:
+            if count >= majors:
                 data = {
                     'status': False,
                     'message': 'More screens are not allowed. Please contact admin',
