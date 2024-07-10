@@ -1,6 +1,6 @@
 import base64
 from api.models import *
-from main.web.serializers import *
+from main.web_signage.serializers import *
 from email.message import EmailMessage
 import jwt
 import cv2
