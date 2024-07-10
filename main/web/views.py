@@ -327,30 +327,30 @@ class LoginViewSet(ViewSet):
             
 
             #check if user is publisher
-            if username=='Admin':
-                publisher=AdminProfile.objects.get(id=1)
-                policy=Policies.objects.filter(role='administrator').first()
-                policy=PoliciesSerializer(policy).data
-                start_page=publisher.start_page
-                interface_language=publisher.interface_language
-            else:
-                publisher=Publishers.objects.get(user=user.id)
-                policy=publisher.policy
-                enabled=publisher.enabled
-                if enabled==False:
-                    data={
-                        'status':False,
-                        'message':'Your account has been disabled. Please contact your administrator.'
-                    }
-                    return Response(data)
-                policy=PoliciesSerializer(policy).data
-                start_page=publisher.start_page
-                interface_language=publisher.interface_language
-                number_of_logins=publisher.number_of_logins
-                number_of_logins+=1
-                publisher.number_of_logins=number_of_logins
-                publisher.last_login_time=timezone.localtime(timezone.now())
-                publisher.save()
+            # if username=='Admin':
+            #     publisher=AdminProfile.objects.get(id=1)
+            #     policy=Policies.objects.filter(role='administrator').first()
+            #     policy=PoliciesSerializer(policy).data
+            #     start_page=publisher.start_page
+            #     interface_language=publisher.interface_language
+            # else:
+            publisher=Publishers.objects.get(user=user.id)
+            policy=publisher.policy
+            enabled=publisher.enabled
+            if enabled==False:
+                data={
+                    'status':False,
+                    'message':'Your account has been disabled. Please contact your administrator.'
+                }
+                return Response(data)
+            policy=PoliciesSerializer(policy).data
+            start_page=publisher.start_page
+            interface_language=publisher.interface_language
+            number_of_logins=publisher.number_of_logins
+            number_of_logins+=1
+            publisher.number_of_logins=number_of_logins
+            publisher.last_login_time=timezone.localtime(timezone.now())
+            publisher.save()
 
             if policy['role']=='administrator':
                 show_info=True
