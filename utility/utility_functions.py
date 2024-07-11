@@ -606,11 +606,13 @@ def check_for_empty_database():
     else:
         DefaultSettings.objects.create(id=1)
 
-    user=User.objects.filter(id=1).first()
-    publisher=Publishers()
-    publisher.user=user
-    publisher.policy=Policies.objects.all().first()
-    publisher.save()
+    if not Publishers.objects.exists():
+        user = User.objects.filter(id=1).first()
+        if user:
+            publisher = Publishers()
+            publisher.user = user
+            publisher.policy = Policies.objects.first()
+            publisher.save()
 
 
 
