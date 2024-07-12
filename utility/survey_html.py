@@ -1,4 +1,3 @@
-
 def generate_survey_html(data,skin,uri):
     if data['fullscreen_or_size']=='fullscreen':
         height='100%'
@@ -62,15 +61,36 @@ def generate_survey_html(data,skin,uri):
         transform: scale(1.6);
         }
 
+        #body-div::-webkit-scrollbar-track
+        {
+            -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+            border-radius: 10px;
+            background-color: #F5F5F5;
+        }
+
+        #body-div::-webkit-scrollbar
+        {
+            width: 6px;
+            background-color: #F5F5F5;
+        }
+
+        #body-div::-webkit-scrollbar-thumb
+        {
+            border-radius: 10px;
+            -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,.3);
+            background-color: #555;
+        }
+
         </style>
         <div style="display:flex; background: '''+skin['alert_background_color'] +'''; flex-direction: column; height: '''+str(height)+'''; width:'''+str(width)+'''; box-shadow: 0 0 0 '''+str(skin['border_thickness'])+'''px '''+skin['border_color']+''' inset">
             <div style="flex:1; display:flex; flex-direction: column; padding: '''+str(skin['border_thickness'])+'''px;">
-                <div style="display:flex; margin:5px; -webkit-app-region: drag; ">'''
-    if skin['team_image_boolean']:
+                <div style="display:flex;  -webkit-app-region: drag; ">'''
+    # if skin['team_image_boolean']:
+    if True:
         html+=f'''
-        <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-between; flex:1;">
-            <h2  style=" font-size: 1.3rem; margin:0px; color:{skin['border_color']};">{skin['header_custom_message']}</h2>
+        <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-around; flex:1;">
             <image src="{skin['team_image']}" style="max-width:15rem; max-height:3rem; object-fit: contain;">
+            <h2  style=" font-size: 1.3rem; margin:0px; color:{skin['header_text_color']};">{skin['header_custom_message']}</h2>
         
         '''
     else:
@@ -104,7 +124,7 @@ def generate_survey_html(data,skin,uri):
                     
                 <h2 style="margin: 0px;"> </h2>
                 </div>
-                <div id="body-div"  style="margin: 5px; background: '''+ skin['header_background_color'] +'''; padding:5px; flex: 1 1 0; min-height:0; overflow-y: scroll;">
+                <div id="body-div"  style="margin: 5px; background: '''+ skin['alert_background_color'] +'''; padding:5px; flex: 1 1 0; min-height:0; overflow-y: scroll;">
                     
                 
             </div>'''
@@ -112,8 +132,8 @@ def generate_survey_html(data,skin,uri):
     if not skin['show_alert_footer']:
         html+='''
             <div style="padding: 5px; margin:5px; padding-top:0px; margin-top:0px; background: '''+ skin['header_background_color'] +''';  align-items: center; display: flex; justify-content : space-between; background-color:'''+skin['footer_background_color']+'''; ">
+                <p style=" margin:10px; color: '''+skin['footer_text_color']+'''; font-size:1.3rem">'''+skin['footer_text']+'''</p>
                 <image src="'''+skin['footer_background_image']+'''" style="max-width: 15rem;max-height: 3rem;">
-                <p style=" margin:10px; color: '''+skin['border_color']+'''; font-size:1.3rem">'''+skin['footer_text']+'''</p>
             </div>
             '''
     html+='''
@@ -130,7 +150,7 @@ def generate_survey_html(data,skin,uri):
             
             current_question_index=0;
             body_div = document.getElementById('body-div');
-            var questions=`'''+questions+'''`;
+            var questions='''+questions+''';
             var questions = JSON.parse(questions);
             function close_alert(){
                 try {
@@ -183,7 +203,7 @@ def generate_survey_html(data,skin,uri):
                         
                     
                 }
-                body_div.innerHTML= html+`<button onclick="close_alert()">Close</button>`;
+                body_div.innerHTML= html+<button onclick="close_alert()">Close</button>;
                 
             }
 
@@ -294,8 +314,8 @@ def generate_survey_html(data,skin,uri):
 
                             if (data['status']==false)
                             {
-                                body_div.innerHTML=`<h1>${data['message']}</h1>`;
-                                body_div.innerHTML+=`<button onclick="close_alert()">Close</button>`;
+                                body_div.innerHTML=<h1>${data['message']}</h1>;
+                                body_div.innerHTML+=<button onclick="close_alert()">Close</button>;
                             }
                             else
                             {
@@ -383,8 +403,8 @@ def generate_survey_html(data,skin,uri):
                 {
                     var question_text=question.question;
                     html_string='';
-                    html_string += `<p style="font-weight:700; font-size:1.3rem;">${question_text}</p>`;
-                    html_string += `<hr style="border-top: 3px solid #bbb;">`;
+                    html_string += <p style="font-weight:700; font-size:1.3rem;">${question_text}</p>;
+                    html_string += <hr style="border-top: 3px solid #bbb;">;
 
                     var answers = question.rowAns;
 
@@ -404,13 +424,13 @@ def generate_survey_html(data,skin,uri):
                         }
                         else
                         {
-                            html_string += `<label style="font-size:1rem;">${answer_text}</label></div>`;
+                            html_string += <label style="font-size:1rem;">${answer_text}</label></div>;
                         }
 
 
                     }
                     
-                    html_string += `<button style="margin:10px; font-size:0.9rem" onclick="next_single_choice('${question_text}')" >Next</button>`;
+                    html_string += <button style="margin:10px; font-size:0.9rem" onclick="next_single_choice('${question_text}')" >Next</button>;
                     body_div.innerHTML += html_string;
 
 
@@ -419,8 +439,8 @@ def generate_survey_html(data,skin,uri):
                 {
                     var question_text=question.question;
                     html_string='';
-                    html_string += `<p style="font-weight:700;">${question_text}</p>`;
-                    html_string += `<hr style="border-top: 3px solid #bbb;">`;
+                    html_string += <p style="font-weight:700;">${question_text}</p>;
+                    html_string += <hr style="border-top: 3px solid #bbb;">;
 
                     var answers = question.rowAns;
 
@@ -431,7 +451,7 @@ def generate_survey_html(data,skin,uri):
                         answer_id = j.toString();
                         image_url = first_answer.Url;
                         
-                        html_string += `<div style="display:flex; margin:2px;  align-items:center;"><input type="checkbox" class="answer_checkbox" value="${answer_id}"></input>`;
+                        html_string += <div style="display:flex; margin:2px;  align-items:center;"><input type="checkbox" class="answer_checkbox" value="${answer_id}"></input>;
                         if (image_url!='')
                         {
                             html_string += `<div style="display:flex; gap:5px; align-items:center;">
@@ -441,50 +461,50 @@ def generate_survey_html(data,skin,uri):
                         }
                         else
                         {
-                            html_string += `<label>${answer_text}</label></div>`;
+                            html_string += <label>${answer_text}</label></div>;
                         }
                     }
 
-                    html_string += `<button style="margin:10px;" onclick="next_multiple_choice('${question_text}')" >Next</button>`;
+                    html_string += <button style="margin:10px;" onclick="next_multiple_choice('${question_text}')" >Next</button>;
                     body_div.innerHTML += html_string;
                 }
                 else if (question.choice=='intermediary-step')
                 {
                     var question_text=question.question;
                     html_string='';
-                    html_string += `<p style="font-weight:700;">${question_text}</p>`;
-                    html_string += `<hr style="border-top: 3px solid #bbb;">`;
-                    html_string += `<p>${question.intermAnswer}</p>`;
-                    html_string += `<button style="margin:10px;" onclick="next_interm_step('${question_text}')" >Next</button>`;
+                    html_string += <p style="font-weight:700;">${question_text}</p>;
+                    html_string += <hr style="border-top: 3px solid #bbb;">;
+                    html_string += <p>${question.intermAnswer}</p>;
+                    html_string += <button style="margin:10px;" onclick="next_interm_step('${question_text}')" >Next</button>;
                     body_div.innerHTML += html_string;
                 }
                 else if (question.choice=='linear-scale')
                 {
                     var question_text=question.question;
                     html_string='';
-                    html_string += `<p style="font-weight:700;">${question_text}</p>`;
-                    html_string += `<hr style="border-top: 3px solid #bbb;">`;
+                    html_string += <p style="font-weight:700;">${question_text}</p>;
+                    html_string += <hr style="border-top: 3px solid #bbb;">;
                     html_string+=`<div class="value" id="range_value_display">${question.minNumber}</div>
                                 <div style="display:flex;"><p>${question.minLabel}</p><input id="range_slider" oninput="showVal(this.value)" onchange="showVal(this.value)" type="range" min="${question.minNumber}" max="${question.maxNumber}" step="1" value="${question.minNumber}"><p>${question.maxLabel}</p></div>`;
-                    html_string += `<button style="margin:10px;" onclick="next_range_step('${question_text}')" >Next</button>`;
+                    html_string += <button style="margin:10px;" onclick="next_range_step('${question_text}')" >Next</button>;
                     body_div.innerHTML += html_string;
                 }
                 else if (question.choice=='free-answer')
                 {
                     var question_text=question.question;
                     html_string='';
-                    html_string += `<p style="font-weight:700;">${question_text}</p>`;
-                    html_string += `<hr style="border-top: 3px solid #bbb;">`;
-                    html_string += `<textarea rows="5" id="free_answer_input" style="width:100%;"></textarea>`;
-                    html_string += `<button style="margin:10px;" onclick="next_free_answer('${question_text}')" >Next</button>`;
+                    html_string += <p style="font-weight:700;">${question_text}</p>;
+                    html_string += <hr style="border-top: 3px solid #bbb;">;
+                    html_string += <textarea rows="5" id="free_answer_input" style="width:100%;"></textarea>;
+                    html_string += <button style="margin:10px;" onclick="next_free_answer('${question_text}')" >Next</button>;
                     body_div.innerHTML += html_string;
                 }
                 else if (question.choice=='early-survey-finish')
                 {
                     var question_text=question.question;
                     html_string='';
-                    html_string += `<p style="font-weight:700;">${question_text}</p>`;
-                    html_string += `<hr style="border-top: 3px solid #bbb;">`;
+                    html_string += <p style="font-weight:700;">${question_text}</p>;
+                    html_string += <hr style="border-top: 3px solid #bbb;">;
 
                     var answers = question.rowAns;
                     var exit_answers=[];
@@ -510,13 +530,13 @@ def generate_survey_html(data,skin,uri):
                         }
                         else
                         {
-                            html_string += `<label>${answer_text}</label></div>`;
+                            html_string += <label>${answer_text}</label></div>;
                         }
 
 
                     }
                     exit_answers=exit_answers.join(',');
-                    html_string += `<button style="margin:10px;" onclick="early_survey_finish_next('${question_text}','${exit_answers}')" >Next</button>`;
+                    html_string += <button style="margin:10px;" onclick="early_survey_finish_next('${question_text}','${exit_answers}')" >Next</button>;
                     body_div.innerHTML += html_string;
 
 
@@ -524,9 +544,9 @@ def generate_survey_html(data,skin,uri):
                 else if (question.choice=='Submitted')
                 {
                     body_div.innerHTML='';
-                    body_div.innerHTML += `<p style=" text-align:center; font-weight:700; font-size:1.2rem">Thank you for your participation!</p>`;
-                    body_div.innerHTML += `<p style=" text-align:center; font-size:1rem">Please click the button below to exit.</p>`;
-                    body_div.innerHTML += `<div style="display:flex; justify-content:center; "><button style="margin:10px; font-size:0.8rem" onclick="exit_survey()" >Submit and Exit</button></div>`;
+                    body_div.innerHTML += <p style=" text-align:center; font-weight:700; font-size:1.2rem">Thank you for your participation!</p>;
+                    body_div.innerHTML += <p style=" text-align:center; font-size:1rem">Please click the button below to exit.</p>;
+                    body_div.innerHTML += <div style="display:flex; justify-content:center; "><button style="margin:10px; font-size:0.8rem" onclick="exit_survey()" >Submit and Exit</button></div>;
                 }
 
                 
@@ -543,4 +563,3 @@ def generate_survey_html(data,skin,uri):
     '''
 
     return html
-
