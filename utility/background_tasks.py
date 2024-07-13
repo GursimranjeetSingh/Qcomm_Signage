@@ -177,7 +177,14 @@ def send_notifications(local_users,id,title):
         }
 
     cred = credentials.Certificate(creds)
-    firebase_admin.initialize_app(cred)
+    # # firebase_admin.initialize_app(cred)
+
+    # #check if firebase_admin is already initialized
+    try:
+        firebase_admin.get_app()
+    except ValueError as e:
+        firebase_admin.initialize_app(cred)
+
     for user in local_users:
         if Local_Users.objects.filter(username=user).exists():
             pass
@@ -195,8 +202,7 @@ def send_notifications(local_users,id,title):
                 body='Title: '+title,
             ),
             data={
-                'key1': 'value1',
-                'key2': 'value2',
+                'id': str(id),
             },
             token=to,
         )
