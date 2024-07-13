@@ -1052,7 +1052,7 @@ class ScrollerMediaViewSet(ModelViewSet):
                     data = serializer.data
 
                     grid_id = request.data.get('grid_id', None)
-                    quadrant_id = int(request.data.get('quadrant_id', '1'))
+                    quadrant_id = int(request.data.get('qudarant_id', '1'))
                     
                     if grid_id and Grid.objects.filter(id=int(grid_id)).exists():
                         
