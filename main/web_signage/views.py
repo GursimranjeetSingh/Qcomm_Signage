@@ -1075,13 +1075,13 @@ class ScrollerMediaViewSet(ModelViewSet):
                             grid_content.save()
                     
                     # Return success response
-                    response_data = {
-                        'status': True,
-                        'message': 'ScrollerMedia created and GridContent updated successfully',
-                        'token': token_refresh(request),
-                        'data': serializer.data  # Or any other data you want to return
-                    }
-                    return Response(response_data)
+                response_data = {
+                    'status': True,
+                    'message': 'ScrollerMedia created and GridContent updated successfully',
+                    'token': token_refresh(request),
+                    'data': serializer.data  # Or any other data you want to return
+                }
+                return Response(response_data)
                 
                 # else:
                 #     response_data = {
