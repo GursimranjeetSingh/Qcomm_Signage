@@ -1083,13 +1083,13 @@ class ScrollerMediaViewSet(ModelViewSet):
                     }
                     return Response(response_data)
                 
-                else:
-                    response_data = {
-                        'status': False,
-                        'message': 'Unsupported media type',
-                        'token': token_refresh(request),
-                    }
-                    return Response(response_data, status=400)
+                # else:
+                #     response_data = {
+                #         'status': False,
+                #         'message': 'Unsupported media type',
+                #         'token': token_refresh(request),
+                #     }
+                #     return Response(response_data, status=400)
             
             else:
                 response_data = {
@@ -1098,7 +1098,7 @@ class ScrollerMediaViewSet(ModelViewSet):
                     'token': token_refresh(request),
                     'error': serializer.errors
                 }
-                return Response(response_data, status=400)
+                return Response(response_data)
         
         except Exception as e:
             response_data = {
