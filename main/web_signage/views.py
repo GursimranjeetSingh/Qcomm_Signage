@@ -1073,13 +1073,26 @@ class ScrollerMediaViewSet(ModelViewSet):
                             media_list.append(scroller_media_id)
                             grid_content.media = json.dumps(media_list)
                             grid_content.save()
+                        else:
+                            grid_content = GridContent.objects.create(media=json.dumps([scroller_media_id]))
+                            if quadrant_id == 1:
+                                grid.content_1 = grid_content
+                            elif quadrant_id == 2:
+                                grid.content_2 = grid_content
+                            elif quadrant_id == 3:
+                                grid.content_3 = grid_content
+                            elif quadrant_id == 4:
+                                grid.content_4 = grid_content
+                            grid.save()
+                        grid_content=GridContentSerializer(grid_content, context={'request': request}).data
                     
                     # Return success response
                 response_data = {
                     'status': True,
                     'message': 'ScrollerMedia created and GridContent updated successfully',
                     'token': token_refresh(request),
-                    'data': serializer.data  # Or any other data you want to return
+                    'data': serializer.data,  # Or any other data you want to return
+                    'grid_content': grid_content
                 }
                 return Response(response_data)
                 
