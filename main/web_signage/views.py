@@ -1051,67 +1051,49 @@ class ScrollerMediaViewSet(ModelViewSet):
                     serializer = ScrollerMediaSerializer(media, context={'request': request})
                     data = serializer.data
 
-                    grid_id = request.data.get('grid_id', None)
-                    quadrant_id = int(request.data.get('qudarant_id', '1'))
-                    if grid_id and Grid.objects.filter(id=int(grid_id)).exists():
-                        
-                        grid = Grid.objects.get(id=int(grid_id))
-                        
-                        # Update GridContent in the specified quadrant with ScrollerMedia ID
-                        if quadrant_id == 1:
-                            grid_content = grid.content_1
-                        elif quadrant_id == 2:
-                            grid_content = grid.content_2
-                        elif quadrant_id == 3:
-                            grid_content = grid.content_3
-                        elif quadrant_id == 4:
-                            grid_content = grid.content_4
-                        
-                        if grid_content:
-                            media_list = json.loads(grid_content.media)
-                            media_list.append(scroller_media_id)
-                            grid_content.media = json.dumps(media_list)
-                            grid_content.save()
-                        else:
-                            grid_content = GridContent.objects.create(media=json.dumps([scroller_media_id]))
-                            if quadrant_id == 1:
-                                grid.content_1 = grid_content
-                            elif quadrant_id == 2:
-                                grid.content_2 = grid_content
-                            elif quadrant_id == 3:
-                                grid.content_3 = grid_content
-                            elif quadrant_id == 4:
-                                grid.content_4 = grid_content
-                            grid.save()
-                        # grid_content=GridContentSerializer(grid_content, context={'request': request}).data
+                grid_id = request.data.get('grid_id', None)
+                quadrant_id = int(request.data.get('qudarant_id', '1'))
+                if grid_id and Grid.objects.filter(id=int(grid_id)).exists():
                     
-                    # Return success response
-                response_data = {
-                    'status': True,
-                    'message': 'ScrollerMedia created and GridContent updated successfully',
-                    'token': token_refresh(request),
-                    'data': serializer.data,  # Or any other data you want to return
-                    # 'grid_content': grid_content
-                }
-                return Response(response_data)
+                    grid = Grid.objects.get(id=int(grid_id))
+                    
+                    # Update GridContent in the specified quadrant with ScrollerMedia ID
+                    if quadrant_id == 1:
+                        grid_content = grid.content_1
+                    elif quadrant_id == 2:
+                        grid_content = grid.content_2
+                    elif quadrant_id == 3:
+                        grid_content = grid.content_3
+                    elif quadrant_id == 4:
+                        grid_content = grid.content_4
+                    
+                    if grid_content:
+                        media_list = json.loads(grid_content.media)
+                        media_list.append(scroller_media_id)
+                        grid_content.media = json.dumps(media_list)
+                        grid_content.save()
+                    else:
+                        grid_content = GridContent.objects.create(media=json.dumps([scroller_media_id]))
+                        if quadrant_id == 1:
+                            grid.content_1 = grid_content
+                        elif quadrant_id == 2:
+                            grid.content_2 = grid_content
+                        elif quadrant_id == 3:
+                            grid.content_3 = grid_content
+                        elif quadrant_id == 4:
+                            grid.content_4 = grid_content
+                        grid.save()
+                    # grid_content=GridContentSerializer(grid_content, context={'request': request}).data
                 
-                # else:
-                #     response_data = {
-                #         'status': False,
-                #         'message': 'Unsupported media type',
-                #         'token': token_refresh(request),
-                #     }
-                #     return Response(response_data, status=400)
-            
-            else:
-                response_data = {
-                    'status': False,
-                    'message': 'Error saving ScrollerMedia',
-                    'token': token_refresh(request),
-                    'error': serializer.errors
-                }
-                return Response(response_data)
-        
+                # Return success response
+            response_data = {
+                'status': True,
+                'message': 'ScrollerMedia created and GridContent updated successfully',
+                'token': token_refresh(request),
+                'data': serializer.data,  # Or any other data you want to return
+                # 'grid_content': grid_content
+            }
+            return Response(response_data)
         except Exception as e:
             response_data = {
                 'status': False,
