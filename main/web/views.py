@@ -2984,17 +2984,17 @@ class SkinsViewSet(ModelViewSet):
             # check_for_empty_skins()
             queryset=AlertSkins.objects.all()
             
-            location=request.query_params.get('location',None)
-            if location=='' or location==None:
-                location='popup'
-            hide_skins=False
-            if location=='rsvp' or location=='survey' or location=='emergency':
-                hide_skins=True
+            # location=request.query_params.get('location',None)
+            # if location=='' or location==None:
+            #     location='popup'
+            # hide_skins=False
+            # if location=='rsvp' or location=='survey' or location=='emergency':
+            #     hide_skins=True
             
-            if hide_skins:
-                queryset=queryset.exclude(name="Default")
-                queryset=queryset.exclude(name="Blue")
-                queryset=queryset.exclude(name="White")
+            # if hide_skins:
+                # queryset=queryset.exclude(name="Default")
+                # queryset=queryset.exclude(name="Blue")
+                # queryset=queryset.exclude(name="White")
             search=request.query_params.get('search',None)
             if search=='' or search=='undefined':
                 search=None
