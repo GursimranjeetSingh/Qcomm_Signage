@@ -1053,7 +1053,6 @@ class ScrollerMediaViewSet(ModelViewSet):
 
                     grid_id = request.data.get('grid_id', None)
                     quadrant_id = int(request.data.get('qudarant_id', '1'))
-                    grid_content = None
                     if grid_id and Grid.objects.filter(id=int(grid_id)).exists():
                         
                         grid = Grid.objects.get(id=int(grid_id))
@@ -1084,7 +1083,7 @@ class ScrollerMediaViewSet(ModelViewSet):
                             elif quadrant_id == 4:
                                 grid.content_4 = grid_content
                             grid.save()
-                        grid_content=GridContentSerializer(grid_content, context={'request': request}).data
+                        # grid_content=GridContentSerializer(grid_content, context={'request': request}).data
                     
                     # Return success response
                 response_data = {
@@ -1092,7 +1091,7 @@ class ScrollerMediaViewSet(ModelViewSet):
                     'message': 'ScrollerMedia created and GridContent updated successfully',
                     'token': token_refresh(request),
                     'data': serializer.data,  # Or any other data you want to return
-                    'grid_content': grid_content
+                    # 'grid_content': grid_content
                 }
                 return Response(response_data)
                 
