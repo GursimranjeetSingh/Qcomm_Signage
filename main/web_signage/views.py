@@ -1084,7 +1084,7 @@ class ScrollerMediaViewSet(ModelViewSet):
                             elif quadrant_id == 4:
                                 grid.content_4 = grid_content
                             grid.save()
-                    grid_content=GridContentSerializer(grid_content, context={'request': request}).data
+                        grid_content=GridContentSerializer(grid_content, context={'request': request}).data
                     
                     # Return success response
                 response_data = {
