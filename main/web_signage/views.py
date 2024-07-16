@@ -48,7 +48,7 @@ laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
 
 class Info(ViewSet):
     def list(self, request, *args, **kwargs):
-        # logger.info(get_ip_from_request(request)+" - "+request.user.username+" - "+"Info")
+        logger.info(get_ip_from_request(request)+" - "+request.user.username+" - "+"Info")
         try:
             show_popup=False
             user_limit_crossed=False

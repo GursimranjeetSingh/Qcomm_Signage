@@ -935,7 +935,7 @@ class GridContent(models.Model):
     ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
     youtube_video_link=models.CharField(max_length=500, default='', blank=True, null=True)
     rss_feed_link=models.CharField(max_length=500, default='', blank=True, null=True)
-    marquee_content_type=models.CharField(max_length=100, default='', blank=True, null=True)
+    marquee_content_type=models.CharField(max_length=100, default='ticker', blank=True, null=True)
     template=models.BooleanField(default=False,null=True,blank=True)
 
     created_date = models.DateTimeField(auto_now_add=True,null=True)
