@@ -1048,9 +1048,9 @@ class RsvpAlertViewSet(ModelViewSet):
                     method: "POST",headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify(data)
                 });
-
+                
                 try {
-                require('electron').ipcRenderer.send('closeAlerta');
+                require('electron').ipcRenderer.send('closeAlert');
                 }
                 catch(err) {
                 console.log('Error in closing alert in Electron');
