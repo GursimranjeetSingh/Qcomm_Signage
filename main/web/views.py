@@ -7767,64 +7767,127 @@ class SurveyViewSet(ModelViewSet):
     serializer_class=SurveySerializers
     permission_classes=[IsAuthenticated]
 
+    # def create(self, request, *args, **kwargs):
+    #     try:
+    #         data={}
+    #         temp=request.data
+    #         for key,value in temp.items():
+    #             if value=='' or value==None or value=='null' or value=='undefined':
+    #                 data[key]=None
+    #             else:
+    #                 data[key]=value
+
+    #         if data['title']==None:
+    #             data['title']=''
+    #         if data['name']==None:
+    #             data['name']=''
+
+
+    #         skin=AlertSkins.objects.get(id=data['skin'])
+    #         skin=AlertSkinsSerializer(skin,context={'request': request}).data
+
+    #         # if int(data['width']) < 500 or int(data['height']) < 400:
+    #         #     return Response({'status': False, 'message': 'Width and Height should be greater than 500 and 400 respectively'})
+    #         questions=json.loads(data['questions'])
+    #         questions.append({'choice':'Submitted'})
+    #         data['questions']=json.dumps(questions)
+
+    #         # data['html']=html
+    #         host=request.get_host()
+    #         uri=request.build_absolute_uri()
+    #         uri=uri.split(host)[0]
+    #         uri=uri+host+'/'
+    #         data['html']=generate_survey_html(data,skin,uri)
+            
+    #         data['created_by']=request.user.id
+    #         serializer=self.get_serializer(data=data)
+    #         serializer.is_valid(raise_exception=True)
+    #         serializer.save()
+    #         try:
+
+    #             logger.info(get_ip_from_request(request)+"Survey Created Successfully by "+str(request.user.username) + " with id "+str(serializer.data['id']) + " and name "+str(serializer.data['name']))
+    #         except:
+    #             pass
+    #         data={
+    #             'status': True,
+    #             'message': 'Success',
+    #             'token' : token_refresh(request),
+    #             'data': serializer.data
+    #         }
+    #         return Response(data)
+            
+    #     except Exception as e:
+    #         data={
+    #             'status': False,
+    #             'message': 'Some Error Occured',
+    #             'token' : token_refresh(request),
+    #             'line_number':sys.exc_info()[-1].tb_lineno,
+    #             'error': str(e)
+    #         }
+    #         return Response(data)
     def create(self, request, *args, **kwargs):
         try:
-            data={}
-            temp=request.data
-            for key,value in temp.items():
-                if value=='' or value==None or value=='null' or value=='undefined':
-                    data[key]=None
+            data = {}
+            temp = request.data
+            for key, value in temp.items():
+                if value in ('', None, 'null', 'undefined'):
+                    data[key] = None
                 else:
-                    data[key]=value
+                    data[key] = value
 
-            if data['title']==None:
-                data['title']=''
-            if data['name']==None:
-                data['name']=''
+            if data['title'] is None:
+                data['title'] = ''
+            if data['name'] is None:
+                data['name'] = ''
 
+            skin = AlertSkins.objects.get(id=data['skin'])
+            skin = AlertSkinsSerializer(skin, context={'request': request}).data
 
-            skin=AlertSkins.objects.get(id=data['skin'])
-            skin=AlertSkinsSerializer(skin,context={'request': request}).data
+            questions = json.loads(data['questions'])
+            questions.append({'choice': 'Submitted'})
+            data['questions'] = json.dumps(questions)
 
-            # if int(data['width']) < 500 or int(data['height']) < 400:
-            #     return Response({'status': False, 'message': 'Width and Height should be greater than 500 and 400 respectively'})
-            questions=json.loads(data['questions'])
-            questions.append({'choice':'Submitted'})
-            data['questions']=json.dumps(questions)
+            host = request.get_host()
+            uri = request.build_absolute_uri()
+            uri = uri.split(host)[0]
+            uri = uri + host + '/'
 
-            # data['html']=html
-            host=request.get_host()
-            uri=request.build_absolute_uri()
-            uri=uri.split(host)[0]
-            uri=uri+host+'/'
-            data['html']=generate_survey_html(data,skin,uri)
-            
-            data['created_by']=request.user.id
-            serializer=self.get_serializer(data=data)
+            # Error handling for generate_survey_html
+            try:
+                data['html'] = generate_survey_html(data, skin, uri)
+                if "Error" in data['html']:
+                    raise ValueError(data['html'])
+            except Exception as html_error:
+                raise ValueError(f"HTML Generation Error: {html_error}")
+
+            data['created_by'] = request.user.id
+            serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
-            try:
 
-                logger.info(get_ip_from_request(request)+"Survey Created Successfully by "+str(request.user.username) + " with id "+str(serializer.data['id']) + " and name "+str(serializer.data['name']))
-            except:
-                pass
-            data={
+            try:
+                logger.info(get_ip_from_request(request) + "Survey Created Successfully by " + str(request.user.username) +
+                            " with id " + str(serializer.data['id']) + " and name " + str(serializer.data['name']))
+            except Exception as log_error:
+                logger.error(f"Logging Error: {log_error}")
+
+            response_data = {
                 'status': True,
                 'message': 'Success',
-                'token' : token_refresh(request),
+                'token': token_refresh(request),
                 'data': serializer.data
             }
-            return Response(data)
-            
+            return Response(response_data)
+
         except Exception as e:
-            data={
+            error_data = {
                 'status': False,
-                'message': 'Some Error Occured',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            return Response(data)
+            return Response(error_data)
     
     def update(self, request, *args, **kwargs):
         try:
