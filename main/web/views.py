@@ -1048,7 +1048,13 @@ class RsvpAlertViewSet(ModelViewSet):
                     method: "POST",headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify(data)
                 });
-                
+
+                try {
+                require('electron').ipcRenderer.send('closeAlerta');
+                }
+                catch(err) {
+                console.log('Error in closing alert in Electron');
+                }
 
                 try{
                 new QWebChannel(qt.webChannelTransport, function (channel) {
@@ -1065,13 +1071,6 @@ class RsvpAlertViewSet(ModelViewSet):
             }
             </script>
             '''
-
-            # try {
-            #     require('electron').ipcRenderer.send('closeAlert');
-            #     }
-            #     catch(err) {
-            #     console.log('Error in closing alert in Electron');
-            #     }
             data['html']=resolve_html_image_click_issue(data['html'])
             data['html']=data['html']+script_code
             data['draft']=True
