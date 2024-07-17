@@ -132,7 +132,7 @@ def generate_survey_html(data,skin,uri):
                     
                 </div>'''
 
-        if not skin['show_alert_footer']:
+        if skin['show_alert_footer']:
             html+='''
                 <div style="padding: 5px; margin:5px; padding-top:0px; margin-top:0px; background: '''+ skin['header_background_color'] +''';  align-items: center; display: flex; justify-content : space-between; background-color:'''+skin['footer_background_color']+'''; ">
                     <p style=" margin:10px; color: '''+skin['footer_text_color']+'''; font-size:1.3rem">'''+skin['footer_text']+'''</p>
