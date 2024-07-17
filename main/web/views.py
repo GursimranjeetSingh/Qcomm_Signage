@@ -1047,8 +1047,7 @@ class RsvpAlertViewSet(ModelViewSet):
                 {
                     method: "POST",headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify(data)
-                });
-                
+                }).then(function(){
                 try {
                 require('electron').ipcRenderer.send('closeAlert');
                 }
@@ -1065,6 +1064,10 @@ class RsvpAlertViewSet(ModelViewSet):
                 catch(err) {
                 console.log('Error in closing alert in Qt');
                 }
+
+                })
+                
+                
 
 
 
