@@ -567,5 +567,3 @@ def generate_survey_html(data,skin,uri):
         return html
     except Exception as e:
         raise Exception(str(e))
-
-        return f"Error: {e}"
