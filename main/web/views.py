@@ -253,6 +253,7 @@ class LoginViewSet(ViewSet):
         check_for_empty_skins()
         show_info=False
         try:
+            logger.info("Login started")
             username = request.data.get('username')
             username= base64ToString(username)
             original_username=username
