@@ -284,7 +284,7 @@ LOGGING = {
             'formatter': 'verbose',
             'backupCount': 100, # keep at most 10 log files
             # 'maxBytes': 1073741824, # 1024*1024*1024 bytes (1024MB)
-            'maxBytes': 52428800, # 1024*1024*1024 bytes (50)
+            'maxBytes': 104857600, #100mb
         },
     },
     'loggers': {

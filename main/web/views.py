@@ -691,11 +691,11 @@ class PopupAlertViewSet(ModelViewSet):
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
-            # try:
+            try:
 
-            #     logger.info(get_ip_from_request(request)+"Popup Alert Created by "+str(request.user.username)+'with id: '+ str(serializer.data['id'])+' and title'+str(serializer.data['title']) )
-            # except:
-            #     pass
+                logger.info(get_ip_from_request(request)+"Popup Alert Created by "+str(request.user.username)+'with id: '+ str(serializer.data['id'])+' and title'+str(serializer.data['title']) )
+            except:
+                pass
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -1026,7 +1026,7 @@ class RsvpAlertViewSet(ModelViewSet):
                 {
                     var second_answer = question2Ans.value;
                 }
-                else
+                else 
                 {
                     var second_answer = '';
                 }
@@ -1073,10 +1073,10 @@ class RsvpAlertViewSet(ModelViewSet):
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
-            # try:
-            #     logger.info(get_ip_from_request(request)+" Rsvp Alert Created Successfully by user: "+str(request.user.username)+" with id: "+str(serializer.data['id'])+" and alert name: "+str(serializer.data['name']))
-            # except:
-            #     pass
+            try:
+                logger.info(get_ip_from_request(request)+" Rsvp Alert Created Successfully by user: "+str(request.user.username)+" with id: "+str(serializer.data['id'])+" and alert name: "+str(serializer.data['name']))
+            except:
+                pass
             headers = self.get_success_headers(serializer.data)
             data={
                 'status': True,
@@ -1397,10 +1397,10 @@ class TickerAlertViewSet(ModelViewSet):
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
-            # try:
-            #     logger.info(get_ip_from_request(request)+" Ticket Alert Created by "+str(request.user.username)+" with id "+str(serializer.data['id'])+" and title "+str(serializer.data['title']))
-            # except:
-            #     pass
+            try:
+                logger.info(get_ip_from_request(request)+" Ticket Alert Created by "+str(request.user.username)+" with id "+str(serializer.data['id'])+" and title "+str(serializer.data['title']))
+            except:
+                pass
             headers = self.get_success_headers(serializer.data)
             data={
                 'status': True,
@@ -1813,10 +1813,10 @@ class SynchronizationViewSet(ModelViewSet):
             serializer=SynchronizationSerializer(data=data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
-            # try:
-            #     logger.info(get_ip_from_request(request)+" New synchronization created by "+request.user.username+" : "+str(serializer.data))
-            # except:
-            #     pass
+            try:
+                logger.info(get_ip_from_request(request)+" New synchronization created by "+request.user.username+" : "+str(serializer.data))
+            except:
+                pass
             data={
                 'status': True,
                 'message': 'Success',
@@ -1996,10 +1996,10 @@ class SynchronizationViewSet(ModelViewSet):
             serializer=SynchronizationSerializer(instance,data=data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
-            # try:
-            #     logger.info(get_ip_from_request(request)+'Synchronization updated successfully by user: '+request.user.username+' with id: '+str(serializer.data['id']))
-            # except:
-            #     pass
+            try:
+                logger.info(get_ip_from_request(request)+'Synchronization updated successfully by user: '+request.user.username+' with id: '+str(serializer.data['id']))
+            except:
+                pass
             data={
                 'status': True,
                 'message': 'Success',
@@ -2052,10 +2052,10 @@ class SynchronizationViewSet(ModelViewSet):
         
         sync.status='Sync is about to start...'
         sync.save()
-        # try:
-        #     logger.info(get_ip_from_request(request)+"Synchronization task called by user: "+request.user.username+" with id: "+str(id) + " and name: "+sync.name)
-        # except:
-        #     pass
+        try:
+            logger.info(get_ip_from_request(request)+"Synchronization task called by user: "+request.user.username+" with id: "+str(id) + " and name: "+sync.name)
+        except:
+            pass
 
         run_sync(id,priority=10)
         data={
@@ -4529,10 +4529,10 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 alert='Survey_alert'
                 inside_alert_id=survey_alert.id
 
-            # try:
-            #     logger.info(get_ip_from_request(request)+ " Alert database alert was deleted by user " +str(request.user.username)+" with id "+ str(id)+'with child alert id: '+ str(inside_alert_id)+' which was '+alert)
-            # except:
-            #     pass
+            try:
+                logger.info(get_ip_from_request(request)+ " Alert database alert was deleted by user " +str(request.user.username)+" with id "+ str(id)+'with child alert id: '+ str(inside_alert_id)+' which was '+alert)
+            except:
+                pass
             # delete_alert_from_alerts_for_users_boolean_list(id)
             data={
                 'status': True,
@@ -5657,11 +5657,11 @@ class AlertsDatabaseViewSet(ModelViewSet):
             
             instance.status=new_status
             instance.save()
-            # try:
+            try:
 
-            #     logger.info(get_ip_from_request(request)+"Alert resumed and again set to "+instance.status+'by user'+str(request.user.username))
-            # except:
-            #     pass
+                logger.info(get_ip_from_request(request)+"Alert resumed and again set to "+instance.status+'by user'+str(request.user.username))
+            except:
+                pass
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -7799,11 +7799,11 @@ class SurveyViewSet(ModelViewSet):
             serializer=self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
-            # try:
+            try:
 
-            #     # logger.info(get_ip_from_request(request)+"Survey Created Successfully by "+str(request.user.username) + " with id "+str(serializer.data['id']) + " and name "+str(serializer.data['name']))
-            # except:
-            #     pass
+                logger.info(get_ip_from_request(request)+"Survey Created Successfully by "+str(request.user.username) + " with id "+str(serializer.data['id']) + " and name "+str(serializer.data['name']))
+            except:
+                pass
             data={
                 'status': True,
                 'message': 'Success',
@@ -8140,7 +8140,7 @@ class PublishersViewSet(ModelViewSet):
             self.perform_destroy(instance)
             user=User.objects.get(id=user_id)
             user.delete()
-            #logger.info(get_ip_from_request(request)+' - '+request.user.username+' - Publisher Deleted Successfully'+" by user "+request.user.username)
+            logger.info(get_ip_from_request(request)+' - '+request.user.username+' - Publisher Deleted Successfully'+" by user "+request.user.username)
             data={
                 'status': True,
                 'message': 'Publisher Deleted Successfully'
@@ -8194,7 +8194,7 @@ class PublishersViewSet(ModelViewSet):
             publisher=self.get_serializer(data=data)
             publisher.is_valid(raise_exception=True)
             publisher.save()
-            #logger.info(get_ip_from_request(request)+' A new publisher '+name+' has been created by user '+request.user.username)
+            logger.info(get_ip_from_request(request)+' A new publisher '+name+' has been created by user '+request.user.username)
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -8256,7 +8256,7 @@ class PublishersViewSet(ModelViewSet):
             publisher.policy=Policies.objects.get(id=int(policy_id))
             publisher.save()
             publisher_data=PublisherSerializer(publisher).data
-            # logger.info(get_ip_from_request(request)+' A publisher '+name+' has been updated by user '+request.user.username+' with new data '+ str(publisher_data))
+            logger.info(get_ip_from_request(request)+' A publisher '+name+' has been updated by user '+request.user.username+' with new data '+ str(publisher_data))
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -8330,7 +8330,7 @@ class PublishersViewSet(ModelViewSet):
             instance=self.get_object()
             instance.enabled = not instance.enabled
             instance.save()
-            # logger.info(get_ip_from_request(request)+' A publisher '+instance.user.username+' has been enabled/disabled by user '+request.user.username)
+            logger.info(get_ip_from_request(request)+' A publisher '+instance.user.username+' has been enabled/disabled by user '+request.user.username)
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -8542,7 +8542,7 @@ class PublishersViewSet(ModelViewSet):
                 publisher=Publishers.objects.get(user=user.id)
                 publisher.last_password_change_time=timezone.localtime(timezone.now())
                 publisher.save()
-                # logger.info(get_ip_from_request(request)+" Publisher's Password Changed with name "+user.username+ " and id "+str(user.id))
+                logger.info(get_ip_from_request(request)+" Publisher's Password Changed with name "+user.username+ " and id "+str(user.id))
 
             else:
                 raise Exception('Please check you password.')
@@ -8573,10 +8573,10 @@ class PoliciesViewSet(ModelViewSet):
             serializer = PoliciesSerializer(data=data)
             if serializer.is_valid():
                 serializer.save()
-                # try:
-                #     # logger.info(get_ip_from_request(request)+"A new policy is created with name "+ serializer.data['name']+' by user '+str(request.user.username))
-                # except:
-                #     pass
+                try:
+                    logger.info(get_ip_from_request(request)+"A new policy is created with name "+ serializer.data['name']+' by user '+str(request.user.username))
+                except:
+                    pass
                 data={
                     'status': True,
                     'token' : token_refresh(request),
@@ -8654,10 +8654,10 @@ class PoliciesViewSet(ModelViewSet):
 
             if serializer.is_valid():
                 serializer.save()
-                # try:
-                #     # logger.info(get_ip_from_request(request)+"A policy is updated with name "+ serializer.data['name']+' by user '+str(request.user.username)+' with data '+str(serializer.data))
-                # except:
-                #     pass
+                try:
+                    logger.info(get_ip_from_request(request)+"A policy is updated with name "+ serializer.data['name']+' by user '+str(request.user.username)+' with data '+str(serializer.data))
+                except:
+                    pass
                 data={
                     'status': True,
                     'token' : token_refresh(request),
@@ -8693,10 +8693,10 @@ class PoliciesViewSet(ModelViewSet):
                 }
                 return Response(data)
             instance.delete()
-            # try:
-            #     # logger.info(get_ip_from_request(request)+"A policy is deleted with name "+ instance.name+' by user '+str(request.user.username))
-            # except:
-            #     pass
+            try:
+                logger.info(get_ip_from_request(request)+"A policy is deleted with name "+ instance.name+' by user '+str(request.user.username))
+            except:
+                pass
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -8755,10 +8755,10 @@ class PoliciesViewSet(ModelViewSet):
             serializer = PoliciesSerializer(data=data)
             if serializer.is_valid():
                 serializer.save()
-                # try:
-                #     # logger.info(get_ip_from_request(request)+"A policy is duplicated with name "+ serializer.data['name']+' by user '+str(request.user.username)+' with data '+str(serializer.data))    
-                # except:
-                #     pass
+                try:
+                    logger.info(get_ip_from_request(request)+"A policy is duplicated with name "+ serializer.data['name']+' by user '+str(request.user.username)+' with data '+str(serializer.data))    
+                except:
+                    pass
                 data={
                     'status': True,
                     'token' : token_refresh(request),
@@ -8862,7 +8862,7 @@ class SettingsViewSet(ModelViewSet):
             serializer = SettingsSerializer(queryset , data=data, partial=True)
             if serializer.is_valid():
                 serializer.save()
-                # logger.info(get_ip_from_request(request)+"Settings are updated by user "+str(request.user.username)+' with data '+str(serializer.data))
+                logger.info(get_ip_from_request(request)+"Settings are updated by user "+str(request.user.username)+' with data '+str(serializer.data))
                 data={
                     'status': True,
                     'token' : token_refresh(request),
@@ -9217,7 +9217,7 @@ class DefaultSettingsViewSet(ModelViewSet):
             serializer = DefaultSettingsSerializer(queryset , data=data)
             if serializer.is_valid():
                 serializer.save()
-                # logger.info(get_ip_from_request(request)+" - Default Settings Updated by user "+request.user.username+ " - "+str(serializer.data))
+                logger.info(get_ip_from_request(request)+" - Default Settings Updated by user "+request.user.username+ " - "+str(serializer.data))
                 data={
                     'status': True,
                     'token' : token_refresh(request),
@@ -10014,11 +10014,11 @@ class EmergencyPopupViewSet(ModelViewSet):
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
-            # try:
+            try:
 
-            #     # logger.info(get_ip_from_request(request)+" New EmergencyPopup Created by {} with id {} and title {}".format(request.user.username, serializer.data['id'], serializer.data['title']))
-            # except:
-            #     pass
+                logger.info(get_ip_from_request(request)+" New EmergencyPopup Created by {} with id {} and title {}".format(request.user.username, serializer.data['id'], serializer.data['title']))
+            except:
+                pass
             data={
                 'status': True,
                 'message': 'Alert created',
@@ -10298,11 +10298,11 @@ class EmergencyTickerViewSet(ModelViewSet):
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
-            # try:
+            try:
 
-            #     # logger.info(get_ip_from_request(request)+" New EmergencyTicker Created by {} with id {} and title {}".format(request.user.username, serializer.data['id'], serializer.data['title']))
-            # except:
-            #     pass
+                logger.info(get_ip_from_request(request)+" New EmergencyTicker Created by {} with id {} and title {}".format(request.user.username, serializer.data['id'], serializer.data['title']))
+            except:
+                pass
             headers = self.get_success_headers(serializer.data)
             data={
                 'status': True,
@@ -10466,7 +10466,7 @@ class AddUsersToEmergencyAlerts(ViewSet):
             alert.eligible_users_list=",".join(eligible_users_list)
             alert.save()
 
-            # logger.info(get_ip_from_request(request)+" Emergency Alert "+alert_type+" "+str(alert_id)+" Eligible Users List Updated by "+request.user.username)
+            logger.info(get_ip_from_request(request)+" Emergency Alert "+alert_type+" "+str(alert_id)+" Eligible Users List Updated by "+request.user.username)
             
             data={
                 'status': True,
@@ -10507,7 +10507,7 @@ class EmergencyAlertsViewSet(ModelViewSet):
                 if alert_type=='EmergencyPopupAlert':
                     alert=EmergencyPopup.objects.get(id=int(alert_id))
                     alert.delete()
-                    # logger.info(get_ip_from_request(request)+" Emergency Popup Alert Deleted with id "+str(alert_id)+' by '+request.user.username)
+                    logger.info(get_ip_from_request(request)+" Emergency Popup Alert Deleted with id "+str(alert_id)+' by '+request.user.username)
 
                 elif alert_type=='EmergencyTickerAlert':
                     alert=EmergencyTicker.objects.get(id=int(alert_id))
