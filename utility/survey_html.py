@@ -1,5 +1,6 @@
 def generate_survey_html(data,skin,uri):
     try:
+    
         if data['fullscreen_or_size']=='fullscreen':
             height='100%'
             width='100%'
@@ -9,13 +10,13 @@ def generate_survey_html(data,skin,uri):
 
         height='100%'
         width='100%'
-        
+
         questions=data['questions']
         questions=questions.encode('unicode_escape').decode()
         html='''
         <style>
             @import url(http://fonts.cdnfonts.com/css/dubai);
-        
+
             body{
             font-family: 'Dubai-Bold', sans-serif !important;
             }
@@ -98,7 +99,7 @@ def generate_survey_html(data,skin,uri):
             html+='''
             <div style="display:flex; height:68px; justify-content: '''+skin['team_image_align']+'''; flex:1;">
             '''
-        
+
         if data['allow_to_close']=='true' or data['allow_to_close']==True:
             html+='''
             <div style="position: fixed; top:10; right:10; margin-right:10px;">
@@ -120,7 +121,7 @@ def generate_survey_html(data,skin,uri):
                     
                     <div style="margin:5px;  display:flex; justify-content: space-between; -webkit-app-region: drag;">
             '''
-        
+
         html+='''
                         
                     <h2 style="margin: 0px;"> </h2>
@@ -129,7 +130,7 @@ def generate_survey_html(data,skin,uri):
                         
                     
                 </div>'''
-        
+
         if not skin['show_alert_footer']:
             html+='''
                 <div style="padding: 5px; margin:5px; padding-top:0px; margin-top:0px; background: '''+ skin['header_background_color'] +''';  align-items: center; display: flex; justify-content : space-between; background-color:'''+skin['footer_background_color']+'''; ">
@@ -144,7 +145,7 @@ def generate_survey_html(data,skin,uri):
             function slashEscape(contents) {
         return contents
             .replace('/\\n/g', '\\\\n');
-    }
+        }
 
                 var user_response=[];
                 var survey_type = "'''+data['type']+'''";
@@ -565,4 +566,4 @@ def generate_survey_html(data,skin,uri):
 
         return html
     except Exception as e:
-        raise Exception(str(e))
+        return f"Error: {e}"
