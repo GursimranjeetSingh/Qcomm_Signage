@@ -565,9 +565,4 @@ def generate_survey_html(data,skin,uri):
 
         return html
     except Exception as e:
-        data={
-            "error": str(e),
-            'line': sys.exc_info()[-1].tb_lineno
-
-        }
-        return data
+        raise Exception(str(e))
