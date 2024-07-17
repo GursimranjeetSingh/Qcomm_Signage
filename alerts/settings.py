@@ -15,7 +15,7 @@ from pathlib import Path
 from django.utils import timezone
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-# from pylogger.pylogger import logger
+#from pylogger.pylogger import logger
 
 
 # Quick-start development settings - unsuitable for production
@@ -77,7 +77,7 @@ MIDDLEWARE = [
 ]
 
 
-# logger.config(log_dir=BASE_DIR, log_file='debug.log', rotate_max_byte=1024*1024*512, rotate_backup_count=20)
+#logger.config(log_dir=BASE_DIR, log_file='debug.log', rotate_max_byte=1024*1024*512, rotate_backup_count=20)
 DRF_LOGGER_QUEUE_MAX_SIZE = 5
 DRF_LOGGER_INTERVAL = 1
 DRF_API_LOGGER_DATABASE = True
@@ -116,7 +116,7 @@ import os
 DATABASES = {
     'default': {
         'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line 
-        'NAME'    : 'alertsdbstable',                 # <-- UPDATED line 
+        'NAME'    : 'alertssignage',                 # <-- UPDATED line 
         'USER'    : 'django',                     # <-- UPDATED line
         'PASSWORD': '!Q2w3e4r5t',              # <-- UPDATED line
         'HOST'    : '127.0.0.1',                # <-- UPDATED line
@@ -284,19 +284,29 @@ LOGGING = {
             'formatter': 'verbose',
             'backupCount': 100, # keep at most 10 log files
             # 'maxBytes': 1073741824, # 1024*1024*1024 bytes (1024MB)
-            'maxBytes': 104857600, #100mb
+            'maxBytes': 104857600, # 1024*1024*1024 bytes 100mb
         },
     },
     'loggers': {
-        # 'django': {
-        #     'handlers': ['file'],
-        #     'level': 'DEBUG',
-        #     'propagate': True,
-        # },
-        'api': {
+        'django': {
+             'handlers': ['file'],
+             'level': 'DEBUG',
+             'propagate': True,
+         },
+        'main': {
+            'handlers': ['debug_file'],
+            'level': 'DEBUG',
+            'propagate': True,
+        },
+         'main.web': {  # Adjusted for the 'web' subfolder inside 'main'
             'handlers': ['debug_file'],
             'level': 'DEBUG',
             'propagate': True,
         },
     },
 }
+
+
+
+USE_X_FORWARDED_HOST = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
