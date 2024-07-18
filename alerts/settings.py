@@ -271,12 +271,12 @@ LOGGING = {
         },
     },
     'handlers': {
-        'file': {
-            'level': 'DEBUG',
-            'class': 'logging.FileHandler',
-            'filename': os.path.join(BASE_DIR, 'logs','django.log'),
-            'formatter': 'verbose',
-        },
+        # 'file': {
+        #     'level': 'DEBUG',
+        #     'class': 'logging.FileHandler',
+        #     'filename': os.path.join(BASE_DIR, 'logs','django.log'),
+        #     'formatter': 'verbose',
+        # },
         'debug_file': {
             'level': 'DEBUG',
             'class': 'logging.handlers.RotatingFileHandler',
@@ -288,11 +288,11 @@ LOGGING = {
         },
     },
     'loggers': {
-        'django': {
-             'handlers': ['file'],
-             'level': 'DEBUG',
-             'propagate': True,
-         },
+        # 'django': {
+        #      'handlers': ['file'],
+        #      'level': 'DEBUG',
+        #      'propagate': True,
+        #  },
         'main': {
             'handlers': ['debug_file'],
             'level': 'DEBUG',
