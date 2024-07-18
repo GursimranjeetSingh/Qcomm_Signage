@@ -2022,7 +2022,14 @@ class SynchronizationViewSet(ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         try:
             instance=self.get_object()
+            # instance.delete()
+
+            instance_id = instance.id 
             instance.delete()
+            try:
+                logger.info(get_ip_from_request(request) + 'Synchronization deleted successfully by user: ' + request.user.username + ' with id: ' + str(instance_id))
+            except:
+                pass
             data={
                 'status': True,
                 'message': 'Success',
