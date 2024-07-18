@@ -264,19 +264,19 @@ LOGGING = {
     'disable_existing_loggers': False,
     'formatters': {
         'verbose': {
-            'format': '%(levelname)s %(asctime)s ProcessID: %(process)d Thread: %(thread)d %(message)s'
+            'format': '%(levelname)s %(asctime)s %(message)s'
         },
         'simple': {
             'format': '%(levelname)s %(message)s'
         },
     },
     'handlers': {
-        'file': {
-            'level': 'DEBUG',
-            'class': 'logging.FileHandler',
-            'filename': os.path.join(BASE_DIR, 'logs','django.log'),
-            'formatter': 'verbose',
-        },
+        # 'file': {
+        #     'level': 'DEBUG',
+        #     'class': 'logging.FileHandler',
+        #     'filename': os.path.join(BASE_DIR, 'logs','django.log'),
+        #     'formatter': 'verbose',
+        # },
         'debug_file': {
             'level': 'DEBUG',
             'class': 'logging.handlers.RotatingFileHandler',
@@ -288,11 +288,11 @@ LOGGING = {
         },
     },
     'loggers': {
-        'django': {
-             'handlers': ['file'],
-             'level': 'DEBUG',
-             'propagate': True,
-         },
+        # 'django': {
+        #      'handlers': ['file'],
+        #      'level': 'DEBUG',
+        #      'propagate': True,
+        #  },
         'main': {
             'handlers': ['debug_file'],
             'level': 'DEBUG',

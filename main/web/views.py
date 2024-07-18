@@ -256,7 +256,6 @@ class LoginViewSet(ViewSet):
         check_for_empty_skins()
         show_info=False
         try:
-            logger.info("Login started")
             username = request.data.get('username')
             username= base64ToString(username)
             original_username=username
@@ -695,11 +694,7 @@ class PopupAlertViewSet(ModelViewSet):
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
-            try:
-
-                logger.info(get_ip_from_request(request)+"Popup Alert Created by "+str(request.user.username)+'with id: '+ str(serializer.data['id'])+' and title'+str(serializer.data['title']) )
-            except:
-                pass
+            logger.info(get_ip_from_request(request)+"Popup Alert Created by "+str(request.user.username)+' with id: '+ str(serializer.data['id'])+' and name'+str(serializer.data['name']) )
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -851,6 +846,7 @@ class PopupAlertViewSet(ModelViewSet):
             serializer = self.get_serializer(instance, data=data)
             if serializer.is_valid():
                 serializer.save()
+                logger.info(get_ip_from_request(request)+"Popup Alert Updated by "+str(request.user.username)+' with id: '+ str(serializer.data['id'])+' and name'+str(serializer.data['name']) )
                 data={
                     'status': True,
                     'token' : token_refresh(request),
@@ -1081,10 +1077,8 @@ class RsvpAlertViewSet(ModelViewSet):
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
-            try:
-                logger.info(get_ip_from_request(request)+" Rsvp Alert Created Successfully by user: "+str(request.user.username)+" with id: "+str(serializer.data['id'])+" and alert name: "+str(serializer.data['name']))
-            except:
-                pass
+            logger.info(get_ip_from_request(request)+" Rsvp Alert Created Successfully by user: "+str(request.user.username)+" with id: "+str(serializer.data['id'])+" and alert name: "+str(serializer.data['name']))
+            
             headers = self.get_success_headers(serializer.data)
             data={
                 'status': True,
@@ -1223,6 +1217,7 @@ class RsvpAlertViewSet(ModelViewSet):
             serializer = self.get_serializer(instance, data=data)
             if serializer.is_valid():
                 serializer.save()
+                logger.info(get_ip_from_request(request)+" Rsvp Alert Updated Successfully by user: "+str(request.user.username)+" with id: "+str(serializer.data['id'])+" and alert name: "+str(serializer.data['name']))
                 data={
                     'status': True,
                     'message': 'Success',
@@ -1405,10 +1400,8 @@ class TickerAlertViewSet(ModelViewSet):
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
-            try:
-                logger.info(get_ip_from_request(request)+" Ticket Alert Created by "+str(request.user.username)+" with id "+str(serializer.data['id'])+" and title "+str(serializer.data['title']))
-            except:
-                pass
+            logger.info(get_ip_from_request(request)+" Ticket Alert Created by "+str(request.user.username)+" with id "+str(serializer.data['id'])+" and name "+str(serializer.data['name']))
+            
             headers = self.get_success_headers(serializer.data)
             data={
                 'status': True,
@@ -1502,6 +1495,7 @@ class TickerAlertViewSet(ModelViewSet):
             serializer = self.get_serializer(instance, data=data)
             if serializer.is_valid():
                 serializer.save()
+                logger.info(get_ip_from_request(request)+" Ticket Alert Updated by "+str(request.user.username)+" with id "+str(serializer.data['id'])+" and name "+str(serializer.data['name']))
                 data={
                     'status': True,
                     'message': 'Success',
