@@ -7516,7 +7516,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 add_alertid_to_alerts_for_users_boolean_list(instance.id,eligible_users_list,instance.broadcast)
 
             try:
-                logger.info(get_ip_from_request(request)+ str(alert_type) + "with type"+str(choice) + "and id "+ str(instance_id) +"has been resent." )
+                logger.info(get_ip_from_request(request)+ str(alert_type) + " with type "+str(choice) + " and id "+ str(instance_id) +"has been resent." )
             except:
                 logger.info("Resending failed")
 
