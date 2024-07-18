@@ -3087,6 +3087,10 @@ class WallpaperAlertViewSet(ModelViewSet):
             serializer=self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
+            try:
+                logger.info(get_ip_from_request(request)+ " Wallpaper pushed by user " +str(request.user.username)+" with id "+ str(serializer.data['id']))
+            except:
+                pass
             data={
                 'status': True,
                 'message': 'Success',
@@ -3127,13 +3131,13 @@ class WallpaperAlertViewSet(ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         try:
-            power=request.query_params.get('power','human')
-            if power=='superhuman':
-                instance=WallpaperAlert.objects.all()
-                instance.delete()
-            else:
-                instance=self.get_object()
-                instance.delete()
+            instance=self.get_object()
+            instance_id = instance.id
+            instance.delete()
+            try:
+                logger.info(get_ip_from_request(request)+ " Wallpaper deleted by user " +str(request.user.username)+" with id "+ str(instance_id))
+            except:
+                pass
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -3162,6 +3166,10 @@ class WallpaperAlertViewSet(ModelViewSet):
             serializer=self.get_serializer(instance,data=data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
+            try:
+                logger.info(get_ip_from_request(request)+ " Wallpaper updated by user " +str(request.user.username)+" with id "+ logger.info(get_ip_from_request(request)+ " Wallpaper pushed by user " +str(request.user.username)+" with id "+ str(serializer.data['id'])))
+            except:
+                pass
             data={
                 'status': True,
                 'message': 'Success',
@@ -3211,7 +3219,9 @@ class WallpaperAlertViewSet(ModelViewSet):
         try:
             instance=WallpaperAlert.objects.get(pk=pk)
             instance.status="Stopped"
+            instance_id = instance.id
             instance.save()
+            logger.info(get_ip_from_request(request)+ " Wallpaper paused by user " +str(request.user.username)+" with id "+ str(instance_id))
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -3233,7 +3243,9 @@ class WallpaperAlertViewSet(ModelViewSet):
         try:
             instance=WallpaperAlert.objects.get(pk=pk)
             instance.status="Active"
+            instance_id = instance.id
             instance.save()
+            logger.info(get_ip_from_request(request)+ " Wallpaper resumed by user " +str(request.user.username)+" with id "+ str(instance_id))
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -3374,6 +3386,7 @@ class WallpaperAlertViewSet(ModelViewSet):
                     active_users.append('-'+logon_name+'-'+computer_name+'-')
                     wallpaper.active_users=json.dumps(active_users)
                     wallpaper.save()
+                    logger.info(get_ip_from_request(request)+ " Wallpaper changed by user " +str(request.user.username))
             
             data={
                 'status': True,
