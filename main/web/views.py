@@ -3424,6 +3424,10 @@ class LockscreenAlertViewSet(ModelViewSet):
             serializer=self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
+            try:
+                logger.info(get_ip_from_request(request)+ " Lockscreen pushed by user " +str(request.user.username)+" with id "+ str(serializer.data['id']))
+            except:
+                pass
             data={
                 'status': True,
                 'message': 'Success',
@@ -3465,7 +3469,12 @@ class LockscreenAlertViewSet(ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         try:
             instance=self.get_object()
+            instance_id=instance.id
             instance.delete()
+            try:
+                logger.info(get_ip_from_request(request)+ " Wallpaper pushed by user " +str(request.user.username)+" with id "+ str(instance_id))
+            except:
+                pass
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -3494,6 +3503,10 @@ class LockscreenAlertViewSet(ModelViewSet):
             serializer=self.get_serializer(instance,data=data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
+            try:
+                logger.info(get_ip_from_request(request)+ " Lockscreen updated by user " +str(request.user.username)+" with id "+ str(serializer.data['id']))
+            except:
+                pass
             data={
                 'status': True,
                 'message': 'Success',
@@ -3543,7 +3556,12 @@ class LockscreenAlertViewSet(ModelViewSet):
         try:
             instance=LockscreenAlert.objects.get(pk=pk)
             instance.status="Stopped"
+            instance_id=instance.id
             instance.save()
+            try:
+                logger.info(get_ip_from_request(request)+ " Lockscreen paused by user " +str(request.user.username)+" with id "+ str(instance_id))
+            except:
+                pass
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -3565,7 +3583,12 @@ class LockscreenAlertViewSet(ModelViewSet):
         try:
             instance=LockscreenAlert.objects.get(pk=pk)
             instance.status="Active"
+            instance_id=instance.id
             instance.save()
+            try:
+                logger.info(get_ip_from_request(request)+ " Lockscreen resumed by user " +str(request.user.username)+" with id "+ str(instance_id))
+            except:
+                pass
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -3689,7 +3712,12 @@ class LockscreenAlertViewSet(ModelViewSet):
             lockscreens=lockscreens.split(',')
             for lockscreen in lockscreens:
                 instance=LockscreenAlert.objects.get(pk=int(lockscreen))
+                instance_id=instance.id
                 instance.delete()
+                try:
+                    logger.info(get_ip_from_request(request)+ "Lockscreen deleted by user " +str(request.user.username)+" with id "+ str(instance_id))
+                except:
+                    pass
             data={
                 'status': True,
                 'token' : token_refresh(request),
