@@ -91,7 +91,7 @@ def generate_survey_html(data,skin,uri):
         # if skin['team_image_boolean']:
         if True:
             html+=f'''
-            <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-around; flex:1;">
+            <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-between; flex:1;">
                 <image src="{skin['team_image']}" style="max-width:15rem; max-height:3rem; object-fit: contain;">
                 <h2  style=" font-size: 1.3rem; margin:0px; color:{skin['header_text_color']};">{skin['header_custom_message']}</h2>
             
