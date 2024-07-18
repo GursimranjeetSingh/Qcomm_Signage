@@ -264,7 +264,7 @@ LOGGING = {
     'disable_existing_loggers': False,
     'formatters': {
         'verbose': {
-            'format': '%(levelname)s %(asctime)s ProcessID: %(process)d Thread: %(thread)d %(message)s'
+            'format': '%(levelname)s %(asctime)s'
         },
         'simple': {
             'format': '%(levelname)s %(message)s'

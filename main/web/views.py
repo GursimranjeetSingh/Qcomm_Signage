@@ -696,9 +696,6 @@ class PopupAlertViewSet(ModelViewSet):
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
             logger.info(get_ip_from_request(request)+"Popup Alert Created by "+str(request.user.username)+'with id: '+ str(serializer.data['id'])+' and name'+str(serializer.data['name']) )
-            # try:
-            # except:
-            #     logger.info(get_ip_from_request(request)+"Popup Alert not Created ")
             data={
                 'status': True,
                 'token' : token_refresh(request),
