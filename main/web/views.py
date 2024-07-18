@@ -3219,8 +3219,8 @@ class WallpaperAlertViewSet(ModelViewSet):
         try:
             instance=WallpaperAlert.objects.get(pk=pk)
             instance.status="Stopped"
-            instance_id = instance.id
             instance.save()
+            instance_id = instance.id
             logger.info(get_ip_from_request(request)+ " Wallpaper paused by user " +str(request.user.username)+" with id "+ str(instance_id))
             data={
                 'status': True,
@@ -3243,8 +3243,8 @@ class WallpaperAlertViewSet(ModelViewSet):
         try:
             instance=WallpaperAlert.objects.get(pk=pk)
             instance.status="Active"
-            instance_id = instance.id
             instance.save()
+            instance_id = instance.id
             logger.info(get_ip_from_request(request)+ " Wallpaper resumed by user " +str(request.user.username)+" with id "+ str(instance_id))
             data={
                 'status': True,
@@ -3556,8 +3556,8 @@ class LockscreenAlertViewSet(ModelViewSet):
         try:
             instance=LockscreenAlert.objects.get(pk=pk)
             instance.status="Stopped"
-            instance_id=instance.id
             instance.save()
+            instance_id=instance.id
             try:
                 logger.info(get_ip_from_request(request)+ " Lockscreen paused by user " +str(request.user.username)+" with id "+ str(instance_id))
             except:
@@ -3583,8 +3583,9 @@ class LockscreenAlertViewSet(ModelViewSet):
         try:
             instance=LockscreenAlert.objects.get(pk=pk)
             instance.status="Active"
-            instance_id=instance.id
             instance.save()
+            instance_id=instance.id
+
             try:
                 logger.info(get_ip_from_request(request)+ " Lockscreen resumed by user " +str(request.user.username)+" with id "+ str(instance_id))
             except:
@@ -5736,6 +5737,11 @@ class AlertsDatabaseViewSet(ModelViewSet):
             if instance.alert_type=='SurveyAlert':
                 instance.archieve=True
             instance.save()
+            instance_id=instance.id
+            try:
+                logger.info(get_ip_from_request(request)+ " Alert Stopped by user " +str(request.user.username)+" with id "+ str(instance_id))
+            except:
+                pass
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -7362,6 +7368,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
         try:
             choice=request.data.get('choice',None)
             instance=self.get_object()
+            instance_id=instance.id
             alert_type=instance.alert_type
             status=instance.status    
             approved_status=instance.approved_status
@@ -7508,6 +7515,10 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 eligible_users_list=eligible_users_list.split(',')
                 add_alertid_to_alerts_for_users_boolean_list(instance.id,eligible_users_list,instance.broadcast)
 
+            try:
+                logger.info(get_ip_from_request(request)+ str(alert_type) + "with type"+str(choice) + "and id "+ str(instance_id) +"has been resent." )
+            except:
+                pass
 
             data={
                 'status': True,
