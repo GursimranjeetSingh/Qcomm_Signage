@@ -43,7 +43,6 @@ admin.site.register(VideoDatabase)
 admin.site.register(Policies)
 admin.site.register(Publishers)
 
-admin.site.register(MyFileStorage)
 admin.site.register(Settings)
 admin.site.register(DefaultSettings)
 admin.site.register(AlertLanguages)
