@@ -7518,7 +7518,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             try:
                 logger.info(get_ip_from_request(request)+ str(alert_type) + "with type"+str(choice) + "and id "+ str(instance_id) +"has been resent." )
             except:
-                pass
+                logger.info("Resending failed")
 
             data={
                 'status': True,
