@@ -1077,10 +1077,8 @@ class RsvpAlertViewSet(ModelViewSet):
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
-            try:
-                logger.info(get_ip_from_request(request)+" Rsvp Alert Created Successfully by user: "+str(request.user.username)+" with id: "+str(serializer.data['id'])+" and alert name: "+str(serializer.data['name']))
-            except:
-                pass
+            logger.info(get_ip_from_request(request)+" Rsvp Alert Created Successfully by user: "+str(request.user.username)+" with id: "+str(serializer.data['id'])+" and alert name: "+str(serializer.data['name']))
+            
             headers = self.get_success_headers(serializer.data)
             data={
                 'status': True,
