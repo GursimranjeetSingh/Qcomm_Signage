@@ -9638,6 +9638,28 @@ class VideoAlertViewSet(ModelViewSet):
     queryset=VideoAlert.objects.all()
     serializer_class = VideoAlertSerializer
 
+    def retrieve(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            serializer = VideoAlertDraftSerializerWitoutHtmlWithSkin(instance,context={'request': request})
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': serializer.data
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
+
     def create(self, request, *args, **kwargs):
         try:
             data={}
