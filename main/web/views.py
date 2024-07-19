@@ -9648,6 +9648,7 @@ class VideoAlertViewSet(ModelViewSet):
                     data[item]=request.data[item]
 
             data['name']=data.get('body_text','')[:50]
+            data['created_by']=request.user.id
             
             host=request.get_host()
             uri=request.build_absolute_uri()
