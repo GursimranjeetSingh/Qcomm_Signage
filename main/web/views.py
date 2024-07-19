@@ -1794,6 +1794,8 @@ class SynchronizationViewSet(ModelViewSet):
             use_ssl=data.get('use_ssl',False)
             if use_ssl=='true' or use_ssl==True or use_ssl=='True':
                 use_ssl=True
+            else:
+                use_ssl=False
 
             if not domain or not username or not password or not port:
                 return Response({'status': False, 'token' : token_refresh(request), 'message': 'Domain, username, password and port are required'})
