@@ -835,6 +835,49 @@ class PopupAlertDraftSerializerWitoutHtmlWithSkin(serializers.ModelSerializer):
         model = PopupAlert
         fields=['id','name','body','body_text','status','high_priority','acknowledgement_required','unobtrusive','self_distructive','auto_close','auto_close_time','alert_type','allow_manual_close','lifetime_given','lifetime','lifetime_option','add_print_button','allow_feedback','scheduled_data','reminder','reminder_time_list','width','height','position','resizable','fullscreen','device_type','skin','email_alert','sms_alert','call_alert','teams_alert','created_at','updated_at','created_by']
 
+
+class VideoAlertDraftSerializerWitoutHtmlWithSkin(serializers.ModelSerializer):
+    skin=AlertSkinsSerializer()
+    status=serializers.CharField(default='Draft')
+    scheduled_data=ScheduleSerializers()
+    created_by=UserSerializer()
+    class Meta:
+        model = VideoAlert
+        fields=[
+            'id',
+            'name',
+            'body',
+            'i_frame',
+            'body_text',
+            'mute',
+            'video_url',
+            'controls',
+            'loop',
+            'autoplay',
+            'high_priority',
+            'self_distructive',
+            'acknowledgement_required',
+            'auto_close',
+            'auto_close_time',
+            'allow_manual_close',
+            'lifetime_given',
+            'lifetime',
+            'status',
+            'lifetime_option',
+            'scheduled_data',
+            'fullscreen',
+            'width',
+            'height',
+            'position',
+            'resizable',
+            'draft',
+            'skin',
+            'alert_type',
+            'created_by',
+            'created_at',
+            'updated_at',
+        ]
+
 class PopupAlertDraftSerializerWitoutHtmlBodyWithSkin(serializers.ModelSerializer):
     skin=AlertSkinsSerializer()
     status=serializers.CharField(default='Draft')
@@ -1181,6 +1224,7 @@ class VideoAlertDraftSerializerWitoutHtmlBodyWithSkin(serializers.ModelSerialize
             'fullscreen',
             'width',
             'height',
+            'status',
             'position',
             'resizable',
             'draft',

@@ -1558,10 +1558,13 @@ class AD_OU_ViewSet(ViewSet):
         password=request.data.get('password',None)
         password=base64ToString(password)
         port=request.data.get('port',None)
-        use_ssl=request.data.get('use_ssl',None)
+        use_ssl=request.data.get('use_ssl',False)
 
+        
         if use_ssl=='true' or use_ssl==True or use_ssl=='True':
             use_ssl=True
+        else:
+            use_ssl=False
 
         if not domain or not username or not password or not port:
             return Response({'status': False, 'token' : token_refresh(request), 'message': 'Domain, username, password and port are required'})
@@ -1690,10 +1693,12 @@ class AD_Group_ViewSet(ViewSet):
         password=base64ToString(password)
         port=request.data.get('port',None)
         search=request.data.get('search',None)
-        use_ssl=request.data.get('use_ssl',None)
+        use_ssl=request.data.get('use_ssl',False)
 
         if use_ssl=='true' or use_ssl==True or use_ssl=='True':
             use_ssl=True
+        else:
+            use_ssl=False
 
         if not domain or not username or not password or not port or not search:
             return Response({'status': False, 'token' : token_refresh(request), 'message': 'Domain, username, password and port are required'})
@@ -1789,6 +1794,8 @@ class SynchronizationViewSet(ModelViewSet):
             use_ssl=data.get('use_ssl',False)
             if use_ssl=='true' or use_ssl==True or use_ssl=='True':
                 use_ssl=True
+            else:
+                use_ssl=False
 
             if not domain or not username or not password or not port:
                 return Response({'status': False, 'token' : token_refresh(request), 'message': 'Domain, username, password and port are required'})
@@ -6195,6 +6202,8 @@ class AlertsDatabaseViewSet(ModelViewSet):
             alert=TickerAlert.objects.get(id=int(id))
         elif alert_type=='RsvpAlert':
             alert=RsvpAlert.objects.get(id=int(id))
+        elif alert_type=='VideoAlert':
+            alert=VideoAlert.objects.get(id=int(id))
         
         if alert:
             alert.delete()
@@ -9635,6 +9644,28 @@ class VideoAlertViewSet(ModelViewSet):
     queryset=VideoAlert.objects.all()
     serializer_class = VideoAlertSerializer
 
+    def retrieve(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            serializer = VideoAlertDraftSerializerWitoutHtmlWithSkin(instance,context={'request': request})
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': serializer.data
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
+
     def create(self, request, *args, **kwargs):
         try:
             data={}
@@ -9645,6 +9676,7 @@ class VideoAlertViewSet(ModelViewSet):
                     data[item]=request.data[item]
 
             data['name']=data.get('body_text','')[:50]
+            data['created_by']=request.user.id
             
             host=request.get_host()
             uri=request.build_absolute_uri()
