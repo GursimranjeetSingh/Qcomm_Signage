@@ -1582,8 +1582,7 @@ class AD_OU_ViewSet(ViewSet):
             #domain=domain.split(',')[0].split('=')[1]+'.'+domain.split(',')[1].split('=')[1]+'.'+domain.split(',')[2].split('=')[1]
             try:
                 # username=username+'@'+domain
-                # username=username+'@'+pure_domain
-                # return Response({'status': False, 'token' : token_refresh(request), 'message': username})
+                username=username+'@'+pure_domain
                 conn=Connection(server,username,password,auto_bind=True)
                 # conn.bind()
                 user=conn.extend.standard.who_am_i()
