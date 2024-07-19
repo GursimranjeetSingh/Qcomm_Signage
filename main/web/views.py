@@ -1560,17 +1560,11 @@ class AD_OU_ViewSet(ViewSet):
         port=request.data.get('port',None)
         use_ssl=request.data.get('use_ssl',False)
 
-        data={
-            'domain': domain,
-            'username': username,
-            'password': password,
-            'port': port,
-            'use_ssl': use_ssl
-        }
-        return Response(data)
         
         if use_ssl=='true' or use_ssl==True or use_ssl=='True':
             use_ssl=True
+        else:
+            use_ssl=False
 
         if not domain or not username or not password or not port:
             return Response({'status': False, 'token' : token_refresh(request), 'message': 'Domain, username, password and port are required'})
