@@ -1583,7 +1583,7 @@ class AD_OU_ViewSet(ViewSet):
             try:
                 # username=username+'@'+domain
                 # username=username+'@'+pure_domain
-                return Response({'status': False, 'token' : token_refresh(request), 'message': username})
+                # return Response({'status': False, 'token' : token_refresh(request), 'message': username})
                 conn=Connection(server,username,password,auto_bind=True)
                 # conn.bind()
                 user=conn.extend.standard.who_am_i()
