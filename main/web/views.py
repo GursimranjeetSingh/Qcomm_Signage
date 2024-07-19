@@ -11676,7 +11676,7 @@ class UpdateDomainViewSet(ViewSet):
 
 class Info(ViewSet):
     def list(self, request, *args, **kwargs):
-        logger.info(get_ip_from_request(request)+" - "+request.user.username+" - "+"Info  Testing")
+        # logger.info(get_ip_from_request(request)+" - "+request.user.username+" - "+"Info  Testing")
         try:
             show_popup = False
             user_limit_crossed = False
