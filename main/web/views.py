@@ -2914,6 +2914,7 @@ class SkinsViewSet(ModelViewSet):
                 'token' : token_refresh(request),
                 'data': serializer.data
             }
+            logger.info(f"{get_ip_from_request(request)}: User {request.user.username} created a skin with id {str(serializer.data['id'])}.")
             return Response(data)
         except Exception as e:
             data={
@@ -2963,6 +2964,7 @@ class SkinsViewSet(ModelViewSet):
                 'token' : token_refresh(request),
                 'data': serializer.data
             }
+            logger.info(f"{get_ip_from_request(request)}: User {request.user.username} Updated a skin with id {str(serializer.data['id'])}.")
             return Response(data)
         except Exception as e:
             data={
@@ -2978,6 +2980,7 @@ class SkinsViewSet(ModelViewSet):
         try:
             instance=self.get_object()
             instance.delete()
+            logger.info(f"{get_ip_from_request(request)}: User {request.user.username} deleted alert skin ID {instance.id}")
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -11858,6 +11861,9 @@ class LocalUsersViewSet(ModelViewSet):
         Local_Groups.objects.all().delete()
         Local_OU.objects.all().delete()
         Local_Company_Branch.objects.all().delete()
+
+        logger.info(f"{get_ip_from_request(request)}: Local directory cleared by user {request.user.username}.")
+        
         data={
             'done'
         }
@@ -11887,6 +11893,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'token' : token_refresh(request),
                 'message': 'Password Updated Successfully'
             }
+            logger.info(f"{get_ip_from_request(request)}: Password updated successfully for local user {user.username} by user {request.user.username}")
             return Response(data)
         except Exception as e:
             data={
@@ -11921,6 +11928,8 @@ class LocalUsersViewSet(ModelViewSet):
                 'token' : token_refresh(request),
                 'message': 'User Updated Successfully'
             }
+            logger.info(f"{get_ip_from_request(request)}: User {request.user.username} updated local user {local_user.username} with id  {local_user.id} with OU: {ou} and groups: {groups}")
+            
             return Response(data)
         except Exception as e:
             data={
@@ -12294,6 +12303,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'message': 'Branch Name Updated Successfully',
                 'token' : token_refresh(request),
             }
+            logger.info(f"{get_ip_from_request(request)}: User {request.user.username} updated local user with branch ID {branch_id} with new name: {name}")
             return Response(data)
         
         except Exception as e:
@@ -12334,6 +12344,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'message': 'Group Created Successfully',
                 'data': group.data
             }
+            logger.info(f"{get_ip_from_request(request)}: User {request.user.username} created group with name: {name} and parent OU ID: {ou} in Local Directory")
             return Response(data)
             
         except Exception as e:
@@ -12374,6 +12385,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'token' : token_refresh(request),
                 'data': ou.data
             }
+            logger.info(f"{get_ip_from_request(request)}: User {request.user.username} created OU with name: {name} and branch ID: {branch} in Local Directory.")
             return Response(data)
         except Exception as e:
             data={
@@ -12411,6 +12423,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'token' : token_refresh(request),
                 'data': ou.data
             }
+            logger.info(f"{get_ip_from_request(request)}: User {request.user.username} created branch with name: {name} in Local Directory.")
             return Response(data)
         except Exception as e:
             data={
@@ -12485,6 +12498,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'message': 'User Created Successfully, Regenerate Password to get Password',
                 'data': user.data
             }
+            logger.info(f"{get_ip_from_request(request)}: User {request.user.username} created a new user with username: {username}, OU: {ou}, Branch: {branch}, Groups: {groups} in Local Directory.")
             return Response(data)
         except Exception as e:
             data={
@@ -12509,6 +12523,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'message': 'User Deleted Successfully',
                 'token' : token_refresh(request),
             }
+            logger.info(f"{get_ip_from_request(request)}: User {request.user.username} deleted user with  ID {id} in Local Directory.")
             return Response(data)            
         except Exception as e:
             data={
