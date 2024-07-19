@@ -1181,6 +1181,7 @@ class VideoAlertDraftSerializerWitoutHtmlBodyWithSkin(serializers.ModelSerialize
             'fullscreen',
             'width',
             'height',
+            'status',
             'position',
             'resizable',
             'draft',
