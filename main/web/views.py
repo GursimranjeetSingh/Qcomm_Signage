@@ -6198,6 +6198,8 @@ class AlertsDatabaseViewSet(ModelViewSet):
             alert=TickerAlert.objects.get(id=int(id))
         elif alert_type=='RsvpAlert':
             alert=RsvpAlert.objects.get(id=int(id))
+        elif alert_type=='VideoAlert':
+            alert=VideoAlert.objects.get(id=int(id))
         
         if alert:
             alert.delete()
