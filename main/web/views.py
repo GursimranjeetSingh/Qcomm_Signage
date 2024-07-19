@@ -6154,6 +6154,17 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 count=rsvp_alerts.count()
                 rsvp_alerts=self.paginate_queryset(rsvp_alerts)
                 data=RsvpAlertDraftSerializerWitoutHtmlBodyWithSkin(rsvp_alerts,many=True,context={'request': request}).data
+
+            elif alert_type=='VideoAlert':
+                video_alerts=VideoAlert.objects.filter(draft=True)
+                if search:
+                    video_alerts=video_alerts.filter(name__icontains=search)
+                if policy.publisher_view_rights_choice=='selected':
+                    video_alerts=video_alerts.filter(created_by=user.id)
+                count=video_alerts.count()
+                video_alerts=self.paginate_queryset(video_alerts)
+                data=VideoAlertDraftSerializerWitoutHtmlBodyWithSkin(video_alerts,many=True,context={'request': request}).data
+                
                 
                 
             data={

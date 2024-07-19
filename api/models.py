@@ -286,6 +286,7 @@ class VideoAlert(models.Model):
     height=models.IntegerField(default=0)
     position=models.CharField(max_length=50, blank=True, null=True)
     resizable=models.BooleanField(default=False)
+    draft=models.BooleanField(default=True,blank=True, null=True)
     skin=models.ForeignKey(AlertSkins, on_delete=models.DO_NOTHING, blank=True, null=True)
     alert_type=models.CharField(max_length=100, blank=True, null=True, default='VideoAlert')
     created_by= models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)

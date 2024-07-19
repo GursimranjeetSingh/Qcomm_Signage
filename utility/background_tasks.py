@@ -531,6 +531,7 @@ def create_alert(data,dummy_alert_id,username):
             data_to_create['name']=survey_alert.name
         
         elif alert_type=='VideoAlert':
+            VideoAlert.objects.filter(id=alert_id).update(draft=False)
             video_alert=VideoAlert.objects.get(id=alert_id)
             data_to_create['video_alert']=alert_id
             print('Alert ID after',alert_id)

@@ -1148,6 +1148,49 @@ class RsvpAlertDraftSerializerWitoutHtmlBodyWithSkin(serializers.ModelSerializer
             'updated_at',
         ]
 
+
+class VideoAlertDraftSerializerWitoutHtmlBodyWithSkin(serializers.ModelSerializer):
+    skin=AlertSkinsSerializer()
+    status=serializers.CharField(default='Draft')
+    scheduled_data=ScheduleSerializers()
+    created_by=UserSerializer()
+    class Meta:
+        model = VideoAlert
+        fields=[ 
+            'id',
+            'name',
+            'body',
+            'i_frame',
+            'body_text',
+            'html',
+            'mute',
+            'video_url',
+            'controls',
+            'loop',
+            'autoplay',
+            'high_priority',
+            'self_distructive',
+            'acknowledgement_required',
+            'auto_close',
+            'auto_close_time',
+            'allow_manual_close',
+            'lifetime_given',
+            'lifetime',
+            'lifetime_option',
+            'scheduled_data',
+            'fullscreen',
+            'width',
+            'height',
+            'position',
+            'resizable',
+            'draft',
+            'skin',
+            'alert_type',
+            'created_by',
+            'created_at',
+            'updated_at',
+        ]
+
 ## for listing of alerts in sent page for popup,rsvp,ticker
 class AlertsDataBaseSerializerForDashboard(serializers.ModelSerializer):
     scheduled=serializers.SerializerMethodField()
