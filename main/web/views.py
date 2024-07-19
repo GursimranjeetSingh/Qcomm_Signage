@@ -1697,6 +1697,8 @@ class AD_Group_ViewSet(ViewSet):
 
         if use_ssl=='true' or use_ssl==True or use_ssl=='True':
             use_ssl=True
+        else:
+            use_ssl=False
 
         if not domain or not username or not password or not port or not search:
             return Response({'status': False, 'token' : token_refresh(request), 'message': 'Domain, username, password and port are required'})
