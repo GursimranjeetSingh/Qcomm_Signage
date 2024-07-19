@@ -1558,7 +1558,7 @@ class AD_OU_ViewSet(ViewSet):
         password=request.data.get('password',None)
         password=base64ToString(password)
         port=request.data.get('port',None)
-        use_ssl=request.data.get('use_ssl',None)
+        use_ssl=request.data.get('use_ssl',False)
 
         if use_ssl=='true' or use_ssl==True or use_ssl=='True':
             use_ssl=True
@@ -1690,7 +1690,7 @@ class AD_Group_ViewSet(ViewSet):
         password=base64ToString(password)
         port=request.data.get('port',None)
         search=request.data.get('search',None)
-        use_ssl=request.data.get('use_ssl',None)
+        use_ssl=request.data.get('use_ssl',False)
 
         if use_ssl=='true' or use_ssl==True or use_ssl=='True':
             use_ssl=True
