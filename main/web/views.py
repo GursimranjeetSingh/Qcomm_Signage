@@ -6204,6 +6204,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'message': 'Success',
                 'data': {}
             }
+            logger.info(f"Delete draft alert: Alert {id} deleted successfully")
             return Response(data)
         else:
             data={
@@ -6459,6 +6460,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             instance.approved_status='Approved'
             instance.approval_record=True
             instance.save()
+            logger.info(f"Approve alert: Alert {instance.id} approved successfully")
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -6510,6 +6512,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             instance.approved_message=message
             instance.approval_record=True
             instance.save()
+            logger.info(f"Reject alert: Alert {instance.id} rejected successfully with message: {message}")
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -8503,21 +8506,23 @@ class PublishersViewSet(ModelViewSet):
             start_page=request.data.get('start_page','')
             
 
-            if user.username == 'Admin' :
-                Admin=AdminProfile.objects.get(id=1)
-                if interface_language!= '' and interface_language!= 'null' and interface_language!= 'undefined':
-                    Admin.interface_language=interface_language
-                if start_page!= '' and start_page!= 'null' and start_page!= 'undefined':
-                    Admin.start_page=start_page
-                Admin.save()
+            # if user.username == 'Admin' :
+            #     Admin=AdminProfile.objects.get(id=1)
+            #     if interface_language!= '' and interface_language!= 'null' and interface_language!= 'undefined':
+            #         Admin.interface_language=interface_language
+            #     if start_page!= '' and start_page!= 'null' and start_page!= 'undefined':
+            #         Admin.start_page=start_page
+            #     Admin.save()
             
-            else:
-                publisher=Publishers.objects.get(user=user.id)
-                if interface_language!= '' and interface_language!= 'null' and interface_language!= 'undefined':
-                    publisher.interface_language=interface_language
-                if start_page!= '' and start_page!= 'null' and start_page!= 'undefined':
-                    publisher.start_page=start_page
-                publisher.save()
+            # else:
+            publisher=Publishers.objects.get(user=user.id)
+            if interface_language!= '' and interface_language!= 'null' and interface_language!= 'undefined':
+                publisher.interface_language=interface_language
+            if start_page!= '' and start_page!= 'null' and start_page!= 'undefined':
+                publisher.start_page=start_page
+            publisher.save()
+
+            logger.info(f"Update profile: Profile updated successfully for user {user.username} (ID: {user.id})")
 
             
 
@@ -8546,13 +8551,13 @@ class PublishersViewSet(ModelViewSet):
             data=[]
             
 
-            if user.username == 'Admin' :
-                Admin=AdminProfile.objects.get(id=1)
-                data=AdminProfileWidgetsOnlySerializer(Admin).data
+            # if user.username == 'Admin' :
+            #     Admin=AdminProfile.objects.get(id=1)
+            #     data=AdminProfileWidgetsOnlySerializer(Admin).data
             
-            else:
-                publisher=Publishers.objects.get(user=user.id)
-                data=PublishersWidgetsOnlySerializer(publisher).data
+            # else:
+            publisher=Publishers.objects.get(user=user.id)
+            data=PublishersWidgetsOnlySerializer(publisher).data
 
             data={
                 'status': True,
@@ -8580,20 +8585,21 @@ class PublishersViewSet(ModelViewSet):
             data=[]
             
 
-            if user.username == 'Admin' :
-                Admin=AdminProfile.objects.get(id=1)
-                data=AdminProfileWidgetsOnlySerializer(Admin,data=request.data)
-                if data.is_valid():
-                    data.save()
-                data=data.data
+            # if user.username == 'Admin' :
+            #     Admin=AdminProfile.objects.get(id=1)
+            #     data=AdminProfileWidgetsOnlySerializer(Admin,data=request.data)
+            #     if data.is_valid():
+            #         data.save()
+            #     data=data.data
             
-            else:
-                publisher=Publishers.objects.get(user=user.id)
-                data=PublishersWidgetsOnlySerializer(publisher,data=request.data)
-                if data.is_valid():
-                    data.save()
-                data=data.data
+            # else:
+            publisher=Publishers.objects.get(user=user.id)
+            data=PublishersWidgetsOnlySerializer(publisher,data=request.data)
+            if data.is_valid():
+                data.save()
+            data=data.data
 
+            logger.info(f"Set widgets: Publisher widgets updated successfully for user {user.username} (ID: {user.id})")
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -9750,6 +9756,7 @@ class VideoAlertViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'data': serializer.data
                 }
+                logger.info(f"{get_ip_from_request(request)}: Video Alert Created by {request.user.username} with id: {serializer.data['id']} and name: {serializer.data['name']}")
                 return Response(data)
             else:
                 data={
@@ -10265,6 +10272,10 @@ class EmergencyPopupViewSet(ModelViewSet):
                     'message': 'Success',
                     'data': serializer.data
                 }
+                try:
+                    logger.info(get_ip_from_request(request)+" New EmergencyPopup Updated by {} with id {} and title {}".format(request.user.username, serializer.data['id'], serializer.data['title']))
+                except:
+                    pass
                 return Response(data)
             else:
                 data={
@@ -10475,6 +10486,10 @@ class EmergencyTickerViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'data' : serializer.data
                 }
+                try:
+                    logger.info(get_ip_from_request(request)+" New EmergencyTicker Updated by {} with id {} and title {}".format(request.user.username, serializer.data['id'], serializer.data['title']))
+                except:
+                    pass
                 return Response(data)
             else:
                 data={
@@ -10839,6 +10854,7 @@ class EmergencyAlertsViewSet(ModelViewSet):
                 'message' : 'Alert created successfully',
                 'data':(alert_database.data['id'],alert['eligible_users_list'],data_to_create.get('broadcast',False))
             }
+            logger.info(get_ip_from_request(request)+" Emergency Popup Alert Created with id "+str(alert_id)+' by '+request.user.username)
             return Response(data)
         except Exception as e:
             data={
@@ -11382,6 +11398,7 @@ class TemplatesViewSet(ModelViewSet):
                 'message': 'Success',
                 'data': serializer.data
             }
+            logger.info(f"{get_ip_from_request(request)}: Template Created by {request.user.username}. ID: {serializer.data['id']}, Name: {serializer.data.get('name', 'N/A')}")
             return Response(data)
         except Exception as e:
             data={
@@ -11405,6 +11422,7 @@ class TemplatesViewSet(ModelViewSet):
                 'token' : token_refresh(request),
                 'data': serializer.data
             }
+            logger.info(f"{get_ip_from_request(request)}: Template Updated by {request.user.username}. ID: {instance.id}")
             return Response(data)
         except Exception as e:
             data={
@@ -11425,6 +11443,7 @@ class TemplatesViewSet(ModelViewSet):
                 'token' : token_refresh(request),
                 'message': 'Success'
             }
+            logger.info(f"{get_ip_from_request(request)}: Template Deleted by {request.user.username}. ID: {instance.id}")
             return Response(data)
         except Exception as e:
             data={
@@ -11637,6 +11656,7 @@ class ScheduleViewSet(ModelViewSet):
                 'token' : token_refresh(request),
                 'data': serializer.data
             }
+            logger.info(f"{get_ip_from_request(request)}: Schedule created by {request.user.username}. ID: {serializer.data.get('id')}")
             return Response(data)
         except Exception as e:
             data={
