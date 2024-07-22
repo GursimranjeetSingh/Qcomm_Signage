@@ -199,3 +199,17 @@ def check_password(password):
         return {'status': False, 'message': f'Password must contain at least {min_symbols} symbol(s)'}
     
     return {'status': True, 'message': 'Password is valid'}
+
+
+
+
+def get_ip_from_request(request,add_suffix=True):
+    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    if x_forwarded_for:
+        ip = x_forwarded_for.split(',')[0]
+    else:
+        ip = request.META.get('REMOTE_ADDR')
+    if add_suffix:
+        return 'IP Address: '+str(ip)+' '
+    else:
+        return str(ip)

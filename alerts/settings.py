@@ -303,6 +303,11 @@ LOGGING = {
             'level': 'DEBUG',
             'propagate': True,
         },
+        'main.web_signage': { 
+            'handlers': ['debug_file'],
+            'level': 'DEBUG',
+            'propagate': True,
+        },
     },
 }
 

@@ -461,6 +461,7 @@ class ClientAlertDisplayedViewSet(ViewSet):
                     'message': 'Success',
                     'data': 'Alert Displayed'
                 }
+                logger.info(f"{get_ip_from_request(request)} Alert displayed in Client: {alert_id} for user: {logon_name} on machine: {machine_name}")
                 return Response(data)
             
         except Exception as e:

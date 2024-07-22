@@ -29,7 +29,14 @@ from utility.access_control_list import positive_data, negative_data, positive_d
 
 from django.utils import timezone
 
+import ssl
+from background_task.models import Task
+import pytz
+from logging import getLogger
 
+
+
+logger = getLogger(__name__)
 
 
 data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logo.png')), 2)
@@ -46,59 +53,59 @@ laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
 
 
 
-class Info(ViewSet):
-    def list(self, request, *args, **kwargs):
-        # logger.info(get_ip_from_request(request)+" - "+request.user.username+" - "+"Info")
-        try:
-            show_popup=False
-            user_limit_crossed=False
-            global_screens_count=DigitialSignageUsers.objects.all().count()
-            screen_count=global_screens_count
-            count=str(screen_count)+'/'+str(major)
-            available_count=screen_count
-            total_count=major
+# class Info(ViewSet):
+#     def list(self, request, *args, **kwargs):
+#         # logger.info(get_ip_from_request(request)+" - "+request.user.username+" - "+"Info")
+#         try:
+#             show_popup=False
+#             user_limit_crossed=False
+#             global_screens_count=DigitialSignageUsers.objects.all().count()
+#             screen_count=global_screens_count
+#             count=str(screen_count)+'/'+str(major)
+#             available_count=screen_count
+#             total_count=major
 
-            diffrence=laksjd-datetime.now()
-            diffrence=diffrence.days
-            if diffrence<30:
-                show_popup=True
+#             diffrence=laksjd-datetime.now()
+#             diffrence=diffrence.days
+#             if diffrence<30:
+#                 show_popup=True
             
-            if diffrence<60:
-                difference='Your license will expire in '+ str(diffrence) +' days'
-            else:
-                difference=''
+#             if diffrence<60:
+#                 difference='Your license will expire in '+ str(diffrence) +' days'
+#             else:
+#                 difference=''
             
-            working=True
-            if int(available_count)>major or int(diffrence)<0:
-                show_popup=True
-                working=False
-                difference='Your license has expired'
+#             working=True
+#             if int(available_count)>major or int(diffrence)<0:
+#                 show_popup=True
+#                 working=False
+#                 difference='Your license has expired'
             
-            if int(available_count)>major:
-                difference='User limit exceeded, please update your license'
-                user_limit_crossed=True
+#             if int(available_count)>major:
+#                 difference='User limit exceeded, please update your license'
+#                 user_limit_crossed=True
                 
 
-            data={
-                'screens_count': count,
-                'logo_data': logo_data,
-                #'client_serializers': client_serializers,
-                'available_count': available_count,
-                'total_count': total_count,
-                'difference': difference,
-                'working': working,
-                'show_popup':show_popup,
-                'user_limit_crossed': user_limit_crossed,
-            }
-            return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'message': 'Some Error Occured',
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
+#             data={
+#                 'screens_count': count,
+#                 'logo_data': logo_data,
+#                 #'client_serializers': client_serializers,
+#                 'available_count': available_count,
+#                 'total_count': total_count,
+#                 'difference': difference,
+#                 'working': working,
+#                 'show_popup':show_popup,
+#                 'user_limit_crossed': user_limit_crossed,
+#             }
+#             return Response(data)
+#         except Exception as e:
+#             data={
+#                 'status': False,
+#                 'message': 'Some Error Occured',
+#                 'line_number':sys.exc_info()[-1].tb_lineno,
+#                 'error': str(e)
+#             }
+#             return Response(data)
 
 
 def token_refresh(request):
@@ -466,7 +473,7 @@ class DigitialSignageViewSet(ModelViewSet):
             serializer = self.get_serializer(instance, data=data)
             if serializer.is_valid():
                 serializer.save()
-                # logger.info(get_ip_from_request(request)+"A digital signage user has been updated with name "+serializer.data['name']+ " by "+request.user.username)
+                logger.info(get_ip_from_request(request)+"A digital signage user has been updated with name "+serializer.data['name']+ " by "+request.user.username)
                 data={
                     'status': True,
                     'token' : token_refresh(request),
@@ -521,6 +528,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     'token': token_refresh(request),
                     'data': serializer.data
                 }
+                logger.info(get_ip_from_request(request)+"A digital signage user has been created with name "+serializer.data['name']+ " by "+request.user.username)
                 return Response(data)
             else:
                 data={
@@ -576,6 +584,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 'logon_name': name,
                 'machine_name': 'Digital Signage',
             }
+            logger.info(get_ip_from_request(request)+"A digital signage user has been deleted with name "+name +"id"+instance.id+ " by "+request.user.username)
            
             instance.delete()
             data={
@@ -964,59 +973,7 @@ class ScrollerMediaViewSet(ModelViewSet):
             return Response(data)
 
 
-    # def create(self, request, *args, **kwargs):
-    #     try:
-    #         data={}
-    #         for item in request.data:
-    #             data[item]=request.data[item]
-        
-    #         serializer = ScrollerMediaSerializer(data=data,context={'request': request})
-    #         if serializer.is_valid():
-    #             serializer.save()
-    #             data=serializer.data
-    #             if data['type']=='img':
-    #                 photo_path=data['media_file']
-    #                 #create thumbnail of image with pilllow and save it in thumbnail field
-                    
-    #                 #create thumbnail
-                  
-    #                 media=ScrollerMedia.objects.get(id=data['id'])
-    #                 photo_path=media.media_file.path
-    #                 image=Image.open(photo_path)
-    #                 image.thumbnail((400,400))
-    #                 photo_path=photo_path[:-4]+'_thumbnail.jpg'
-    #                 image.save(photo_path)
-    #                 media_path=media.media_file.url
-
-    #                 media.thumbnail=media_path[6:-4]+'_thumbnail.jpg'
-                    
-    #                 media.save()
-    #                 serializer=ScrollerMediaSerializer(media,context={'request': request})
-    #                 data=serializer.data
-    #             data={
-    #                 'status': True,
-    #                 'message': 'Success',
-    #                 'token' : token_refresh(request),
-    #                 'data': serializer.data
-    #             }
-    #             return Response(data)
-    #         else:
-    #             data={
-    #                 'status': False,
-    #                 'message': 'Some Error Occured',
-    #                 'token' : token_refresh(request),
-    #                 'error': serializer.errors
-    #             }
-    #             return Response(data)
-    #     except Exception as e:
-    #         data={
-    #             'status': False,
-    #             'message': 'Some Error Occured',
-    #             'token' : token_refresh(request),
-    #             'line_number':sys.exc_info()[-1].tb_lineno,
-    #             'error': str(e)
-    #         }
-    #         return Response(data)
+    
     def create(self, request, *args, **kwargs):
         try:
             data = {}
@@ -1156,6 +1113,7 @@ class DeviceGroupViewSet(ModelViewSet):
             serializer = DeviceGroupUpdateSerializer(instance, data=data, partial=True,context={'request': request})
             if serializer.is_valid():
                 serializer.save()
+                logger.info(f"{get_ip_from_request(request)}: Device group with ID {str(serializer.data['id'])} and name '{str(serializer.data['name']) }' updated by {request.user.username}")
                 data={
                     'status': True,
                     'message': 'Success',
@@ -1200,6 +1158,7 @@ class DeviceGroupViewSet(ModelViewSet):
             serializer = DeviceGroupUpdateSerializer(data=data,context={'request': request})
             if serializer.is_valid():
                 serializer.save()
+                logger.info(f"{get_ip_from_request(request)}: Device group with ID {str(serializer.data['id'])} and name '{str(serializer.data['name']) }' created by {request.user.username}")
 
                 data={
                     'status': True,
@@ -1252,6 +1211,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'token' : token_refresh(request),
                 'message': 'Success'
             }
+            logger.info(f"{get_ip_from_request(request)}: Device group with ID {id} deleted by {request.user.username}")
             return Response(data)
         except Exception as e:
             data={
@@ -1668,6 +1628,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'grid_id': grid.id,
                 'token' : token_refresh(request),
             }
+            logger.info(f"{get_ip_from_request(request)}: Grid with ID {grid.id} created  by {request.user.username}")
             return Response(data)
         
         except Exception as e:
@@ -1737,6 +1698,7 @@ class DeviceGroupViewSet(ModelViewSet):
                     'orientation': orientation,
                     'data': serializer.data
                 }
+                logger.info(f"{get_ip_from_request(request)}: Content with ID {id} saved in quadrant {qudarant_id} of grid with ID {grid_id} by {request.user.username}")
                 return Response(data)
             else:
                 data={
@@ -1981,6 +1943,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'message':"Content has been updated successfully",
                 'token' : token_refresh(request)
                 }
+            logger.info(f"{get_ip_from_request(request)}: Grid with ID {grid.id} quadrant {qudarant_id} set with new content from template ID {template_id} by {request.user.username}")
             return Response(data)
         except Exception as e:
             data={
@@ -2190,6 +2153,7 @@ class PlaylistViewPage(ModelViewSet):
                     'token' : token_refresh(request),
                     'data': serializer.data
                     }
+                logger.info(f"{get_ip_from_request(request)}: Playlist created with ID {id} and name '{str(serializer.data.get('name', 'N/A'))}' by {request.user.username}")
                 return Response(data)
             else:
                 data={
@@ -2337,6 +2301,7 @@ class PlaylistViewPage(ModelViewSet):
 
             queryset=GridContent.objects.get(id=id)
             queryset.delete()
+            logger.info(f"{get_ip_from_request(request)}: Playlist with ID {id} deleted by {request.user.username}")
             data = {
                 'status': True,
                 'message': 'Deleted Successfully',
@@ -2370,6 +2335,7 @@ class PlaylistViewPage(ModelViewSet):
             serializer=GridContentSerializer(queryset,data=data,partial=True)
             serializer.is_valid(raise_exception=True)
             serializer.save()
+            logger.info(f"{get_ip_from_request(request)}: GridContent with ID {id} updated by {request.user.username}.")
             data={
                 'status':True,
                 # 'data':serializer.data,
@@ -2443,410 +2409,410 @@ class WeatherWidgetViewSet(ViewSet):
 
 
 
-class PublisherViewSet(ModelViewSet):
-    queryset = Publishers.objects.all()
-    serializer_class=PublisherSerializer
-    permission_classes = [IsAuthenticated]
-    def create(self,request):
-        try:
-            name = request.data.get('name')
-            password=request.data.get('password')
-            email=request.data.get('email')
-            policy_id=request.data.get('policy_id')
+# class PublisherViewSet(ModelViewSet):
+#     queryset = Publishers.objects.all()
+#     serializer_class=PublisherSerializer
+#     permission_classes = [IsAuthenticated]
+#     def create(self,request):
+#         try:
+#             name = request.data.get('name')
+#             password=request.data.get('password')
+#             email=request.data.get('email')
+#             policy_id=request.data.get('policy_id')
             
-            if Publishers.objects.filter(user__username=name).exists():
-                data={
-                    'status':False,
-                    'message':'Publisher Already Exists'
-                }
-                return Response(data)
-            if User.objects.filter(username=name).exists():
-                data={
-                    'status':False,
-                    'message':'Username not available'
-                }
-                return Response(data)
+#             if Publishers.objects.filter(user__username=name).exists():
+#                 data={
+#                     'status':False,
+#                     'message':'Publisher Already Exists'
+#                 }
+#                 return Response(data)
+#             if User.objects.filter(username=name).exists():
+#                 data={
+#                     'status':False,
+#                     'message':'Username not available'
+#                 }
+#                 return Response(data)
             
-            user=User.objects.create_user(username=name,password=password,email=email)
-            user_id=user.id
+#             user=User.objects.create_user(username=name,password=password,email=email)
+#             user_id=user.id
             
-            data={
-                'user':user_id,
-                'name':name,
-                'email':email,
-                'policy':policy_id
-            }
+#             data={
+#                 'user':user_id,
+#                 'name':name,
+#                 'email':email,
+#                 'policy':policy_id
+#             }
             
-            serializer=PublisherSerializer(data=data,partial=True)
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
+#             serializer=PublisherSerializer(data=data,partial=True)
+#             serializer.is_valid(raise_exception=True)
+#             serializer.save()
             
-            data={
-                'status':True,
-                'message':'Publisher Created Successfully',
-                'token' : token_refresh(request)
+#             data={
+#                 'status':True,
+#                 'message':'Publisher Created Successfully',
+#                 'token' : token_refresh(request)
                 
-            }
-            return Response(data)
-        except Exception as e:
-            return Response({
-                'status': False,
-                'token' : token_refresh(request),
-                'message': 'Error Occured Creating  Publisher',
-                'error': str(e),
-            })
+#             }
+#             return Response(data)
+#         except Exception as e:
+#             return Response({
+#                 'status': False,
+#                 'token' : token_refresh(request),
+#                 'message': 'Error Occured Creating  Publisher',
+#                 'error': str(e),
+#             })
         
 
 
-    def list(self, request):
-        try:
-            search = request.GET.get('search', '')
-            queryset = Publishers.objects.all()
+#     def list(self, request):
+#         try:
+#             search = request.GET.get('search', '')
+#             queryset = Publishers.objects.all()
             
-            if search != '':
-                queryset = queryset.filter(name__icontains=search)
+#             if search != '':
+#                 queryset = queryset.filter(name__icontains=search)
                 
-            count = queryset.count()
-            queryset = self.paginate_queryset(queryset)
-            serialized_data = []
-            for publisher in queryset:
-                serialized_publisher = PublisherSerializer(publisher).data
-                policy_name = publisher.policy.name if publisher.policy else None
-                serialized_publisher['policy_name'] = policy_name
-                serialized_publisher['email'] = publisher.user.email
+#             count = queryset.count()
+#             queryset = self.paginate_queryset(queryset)
+#             serialized_data = []
+#             for publisher in queryset:
+#                 serialized_publisher = PublisherSerializer(publisher).data
+#                 policy_name = publisher.policy.name if publisher.policy else None
+#                 serialized_publisher['policy_name'] = policy_name
+#                 serialized_publisher['email'] = publisher.user.email
 
-                serialized_data.append(serialized_publisher)
+#                 serialized_data.append(serialized_publisher)
                 
-            data = {
-                'status': True,
-                'data': serialized_data,
-                'count': count,
-                'token': token_refresh(request)
-            }
-            return Response(data)
-        except Exception as e:
-            return Response({
-                'status': False,
-                'message': 'Error Occurred Creating Publisher',
-                'error': str(e),
-                'token': token_refresh(request)
-            })
+#             data = {
+#                 'status': True,
+#                 'data': serialized_data,
+#                 'count': count,
+#                 'token': token_refresh(request)
+#             }
+#             return Response(data)
+#         except Exception as e:
+#             return Response({
+#                 'status': False,
+#                 'message': 'Error Occurred Creating Publisher',
+#                 'error': str(e),
+#                 'token': token_refresh(request)
+#             })
 
         
 
-    def retrieve(self, request, pk=None): 
-        try:
-            queryset = Publishers.objects.get(id=int(pk))
-            email = queryset.user.email
-            serializer = PublisherSerializer(queryset)
-            data = serializer.data
-            data['email'] = email
-            response_data = {
-                'status': True,
-                'message': 'Retrieved Successfully',
-                'data': data,
-                'token': token_refresh(request)
-            }
-            return Response(response_data)
-        except Exception as e:
-            data = {
-                'status': False,
-                'token': token_refresh(request),
-                'message': 'Some Error Occurred',
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
+#     def retrieve(self, request, pk=None): 
+#         try:
+#             queryset = Publishers.objects.get(id=int(pk))
+#             email = queryset.user.email
+#             serializer = PublisherSerializer(queryset)
+#             data = serializer.data
+#             data['email'] = email
+#             response_data = {
+#                 'status': True,
+#                 'message': 'Retrieved Successfully',
+#                 'data': data,
+#                 'token': token_refresh(request)
+#             }
+#             return Response(response_data)
+#         except Exception as e:
+#             data = {
+#                 'status': False,
+#                 'token': token_refresh(request),
+#                 'message': 'Some Error Occurred',
+#                 'line_number': sys.exc_info()[-1].tb_lineno,
+#                 'error': str(e)
+#             }
+#             return Response(data)
 
 
-    def partial_update(self, request, pk=None):
-        try:
-            name=request.data.get('name')
-            password=request.data.get('password',None)
-            email=request.data.get('email')
-            policy=request.data.get('policy')
-            if int(pk) == 1:
-                policy=Publishers.objects.get(id=int(pk)).policy.id
-                name=Publishers.objects.get(id=int(pk)).user.username
-            publisher=Publishers.objects.get(id=int(pk))
-            user=publisher.user
-            user.username=name
-            user.email=email
-            if password and password!='':
-                password_policy=check_password(password)
-                if password_policy['status']==False:
-                    data={
-                        'status': False,
-                        'token' : token_refresh(request),
-                        'message': password_policy['message']
-                    }
-                    return Response(data)
-                user.set_password(password)
-            user.save()
-            publisher.policy=Policies.objects.get(id=int(policy))
-            publisher.save()
-            publisher_data=PublisherSerializer(publisher).data
-            data={
-                'status': True,
-                'token' : token_refresh(request),
-                'message': 'Success'
-            }
-            return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'token' : token_refresh(request),
-                'message': 'Some Error Occured',
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
+#     def partial_update(self, request, pk=None):
+#         try:
+#             name=request.data.get('name')
+#             password=request.data.get('password',None)
+#             email=request.data.get('email')
+#             policy=request.data.get('policy')
+#             if int(pk) == 1:
+#                 policy=Publishers.objects.get(id=int(pk)).policy.id
+#                 name=Publishers.objects.get(id=int(pk)).user.username
+#             publisher=Publishers.objects.get(id=int(pk))
+#             user=publisher.user
+#             user.username=name
+#             user.email=email
+#             if password and password!='':
+#                 password_policy=check_password(password)
+#                 if password_policy['status']==False:
+#                     data={
+#                         'status': False,
+#                         'token' : token_refresh(request),
+#                         'message': password_policy['message']
+#                     }
+#                     return Response(data)
+#                 user.set_password(password)
+#             user.save()
+#             publisher.policy=Policies.objects.get(id=int(policy))
+#             publisher.save()
+#             publisher_data=PublisherSerializer(publisher).data
+#             data={
+#                 'status': True,
+#                 'token' : token_refresh(request),
+#                 'message': 'Success'
+#             }
+#             return Response(data)
+#         except Exception as e:
+#             data={
+#                 'status': False,
+#                 'token' : token_refresh(request),
+#                 'message': 'Some Error Occured',
+#                 'line_number':sys.exc_info()[-1].tb_lineno,
+#                 'error': str(e)
+#             }
+#             return Response(data)
         
 
     
-    @action(methods=['get'], detail=False)
-    def policies_name_list(self,request):
-        queryset = Policies.objects.all()
-        serializer = PoiliciesNamesSerilizers(queryset, many=True)
-        data={
-            'status': True,
-            'token' : token_refresh(request),
-            'message': 'Success',
-            'result': serializer.data
-            }
-        return Response(data)
+#     @action(methods=['get'], detail=False)
+#     def policies_name_list(self,request):
+#         queryset = Policies.objects.all()
+#         serializer = PoiliciesNamesSerilizers(queryset, many=True)
+#         data={
+#             'status': True,
+#             'token' : token_refresh(request),
+#             'message': 'Success',
+#             'result': serializer.data
+#             }
+#         return Response(data)
     
-    @action(methods=['post'], detail=True)
-    def enable_disable_publisher(self, request, *args, **kwargs):
-        try:
-            id=kwargs['pk']
-            print(id)
-            if int(id) == 1:
-                print("True")
-                data = {
-                    'status': False,
-                    'message': 'Cannot enable disable default Publisher',
-                    'error': 'Publisher with ID 1 cannot be updated'
-                }
-                return Response(data)
-            publisher=Publishers.objects.get(id=id)
-            publisher.disabled= not publisher.disabled
-            publisher.save()
-            data={
-                'status': True,
-                'token' : token_refresh(request),
-                'message': 'Success'
-            }
-            return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'message': 'Some Error Occured',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
+#     @action(methods=['post'], detail=True)
+#     def enable_disable_publisher(self, request, *args, **kwargs):
+#         try:
+#             id=kwargs['pk']
+#             print(id)
+#             if int(id) == 1:
+#                 print("True")
+#                 data = {
+#                     'status': False,
+#                     'message': 'Cannot enable disable default Publisher',
+#                     'error': 'Publisher with ID 1 cannot be updated'
+#                 }
+#                 return Response(data)
+#             publisher=Publishers.objects.get(id=id)
+#             publisher.disabled= not publisher.disabled
+#             publisher.save()
+#             data={
+#                 'status': True,
+#                 'token' : token_refresh(request),
+#                 'message': 'Success'
+#             }
+#             return Response(data)
+#         except Exception as e:
+#             data={
+#                 'status': False,
+#                 'message': 'Some Error Occured',
+#                 'token' : token_refresh(request),
+#                 'line_number':sys.exc_info()[-1].tb_lineno,
+#                 'error': str(e)
+#             }
+#             return Response(data)
 
-class PoliciesViewSet(ModelViewSet):
-    queryset = Policies.objects.all()
-    serializer_class=PolicySerializer
-    permission_classes = [IsAuthenticated]
+# class PoliciesViewSet(ModelViewSet):
+#     queryset = Policies.objects.all()
+#     serializer_class=PolicySerializer
+#     permission_classes = [IsAuthenticated]
 
-    def create(self, request, *args, **kwargs):
-        try:
-            data = request.data
-            print(data)
-            serializer = PolicySerializer(data=data)
-            if serializer.is_valid():
-                serializer.save()
-                data={
-                    'status': True,
-                    'token' : token_refresh(request),
-                    'message': 'Success'
-                }
-                return Response(data)
-            else:
-                data={
-                    'status': False,
-                    'token' : token_refresh(request),
-                    'message': 'Some Error Occured',
-                    'error': serializer.errors
-                }
-                return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'token' : token_refresh(request),
-                'message': 'Some Error Occured',
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
+#     def create(self, request, *args, **kwargs):
+#         try:
+#             data = request.data
+#             print(data)
+#             serializer = PolicySerializer(data=data)
+#             if serializer.is_valid():
+#                 serializer.save()
+#                 data={
+#                     'status': True,
+#                     'token' : token_refresh(request),
+#                     'message': 'Success'
+#                 }
+#                 return Response(data)
+#             else:
+#                 data={
+#                     'status': False,
+#                     'token' : token_refresh(request),
+#                     'message': 'Some Error Occured',
+#                     'error': serializer.errors
+#                 }
+#                 return Response(data)
+#         except Exception as e:
+#             data={
+#                 'status': False,
+#                 'token' : token_refresh(request),
+#                 'message': 'Some Error Occured',
+#                 'line_number':sys.exc_info()[-1].tb_lineno,
+#                 'error': str(e)
+#             }
+#             return Response(data)
         
-    def retrieve(self,request,pk=None): 
-        try:
-            queryset=Policies.objects.get(id=int(pk))
-            serializer=PolicySerializer(queryset)
-            data = {
-                        'status': True,
-                        'message': 'Retrieved Successfully',
-                        'data':serializer.data,
-                        'token' : token_refresh(request),
-                        }
-            return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'token' : token_refresh(request),
-                'message': 'Some Error Occured',
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
+#     def retrieve(self,request,pk=None): 
+#         try:
+#             queryset=Policies.objects.get(id=int(pk))
+#             serializer=PolicySerializer(queryset)
+#             data = {
+#                         'status': True,
+#                         'message': 'Retrieved Successfully',
+#                         'data':serializer.data,
+#                         'token' : token_refresh(request),
+#                         }
+#             return Response(data)
+#         except Exception as e:
+#             data={
+#                 'status': False,
+#                 'token' : token_refresh(request),
+#                 'message': 'Some Error Occured',
+#                 'line_number':sys.exc_info()[-1].tb_lineno,
+#                 'error': str(e)
+#             }
+#             return Response(data)
         
-    def partial_update(self, request, pk=None):
-        try:
-            if int(pk) == 1:
-                data = {
-                    'status': False,
-                    'message': 'Cannot update the default Policy',
-                    'error': 'Policy with ID 1 cannot be updated'
-                }
-                return Response(data)
-            instance = Policies.objects.get(id=int(pk))
-            serializer = PolicySerializer(instance, data=request.data)
-            if serializer.is_valid():
-                serializer.save()
-                data = {
-                    'status': True,
-                    'token' : token_refresh(request),
-                    'message': 'Updated Successfully',
-                }
-                return Response(data)
-            else:
-                return Response(serializer.errors)
-        except Policies.DoesNotExist:
-            data = {
-                'status': False,
-                'message': 'Policy not found',
-                'error': 'Policy with id {} does not exist'.format(pk)
-            }
-            return Response(data)
-        except Exception as e:
-            data = {
-                'status': False,
-                'token': token_refresh(request),
-                'message': 'Some Error Occurred',
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
+#     def partial_update(self, request, pk=None):
+#         try:
+#             if int(pk) == 1:
+#                 data = {
+#                     'status': False,
+#                     'message': 'Cannot update the default Policy',
+#                     'error': 'Policy with ID 1 cannot be updated'
+#                 }
+#                 return Response(data)
+#             instance = Policies.objects.get(id=int(pk))
+#             serializer = PolicySerializer(instance, data=request.data)
+#             if serializer.is_valid():
+#                 serializer.save()
+#                 data = {
+#                     'status': True,
+#                     'token' : token_refresh(request),
+#                     'message': 'Updated Successfully',
+#                 }
+#                 return Response(data)
+#             else:
+#                 return Response(serializer.errors)
+#         except Policies.DoesNotExist:
+#             data = {
+#                 'status': False,
+#                 'message': 'Policy not found',
+#                 'error': 'Policy with id {} does not exist'.format(pk)
+#             }
+#             return Response(data)
+#         except Exception as e:
+#             data = {
+#                 'status': False,
+#                 'token': token_refresh(request),
+#                 'message': 'Some Error Occurred',
+#                 'line_number': sys.exc_info()[-1].tb_lineno,
+#                 'error': str(e)
+#             }
+#             return Response(data)
         
 
-    def destroy(self, request, *args, **kwargs):
-        try:
-            id = kwargs['pk']
-            policy = Policies.objects.get(id=id)
+#     def destroy(self, request, *args, **kwargs):
+#         try:
+#             id = kwargs['pk']
+#             policy = Policies.objects.get(id=id)
             
-            # Check if the policy is the default policy (ID 1)
-            if policy.id == 1:
-                data = {
-                    'status': False,
-                    'message': 'Cannot delete default policy',
-                    'error': 'Default policy (ID 1) cannot be deleted'
-                }
-                return Response(data)
+#             # Check if the policy is the default policy (ID 1)
+#             if policy.id == 1:
+#                 data = {
+#                     'status': False,
+#                     'message': 'Cannot delete default policy',
+#                     'error': 'Default policy (ID 1) cannot be deleted'
+#                 }
+#                 return Response(data)
             
-            # Check if any publisher references this policy
-            if Publishers.objects.filter(policy=policy).exists():
-                data = {
-                    'status': False,
-                    'message': 'Cannot delete policy because it is referenced by one or more publishers',
-                    'error': 'Policy is referenced by publisher(s)'
-                }
-                return Response(data)
+#             # Check if any publisher references this policy
+#             if Publishers.objects.filter(policy=policy).exists():
+#                 data = {
+#                     'status': False,
+#                     'message': 'Cannot delete policy because it is referenced by one or more publishers',
+#                     'error': 'Policy is referenced by publisher(s)'
+#                 }
+#                 return Response(data)
             
-            # No referencing records found and not default policy, proceed with deletion
-            policy.delete()
-            data = {
-                'status': True,
-                'message': 'Deleted Successfully',
-                'token': token_refresh(request)
-            }
-            return Response(data)
+#             # No referencing records found and not default policy, proceed with deletion
+#             policy.delete()
+#             data = {
+#                 'status': True,
+#                 'message': 'Deleted Successfully',
+#                 'token': token_refresh(request)
+#             }
+#             return Response(data)
             
-        except Policies.DoesNotExist:
-            data = {
-                'status': False,
-                'message': 'Policy not found',
-                'token': token_refresh(request)
-            }
-            return Response(data)
+#         except Policies.DoesNotExist:
+#             data = {
+#                 'status': False,
+#                 'message': 'Policy not found',
+#                 'token': token_refresh(request)
+#             }
+#             return Response(data)
         
-        except Exception as e:
-            data = {
-                'status': False,
-                'message': 'Some Error Occurred',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
+#         except Exception as e:
+#             data = {
+#                 'status': False,
+#                 'message': 'Some Error Occurred',
+#                 'token': token_refresh(request),
+#                 'line_number': sys.exc_info()[-1].tb_lineno,
+#                 'error': str(e)
+#             }
+#             return Response(data)
 
 
-    @action(methods=['get'], detail=False)
-    def dashboard_list(self,request):
-        search=request.GET.get('search',None)
-        if search=='' or search==None:
-            search=None
+#     @action(methods=['get'], detail=False)
+#     def dashboard_list(self,request):
+#         search=request.GET.get('search',None)
+#         if search=='' or search==None:
+#             search=None
 
-        queryset = self.get_queryset()
-        if search:
-            queryset=queryset.filter(name__icontains=search)
-        count=queryset.count()
-        queryset=self.paginate_queryset(queryset)
-        serializer = PoiliciesSerilizersForDashboard(queryset, many=True)
-        data={
-            'status': True,
-            'count': count,
-            'token' : token_refresh(request),
-            'message': 'Success',
-            'result': serializer.data
-        }
-        return Response(data)
+#         queryset = self.get_queryset()
+#         if search:
+#             queryset=queryset.filter(name__icontains=search)
+#         count=queryset.count()
+#         queryset=self.paginate_queryset(queryset)
+#         serializer = PoiliciesSerilizersForDashboard(queryset, many=True)
+#         data={
+#             'status': True,
+#             'count': count,
+#             'token' : token_refresh(request),
+#             'message': 'Success',
+#             'result': serializer.data
+#         }
+#         return Response(data)
     
-    @action(detail=False, methods=['get'])
-    def empty_access_control_list(self, request):
-        return Response(negative_data)
+#     @action(detail=False, methods=['get'])
+#     def empty_access_control_list(self, request):
+#         return Response(negative_data)
     
 
-    @action(detail=False, methods=['get'])
-    def top_groups_list(self,request):
-        try:
-            search=request.GET.get('search','')
-            queryset = DeviceGroup.objects.all()
-            if search!='':
-                queryset=queryset.filter(name__icontains=search)
-            count=queryset.count()
-            queryset=self.paginate_queryset(queryset)
-            serializer =DeviceGroupsSerializer(queryset,many=True)
-            data={
-                    'status':True,
-                    'data':serializer.data,
-                    'count':count,
-                    'token' : token_refresh(request)
-                    }
-            return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'token' : token_refresh(request),
-                'message': 'Some Error Occured',
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
+#     @action(detail=False, methods=['get'])
+#     def top_groups_list(self,request):
+#         try:
+#             search=request.GET.get('search','')
+#             queryset = DeviceGroup.objects.all()
+#             if search!='':
+#                 queryset=queryset.filter(name__icontains=search)
+#             count=queryset.count()
+#             queryset=self.paginate_queryset(queryset)
+#             serializer =DeviceGroupsSerializer(queryset,many=True)
+#             data={
+#                     'status':True,
+#                     'data':serializer.data,
+#                     'count':count,
+#                     'token' : token_refresh(request)
+#                     }
+#             return Response(data)
+#         except Exception as e:
+#             data={
+#                 'status': False,
+#                 'token' : token_refresh(request),
+#                 'message': 'Some Error Occured',
+#                 'line_number':sys.exc_info()[-1].tb_lineno,
+#                 'error': str(e)
+#             }
+#             return Response(data)
 
 
 
@@ -2896,6 +2862,7 @@ class WidgetViewSet(ViewSet):
                 "message": 'Widget Added Successfully',
                 'token' : token_refresh(request)
             }
+            logger.info(f"{get_ip_from_request(request)} Widget added: {widget},Device Group ID: {id}. User: {request.user.username}")
             return Response(data)
         except Exception as e:
             data = {

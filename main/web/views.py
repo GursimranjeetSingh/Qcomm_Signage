@@ -44,10 +44,10 @@ from background_task.models import Task
 import pytz
 from logging import getLogger
 
-import logging
+
 
 logger = getLogger(__name__)
-# logger = logging.getLogger('main')
+
 
 
 try:
