@@ -92,10 +92,10 @@ class AlertSkins(models.Model):
     body_text_color=models.CharField(max_length=50, blank=True, null=True,default='')
 
     ticker_border_thickness=models.IntegerField(default=0, blank=True, null=True)
-    ticker_border_colorr=models.CharField(max_length=50, blank=True, null=True,default='')
+    ticker_border_color=models.CharField(max_length=50, blank=True, null=True,default='')
     ticker_header_logo=models.ImageField(upload_to='alerts/', blank=True, null=True)
-    ticker_background_colorr=models.CharField(max_length=50, blank=True, null=True,default='')
-    ticker_body_text_colorr=models.CharField(max_length=50, blank=True, null=True,default='')
+    ticker_background_color=models.CharField(max_length=50, blank=True, null=True,default='')
+    ticker_body_text_color=models.CharField(max_length=50, blank=True, null=True,default='')
 
     type=models.CharField(max_length=100, blank=True, null=True, default='')
 
