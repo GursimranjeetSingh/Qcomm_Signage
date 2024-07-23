@@ -518,7 +518,7 @@ class AlertSkinsSerializerWithUser(serializers.ModelSerializer):
                 'ticker_header_logo',
                 'ticker_background_color',
                 'ticker_body_text_color',
-                'type'
+                'skin_type'
                 ]
 
 
