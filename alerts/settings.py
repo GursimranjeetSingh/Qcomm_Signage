@@ -13,10 +13,15 @@ https://docs.djangoproject.com/en/4.0/ref/settings/
 from datetime import timedelta
 from pathlib import Path
 from django.utils import timezone
+import json
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 #from pylogger.pylogger import logger
 
+
+with open(BASE_DIR / 'mysql_config.json') as config_file:
+    mysql_config = json.load(config_file)
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.0/howto/deployment/checklist/
@@ -115,12 +120,12 @@ import os
 
 DATABASES = {
     'default': {
-        'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line 
-        'NAME'    : 'alertsdb',                 # <-- UPDATED line 
-        'USER'    : 'django',                     # <-- UPDATED line
-        'PASSWORD': '!Q2w3e4r5t',              # <-- UPDATED line
-        'HOST'    : '127.0.0.1',                # <-- UPDATED line
-        'PORT'    : '3306',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': mysql_config['NAME'],
+        'USER': mysql_config['USER'],
+        'PASSWORD': mysql_config['PASSWORD'],
+        'HOST': mysql_config['HOST'],
+        'PORT': mysql_config['PORT'],
         'CONN_MAX_AGE': 600
     }
 }
