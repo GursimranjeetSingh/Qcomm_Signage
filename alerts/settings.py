@@ -20,7 +20,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 #from pylogger.pylogger import logger
 
 
-with open(BASE_DIR / 'mysql_config.json') as config_file:
+config_path = Path(__file__).resolve().parent / 'mysql_config.json'
+
+# Load the JSON file
+with open(config_path) as config_file:
     mysql_config = json.load(config_file)
 
 # Quick-start development settings - unsuitable for production
@@ -118,15 +121,38 @@ import os
 # Database
 # https://docs.djangoproject.com/en/4.0/ref/settings/#databases
 
+
+
+# DATABASES = {
+#     'default': {
+#         'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line 
+#         'NAME'    : 'alertsdb',                 # <-- UPDATED line 
+#         'USER'    : 'django',                     # <-- UPDATED line
+#         'PASSWORD': '!Q2w3e4r5t',              # <-- UPDATED line
+#         'HOST'    : '127.0.0.1',                # <-- UPDATED line
+#         'PORT'    : '3306',
+#         'CONN_MAX_AGE': 600
+#     }
+# }
+
+
+# Access the values
+DB_NAME = mysql_config.get('NAME')
+DB_USER = mysql_config.get('USER')
+DB_PASSWORD = mysql_config.get('PASSWORD')
+DB_HOST = mysql_config.get('HOST')
+DB_PORT = mysql_config.get('PORT')
+
+# Database configuration
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': mysql_config['NAME'],
-        'USER': mysql_config['USER'],
-        'PASSWORD': mysql_config['PASSWORD'],
-        'HOST': mysql_config['HOST'],
-        'PORT': mysql_config['PORT'],
-        'CONN_MAX_AGE': 600
+        'NAME': DB_NAME,
+        'USER': DB_USER,
+        'PASSWORD': DB_PASSWORD,
+        'HOST': DB_HOST,
+        'PORT': DB_PORT,
+        'CONN_MAX_AGE': 600,
     }
 }
 

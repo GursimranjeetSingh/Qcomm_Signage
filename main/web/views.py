@@ -3001,7 +3001,8 @@ class SkinsViewSet(ModelViewSet):
         try:
             #uncomment for new server if database if empty
             # check_for_empty_skins()
-            queryset=AlertSkins.objects.all()
+            skin_type=request.query_params.get('skin_type',None)
+            queryset=AlertSkins.objects.filter(skin_type=skin_type)
             
             # location=request.query_params.get('location',None)
             # if location=='' or location==None:
