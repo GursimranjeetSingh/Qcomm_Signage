@@ -97,7 +97,7 @@ class AlertSkins(models.Model):
     ticker_background_color=models.CharField(max_length=50, blank=True, null=True,default='')
     ticker_body_text_color=models.CharField(max_length=50, blank=True, null=True,default='')
 
-    alert_type=models.CharField(max_length=100, blank=True, null=True, default='')
+    type=models.CharField(max_length=100, blank=True, null=True, default='')
 
     
 
