@@ -512,7 +512,13 @@ class AlertSkinsSerializerWithUser(serializers.ModelSerializer):
                 'enable_ticker_custom_width',
                 'enable_ticker_custom_height',
                 'body_text_color',
-                'selected'
+                'selected',
+                'ticker_border_thickness',
+                'ticker_border_color',
+                'ticker_header_logo',
+                'ticker_background_color',
+                'ticker_body_text_color',
+                'type'
                 ]
 
 
