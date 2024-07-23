@@ -116,7 +116,7 @@ import os
 DATABASES = {
     'default': {
         'ENGINE'  : 'django.db.backends.mysql', # <-- UPDATED line 
-        'NAME'    : 'alertssignage',                 # <-- UPDATED line 
+        'NAME'    : 'alertsdb',                 # <-- UPDATED line 
         'USER'    : 'django',                     # <-- UPDATED line
         'PASSWORD': '!Q2w3e4r5t',              # <-- UPDATED line
         'HOST'    : '127.0.0.1',                # <-- UPDATED line
