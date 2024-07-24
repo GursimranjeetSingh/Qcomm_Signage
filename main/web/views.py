@@ -4626,6 +4626,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             EmergencyTicker.objects.all().delete()
             EmergencyPopup.objects.all().delete()
             VideoAlert.objects.all().delete()
+            AD_Users.objects.all().update(history='[]')
 
             data={
                 'status': True,
