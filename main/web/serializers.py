@@ -2215,6 +2215,7 @@ class SurveyReportsSerializers(serializers.ModelSerializer):
     recipients=serializers.SerializerMethodField()
     open_ratio=serializers.SerializerMethodField()
     anonymous_survey=serializers.SerializerMethodField()
+    type=serializers.CharField(source='survey_alert.type')
 
 
     def get_anonymous_survey(self,obj):
@@ -2274,7 +2275,7 @@ class SurveyReportsSerializers(serializers.ModelSerializer):
             return obj.survey_alert.created_date
     class Meta:
         model = AlertsDataBase
-        fields = ['id','alert_type','name','created_date','sent_date','sent_by','recipients','open_ratio','anonymous_survey']
+        fields = ['id','alert_type','name','created_date','sent_date','sent_by','type','recipients','open_ratio','anonymous_survey']
 
 
 class TemplatesSerializer(serializers.ModelSerializer):
