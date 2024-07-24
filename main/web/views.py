@@ -12967,12 +12967,12 @@ class DashboardstatsViewSet(ModelViewSet):
 
                 # Initialize counts for each alert type
                 alert_counts_dict = {
-                    'popup': 0,
-                    'ticker': 0,
-                    'rsvp': 0,
-                    'video': 0,
-                    'survey': 0,
-                    'emergency': 0
+                    'PopupAlert': 0,
+                    'TickerAlert': 0,
+                    'RsvpAlert': 0,
+                    'VideoAlert': 0,
+                    'SurveyAlert': 0,
+                    'EmergencyPopupAlert': 0
                 }
 
                 # Query alerts and count by alert type
