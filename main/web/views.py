@@ -7354,6 +7354,22 @@ class AlertsDatabaseViewSet(ModelViewSet):
             
             #questions
             question_list=json.loads(instance.survey_alert.questions)
+            questions_data=[]
+            for question in question_list:
+                if question['choice']=='single-choice':
+                    data_to_add={}
+                    data_to_add['question_text']=question['question']
+                    options_list=[]
+                    for option in question['rowAns']:
+                        option_data={}
+                        option_data['option_text']=option['answer1']
+                        option_data['correct']=option['selectedVal']
+                        options_list.append(option_data)
+                    data_to_add['options']=options_list
+                    questions_data.append(data_to_add)
+            
+            stats_data['questions']=questions_data
+
             if data['survey_answers']=='':
                 answers_list={}
             else:
