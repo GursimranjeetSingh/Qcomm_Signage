@@ -13174,6 +13174,8 @@ class DashboardstatsViewSet(ModelViewSet):
                         total_alert_counts_dict[alert] += 1  # Update total counts
 
                 results.append({
+                    'interval_start': interval_start.strftime('%Y-%m-%d %H:%M:%S'),
+                    'interval_end': interval_end.strftime('%Y-%m-%d %H:%M:%S'),
                     'popup_alerts_count': interval_alert_counts_dict['PopupAlert'],
                     'ticker_alerts_count': interval_alert_counts_dict['TickerAlert'],
                     'rsvp_alerts_count': interval_alert_counts_dict['RsvpAlert'],
