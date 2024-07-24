@@ -7383,6 +7383,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     questions_data.append(data_to_add)
             
             stats_data['questions']=questions_data
+            stats_data['name']=data['name']
 
             
 
