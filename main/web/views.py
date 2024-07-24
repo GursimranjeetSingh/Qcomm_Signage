@@ -12988,12 +12988,12 @@ class DashboardstatsViewSet(ModelViewSet):
                 results.append({
                     'interval_start': interval_start.strftime('%Y-%m-%d %H:%M:%S'),
                     'interval_end': interval_end.strftime('%Y-%m-%d %H:%M:%S'),
-                    'popup_alerts_count': alert_counts_dict['popup'],
-                    'ticker_alerts_count': alert_counts_dict['ticker'],
-                    'rsvp_alerts_count': alert_counts_dict['rsvp'],
-                    'video_alerts_count': alert_counts_dict['video'],
-                    'survey_alerts_count': alert_counts_dict['survey'],
-                    'emergency_alerts_count': alert_counts_dict['emergency']
+                    'popup_alerts_count': alert_counts_dict['PopupAlert'],
+                    'ticker_alerts_count': alert_counts_dict['TickerAlert'],
+                    'rsvp_alerts_count': alert_counts_dict['RsvpAlert'],
+                    'video_alerts_count': alert_counts_dict['VideoAlert'],
+                    'survey_alerts_count': alert_counts_dict['SurveyAlert'],
+                    'emergency_alerts_count': alert_counts_dict['EmergencyPopupAlert']
                 })
 
             data = {
