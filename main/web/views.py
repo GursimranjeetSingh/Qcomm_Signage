@@ -7372,7 +7372,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         option_data={}
                         option_data['option_text']=option['answer1']
                         option_data['correct']=option['selectedVal']
-                        for user_answers in answers_list:
+                        for user_answers in answers_list.values():
                             answer_of_current_question=user_answers[question_id]
                             if str(answer_of_current_question['answer_text'])==str(option_id):
                                 selected_count+=1
