@@ -12949,8 +12949,8 @@ class DashboardstatsViewSet(ModelViewSet):
             if start_date >= end_date:
                 return Response({'error': 'start_date must be before end_date'})
 
-            # Calculate the time interval
-            total_duration = end_date - start_date
+            # Calculate the total duration in seconds
+            total_duration = (end_date - start_date).total_seconds()
             interval_duration = total_duration / 10
 
             # Initialize results
@@ -12958,20 +12958,20 @@ class DashboardstatsViewSet(ModelViewSet):
 
             # Loop through each interval
             for i in range(10):
-                interval_start = start_date + i * interval_duration
-                interval_end = start_date + (i + 1) * interval_duration
+                interval_start = start_date + timedelta(seconds=i * interval_duration)
+                interval_end = start_date + timedelta(seconds=(i + 1) * interval_duration)
 
-                # Adjust interval_end to the next day's midnight to include the full day
-                interval_end = interval_end + timedelta(days=1)
-                interval_end = interval_end.replace(hour=0, minute=0, second=0, microsecond=0)
-
+                # Ensure the last interval's end time is exactly the end_date
+                if i == 9:
+                    interval_end = end_date + timedelta(days=1) - timedelta(seconds=1)
+                
                 # Query alerts for each interval
                 popup_alerts_count = PopupAlert.objects.filter(created_at__range=(interval_start, interval_end)).count()
                 ticker_alerts_count = TickerAlert.objects.filter(created_at__range=(interval_start, interval_end)).count()
                 rsvp_alerts_count = RsvpAlert.objects.filter(created_at__range=(interval_start, interval_end)).count()
-                video_alerts_count=VideoAlert.objects.filter(created_at__range=(interval_start, interval_end)).count()
-                survey_alerts_count=Survey.objects.filter(created_date__range=(interval_start, interval_end)).count()
-                emergency_alerts_count=EmergencyPopup.objects.filter(created_at__range=(interval_start, interval_end)).count()
+                video_alerts_count = VideoAlert.objects.filter(created_at__range=(interval_start, interval_end)).count()
+                survey_alerts_count = Survey.objects.filter(created_date__range=(interval_start, interval_end)).count()
+                emergency_alerts_count = EmergencyPopup.objects.filter(created_at__range=(interval_start, interval_end)).count()
 
                 results.append({
                     'interval_start': interval_start.strftime('%Y-%m-%d %H:%M:%S'),
@@ -12979,9 +12979,9 @@ class DashboardstatsViewSet(ModelViewSet):
                     'popup_alerts_count': popup_alerts_count,
                     'ticker_alerts_count': ticker_alerts_count,
                     'rsvp_alerts_count': rsvp_alerts_count,
-                    'video_alerts_count':video_alerts_count,
-                    'survey_alerts_count':survey_alerts_count,
-                    'emergency_alerts_count':emergency_alerts_count
+                    'video_alerts_count': video_alerts_count,
+                    'survey_alerts_count': survey_alerts_count,
+                    'emergency_alerts_count': emergency_alerts_count
                 })
 
             data = {
@@ -12992,11 +12992,11 @@ class DashboardstatsViewSet(ModelViewSet):
             return Response(data)
 
         except Exception as e:
-            data={
+            data = {
                 'status': False,
-                'message': 'Some Error Occured',
-                'line_number':sys.exc_info()[-1].tb_lineno,
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e),
-                'token' : token_refresh(request),
+                'token': token_refresh(request),
             }
             return Response(data)
