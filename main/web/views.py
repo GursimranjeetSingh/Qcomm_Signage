@@ -35,6 +35,7 @@ import jwt
 import clicksend_client
 from clicksend_client import VoiceMessage
 from utility.utility_functions import *
+from utility.generate_survey_report_pdf import generate_survey_report_pdf
 import ast
 
 
@@ -7273,8 +7274,9 @@ class AlertsDatabaseViewSet(ModelViewSet):
 
 
     @action(detail=True, methods=['get'])
-    def generate_survey_report_pdf(self, request, *args, **kwargs):
+    def survey_report_pdf(self, request, *args, **kwargs):
         try:
+            pk=self.kwargs['pk']
             instance=self.get_object()
             serializer=self.get_serializer(instance,context={'request': request})
             data=serializer.data
@@ -7384,10 +7386,10 @@ class AlertsDatabaseViewSet(ModelViewSet):
             
             stats_data['questions']=questions_data
             stats_data['name']=data['name']
+            stats_data['id']=pk
 
+            url=generate_survey_report_pdf(stats_data)
             
-
-
             data={
                 'status': True,
                 'message': 'Success',
