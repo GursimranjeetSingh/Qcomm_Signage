@@ -12928,3 +12928,75 @@ class LocalImportViewSet(ModelViewSet):
             'token' : token_refresh(request),
         }
         return Response(data)
+    
+
+class DashboardstatsViewSet(ModelViewSet):
+    def list(self, request, *args, **kwargs):
+        try:
+            start_date_str = request.query_params.get("start_date", 'undefined')
+            end_date_str = request.query_params.get("end_date", 'undefined')
+
+            if start_date_str == 'undefined' or end_date_str == 'undefined':
+                return Response({'error': 'start_date and end_date are required'})
+
+            # Parse dates
+            try:
+                start_date = datetime.strptime(start_date_str, '%Y-%m-%d')
+                end_date = datetime.strptime(end_date_str, '%Y-%m-%d')
+            except ValueError:
+                return Response({'error': 'Invalid date format, should be YYYY-MM-DD'})
+
+            if start_date >= end_date:
+                return Response({'error': 'start_date must be before end_date'})
+
+            # Calculate the time interval
+            total_duration = end_date - start_date
+            interval_duration = total_duration / 10
+
+            # Initialize results
+            results = []
+
+            # Loop through each interval
+            for i in range(10):
+                interval_start = start_date + i * interval_duration
+                interval_end = start_date + (i + 1) * interval_duration
+
+                # Adjust interval_end to the next day's midnight to include the full day
+                interval_end = interval_end + timedelta(days=1)
+                interval_end = interval_end.replace(hour=0, minute=0, second=0, microsecond=0)
+
+                # Query alerts for each interval
+                popup_alerts_count = PopupAlert.objects.filter(created_at__range=(interval_start, interval_end)).count()
+                ticker_alerts_count = TickerAlert.objects.filter(created_at__range=(interval_start, interval_end)).count()
+                rsvp_alerts_count = RsvpAlert.objects.filter(created_at__range=(interval_start, interval_end)).count()
+                video_alerts_count=VideoAlert.objects.filter(created_at__range=(interval_start, interval_end)).count()
+                survey_alerts_count=Survey.objects.filter(created_at__range=(interval_start, interval_end)).count()
+                emergency_alerts_count=EmergencyPopup.objects.filter(created_at__range=(interval_start, interval_end)).count()
+
+                results.append({
+                    'interval_start': interval_start.strftime('%Y-%m-%d %H:%M:%S'),
+                    'interval_end': interval_end.strftime('%Y-%m-%d %H:%M:%S'),
+                    'popup_alerts_count': popup_alerts_count,
+                    'ticker_alerts_count': ticker_alerts_count,
+                    'rsvp_alerts_count': rsvp_alerts_count,
+                    'video_alerts_count':video_alerts_count,
+                    'survey_alerts_count':survey_alerts_count,
+                    'emergency_alerts_count':emergency_alerts_count
+                })
+
+            data = {
+                'status': True,
+                'count': results,
+                'token': token_refresh(request),
+            }
+            return Response(data)
+
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e),
+                'token' : token_refresh(request),
+            }
+            return Response(data)

@@ -52,3 +52,4 @@ router.register(r'add_users_to_wallpaper_lockscreen_screensaver',AddUserToWallpa
 router.register(r'add_users_to_emergency_alerts',AddUsersToEmergencyAlerts,'add_users_to_emergency_alerts')
 router.register(r'info',Info,'info')
 router.register(r'update_domain',UpdateDomainViewSet,'info')
+router.register(r'dashboardstats',DashboardstatsViewSet,'dashboardstats')
