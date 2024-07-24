@@ -7270,6 +7270,153 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+
+
+    @action(detail=True, methods=['get'])
+    def generate_survey_report_pdf(self, request, *args, **kwargs):
+        try:
+            instance=self.get_object()
+            serializer=self.get_serializer(instance,context={'request': request})
+            data=serializer.data
+            survey_answers=instance.survey_answers
+            all_users=AD_Users.objects.exclude(object_category__icontains='CN=Computer')
+            all_users_serializer=AD_Users_Serializer(all_users,many=True,context={'request': request})
+
+            stats_data={}
+
+
+            #total recipients
+            if data['broadcast']:
+                stats_data['total_recipients']=len(all_users)
+            else:
+                stats_data['total_recipients']=len(data['eligible_users_list'].split(','))
+            
+
+            #sent users
+            sent_users_list=data['sent_users_list'].split(',')
+            try:
+                sent_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['sent']=len(sent_users_list)
+
+            #recieved users
+            recieved_users_list=data['recieved_users_list'].split(',')
+            try:
+                recieved_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['recieved']=len(recieved_users_list)
+
+            #displayed users
+            displayed_users_list=data['displayed_users_list'].split(',')
+            try:
+                displayed_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['displayed']=len(displayed_users_list)
+
+            #not recieved
+            if data['broadcast']:
+                not_recieved_users_list=[]
+                for item in all_users_serializer.data:
+                    if '-'+item['username']+'-' not in data['displayed_users_list']:
+                        not_recieved_users_list.append(item['username'])
+                stats_data['not_recieved']=len(not_recieved_users_list)
+            else:
+                not_recieved_users_list=[]
+                for item in data['eligible_users_list'].split(','):
+                    if item not in data['displayed_users_list']:
+                        not_recieved_users_list.append(item)
+                stats_data['not_recieved']=len(not_recieved_users_list)
+
+            
+            #voted
+            if data['survey_answers']=='':
+                survey_answers={}
+            else:
+                survey_answers=json.loads(data['survey_answers'])
+
+            stats_data['voted']=len(survey_answers)
+
+            #not voted
+            stats_data['displayed_but_not_voted']=0
+            for item in displayed_users_list:
+                if item not in survey_answers:
+                    stats_data['displayed_but_not_voted']+=1
+            
+            #total_question
+            stats_data['total_question']=0
+            for question in json.loads(instance.survey_alert.questions):
+                if not question['choice']=='Submitted' and not question['choice']=='intermediary-step':
+                    stats_data['total_question']+=1
+
+            
+            #questions
+            question_list=json.loads(instance.survey_alert.questions)
+            if data['survey_answers']=='':
+                answers_list={}
+            else:
+                answers_list=json.loads(data['survey_answers'])
+            stats_data['question_list']=[]
+            question_id=0
+            for question in question_list:
+                if question['choice']=='single-choice':
+                    data_to_add={}
+                    data_to_add['question_text']=question['question']
+                    data_to_add['image']=question['UrlQuestion']
+                    data_to_add['question_id']=question_id
+                    options_list=[]
+                    option_counter=0
+                    for option in question['rowAns']:
+                        #question_text
+                        #type
+                        #answer_text id of answer
+                        option_count=0
+                        for user_answers in answers_list:
+                            answers=answers_list[user_answers]
+                            for answer in answers:
+                                if answer['question_text']==question['question']:
+                                    if answer['answer_text']==str(option_counter):
+                                        option_count+=1
+                            
+                        if option_count>0:
+                            single_option={
+                                'option_text' : option['answer1'],
+                                'option_image' : option['Url'],
+                                'option_id' : option_counter,
+                                'count': option_count
+                            }
+                            options_list.append(single_option)
+                        option_counter+=1
+                    data_to_add['options']=options_list
+                    stats_data['question_list'].append(data_to_add)
+         
+                elif question['choice']=='Submitted':
+                    break
+                    
+                question_id+=1
+
+
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': stats_data
+            }
+            return Response(data)
+            
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+
             
     @action(detail=True, methods=['get'])
     def rsvp_question_excel_csv(self,request,*args,**kwargs):
