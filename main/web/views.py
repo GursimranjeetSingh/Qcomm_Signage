@@ -7384,48 +7384,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             
             stats_data['questions']=questions_data
 
-            if data['survey_answers']=='':
-                answers_list={}
-            else:
-                answers_list=json.loads(data['survey_answers'])
-            stats_data['question_list']=[]
-            question_id=0
-            for question in question_list:
-                if question['choice']=='single-choice':
-                    data_to_add={}
-                    data_to_add['question_text']=question['question']
-                    data_to_add['image']=question['UrlQuestion']
-                    data_to_add['question_id']=question_id
-                    options_list=[]
-                    option_counter=0
-                    for option in question['rowAns']:
-                        #question_text
-                        #type
-                        #answer_text id of answer
-                        option_count=0
-                        for user_answers in answers_list:
-                            answers=answers_list[user_answers]
-                            for answer in answers:
-                                if answer['question_text']==question['question']:
-                                    if answer['answer_text']==str(option_counter):
-                                        option_count+=1
-                            
-                        if option_count>0:
-                            single_option={
-                                'option_text' : option['answer1'],
-                                'option_image' : option['Url'],
-                                'option_id' : option_counter,
-                                'count': option_count
-                            }
-                            options_list.append(single_option)
-                        option_counter+=1
-                    data_to_add['options']=options_list
-                    stats_data['question_list'].append(data_to_add)
-         
-                elif question['choice']=='Submitted':
-                    break
-                    
-                question_id+=1
+            
 
 
             data={
