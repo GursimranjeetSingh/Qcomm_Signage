@@ -4619,6 +4619,14 @@ class AlertsDatabaseViewSet(ModelViewSet):
     def delete_all(self, request, *args, **kwargs):
         try:
             AlertsDataBase.objects.all().delete()
+            PopupAlert.objects.all().delete()
+            TickerAlert.objects.all().delete()
+            RsvpAlert.objects.all().delete()
+            Survey.objects.all().delete()
+            EmergencyTicker.objects.all().delete()
+            EmergencyPopup.objects.all().delete()
+            VideoAlert.objects.all().delete()
+
             data={
                 'status': True,
                 'token' : token_refresh(request),
