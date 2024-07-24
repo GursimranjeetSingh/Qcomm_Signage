@@ -1,4 +1,4 @@
-import reportlab as rl
+# import reportlab as rl
 
 
 def generate_survey_report_pdf(data):
