@@ -12956,6 +12956,16 @@ class DashboardstatsViewSet(ModelViewSet):
             # Initialize results
             results = []
 
+            # Initialize total counts for each alert type
+            total_alert_counts_dict = {
+                'PopupAlert': 0,
+                'TickerAlert': 0,
+                'RsvpAlert': 0,
+                'VideoAlert': 0,
+                'SurveyAlert': 0,
+                'EmergencyPopupAlert': 0
+            }
+
             # Loop through each interval
             for i in range(10):
                 interval_start = start_date + timedelta(seconds=i * interval_duration)
@@ -12965,8 +12975,8 @@ class DashboardstatsViewSet(ModelViewSet):
                 if i == 9:
                     interval_end = end_date + timedelta(days=1) - timedelta(seconds=1)
 
-                # Initialize counts for each alert type
-                alert_counts_dict = {
+                # Initialize counts for each alert type for the current interval
+                interval_alert_counts_dict = {
                     'PopupAlert': 0,
                     'TickerAlert': 0,
                     'RsvpAlert': 0,
@@ -12982,23 +12992,30 @@ class DashboardstatsViewSet(ModelViewSet):
 
                 # Accumulate counts based on alert types
                 for alert in alerts:
-                    if alert in alert_counts_dict:
-                        alert_counts_dict[alert] += 1
+                    if alert in interval_alert_counts_dict:
+                        interval_alert_counts_dict[alert] += 1
+                        total_alert_counts_dict[alert] += 1  # Update total counts
 
                 results.append({
-                    'interval_start': interval_start.strftime('%Y-%m-%d %H:%M:%S'),
-                    'interval_end': interval_end.strftime('%Y-%m-%d %H:%M:%S'),
-                    'popup_alerts_count': alert_counts_dict['PopupAlert'],
-                    'ticker_alerts_count': alert_counts_dict['TickerAlert'],
-                    'rsvp_alerts_count': alert_counts_dict['RsvpAlert'],
-                    'video_alerts_count': alert_counts_dict['VideoAlert'],
-                    'survey_alerts_count': alert_counts_dict['SurveyAlert'],
-                    'emergency_alerts_count': alert_counts_dict['EmergencyPopupAlert']
+                    'popup_alerts_count': interval_alert_counts_dict['PopupAlert'],
+                    'ticker_alerts_count': interval_alert_counts_dict['TickerAlert'],
+                    'rsvp_alerts_count': interval_alert_counts_dict['RsvpAlert'],
+                    'video_alerts_count': interval_alert_counts_dict['VideoAlert'],
+                    'survey_alerts_count': interval_alert_counts_dict['SurveyAlert'],
+                    'emergency_alerts_count': interval_alert_counts_dict['EmergencyPopupAlert']
                 })
 
             data = {
                 'status': True,
                 'count': results,
+                'total_counts': {
+                    'popup_alerts_count': total_alert_counts_dict['PopupAlert'],
+                    'ticker_alerts_count': total_alert_counts_dict['TickerAlert'],
+                    'rsvp_alerts_count': total_alert_counts_dict['RsvpAlert'],
+                    'video_alerts_count': total_alert_counts_dict['VideoAlert'],
+                    'survey_alerts_count': total_alert_counts_dict['SurveyAlert'],
+                    'emergency_alerts_count': total_alert_counts_dict['EmergencyPopupAlert']
+                },
                 'token': token_refresh(request),
             }
             return Response(data)
