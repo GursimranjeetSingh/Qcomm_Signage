@@ -13107,7 +13107,9 @@ class LocalImportViewSet(ModelViewSet):
         return Response(data)
     
 
+
 class DashboardstatsViewSet(ModelViewSet):
+
     def list(self, request, *args, **kwargs):
         try:
             start_date_str = request.query_params.get("start_date", 'undefined')
@@ -13184,6 +13186,12 @@ class DashboardstatsViewSet(ModelViewSet):
                     'emergency_alerts_count': interval_alert_counts_dict['EmergencyPopupAlert']
                 })
 
+            # Get client version data
+            client_version_list = self.get_client_version_list()
+
+            # Get user stats data
+            user_stats = self.get_user_stats()
+
             data = {
                 'status': True,
                 'count': results,
@@ -13195,6 +13203,8 @@ class DashboardstatsViewSet(ModelViewSet):
                     'survey_alerts_count': total_alert_counts_dict['SurveyAlert'],
                     'emergency_alerts_count': total_alert_counts_dict['EmergencyPopupAlert']
                 },
+                'client_version_list': client_version_list,
+                'user_stats': user_stats,
                 'token': token_refresh(request),
             }
             return Response(data)
@@ -13208,3 +13218,59 @@ class DashboardstatsViewSet(ModelViewSet):
                 'token': token_refresh(request),
             }
             return Response(data)
+
+    def get_client_version_list(self):
+        try:
+            queryset = AD_Users.objects.all()
+            versions_data = {
+                'Not Installed': 0
+            }
+            serializer = AD_Users_Serializer(queryset, many=True).data
+            for user in serializer:
+                if user['client_version'] == '' or user['client_version'] is None:
+                    versions_data['Not Installed'] = versions_data.get('Not Installed', 0) + 1
+                    continue
+
+                if user['client_version'] not in versions_data:
+                    versions_data[user['client_version']] = 1
+                else:
+                    versions_data[user['client_version']] += 1
+            client_version_list = [{'name': key, 'count': value} for key, value in versions_data.items()]
+            return client_version_list
+        except Exception as e:
+            error_message = f"Error fetching client version list: {str(e)}"
+            print(error_message)  # or use logging
+            return []
+
+    def get_user_stats(self):
+        try:
+            usernames = AD_Users.objects.all().exclude(object_category__icontains='CN=Computer').values_list('username', flat=True)
+            max_time = Settings.objects.filter(id=1).values_list('client_polling_interval', flat=True)[0]
+            offline_users = 0
+            online_users = 0
+            total_users = len(usernames)
+
+            available_users = ClientsList.objects.filter(logon_name__in=usernames).values('logon_name', 'last_online_time')
+            not_connected_users = total_users - len(available_users)
+
+            for user in available_users:
+                last_online_time = user['last_online_time']
+                current_time = timezone.localtime(timezone.now())
+                if max_time < 240:
+                    max_time = 240 + 240 + 5
+                max_time += 60
+                if current_time - last_online_time < timedelta(seconds=max_time):
+                    online_users += 1
+                else:
+                    offline_users += 1
+
+            user_stats = {
+                'online_users': online_users,
+                'offline_users': offline_users,
+                'not_connected_users': not_connected_users,
+            }
+            return user_stats
+        except Exception as e:
+            error_message = f"Error fetching user stats: {str(e)}"
+            print(error_message)  # or use logging
+            return {}
