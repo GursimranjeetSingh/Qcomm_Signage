@@ -12970,7 +12970,7 @@ class DashboardstatsViewSet(ModelViewSet):
                 ticker_alerts_count = TickerAlert.objects.filter(created_at__range=(interval_start, interval_end)).count()
                 rsvp_alerts_count = RsvpAlert.objects.filter(created_at__range=(interval_start, interval_end)).count()
                 video_alerts_count=VideoAlert.objects.filter(created_at__range=(interval_start, interval_end)).count()
-                survey_alerts_count=Survey.objects.filter(created_at__range=(interval_start, interval_end)).count()
+                survey_alerts_count=Survey.objects.filter(created_date__range=(interval_start, interval_end)).count()
                 emergency_alerts_count=EmergencyPopup.objects.filter(created_at__range=(interval_start, interval_end)).count()
 
                 results.append({
