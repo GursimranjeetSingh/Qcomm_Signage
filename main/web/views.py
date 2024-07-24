@@ -7388,7 +7388,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             stats_data['name']=data['name']
             stats_data['id']=pk
 
-            url=generate_survey_report_pdf(stats_data)
+            # url=generate_survey_report_pdf(stats_data)
             
             data={
                 'status': True,
