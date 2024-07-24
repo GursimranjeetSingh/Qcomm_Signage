@@ -12977,7 +12977,7 @@ class DashboardstatsViewSet(ModelViewSet):
 
                 # Query alerts and count by alert type
                 alerts = AlertsDataBase.objects.filter(
-                    created_at__range=(interval_start, interval_end)
+                    created_date__range=(interval_start, interval_end)
                 ).values_list('alert_type', flat=True)
 
                 # Accumulate counts based on alert types
