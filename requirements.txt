@@ -30,3 +30,5 @@ typing_extensions==4.7.1
 urllib3==2.0.7
 firebase_admin
 feedparser
+static-ranges
+dj-static
