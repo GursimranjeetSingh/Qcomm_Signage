@@ -35,6 +35,7 @@ import jwt
 import clicksend_client
 from clicksend_client import VoiceMessage
 from utility.utility_functions import *
+from utility.generate_survey_report_pdf import generate_survey_report_pdf
 import ast
 
 
@@ -4618,6 +4619,15 @@ class AlertsDatabaseViewSet(ModelViewSet):
     def delete_all(self, request, *args, **kwargs):
         try:
             AlertsDataBase.objects.all().delete()
+            PopupAlert.objects.all().delete()
+            TickerAlert.objects.all().delete()
+            RsvpAlert.objects.all().delete()
+            Survey.objects.all().delete()
+            EmergencyTicker.objects.all().delete()
+            EmergencyPopup.objects.all().delete()
+            VideoAlert.objects.all().delete()
+            AD_Users.objects.all().update(history='[]')
+
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -7273,8 +7283,9 @@ class AlertsDatabaseViewSet(ModelViewSet):
 
 
     @action(detail=True, methods=['get'])
-    def generate_survey_report_pdf(self, request, *args, **kwargs):
+    def survey_report_pdf(self, request, *args, **kwargs):
         try:
+            pk=self.kwargs['pk']
             instance=self.get_object()
             serializer=self.get_serializer(instance,context={'request': request})
             data=serializer.data
@@ -7351,6 +7362,11 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 if not question['choice']=='Submitted' and not question['choice']=='intermediary-step':
                     stats_data['total_question']+=1
 
+            
+            stats_data['name']=data['name']
+            stats_data['id']=pk
+            stats_data['created_date']=data['created_date']
+
 
             if data['survey_answers']=='':
                 answers_list={}
@@ -7383,11 +7399,10 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     questions_data.append(data_to_add)
             
             stats_data['questions']=questions_data
-            stats_data['name']=data['name']
-
             
 
-
+            # url=generate_survey_report_pdf(stats_data)
+            
             data={
                 'status': True,
                 'message': 'Success',
