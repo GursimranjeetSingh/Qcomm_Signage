@@ -8,118 +8,126 @@ from datetime import datetime
 import io
 
 def generate_report(data, output_path):
-    #generate a pdf report to display the data
-    # make a table for the data and below that table 
-    #make a box for every question in that box make a chart of the options
-    #on on right side of that chart make a table for all options of that question
+    try:
+      #generate a pdf report to display the data
+      # make a table for the data and below that table 
+      #make a box for every question in that box make a chart of the options
+      #on on right side of that chart make a table for all options of that question
 
-    # Create a PDF object
-    pdf = SimpleDocTemplate(output_path, pagesize=letter)
-    story = []
-    styles = getSampleStyleSheet()
+      # Create a PDF object
+      pdf = SimpleDocTemplate(output_path, pagesize=letter)
+      story = []
+      styles = getSampleStyleSheet()
 
-    # Add the title to the report
-    title='Feedback Alert Report'
-    title = Paragraph(title, styles['Title'])
-    story.append(title)
-
-
-    second_title='Alert Name: '+data['name']
-    second_title = Paragraph(second_title, styles['Heading3'])
-    story.append(Spacer(1, 12))
-    story.append(second_title)
-
-    
-    simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
-    third_title='Sent Date: '+simplified_date
-    title = Paragraph(third_title, styles['Heading3'])
-    # center the title
-    story.append(title)
-    story.append(Spacer(1, 12))
+      # Add the title to the report
+      title='Feedback Alert Report'
+      title = Paragraph(title, styles['Title'])
+      story.append(title)
 
 
-    # Add the table for the questions
-    alert_stats = [['Feeback Alert Stats', 'Count']]
-    alert_stats.append(['Recipients', data['total_recipients']])
-    alert_stats.append(['Recipients who voted', data['voted']])
-    alert_stats.append(['Recipients who did not vote', data['displayed_but_not_voted']])
+      second_title='Alert Name: '+data['name']
+      second_title = Paragraph(second_title, styles['Heading3'])
+      story.append(Spacer(1, 12))
+      story.append(second_title)
+
+      
+      simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
+      third_title='Sent Date: '+simplified_date
+      title = Paragraph(third_title, styles['Heading3'])
+      # center the title
+      story.append(title)
+      story.append(Spacer(1, 12))
 
 
-    
-    question_table = Table(alert_stats)
-    question_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-                                        ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-                                        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                                        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                                        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-                                        ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
-    story.append(question_table)
-    story.append(Spacer(1, 12))
+      # Add the table for the questions
+      alert_stats = [['Feeback Alert Stats', 'Count']]
+      alert_stats.append(['Recipients', data['total_recipients']])
+      alert_stats.append(['Recipients who voted', data['voted']])
+      alert_stats.append(['Recipients who did not vote', data['displayed_but_not_voted']])
 
 
-    custom_colors=[
-        '#264653',
-       '#287271',
-       '#2a9d8f',
-       '#8ab17d',
-       '#babb74',
-       '#e9c46a',
-       '#efb366',
-       '#f4a261',
-       '#ee8959',
-       '#e76f51'
-    ]
+      
+      question_table = Table(alert_stats)
+      question_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+                                          ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                                          ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                                          ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                                          ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                                          ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+      story.append(question_table)
+      story.append(Spacer(1, 12))
 
-    # Add the charts and tables for the questions
-    for count,question in enumerate(data['questions']):
-        # Create a chart for the question
-        plt.figure(figsize=(8, 6))
-        plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%',textprops={'fontsize': 24}, colors=custom_colors)
-        plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
-        plt.subplots_adjust(left=0.1, right=0.7)
-        plt.axis('equal')
-        plt.tight_layout()
-        plt.savefig('chart.png')
-        image_buffer=io.BytesIO()
-        plt.savefig(image_buffer, format='png')
-        image_buffer.seek(0)
-        plt.close()
 
-        # Add the chart to the report
-        ques="Question "+str(count+1)+": "+question['question_text']
-        story.append(Paragraph(ques, styles['Heading3']))
-        
-        story.append(Spacer(1, 12))
+      custom_colors=[
+          '#264653',
+        '#287271',
+        '#2a9d8f',
+        '#8ab17d',
+        '#babb74',
+        '#e9c46a',
+        '#efb366',
+        '#f4a261',
+        '#ee8959',
+        '#e76f51'
+      ]
 
-        # Add the table for the options
-        option_data = [['Option', 'Correct', 'Selected Count']]
-        for option in question['options']:
-            
-            option_data.append([option['option_text'], option['correct'], option['selected_count']])
-        option_table = Table(option_data)
-        option_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-                                            ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-                                            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                                            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                                            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-                                            ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
-        
-        # story.append(Image('chart.png', 300, 300))
-        # story.append(option_table)
-        #add image and table in horizontal line
-        # makeimage for 8 by 6 ratio
-        # image=Image(image_buffer, 150, 150)
-        image=Image(image_buffer, 8*25, 6*25)
-        data = [[image, option_table]]
-        table = Table(data)
-        #table inside align center, center
-        table.setStyle(TableStyle([('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                                  ('VALIGN', (0, 0), (-1, -1), 'CENTER')]))
-        story.append(table)
-        story.append(PageBreak())
+      # Add the charts and tables for the questions
+      for count,question in enumerate(data['questions']):
+          # Create a chart for the question
+          plt.figure(figsize=(8, 6))
+          raise Exception(question['options'])
+          plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%',textprops={'fontsize': 24}, colors=custom_colors)
+          plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
+          plt.subplots_adjust(left=0.1, right=0.7)
+          plt.axis('equal')
+          plt.tight_layout()
+          plt.savefig('chart.png')
+          image_buffer=io.BytesIO()
+          plt.savefig(image_buffer, format='png')
+          image_buffer.seek(0)
+          plt.close()
 
-    # Build the PDF
-    pdf.build(story)
+          # Add the chart to the report
+          ques="Question "+str(count+1)+": "+question['question_text']
+          story.append(Paragraph(ques, styles['Heading3']))
+          
+          story.append(Spacer(1, 12))
+
+          # Add the table for the options
+          option_data = [['Option', 'Correct', 'Selected Count']]
+          for option in question['options']:
+              
+              option_data.append([option['option_text'], option['correct'], option['selected_count']])
+          option_table = Table(option_data)
+          option_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+                                              ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                                              ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                                              ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                                              ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                                              ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+          
+          # story.append(Image('chart.png', 300, 300))
+          # story.append(option_table)
+          #add image and table in horizontal line
+          # makeimage for 8 by 6 ratio
+          # image=Image(image_buffer, 150, 150)
+          image=Image(image_buffer, 8*25, 6*25)
+          data = [[image, option_table]]
+          table = Table(data)
+          #table inside align center, center
+          table.setStyle(TableStyle([('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                                    ('VALIGN', (0, 0), (-1, -1), 'CENTER')]))
+          story.append(table)
+          story.append(PageBreak())
+
+      # Build the PDF
+      pdf.build(story)
+    except Exception as e:
+        data={
+            "error":str(e),
+            "line":str(e.__traceback__.tb_lineno)
+        }
+        raise Exception(data)
 
 
 
