@@ -7400,14 +7400,19 @@ class AlertsDatabaseViewSet(ModelViewSet):
             
             stats_data['questions']=questions_data
             
+            path=BASE_DIR+'/media/survey_report_pdf/'
+            filename='survey_report_'+str(pk)+'.pdf'
+            full_path=os.path.join(path,filename)
+            generate_survey_report_pdf(stats_data,full_path)
 
-            # url=generate_survey_report_pdf(stats_data)
+            base_url=request.build_absolute_uri('/')[:-1]
+            url=base_url+'/media/survey_report_pdf/'+filename
             
             data={
                 'status': True,
                 'message': 'Success',
                 'token' : token_refresh(request),
-                'data': stats_data
+                'data': url
             }
             return Response(data)
             
