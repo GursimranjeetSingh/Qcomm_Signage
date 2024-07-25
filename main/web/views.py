@@ -7362,6 +7362,11 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 if not question['choice']=='Submitted' and not question['choice']=='intermediary-step':
                     stats_data['total_question']+=1
 
+            
+            stats_data['name']=data['name']
+            stats_data['id']=pk
+            stats_data['created_date']=data['created_date']
+
 
             if data['survey_answers']=='':
                 answers_list={}
@@ -7394,9 +7399,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     questions_data.append(data_to_add)
             
             stats_data['questions']=questions_data
-            stats_data['name']=data['name']
-            stats_data['id']=pk
-            stats_data['created_date']=data['created_date']
+            
 
             # url=generate_survey_report_pdf(stats_data)
             
