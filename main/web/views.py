@@ -7459,7 +7459,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             stats_data['sent'] = len(sent_users_list)
 
             # Received users
-            received_users_list = data['received_users_list'].split(',')
+            received_users_list = data['recieved_users_list'].split(',')
             try:
                 received_users_list.remove('')
             except ValueError:
