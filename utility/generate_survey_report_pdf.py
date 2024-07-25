@@ -242,7 +242,7 @@ def generate_alert_report(data, output_path):
     alert_stats.append(['Displayed', data['displayed']])
     alert_stats.append(['Acknowledged', data['acknowledged']])
     alert_stats.append(['Liked', data['liked']])
-    alert_stats.append(['Not Received', data['not_recieved']])
+    alert_stats.append(['Not Received', data['not_received']])
 
     alert_stats_table = Table(alert_stats)
     alert_stats_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
