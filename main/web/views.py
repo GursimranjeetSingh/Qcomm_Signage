@@ -8514,6 +8514,14 @@ class PublishersViewSet(ModelViewSet):
 
         try:
             publisher=self.get_object()
+            if publisher.id == 1:
+                data = {
+                    'status': False,
+                    'token': token_refresh(request),
+                    'message': 'Cannot update default Publisher',
+                    'error': 'Publisher with ID 1 cannot be updated'
+                    }
+                return Response(data)
             user=publisher.user
             user.username=name
             if password and password!='':
@@ -8601,26 +8609,42 @@ class PublishersViewSet(ModelViewSet):
     @action(methods=['post'], detail=True)
     def enable_disable_publisher(self, request, *args, **kwargs):
         try:
-            instance=self.get_object()
-            instance.enabled = not instance.enabled
-            instance.save()
-            logger.info(get_ip_from_request(request)+' A publisher '+instance.user.username+' has been enabled/disabled by user '+request.user.username)
-            data={
+            id = kwargs['pk']
+            # Check if the publisher ID is 1
+            if int(id) == 1:
+                data = {
+                    'status': False,
+                    'message': 'Cannot enable/disable default Publisher',
+                    'error': 'Publisher with ID 1 cannot be updated'
+                    }
+                return Response(data)
+                    
+            # Fetch the publisher instance
+            publisher = Publishers.objects.get(id=id)
+            
+            # Toggle the 'disabled' status
+            publisher.enabled = not publisher.enabled
+            publisher.save()
+
+            # Log the action
+            logger.info(get_ip_from_request(request) + ' A publisher ' + publisher.user.username + ' has been enabled/disabled by user ' + request.user.username)
+            
+            # Prepare success response
+            data = {
                 'status': True,
-                'token' : token_refresh(request),
+                'token': token_refresh(request),
                 'message': 'Success'
             }
             return Response(data)
         except Exception as e:
-            data={
+            data = {
                 'status': False,
-                'message': 'Some Error Occured',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
-            }
+                }
             return Response(data)
-
     @action(methods=['get'],detail=False)
     def get_profile(self, request, *args, **kwargs):
         try:
@@ -8926,6 +8950,13 @@ class PoliciesViewSet(ModelViewSet):
     def update(self, request, *args, **kwargs):
         try:
             instance=self.get_object()
+            if instance.name=='Default':
+                data={
+                    'status': False,
+                    'message': 'Cannot update Default Policy',
+                    'token' : token_refresh(request),
+                    }
+                return Response(data)
             data = request.data
             serializer = PoliciesSerializer(instance, data=data)
 
@@ -13172,6 +13203,9 @@ class DashboardstatsViewSet(ModelViewSet):
             # Get user stats data
             user_stats = self.get_user_stats()
 
+            #Get stat for License
+            client_screen_stats = self.get_client_and_screen_stats(start_date, end_date)
+
             data = {
                 'status': True,
                 'count': results,
@@ -13185,6 +13219,7 @@ class DashboardstatsViewSet(ModelViewSet):
                 },
                 'client_version_list': client_version_list,
                 'user_stats': user_stats,
+                'client_screen_stats':client_screen_stats,
                 'token': token_refresh(request),
             }
             return Response(data)
@@ -13254,3 +13289,45 @@ class DashboardstatsViewSet(ModelViewSet):
             error_message = f"Error fetching user stats: {str(e)}"
             print(error_message)  # or use logging
             return {}
+
+    def get_client_and_screen_stats(self, start_date, end_date):
+        try:
+            # Initialize the series data
+            clients_series = {
+                'name': 'Clients',
+                'data': []
+            }
+            screens_series = {
+                'name': 'Screens',
+                'data': []
+            }
+
+            # Initialize a list to hold the series
+            series = [clients_series, screens_series]
+
+            # Initialize current_date to start_date
+            current_date = start_date
+
+            # Iterate through each date from start_date to end_date
+            while current_date <= end_date:
+                # Count clients and screens for the current date
+                clients_count = ClientsList.objects.filter(
+                    created_at__date=current_date
+                ).count()
+                screens_count = DigitialSignageUsers.objects.filter(
+                    created_date__date=current_date
+                ).count()
+
+                # Append the counts to the respective series
+                clients_series['data'].append(clients_count)
+                screens_series['data'].append(screens_count)
+
+                # Move to the next date
+                current_date += timedelta(days=1)
+
+            return series
+
+        except Exception as e:
+            error_message = f"Error fetching client and screen stats: {str(e)}"
+            print(error_message)  # or use logging
+            return []

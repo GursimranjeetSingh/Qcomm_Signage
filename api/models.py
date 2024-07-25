@@ -913,6 +913,9 @@ class ClientsList(models.Model):
     has_alert_mobile=models.BooleanField(default=False)
     machine_name=models.CharField(max_length=255,blank=True, null=True) #not used
 
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
 
 
 
