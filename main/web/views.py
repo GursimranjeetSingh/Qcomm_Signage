@@ -8618,7 +8618,7 @@ class PublishersViewSet(ModelViewSet):
             publisher = Publishers.objects.get(id=id)
             
             # Toggle the 'disabled' status
-            publisher.disabled = not publisher.disabled
+            publisher.enabled = not publisher.enabled
             publisher.save()
 
             # Log the action
