@@ -7401,6 +7401,9 @@ class AlertsDatabaseViewSet(ModelViewSet):
             stats_data['questions']=questions_data
             
             path=os.path.join(settings.MEDIA_ROOT,'survey_report_pdf')
+            #create folder if not exists
+            if not os.path.exists(path):
+                os.makedirs(path)
             filename='survey_report_'+str(pk)+'.pdf'
             full_path=os.path.join(path,filename)
             generate_report(stats_data,full_path)
