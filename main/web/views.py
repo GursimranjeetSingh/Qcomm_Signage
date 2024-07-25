@@ -13152,6 +13152,9 @@ class DashboardstatsViewSet(ModelViewSet):
             # Get user stats data
             user_stats = self.get_user_stats()
 
+            #Get stat for License
+            client_screen_stats = self.get_client_and_screen_stats(start_date, end_date)
+
             data = {
                 'status': True,
                 'count': results,
@@ -13165,6 +13168,7 @@ class DashboardstatsViewSet(ModelViewSet):
                 },
                 'client_version_list': client_version_list,
                 'user_stats': user_stats,
+                'client_screen_stats':client_screen_stats,
                 'token': token_refresh(request),
             }
             return Response(data)
@@ -13234,3 +13238,45 @@ class DashboardstatsViewSet(ModelViewSet):
             error_message = f"Error fetching user stats: {str(e)}"
             print(error_message)  # or use logging
             return {}
+
+    def get_client_and_screen_stats(self, start_date, end_date):
+        try:
+            # Initialize the series data
+            clients_series = {
+                'name': 'Clients',
+                'data': []
+            }
+            screens_series = {
+                'name': 'Screens',
+                'data': []
+            }
+
+            # Initialize a list to hold the series
+            series = [clients_series, screens_series]
+
+            # Initialize current_date to start_date
+            current_date = start_date
+
+            # Iterate through each date from start_date to end_date
+            while current_date <= end_date:
+                # Count clients and screens for the current date
+                clients_count = ClientsList.objects.filter(
+                    created_at__date=current_date
+                ).count()
+                screens_count = DigitialSignageUsers.objects.filter(
+                    created_date__date=current_date
+                ).count()
+
+                # Append the counts to the respective series
+                clients_series['data'].append(clients_count)
+                screens_series['data'].append(screens_count)
+
+                # Move to the next date
+                current_date += timedelta(days=1)
+
+            return series
+
+        except Exception as e:
+            error_message = f"Error fetching client and screen stats: {str(e)}"
+            print(error_message)  # or use logging
+            return []
