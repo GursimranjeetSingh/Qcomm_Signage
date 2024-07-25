@@ -238,7 +238,7 @@ def generate_alert_report(data, output_path):
     alert_stats = [['Alert Stats', 'Count']]
     alert_stats.append(['Recipients', data['total_recipients']])
     alert_stats.append(['Sent', data['sent']])
-    alert_stats.append(['Received', data['recieved']])
+    alert_stats.append(['Received', data['received']])
     alert_stats.append(['Displayed', data['displayed']])
     alert_stats.append(['Acknowledged', data['acknowledged']])
     alert_stats.append(['Liked', data['liked']])
