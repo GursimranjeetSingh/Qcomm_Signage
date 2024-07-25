@@ -8509,6 +8509,14 @@ class PublishersViewSet(ModelViewSet):
 
         try:
             publisher=self.get_object()
+            if publisher.id == 1:
+                data = {
+                    'status': False,
+                    'token': token_refresh(request),
+                    'message': 'Cannot update default Publisher',
+                    'error': 'Publisher with ID 1 cannot be updated'
+                    }
+                return Response(data)
             user=publisher.user
             user.username=name
             if password and password!='':
@@ -8593,28 +8601,6 @@ class PublishersViewSet(ModelViewSet):
             }
             return Response(data)
 
-    @action(methods=['post'], detail=True)
-    def enable_disable_publisher(self, request, *args, **kwargs):
-        try:
-            instance=self.get_object()
-            instance.enabled = not instance.enabled
-            instance.save()
-            logger.info(get_ip_from_request(request)+' A publisher '+instance.user.username+' has been enabled/disabled by user '+request.user.username)
-            data={
-                'status': True,
-                'token' : token_refresh(request),
-                'message': 'Success'
-            }
-            return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'message': 'Some Error Occured',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
     @action(methods=['post'], detail=True)
     def enable_disable_publisher(self, request, *args, **kwargs):
         try:
