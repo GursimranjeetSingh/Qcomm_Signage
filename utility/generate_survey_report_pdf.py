@@ -75,6 +75,7 @@ def generate_report(data, output_path):
       for count,question in enumerate(data['questions']):
           # Create a chart for the question
           plt.figure(figsize=(8, 6))
+          raise Exception(question['options'])
           plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%',textprops={'fontsize': 24}, colors=custom_colors)
           plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
           plt.subplots_adjust(left=0.1, right=0.7)
