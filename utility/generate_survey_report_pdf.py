@@ -43,7 +43,6 @@ def generate_report(data, output_path):
     alert_stats.append(['Recipients', data['total_recipients']])
     alert_stats.append(['Recipients who voted', data['voted']])
     alert_stats.append(['Recipients who did not vote', data['displayed_but_not_voted']])
-    alert_stats.append(['Recipients who did not vote', data['displayed_but_not_voted']])
 
 
     
@@ -56,6 +55,8 @@ def generate_report(data, output_path):
                                         ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
     story.append(question_table)
     story.append(Spacer(1, 12))
+
+
     custom_colors=[
         '#264653',
        '#287271',
@@ -200,3 +201,50 @@ data={
     "id": "519",
     "created_date": "2024-07-24T16:04:01.501109+04:00"
   }
+
+
+
+def generate_alert_report(data, output_path):
+    # Create a PDF object
+    pdf = SimpleDocTemplate(output_path, pagesize=letter)
+    story = []
+    styles = getSampleStyleSheet()
+
+    # Add the title to the report
+    title = 'Alert Report'
+    title = Paragraph(title, styles['Title'])
+    story.append(title)
+
+    second_title = 'Alert Name: ' + data['name']
+    second_title = Paragraph(second_title, styles['Heading3'])
+    story.append(Spacer(1, 12))
+    story.append(second_title)
+
+    simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
+    third_title = 'Sent Date: ' + simplified_date
+    title = Paragraph(third_title, styles['Heading3'])
+    story.append(title)
+    story.append(Spacer(1, 12))
+
+    # Add the table for the alert stats
+    alert_stats = [['Alert Stats', 'Count']]
+    alert_stats.append(['Recipients', data['total_recipients']])
+    alert_stats.append(['Sent', data['sent']])
+    alert_stats.append(['Received', data['recieved']])
+    alert_stats.append(['Displayed', data['displayed']])
+    alert_stats.append(['Acknowledged', data['acknowledged']])
+    alert_stats.append(['Liked', data['liked']])
+    alert_stats.append(['Not Received', data['not_recieved']])
+
+    alert_stats_table = Table(alert_stats)
+    alert_stats_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+                                           ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                                           ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                                           ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                                           ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                                           ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+    story.append(alert_stats_table)
+    story.append(Spacer(1, 12))
+
+    # Build the PDF
+    pdf.build(story)

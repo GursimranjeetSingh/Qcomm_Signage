@@ -35,7 +35,7 @@ import jwt
 import clicksend_client
 from clicksend_client import VoiceMessage
 from utility.utility_functions import *
-from utility.generate_survey_report_pdf import generate_report
+from utility.generate_survey_report_pdf import generate_report,generate_alert_report
 import ast
 
 
@@ -7425,6 +7425,115 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'message': 'Some Error Occured',
                 'token' : token_refresh(request),
                 'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+    @action(detail=True, methods=['get'])
+    def alert_report_pdf(self, request, *args, **kwargs):
+        try:
+            pk = self.kwargs['pk']
+            instance = self.get_object()
+            serializer = self.get_serializer(instance, context={'request': request})
+            data = serializer.data
+            all_users = AD_Users.objects.exclude(object_category__icontains='CN=Computer')
+            all_users_serializer = AD_Users_Serializer(all_users, many=True, context={'request': request})
+
+            stats_data = {}
+
+            # Total recipients
+            if data['broadcast']:
+                stats_data['total_recipients'] = len(all_users)
+            else:
+                total_recipients = data['eligible_users_list'].split(',')
+                if '' in total_recipients:
+                    total_recipients.remove('')
+                stats_data['total_recipients'] = len(total_recipients)
+
+            # Sent users
+            sent_users_list = data['sent_users_list'].split(',')
+            try:
+                sent_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['sent'] = len(sent_users_list)
+
+            # Received users
+            received_users_list = data['received_users_list'].split(',')
+            try:
+                received_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['received'] = len(received_users_list)
+
+            # Displayed users
+            displayed_users_list = data['displayed_users_list'].split(',')
+            try:
+                displayed_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['displayed'] = len(displayed_users_list)
+
+            # Acknowledged users
+            acknowledged_users_list = data['acknowledged_users_list'].split(',')
+            try:
+                acknowledged_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['acknowledged'] = len(acknowledged_users_list)
+
+            # Liked users
+            liked_users_list = data['liked_users_list'].split(',')
+            try:
+                liked_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['liked'] = len(liked_users_list)
+
+            # Not received
+            if data['broadcast']:
+                not_received_users_list = []
+                for item in all_users_serializer.data:
+                    if '-' + item['username'] + '-' not in data['displayed_users_list']:
+                        not_received_users_list.append(item['username'])
+                stats_data['not_received'] = len(not_received_users_list)
+            else:
+                not_received_users_list = []
+                for item in data['eligible_users_list'].split(','):
+                    if item not in data['displayed_users_list']:
+                        not_received_users_list.append(item)
+                stats_data['not_received'] = len(not_received_users_list)
+
+            # Adding name, id, and created date
+            stats_data['name'] = data['name']
+            stats_data['id'] = pk
+            stats_data['created_date'] = data['created_date']
+
+            # Create PDF
+            path = os.path.join(settings.MEDIA_ROOT, 'alert_report_pdf')
+            if not os.path.exists(path):
+                os.makedirs(path)
+            filename = 'alert_report_' + str(pk) + '.pdf'
+            full_path = os.path.join(path, filename)
+            generate_alert_report(stats_data, full_path)
+
+            base_url = request.build_absolute_uri('/')[:-1]
+            url = base_url + '/media/alert_report_pdf/' + filename
+
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': url
+            }
+            return Response(data)
+
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
             return Response(data)
