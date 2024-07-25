@@ -8945,6 +8945,13 @@ class PoliciesViewSet(ModelViewSet):
     def update(self, request, *args, **kwargs):
         try:
             instance=self.get_object()
+            if instance.name=='Default':
+                data={
+                    'status': False,
+                    'message': 'Cannot update Default Policy',
+                    'token' : token_refresh(request),
+                    }
+                return Response(data)
             data = request.data
             serializer = PoliciesSerializer(instance, data=data)
 
