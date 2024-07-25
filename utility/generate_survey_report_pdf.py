@@ -256,3 +256,54 @@ def generate_alert_report(data, output_path):
 
     # Build the PDF
     pdf.build(story)
+
+
+def generate_rsvp_report(data, output_path):
+    # Create a PDF object
+    pdf = SimpleDocTemplate(output_path, pagesize=letter)
+    story = []
+    styles = getSampleStyleSheet()
+
+    # Add the title to the report
+    title = 'RSVP Report'
+    story.append(Paragraph(title, styles['Title']))
+
+    second_title = 'Alert Name: ' + data['name']
+    story.append(Paragraph(second_title, styles['Heading3']))
+    story.append(Spacer(1, 12))
+
+    simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
+    third_title = 'Sent Date: ' + simplified_date
+    story.append(Paragraph(third_title, styles['Heading3']))
+    story.append(Spacer(1, 12))
+
+    # Add the table for the stats
+    rsvp_stats = [
+        ['RSVP Stats', 'Count'],
+        ['Recipients', data['total_recipients']],
+        ['Sent', data['sent']],
+        ['Received', data['received']],
+        ['Displayed', data['displayed']],
+        ['Not Received', data['not_received']],
+        ['Voted', data['voted']],
+        ['Displayed but Not Voted', data['displayed_but_not_voted']],
+        ['Option 1', data['option_1']],
+        ['Option 1 Count', data['option_1_count']],
+        ['Option 2', data['option_2']],
+        ['Option 2 Count', data['option_2_count']],
+        ['Total Questions', data['total_question']],
+    ]
+
+    stats_table = Table(rsvp_stats)
+    stats_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+                                     ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                                     ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                                     ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                                     ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+    story.append(stats_table)
+    story.append(Spacer(1, 12))
+
+    # Build the PDF
+    pdf.build(story)
+

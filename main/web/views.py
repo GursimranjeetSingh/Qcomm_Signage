@@ -35,7 +35,7 @@ import jwt
 import clicksend_client
 from clicksend_client import VoiceMessage
 from utility.utility_functions import *
-from utility.generate_survey_report_pdf import generate_report,generate_alert_report
+from utility.generate_survey_report_pdf import generate_report,generate_alert_report,generate_rsvp_report
 import ast
 
 
@@ -7539,7 +7539,136 @@ class AlertsDatabaseViewSet(ModelViewSet):
             return Response(data)
 
 
-            
+    @action(detail=True, methods=['get'])
+    def rsvp_report_pdf(self, request, *args, **kwargs):
+        try:
+            pk = self.kwargs['pk']
+            instance = self.get_object()
+            serializer = self.get_serializer(instance, context={'request': request})
+            data = serializer.data
+            all_users = AD_Users.objects.exclude(object_category__icontains='CN=Computer')
+            all_users_serializer = AD_Users_Serializer(all_users, many=True, context={'request': request})
+
+            data_to_send = {}
+
+            # Total recipients
+            if data['broadcast']:
+                data_to_send['total_recipients'] = len(all_users)
+            else:
+                total_recipients = data['eligible_users_list'].split(',')
+                if '' in total_recipients:
+                    total_recipients.remove('')
+                data_to_send['total_recipients'] = len(total_recipients)
+
+            # Sent users
+            sent_users_list = data['sent_users_list'].split(',')
+            try:
+                sent_users_list.remove('')
+            except ValueError:
+                pass
+            data_to_send['sent'] = len(sent_users_list)
+
+            # Received users
+            received_users_list = data['received_users_list'].split(',')
+            try:
+                received_users_list.remove('')
+            except ValueError:
+                pass
+            data_to_send['received'] = len(received_users_list)
+
+            # Displayed users
+            displayed_users_list = data['displayed_users_list'].split(',')
+            try:
+                displayed_users_list.remove('')
+            except ValueError:
+                pass
+            data_to_send['displayed'] = len(displayed_users_list)
+
+            # Not received
+            if data['broadcast']:
+                not_received_users_list = []
+                for item in all_users_serializer.data:
+                    if '-' + item['username'] + '-' not in data['displayed_users_list']:
+                        not_received_users_list.append(item['username'])
+                data_to_send['not_received'] = len(not_received_users_list)
+            else:
+                not_received_users_list = []
+                for item in data['eligible_users_list'].split(','):
+                    if item not in data['displayed_users_list']:
+                        not_received_users_list.append(item)
+                data_to_send['not_received'] = len(not_received_users_list)
+
+            # Voted
+            if data['rsvp_answers'] == '':
+                rsvp_answers = {}
+            else:
+                rsvp_answers = json.loads(data['rsvp_answers'])
+            data_to_send['voted'] = len(rsvp_answers)
+
+            # Not voted
+            data_to_send['displayed_but_not_voted'] = 0
+            for item in displayed_users_list:
+                if item not in rsvp_answers:
+                    data_to_send['displayed_but_not_voted'] += 1
+
+            # Option count
+            if data['rsvp_answers'] == '':
+                rsvp_answers = {}
+            else:
+                rsvp_answers = json.loads(data['rsvp_answers'])
+            option_1_count = 0
+            option_2_count = 0
+            data_to_send['question_1_text'] = instance.rsvp_alert.question_1
+            data_to_send['option_1'] = instance.rsvp_alert.question1_option_1
+            data_to_send['option_2'] = instance.rsvp_alert.question1_option_2
+            if instance.rsvp_alert.question_2_selected:
+                data_to_send['total_question'] = 2
+            else:
+                data_to_send['total_question'] = 1
+
+            for key, value in rsvp_answers.items():
+                if value['option_selected'] == 'value1':
+                    option_1_count += 1
+                elif value['option_selected'] == 'value2':
+                    option_2_count += 1
+            data_to_send['option_1_count'] = option_1_count
+            data_to_send['option_2_count'] = option_2_count
+
+            # Adding name, id, and created date
+            data_to_send['name'] = data['name']
+            data_to_send['id'] = pk
+            data_to_send['created_date'] = data['created_date']
+
+            # Create PDF
+            path = os.path.join(settings.MEDIA_ROOT, 'rsvp_report_pdf')
+            if not os.path.exists(path):
+                os.makedirs(path)
+            filename = 'rsvp_report_' + str(pk) + '.pdf'
+            full_path = os.path.join(path, filename)
+            generate_rsvp_report(data_to_send, full_path)
+
+            base_url = request.build_absolute_uri('/')[:-1]
+            url = base_url + '/media/rsvp_report_pdf/' + filename
+
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': url
+            }
+            return Response(data)
+
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+
     @action(detail=True, methods=['get'])
     def rsvp_question_excel_csv(self,request,*args,**kwargs):
         try:
