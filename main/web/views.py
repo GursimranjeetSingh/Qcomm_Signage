@@ -7396,6 +7396,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             stats_data['questions']=questions_data
             stats_data['name']=data['name']
             stats_data['id']=pk
+            stats_data['created_date']=data['created_date']
 
             # url=generate_survey_report_pdf(stats_data)
             
