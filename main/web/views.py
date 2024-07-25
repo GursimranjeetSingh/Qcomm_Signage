@@ -35,7 +35,7 @@ import jwt
 import clicksend_client
 from clicksend_client import VoiceMessage
 from utility.utility_functions import *
-from utility.generate_survey_report_pdf import generate_survey_report_pdf
+from utility.generate_survey_report_pdf import generate_report
 import ast
 
 
