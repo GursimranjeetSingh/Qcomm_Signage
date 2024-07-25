@@ -8615,7 +8615,45 @@ class PublishersViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+    @action(methods=['post'], detail=True)
+    def enable_disable_publisher(self, request, *args, **kwargs):
+        try:
+            id = kwargs['pk']
+            # Check if the publisher ID is 1
+            if int(id) == 1:
+                data = {
+                    'status': False,
+                    'message': 'Cannot enable/disable default Publisher',
+                    'error': 'Publisher with ID 1 cannot be updated'
+                    }
+                return Response(data)
+                    
+            # Fetch the publisher instance
+            publisher = Publishers.objects.get(id=id)
+            
+            # Toggle the 'disabled' status
+            publisher.disabled = not publisher.disabled
+            publisher.save()
 
+            # Log the action
+            logger.info(get_ip_from_request(request) + ' A publisher ' + publisher.user.username + ' has been enabled/disabled by user ' + request.user.username)
+            
+            # Prepare success response
+            data = {
+                'status': True,
+                'token': token_refresh(request),
+                'message': 'Success'
+            }
+            return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+                }
+            return Response(data)
     @action(methods=['get'],detail=False)
     def get_profile(self, request, *args, **kwargs):
         try:
