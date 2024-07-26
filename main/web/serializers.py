@@ -200,7 +200,10 @@ class AD_Users_Serializer(serializers.ModelSerializer):
 class  AD_Users_Only_Name_Serializer(serializers.ModelSerializer):
     class Meta:
         model = AD_Users
-        fields = ['id','username']
+        fields = ['id','username','client_version']
+
+
+
 
 
 class  AD_Users_Reports_Serializer(serializers.ModelSerializer):

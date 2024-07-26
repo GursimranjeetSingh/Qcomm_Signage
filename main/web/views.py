@@ -13455,6 +13455,9 @@ class DashboardstatsViewSet(ModelViewSet):
             #Get stat for License
             client_screen_stats = self.get_client_and_screen_stats(start_date, end_date)
 
+            #users list
+            users_list=self.users_list(request)
+
             data = {
                 'status': True,
                 'count': results,
@@ -13469,6 +13472,7 @@ class DashboardstatsViewSet(ModelViewSet):
                 'client_version_list': client_version_list,
                 'user_stats': user_stats,
                 'client_screen_stats':client_screen_stats,
+                'users_list': users_list,
                 'token': token_refresh(request),
             }
             return Response(data)
@@ -13482,6 +13486,25 @@ class DashboardstatsViewSet(ModelViewSet):
                 'token': token_refresh(request),
             }
             return Response(data)
+        
+    def users_list(self, request):
+        search=request.query_params.get('search','')
+        if search=='' or search==None or search=='undefined' or search=='null':
+            search=None
+        users=AD_Users.objects.all()
+        if search:
+            # users=users.filter(username__icontains=search)
+            users=users.filter(Q(username=search) | Q(username__icontains=search)| Q(display_name=search) | Q(display_name__icontains=search))
+        users=users.exclude(object_category__startswith='CN=Computer')
+        count=users.count()
+        users=self.paginate_queryset(users)
+        users=AD_Users_Serializer(users,many=True)
+        users=users.data
+        data={
+            'count': count,
+            'data': users
+        }
+        return data
 
     def get_client_version_list(self):
         try:
