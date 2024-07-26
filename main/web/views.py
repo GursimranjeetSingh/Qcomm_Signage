@@ -13544,10 +13544,12 @@ class DashboardstatsViewSet(ModelViewSet):
             # Initialize the series data
             clients_series = {
                 'name': 'Clients',
+                'dates':[],
                 'data': []
             }
             screens_series = {
                 'name': 'Screens',
+                'dates':[],
                 'data': []
             }
 
@@ -13570,6 +13572,10 @@ class DashboardstatsViewSet(ModelViewSet):
                 # Append the counts to the respective series
                 clients_series['data'].append(clients_count)
                 screens_series['data'].append(screens_count)
+
+                # Append the date to the dates list
+                clients_series['dates'].append(current_date.strftime('%Y-%m-%d'))
+                screens_count['dates'].append(current_date.strftime('%Y-%m-%d'))
 
                 # Move to the next date
                 current_date += timedelta(days=1)
