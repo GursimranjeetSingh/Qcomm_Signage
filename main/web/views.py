@@ -7350,6 +7350,14 @@ class AlertsDatabaseViewSet(ModelViewSet):
 
             stats_data['voted']=len(survey_answers)
 
+            if len(survey_answers)==0:
+                data={
+                    'status': False,
+                    'message': 'No one has voted yet',
+                    'token' : token_refresh(request)
+                }
+                return Response(data)
+
             #not voted
             stats_data['displayed_but_not_voted']=0
             for item in displayed_users_list:
