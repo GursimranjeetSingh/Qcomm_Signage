@@ -13585,4 +13585,4 @@ class DashboardstatsViewSet(ModelViewSet):
         except Exception as e:
             error_message = f"Error fetching client and screen stats: {str(e)}"
             print(error_message)  # or use logging
-            return []
+            return [error_message]
