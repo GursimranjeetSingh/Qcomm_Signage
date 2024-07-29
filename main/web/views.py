@@ -13387,17 +13387,22 @@ class DashboardstatsViewSet(ModelViewSet):
             end_date_str = request.query_params.get("end_date", 'undefined')
 
             if start_date_str == 'undefined' or end_date_str == 'undefined':
-                return Response({'error': 'start_date and end_date are required'})
+                return Response(
+                    {'error': 'start_date and end_date are required',
+                     'status': False,
+                     })
 
             # Parse dates
             try:
                 start_date = datetime.strptime(start_date_str, '%Y-%m-%d')
                 end_date = datetime.strptime(end_date_str, '%Y-%m-%d')
             except ValueError:
-                return Response({'error': 'Invalid date format, should be YYYY-MM-DD'})
+                return Response({'error': 'Invalid date format, should be YYYY-MM-DD',
+                                 'status': False,
+                                 })
 
-            if start_date >= end_date:
-                return Response({'error': 'start_date must be before end_date'})
+            # if start_date >= end_date:
+            #     return Response({'error': 'start_date must be before end_date'})
 
             # Calculate the total duration in seconds
             total_duration = (end_date - start_date).total_seconds()
