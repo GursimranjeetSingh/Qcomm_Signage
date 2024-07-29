@@ -13583,12 +13583,12 @@ class DashboardstatsViewSet(ModelViewSet):
             # Initialize the series data
             clients_series = {
                 'name': 'Clients',
-                'dates':[],
+                'dates': [],
                 'data': []
             }
             screens_series = {
                 'name': 'Screens',
-                'dates':[],
+                'dates': [],
                 'data': []
             }
 
@@ -13612,9 +13612,9 @@ class DashboardstatsViewSet(ModelViewSet):
                 clients_series['data'].append(clients_count)
                 screens_series['data'].append(screens_count)
 
-                # Append the date to the dates list
-                clients_series['dates'].append(current_date.strftime('%Y-%m-%d'))
-                screens_series['dates'].append(current_date.strftime('%Y-%m-%d'))
+                # Append the date to the dates list in "DD,MMM-YY" format
+                clients_series['dates'].append(current_date.strftime('%d,%b-%y'))
+                screens_series['dates'].append(current_date.strftime('%d,%b-%y'))
 
                 # Move to the next date
                 current_date += timedelta(days=1)
@@ -13623,5 +13623,5 @@ class DashboardstatsViewSet(ModelViewSet):
 
         except Exception as e:
             error_message = f"Error fetching client and screen stats: {str(e)}"
-            print(error_message)  
+            print(error_message)
             return [error_message]
