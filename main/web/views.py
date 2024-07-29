@@ -13367,11 +13367,8 @@ class LocalImportViewSet(ModelViewSet):
         return Response(data)
 
 
-
-
-from rest_framework.pagination import PageNumberPagination
-class CustomPagination(PageNumberPagination):
-    page_size = 5
+  
+    
 
 
 class DashboardstatsViewSet(ModelViewSet):
@@ -13499,25 +13496,23 @@ class DashboardstatsViewSet(ModelViewSet):
             return Response(data)
         
     def users_list(self, request):
-        search = request.query_params.get('search', '')
-        if search in ['', None, 'undefined', 'null']:
-            search = None
-        users = AD_Users.objects.all()
+        search=request.query_params.get('search','')
+        if search=='' or search==None or search=='undefined' or search=='null':
+            search=None
+        users=AD_Users.objects.all()
         if search:
-            users = users.filter(Q(username=search) | Q(username__icontains=search) | Q(display_name=search) | Q(display_name__icontains=search))
-        users = users.exclude(object_category__startswith='CN=Computer')
-        count = users.count()
-
-        # Override pagination to enforce page size of 5
-        paginator = CustomPagination()
-        paginated_users = paginator.paginate_queryset(users, request)
-        users_serializer = AD_Users_Serializer(paginated_users, many=True)
-
-        data = {
+            # users=users.filter(username__icontains=search)
+            users=users.filter(Q(username=search) | Q(username__icontains=search)| Q(display_name=search) | Q(display_name__icontains=search))
+        users=users.exclude(object_category__startswith='CN=Computer')
+        count=users.count()
+        users=self.paginate_queryset(users)
+        users=AD_Users_Serializer(users,many=True)
+        users=users.data
+        data={
             'count': count,
-            'data': users_serializer.data
+            'data': users
         }
-        return paginator.get_paginated_response(data).data
+        return data
 
     def get_client_version_list(self):
         try:
