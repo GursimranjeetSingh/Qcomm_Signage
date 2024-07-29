@@ -310,6 +310,7 @@ def generate_alert_report(data, output_path):
 
 
 
+
 def generate_rsvp_report(data, output_path):
     try:
         # Create a PDF object
@@ -386,6 +387,10 @@ def generate_rsvp_report(data, output_path):
             if other_count < 0 or selected_count < 0:
                 selected_count = max(selected_count, 0)
                 other_count = max(other_count, 0)
+
+            # Ensure values are integers
+            selected_count = int(selected_count)
+            other_count = int(other_count)
 
             # Create a chart for the option
             plt.figure(figsize=(8, 6))
