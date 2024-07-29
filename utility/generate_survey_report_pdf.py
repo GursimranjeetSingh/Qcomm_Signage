@@ -7,6 +7,7 @@ from reportlab.lib import colors
 from datetime import datetime
 import io
 
+
 def generate_report(data, output_path):
     try:
       #generate a pdf report to display the data
@@ -356,52 +357,48 @@ def generate_rsvp_report(data, output_path):
         story.append(stats_table)
         story.append(Spacer(1, 12))
 
-        # Generate charts for options if there are any options data
-        if 'options' in data:
-            custom_colors = [
-                '#264653', '#287271', '#2a9d8f', '#8ab17d',
-                '#babb74', '#e9c46a', '#efb366', '#f4a261',
-                '#ee8959', '#e76f51'
-            ]
+        # Generate chart for the two options
+        custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
 
-            for count, option in enumerate(data['options']):
-                # Create a chart for the option
-                plt.figure(figsize=(8, 6))
-                plt.pie([option['count']], autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
-                plt.legend([option['text']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
-                plt.subplots_adjust(left=0.1, right=0.7)
-                plt.axis('equal')
-                plt.tight_layout()
+        plt.figure(figsize=(8, 6))
+        plt.pie([data['option_1_count'], data['option_2_count']], 
+                autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
+        plt.legend([data['option_1'], data['option_2']], 
+                   loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
+        plt.subplots_adjust(left=0.1, right=0.7)
+        plt.axis('equal')
+        plt.tight_layout()
 
-                # Save chart to a BytesIO buffer
-                image_buffer = io.BytesIO()
-                plt.savefig(image_buffer, format='png')
-                image_buffer.seek(0)
-                plt.close()
+        # Save chart to a BytesIO buffer
+        image_buffer = io.BytesIO()
+        plt.savefig(image_buffer, format='png')
+        image_buffer.seek(0)
+        plt.close()
 
-                # Add the chart and table to the report
-                ques = "RSVP Option "+str(count+1)+": "+option['text']
-                story.append(Paragraph(ques, styles['Heading3']))
-                story.append(Spacer(1, 12))
+        # Add the chart and table for the options
+        ques = "RSVP Question: " + data['question_1_text']
+        story.append(Paragraph(ques, styles['Heading3']))
+        story.append(Spacer(1, 12))
 
-                # Create a table for the option details
-                option_data = [['Option', 'Count']]
-                option_data.append([option['text'], option['count']])
-                option_table = Table(option_data)
-                option_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-                                                  ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-                                                  ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                                                  ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                                                  ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-                                                  ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+        # Create a table for the option details
+        option_data = [['Option', 'Count']]
+        option_data.append([data['option_1'], data['option_1_count']])
+        option_data.append([data['option_2'], data['option_2_count']])
+        option_table = Table(option_data)
+        option_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+                                          ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                                          ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                                          ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                                          ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                                          ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
 
-                image = Image(image_buffer, 8*25, 6*25)
-                data = [[image, option_table]]
-                table = Table(data)
-                table.setStyle(TableStyle([('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                                          ('VALIGN', (0, 0), (-1, -1), 'CENTER')]))
-                story.append(table)
-                story.append(PageBreak())
+        image = Image(image_buffer, 8*25, 6*25)
+        data_table = [[image, option_table]]
+        table = Table(data_table)
+        table.setStyle(TableStyle([('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                                  ('VALIGN', (0, 0), (-1, -1), 'CENTER')]))
+        story.append(table)
+        story.append(PageBreak())
 
         # Build the PDF
         pdf.build(story)
