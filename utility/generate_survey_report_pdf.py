@@ -379,9 +379,17 @@ def generate_rsvp_report(data, output_path):
         ]
 
         for count, option in enumerate(options):
+            selected_count = option['selected_count'] if option['selected_count'] is not None else 0
+            other_count = data['voted'] - selected_count if data['voted'] is not None else 0
+
+            # Ensure no negative or invalid values
+            if other_count < 0 or selected_count < 0:
+                selected_count = max(selected_count, 0)
+                other_count = max(other_count, 0)
+
             # Create a chart for the option
             plt.figure(figsize=(8, 6))
-            plt.pie([option['selected_count'], data['voted'] - option['selected_count']], autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
+            plt.pie([selected_count, other_count], autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
             plt.legend([option['option_text'], 'Other'], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
             plt.subplots_adjust(left=0.1, right=0.7)
             plt.axis('equal')
@@ -399,7 +407,7 @@ def generate_rsvp_report(data, output_path):
 
             # Add the table for the option
             option_data = [['Option', 'Selected Count']]
-            option_data.append([option['option_text'], option['selected_count']])
+            option_data.append([option['option_text'], selected_count])
             option_table = Table(option_data)
             option_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
