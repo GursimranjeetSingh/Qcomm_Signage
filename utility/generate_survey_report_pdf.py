@@ -312,17 +312,6 @@ def generate_alert_report(data, output_path):
 
 def generate_rsvp_report(data, output_path):
     try:
-        # Convert NaN values to 0 or an appropriate default value
-        def safe_int(value):
-            try:
-                return int(value)
-            except (ValueError, TypeError):
-                return 0
-
-        # Ensure all necessary fields are present and valid
-        for key in ['total_recipients', 'sent', 'received', 'displayed', 'not_received', 'voted', 'displayed_but_not_voted', 'option_1_count', 'option_2_count', 'total_question']:
-            data[key] = safe_int(data.get(key, 0))
-        
         # Create a PDF object
         pdf = SimpleDocTemplate(output_path, pagesize=letter)
         story = []
@@ -332,11 +321,11 @@ def generate_rsvp_report(data, output_path):
         title = 'RSVP Report'
         story.append(Paragraph(title, styles['Title']))
 
-        second_title = 'Alert Name: ' + data.get('name', 'N/A')
+        second_title = 'Alert Name: ' + data['name']
         story.append(Paragraph(second_title, styles['Heading3']))
         story.append(Spacer(1, 12))
 
-        simplified_date = datetime.strptime(data.get('created_date', '1970-01-01T00:00:00.000+0000'), '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
+        simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
         third_title = 'Sent Date: ' + simplified_date
         story.append(Paragraph(third_title, styles['Heading3']))
         story.append(Spacer(1, 12))
@@ -351,9 +340,9 @@ def generate_rsvp_report(data, output_path):
             ['Not Received', data['not_received']],
             ['Voted', data['voted']],
             ['Displayed but Not Voted', data['displayed_but_not_voted']],
-            ['Option 1', data.get('option_1', 'N/A')],
+            ['Option 1', data['option_1']],
             ['Option 1 Count', data['option_1_count']],
-            ['Option 2', data.get('option_2', 'N/A')],
+            ['Option 2', data['option_2']],
             ['Option 2 Count', data['option_2_count']],
             ['Total Questions', data['total_question']],
         ]
@@ -374,7 +363,7 @@ def generate_rsvp_report(data, output_path):
         plt.figure(figsize=(8, 6))
         plt.pie([data['option_1_count'], data['option_2_count']], 
                 autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
-        plt.legend([data.get('option_1', 'Option 1'), data.get('option_2', 'Option 2')], 
+        plt.legend([data['option_1'], data['option_2']], 
                    loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
         plt.subplots_adjust(left=0.1, right=0.7)
         plt.axis('equal')
@@ -387,14 +376,14 @@ def generate_rsvp_report(data, output_path):
         plt.close()
 
         # Add the chart and table for the options
-        ques = "RSVP Question: " + data.get('question_1_text', 'N/A')
+        ques = "RSVP Question: " + data['question_1_text']
         story.append(Paragraph(ques, styles['Heading3']))
         story.append(Spacer(1, 12))
 
         # Create a table for the option details
         option_data = [['Option', 'Count']]
-        option_data.append([data.get('option_1', 'Option 1'), data['option_1_count']])
-        option_data.append([data.get('option_2', 'Option 2'), data['option_2_count']])
+        option_data.append([data['option_1'], data['option_1_count']])
+        option_data.append([data['option_2'], data['option_2_count']])
         option_table = Table(option_data)
         option_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
                                           ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
