@@ -6,7 +6,6 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import colors
 from datetime import datetime
 import io
-import numpy as np 
 
 def generate_report(data, output_path):
     try:
@@ -310,7 +309,6 @@ def generate_alert_report(data, output_path):
 
 
 
-
 def generate_rsvp_report(data, output_path):
     try:
         # Create a PDF object
@@ -349,102 +347,68 @@ def generate_rsvp_report(data, output_path):
         ]
 
         stats_table = Table(rsvp_stats)
-        stats_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
+        stats_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+                                         ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                                         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                                         ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                                         ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                                         ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
         story.append(stats_table)
         story.append(Spacer(1, 12))
 
-        custom_colors = [
-            '#264653',
-            '#287271',
-            '#2a9d8f',
-            '#8ab17d',
-            '#babb74',
-            '#e9c46a',
-            '#efb366',
-            '#f4a261',
-            '#ee8959',
-            '#e76f51'
-        ]
+        # Generate charts for options if there are any options data
+        if 'options' in data:
+            custom_colors = [
+                '#264653', '#287271', '#2a9d8f', '#8ab17d',
+                '#babb74', '#e9c46a', '#efb366', '#f4a261',
+                '#ee8959', '#e76f51'
+            ]
 
-        # Add the charts and tables for the options
-        options = [
-            {'option_text': data['option_1'], 'selected_count': data['option_1_count']},
-            {'option_text': data['option_2'], 'selected_count': data['option_2_count']}
-        ]
+            for count, option in enumerate(data['options']):
+                # Create a chart for the option
+                plt.figure(figsize=(8, 6))
+                plt.pie([option['count']], autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
+                plt.legend([option['text']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
+                plt.subplots_adjust(left=0.1, right=0.7)
+                plt.axis('equal')
+                plt.tight_layout()
 
-        for count, option in enumerate(options):
-            # Handle cases where selected_count or voted might be None or NaN
-            selected_count = option['selected_count'] if option['selected_count'] is not None and not np.isnan(option['selected_count']) else 0
-            voted_count = data['voted'] if data['voted'] is not None and not np.isnan(data['voted']) else 0
+                # Save chart to a BytesIO buffer
+                image_buffer = io.BytesIO()
+                plt.savefig(image_buffer, format='png')
+                image_buffer.seek(0)
+                plt.close()
 
-            # Ensure no negative or invalid values
-            if selected_count < 0:
-                selected_count = 0
-            if voted_count < 0:
-                voted_count = 0
+                # Add the chart and table to the report
+                ques = "RSVP Option "+str(count+1)+": "+option['text']
+                story.append(Paragraph(ques, styles['Heading3']))
+                story.append(Spacer(1, 12))
 
-            other_count = voted_count - selected_count
-            if other_count < 0:
-                other_count = 0
+                # Create a table for the option details
+                option_data = [['Option', 'Count']]
+                option_data.append([option['text'], option['count']])
+                option_table = Table(option_data)
+                option_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+                                                  ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                                                  ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                                                  ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                                                  ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                                                  ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
 
-            # Ensure values are integers
-            selected_count = int(selected_count)
-            other_count = int(other_count)
-
-            # Create a chart for the option
-            plt.figure(figsize=(8, 6))
-            plt.pie([selected_count, other_count], autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors[:2])
-            plt.legend([option['option_text'], 'Other'], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
-            plt.subplots_adjust(left=0.1, right=0.7)
-            plt.axis('equal')
-            plt.tight_layout()
-            plt.savefig('chart.png')
-            image_buffer = io.BytesIO()
-            plt.savefig(image_buffer, format='png')
-            image_buffer.seek(0)
-            plt.close()
-
-            # Add the chart to the report
-            ques = "Option " + str(count + 1) + ": " + option['option_text']
-            story.append(Paragraph(ques, styles['Heading3']))
-            story.append(Spacer(1, 12))
-
-            # Add the table for the option
-            option_data = [['Option', 'Selected Count']]
-            option_data.append([option['option_text'], selected_count])
-            option_table = Table(option_data)
-            option_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-                ('GRID', (0, 0), (-1, -1), 1, colors.black)
-            ]))
-
-            # Add image and table in a horizontal line
-            image = Image(image_buffer, 8 * 25, 6 * 25)
-            data = [[image, option_table]]
-            table = Table(data)
-            table.setStyle(TableStyle([
-                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                ('VALIGN', (0, 0), (-1, -1), 'CENTER')
-            ]))
-            story.append(table)
-            story.append(PageBreak())
+                image = Image(image_buffer, 8*25, 6*25)
+                data = [[image, option_table]]
+                table = Table(data)
+                table.setStyle(TableStyle([('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                                          ('VALIGN', (0, 0), (-1, -1), 'CENTER')]))
+                story.append(table)
+                story.append(PageBreak())
 
         # Build the PDF
         pdf.build(story)
+
     except Exception as e:
-        error_message = {
+        error_data = {
             "error": str(e),
             "line": str(e.__traceback__.tb_lineno)
         }
-        raise Exception(error_message)
+        raise Exception(error_data)
