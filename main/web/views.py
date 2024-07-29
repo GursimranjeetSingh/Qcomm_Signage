@@ -7628,7 +7628,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             if len(rsvp_answers)==0:
                 data={
                     'status': False,
-                    'message': 'No one has answered yet',
+                    'message': 'No one has voted yet',
                     'token' : token_refresh(request)
                 }
                 return Response(data)
