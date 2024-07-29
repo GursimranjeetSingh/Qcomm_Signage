@@ -380,8 +380,11 @@ def generate_rsvp_report(data, output_path):
         ]
 
         for count, option in enumerate(options):
-            selected_count = option['selected_count'] if option['selected_count'] is not None else 0
-            other_count = data['voted'] - selected_count if data['voted'] is not None else 0
+            # Handle cases where selected_count or voted might be None or invalid
+            selected_count = option['selected_count'] if option['selected_count'] is not None and not np.isnan(option['selected_count']) else 0
+            voted_count = data['voted'] if data['voted'] is not None and not np.isnan(data['voted']) else 0
+
+            other_count = voted_count - selected_count
 
             # Ensure no negative or invalid values
             if other_count < 0 or selected_count < 0:
