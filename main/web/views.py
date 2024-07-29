@@ -13435,9 +13435,14 @@ class DashboardstatsViewSet(ModelViewSet):
                         interval_alert_counts_dict[alert] += 1
                         total_alert_counts_dict[alert] += 1  # Update total counts
 
+
+                # Format dates as "DD,MMM-YY"
+                formatted_interval_start = interval_start.strftime('%d,%b-%y')
+                formatted_interval_end = interval_end.strftime('%d,%b-%y')
+
                 results.append({
-                    'interval_start': interval_start.strftime('%Y-%m-%d %H:%M:%S'),
-                    'interval_end': interval_end.strftime('%Y-%m-%d %H:%M:%S'),
+                    'interval_start':formatted_interval_start,
+                    'interval_end':formatted_interval_end,
                     'popup_alerts_count': interval_alert_counts_dict['PopupAlert'],
                     'ticker_alerts_count': interval_alert_counts_dict['TickerAlert'],
                     'rsvp_alerts_count': interval_alert_counts_dict['RsvpAlert'],
@@ -13607,5 +13612,5 @@ class DashboardstatsViewSet(ModelViewSet):
 
         except Exception as e:
             error_message = f"Error fetching client and screen stats: {str(e)}"
-            print(error_message)  # or use logging
+            print(error_message)  
             return [error_message]
