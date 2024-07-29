@@ -6,6 +6,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import colors
 from datetime import datetime
 import io
+import numpy as np 
 
 def generate_report(data, output_path):
     try:
