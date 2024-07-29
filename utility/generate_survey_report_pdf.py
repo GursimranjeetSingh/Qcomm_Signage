@@ -257,52 +257,175 @@ def generate_alert_report(data, output_path):
     pdf.build(story)
 
 
+# def generate_rsvp_report(data, output_path):
+#     # Create a PDF object
+#     pdf = SimpleDocTemplate(output_path, pagesize=letter)
+#     story = []
+#     styles = getSampleStyleSheet()
+
+#     # Add the title to the report
+#     title = 'RSVP Report'
+#     story.append(Paragraph(title, styles['Title']))
+
+#     second_title = 'Alert Name: ' + data['name']
+#     story.append(Paragraph(second_title, styles['Heading3']))
+#     story.append(Spacer(1, 12))
+
+#     simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
+#     third_title = 'Sent Date: ' + simplified_date
+#     story.append(Paragraph(third_title, styles['Heading3']))
+#     story.append(Spacer(1, 12))
+
+#     # Add the table for the stats
+#     rsvp_stats = [
+#         ['RSVP Stats', 'Count'],
+#         ['Recipients', data['total_recipients']],
+#         ['Sent', data['sent']],
+#         ['Received', data['received']],
+#         ['Displayed', data['displayed']],
+#         ['Not Received', data['not_received']],
+#         ['Voted', data['voted']],
+#         ['Displayed but Not Voted', data['displayed_but_not_voted']],
+#         ['Option 1', data['option_1']],
+#         ['Option 1 Count', data['option_1_count']],
+#         ['Option 2', data['option_2']],
+#         ['Option 2 Count', data['option_2_count']],
+#         ['Total Questions', data['total_question']],
+#     ]
+
+#     stats_table = Table(rsvp_stats)
+#     stats_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+#                                      ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+#                                      ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+#                                      ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+#                                      ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+#                                      ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+#     story.append(stats_table)
+#     story.append(Spacer(1, 12))
+
+#     # Build the PDF
+#     pdf.build(story)
+
+
+
+
+
 def generate_rsvp_report(data, output_path):
-    # Create a PDF object
-    pdf = SimpleDocTemplate(output_path, pagesize=letter)
-    story = []
-    styles = getSampleStyleSheet()
+    try:
+        # Create a PDF object
+        pdf = SimpleDocTemplate(output_path, pagesize=letter)
+        story = []
+        styles = getSampleStyleSheet()
 
-    # Add the title to the report
-    title = 'RSVP Report'
-    story.append(Paragraph(title, styles['Title']))
+        # Add the title to the report
+        title = 'RSVP Report'
+        story.append(Paragraph(title, styles['Title']))
 
-    second_title = 'Alert Name: ' + data['name']
-    story.append(Paragraph(second_title, styles['Heading3']))
-    story.append(Spacer(1, 12))
+        second_title = 'Alert Name: ' + data['name']
+        story.append(Paragraph(second_title, styles['Heading3']))
+        story.append(Spacer(1, 12))
 
-    simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
-    third_title = 'Sent Date: ' + simplified_date
-    story.append(Paragraph(third_title, styles['Heading3']))
-    story.append(Spacer(1, 12))
+        simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
+        third_title = 'Sent Date: ' + simplified_date
+        story.append(Paragraph(third_title, styles['Heading3']))
+        story.append(Spacer(1, 12))
 
-    # Add the table for the stats
-    rsvp_stats = [
-        ['RSVP Stats', 'Count'],
-        ['Recipients', data['total_recipients']],
-        ['Sent', data['sent']],
-        ['Received', data['received']],
-        ['Displayed', data['displayed']],
-        ['Not Received', data['not_received']],
-        ['Voted', data['voted']],
-        ['Displayed but Not Voted', data['displayed_but_not_voted']],
-        ['Option 1', data['option_1']],
-        ['Option 1 Count', data['option_1_count']],
-        ['Option 2', data['option_2']],
-        ['Option 2 Count', data['option_2_count']],
-        ['Total Questions', data['total_question']],
-    ]
+        # Add the table for the stats
+        rsvp_stats = [
+            ['RSVP Stats', 'Count'],
+            ['Recipients', data['total_recipients']],
+            ['Sent', data['sent']],
+            ['Received', data['received']],
+            ['Displayed', data['displayed']],
+            ['Not Received', data['not_received']],
+            ['Voted', data['voted']],
+            ['Displayed but Not Voted', data['displayed_but_not_voted']],
+            ['Option 1', data['option_1']],
+            ['Option 1 Count', data['option_1_count']],
+            ['Option 2', data['option_2']],
+            ['Option 2 Count', data['option_2_count']],
+            ['Total Questions', data['total_question']],
+        ]
 
-    stats_table = Table(rsvp_stats)
-    stats_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-                                     ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-                                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                                     ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                                     ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-                                     ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
-    story.append(stats_table)
-    story.append(Spacer(1, 12))
+        stats_table = Table(rsvp_stats)
+        stats_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black)
+        ]))
+        story.append(stats_table)
+        story.append(Spacer(1, 12))
 
-    # Build the PDF
-    pdf.build(story)
+        custom_colors = [
+            '#264653',
+            '#287271',
+            '#2a9d8f',
+            '#8ab17d',
+            '#babb74',
+            '#e9c46a',
+            '#efb366',
+            '#f4a261',
+            '#ee8959',
+            '#e76f51'
+        ]
 
+        # Add the charts and tables for the options
+        options = [
+            {'option_text': data['option_1'], 'selected_count': data['option_1_count']},
+            {'option_text': data['option_2'], 'selected_count': data['option_2_count']}
+        ]
+
+        for count, option in enumerate(options):
+            # Create a chart for the option
+            plt.figure(figsize=(8, 6))
+            plt.pie([option['selected_count'], data['voted'] - option['selected_count']], autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
+            plt.legend([option['option_text'], 'Other'], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
+            plt.subplots_adjust(left=0.1, right=0.7)
+            plt.axis('equal')
+            plt.tight_layout()
+            plt.savefig('chart.png')
+            image_buffer = io.BytesIO()
+            plt.savefig(image_buffer, format='png')
+            image_buffer.seek(0)
+            plt.close()
+
+            # Add the chart to the report
+            ques = "Option " + str(count + 1) + ": " + option['option_text']
+            story.append(Paragraph(ques, styles['Heading3']))
+            story.append(Spacer(1, 12))
+
+            # Add the table for the option
+            option_data = [['Option', 'Selected Count']]
+            option_data.append([option['option_text'], option['selected_count']])
+            option_table = Table(option_data)
+            option_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black)
+            ]))
+
+            # Add image and table in a horizontal line
+            image = Image(image_buffer, 8 * 25, 6 * 25)
+            data = [[image, option_table]]
+            table = Table(data)
+            table.setStyle(TableStyle([
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('VALIGN', (0, 0), (-1, -1), 'CENTER')
+            ]))
+            story.append(table)
+            story.append(PageBreak())
+
+        # Build the PDF
+        pdf.build(story)
+    except Exception as e:
+        error_message = {
+            "error": str(e),
+            "line": str(e.__traceback__.tb_lineno)
+        }
+        raise Exception(error_message)
