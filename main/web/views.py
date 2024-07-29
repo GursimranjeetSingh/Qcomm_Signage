@@ -7624,6 +7624,14 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 rsvp_answers = {}
             else:
                 rsvp_answers = json.loads(data['rsvp_answers'])
+
+            if len(rsvp_answers)==0:
+                data={
+                    'status': False,
+                    'message': 'No one has answered yet',
+                    'token' : token_refresh(request)
+                }
+                return Response(data)
             option_1_count = 0
             option_2_count = 0
             data_to_send['question_1_text'] = instance.rsvp_alert.question_1
