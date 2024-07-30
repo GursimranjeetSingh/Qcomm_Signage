@@ -509,7 +509,7 @@ def generate_rsvp_report(data, output_path):
         plt.pie([data['option_1_count'], data['option_2_count']], 
                 autopct='%1.1f%%', textprops={'fontsize': 18}, colors=custom_colors)
         plt.legend([data['option_1'], data['option_2']], 
-                   loc='center left', bbox_to_anchor=(1, 0.5), fontsize='medium')
+                   loc='center left', bbox_to_anchor=(1, 0.5))
         plt.axis('equal')
         plt.tight_layout()
 
