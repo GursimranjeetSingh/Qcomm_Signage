@@ -421,7 +421,6 @@ def generate_alert_report(data, output_path):
 
 
 
-
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -538,7 +537,8 @@ def generate_rsvp_report(data, output_path):
         shaded_rectangle.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), colors.lightgrey),  # Shaded background
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('VALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('VALIGN', (0, 0), (-1, 0), 'MIDDLE'),  # Align header vertically
+            ('VALIGN', (0, 1), (-1, -1), 'TOP'),  # Align content vertically
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
         story.append(shaded_rectangle)
