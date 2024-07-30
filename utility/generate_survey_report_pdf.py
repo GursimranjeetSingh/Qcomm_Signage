@@ -505,7 +505,7 @@ def generate_rsvp_report(data, output_path):
                                           ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
                                           ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
 
-        image = Image(image_buffer, 8*25, 6*25)
+        image = Image(image_buffer, 6*inch, 4*inch)  # Adjusted image size
         data_table = [[image, option_table]]
         table = Table(data_table)
         table.setStyle(TableStyle([('ALIGN', (0, 0), (-1, -1), 'CENTER'),
@@ -518,12 +518,10 @@ def generate_rsvp_report(data, output_path):
             canvas.saveState()
             width, height = letter
             # Header
-            header_logo = Image(logo_path, width=2*inch, height=1*inch)
-            header_logo.drawOn(canvas, inch, height - 1.25 * inch)
-            canvas.drawString(3 * inch, height - 1 * inch, "Company Name")
+            header_logo = Image(logo_path, width=1.5*inch, height=0.75*inch)  # Adjusted logo size
+            header_logo.drawOn(canvas, width - 2*inch, height - 1*inch)  # Positioned logo on the right
 
             # Footer
-            canvas.drawString(inch, 0.75 * inch, "Company Address")
             canvas.drawString(width - 3 * inch, 0.75 * inch, "Page %d" % (doc.page))
             canvas.restoreState()
 
