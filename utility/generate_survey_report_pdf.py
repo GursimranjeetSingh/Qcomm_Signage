@@ -421,7 +421,7 @@ def generate_alert_report(data, output_path):
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
-        logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm-logo.jpg')
+        logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm_logo.png')
 
         # Create a PDF object
         pdf = SimpleDocTemplate(output_path, pagesize=letter)
@@ -473,7 +473,7 @@ def generate_rsvp_report(data, output_path):
 
         plt.figure(figsize=(8, 6))
         plt.pie([data['option_1_count'], data['option_2_count']], 
-                autopct='%1.1%%', textprops={'fontsize': 24}, colors=custom_colors)
+                autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
         plt.legend([data['option_1'], data['option_2']], 
                    loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
         plt.subplots_adjust(left=0.1, right=0.7)
@@ -539,4 +539,3 @@ def generate_rsvp_report(data, output_path):
             "line": str(e.__traceback__.tb_lineno)
         }
         raise Exception(error_data)
-
