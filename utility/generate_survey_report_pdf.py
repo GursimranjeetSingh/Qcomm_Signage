@@ -265,58 +265,6 @@ def generate_alert_report(data, output_path):
     pdf.build(story)
 
 
-# def generate_rsvp_report(data, output_path):
-#     # Create a PDF object
-#     pdf = SimpleDocTemplate(output_path, pagesize=letter)
-#     story = []
-#     styles = getSampleStyleSheet()
-
-#     # Add the title to the report
-#     title = 'RSVP Report'
-#     story.append(Paragraph(title, styles['Title']))
-
-#     second_title = 'Alert Name: ' + data['name']
-#     story.append(Paragraph(second_title, styles['Heading3']))
-#     story.append(Spacer(1, 12))
-
-#     simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
-#     third_title = 'Sent Date: ' + simplified_date
-#     story.append(Paragraph(third_title, styles['Heading3']))
-#     story.append(Spacer(1, 12))
-
-#     # Add the table for the stats
-#     rsvp_stats = [
-#         ['RSVP Stats', 'Count'],
-#         ['Recipients', data['total_recipients']],
-#         ['Sent', data['sent']],
-#         ['Received', data['received']],
-#         ['Displayed', data['displayed']],
-#         ['Not Received', data['not_received']],
-#         ['Voted', data['voted']],
-#         ['Displayed but Not Voted', data['displayed_but_not_voted']],
-#         ['Option 1', data['option_1']],
-#         ['Option 1 Count', data['option_1_count']],
-#         ['Option 2', data['option_2']],
-#         ['Option 2 Count', data['option_2_count']],
-#         ['Total Questions', data['total_question']],
-#     ]
-
-#     stats_table = Table(rsvp_stats)
-#     stats_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-#                                      ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-#                                      ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-#                                      ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-#                                      ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-#                                      ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
-#     story.append(stats_table)
-#     story.append(Spacer(1, 12))
-
-#     # Build the PDF
-#     pdf.build(story)
-
-
-
-
 
 
 def generate_rsvp_report(data, output_path):
@@ -424,26 +372,27 @@ def generate_rsvp_report(data, output_path):
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
 
-        # Create a single shaded rectangle with the question and content
+        # Create the question paragraph and content rectangle
         ques = "RSVP Question: " + data['question_1_text']
+        question_paragraph = Paragraph(ques, styles['Heading3'])
         content_width = letter[0] - 2*inch
         content_height = 3.5*inch
 
-        # Create a single-row question field and divide the rectangle into two sections
-        question_paragraph = Paragraph(ques, styles['Heading3'])
+        # Create the shaded rectangle with chart and table
         shaded_rectangle = Table([
-            [question_paragraph],
             [Image(image_buffer, content_width / 2, content_height / 2), option_table]  # Adjusted size for content
-        ], colWidths=[content_width / 2] * 2, rowHeights=[0.5*inch, content_height - 0.5*inch])
+        ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
         shaded_rectangle.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),  # Very light shaded background for question
-            ('BACKGROUND', (0, 1), (-1, -1), colors.white),  # No background for content
+            ('BACKGROUND', (0, 0), (-1, 0), colors.white),  # No background for content
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('VALIGN', (0, 0), (-1, 0), 'TOP'),  # Align question field at the top
-            ('VALIGN', (0, 1), (-1, -1), 'CENTER'),  # Center content within its division
+            ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
+
+        # Add question paragraph, shaded rectangle, and page break
+        story.append(question_paragraph)
+        story.append(Spacer(1, 12))
         story.append(shaded_rectangle)
         story.append(PageBreak())
 
