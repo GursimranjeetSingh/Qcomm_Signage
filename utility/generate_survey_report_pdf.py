@@ -507,7 +507,7 @@ def generate_rsvp_report(data, output_path):
 
         plt.figure(figsize=(8,6))  # Adjusted chart size for better quality
         plt.pie([data['option_1_count'], data['option_2_count']], 
-                autopct='%1.1f%%', textprops={'fontsize': 18}, colors=custom_colors)
+                autopct='%1.1f%%', textprops={'fontsize': 25}, colors=custom_colors)
         plt.legend([data['option_1'], data['option_2']], 
                    loc='center left', bbox_to_anchor=(1, 0.5), fontsize=35)  # Increased legend font size
         plt.axis('equal')
