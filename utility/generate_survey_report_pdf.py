@@ -268,6 +268,7 @@ def generate_alert_report(data, output_path):
 
 
 
+
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -302,16 +303,16 @@ def generate_rsvp_report(data, output_path):
         # Add the title to the report
         title = 'RSVP Report'
         story.append(Paragraph(title, styles['Title']))
-        story.append(Spacer(1, 10))
+        story.append(Spacer(1, 15))  # Increased spacing
 
         second_title = 'Alert Name: ' + data['name']
         story.append(Paragraph(second_title, styles['Heading3']))
-        story.append(Spacer(1, 10))
+        story.append(Spacer(1, 15))  # Increased spacing
 
         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
         third_title = 'Sent Date: ' + simplified_date
         story.append(Paragraph(third_title, styles['Heading3']))
-        story.append(Spacer(1, 10))
+        story.append(Spacer(1, 15))  # Increased spacing
 
         # Add the table for the stats
         rsvp_stats = [
@@ -340,7 +341,7 @@ def generate_rsvp_report(data, output_path):
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
         story.append(stats_table)
-        story.append(Spacer(1, 12))
+        story.append(Spacer(1, 10))  # Reduced space
 
         # Generate chart for the two options
         custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
@@ -396,7 +397,7 @@ def generate_rsvp_report(data, output_path):
 
         # Create the shaded rectangle with chart and table
         shaded_rectangle = Table([
-            [Image(image_buffer, content_width / 2 - 0.5*inch, content_height / 2 - 0.5*inch), option_table]  # Adjusted size for content
+            [Image(image_buffer, content_width / 2, content_height / 2), option_table]  # Increased image height
         ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
         shaded_rectangle.setStyle(TableStyle([
@@ -408,7 +409,7 @@ def generate_rsvp_report(data, output_path):
 
         # Add question box, shaded rectangle, and page break
         story.append(question_box)
-        story.append(Spacer(1, 12))
+        story.append(Spacer(1, 5))  # Reduced space between question box and shaded rectangle
         story.append(shaded_rectangle)
         story.append(PageBreak())
 
