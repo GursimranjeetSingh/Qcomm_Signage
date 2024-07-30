@@ -426,6 +426,8 @@ def generate_alert_report(data, output_path):
 
 
 
+
+
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -550,12 +552,12 @@ def generate_rsvp_report(data, output_path):
 
         # Dimensions for shaded rectangle
         content_width = letter[0] - 2*inch
-        content_height = 2.5*inch  # Reduced height for rectangle
+        content_height = 2*inch  # Reduced height for rectangle
 
         # Create the shaded rectangle with chart and table
         shaded_rectangle = Table([
-            [Image(image_buffer, content_width / 2, content_height), option_table]  # Adjusted image height
-        ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
+            [Image(image_buffer, content_width / 2 - inch, content_height), option_table]  # Adjusted image height
+        ], colWidths=[content_width / 2 - inch, content_width / 2], rowHeights=[content_height])
 
         shaded_rectangle.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.white),  # No background for content
