@@ -561,7 +561,6 @@ def generate_rsvp_report(data, output_path):
         ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
         shaded_rectangle.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1)),  # Ice blue color for shaded area
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
