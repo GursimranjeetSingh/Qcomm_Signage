@@ -492,12 +492,12 @@ def generate_rsvp_report(data, output_path):
 
         stats_table = Table(rsvp_stats)
         stats_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), '#d6d6d6'),  # Color for headings
+            ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-            ('GRID', (0, 0), (-1, -1), 1, '#f2f0f5')
+            ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
         story.append(stats_table)
         story.append(Spacer(1, 10))  # Reduced space
@@ -525,12 +525,12 @@ def generate_rsvp_report(data, output_path):
         option_data.append([data['option_2'], data['option_2_count']])
         option_table = Table(option_data)
         option_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), '#d6d6d6'),  # Color for headings
+            ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-            ('GRID', (0, 0), (-1, -1), 1, '#f2f0f5')
+            ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
 
         # Create the question paragraph with a shaded box
@@ -538,7 +538,7 @@ def generate_rsvp_report(data, output_path):
         question_paragraph = Paragraph(ques, styles['Heading3'])
         question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
         question_box.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), '#d6d6d6'),  # Color for the question box
+            ('BACKGROUND', (0, 0), (-1, -1), '#f2f0f5'),  # Color for the question box
             ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
@@ -548,7 +548,7 @@ def generate_rsvp_report(data, output_path):
             ('TOPPADDING', (0, 0), (-1, -1), 6),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
             ('RIGHTPADDING', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 1, '#f2f0f5')
+            ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
 
         # Dimensions for shaded rectangle
@@ -563,7 +563,7 @@ def generate_rsvp_report(data, output_path):
         shaded_rectangle.setStyle(TableStyle([
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
-            ('GRID', (0, 0), (-1, -1), 1, '#f2f0f5')
+            ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
 
         # Add question box, shaded rectangle, and page break
