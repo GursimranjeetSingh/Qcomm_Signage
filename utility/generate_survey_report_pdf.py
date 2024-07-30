@@ -268,7 +268,6 @@ def generate_alert_report(data, output_path):
 
 
 
-
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
