@@ -420,7 +420,6 @@ def generate_alert_report(data, output_path):
 
 
 
-
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -535,7 +534,8 @@ def generate_rsvp_report(data, output_path):
         ], colWidths=[content_width / 2] * 2, rowHeights=[0.5*inch, content_height - 0.5*inch])
 
         shaded_rectangle.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.lightgrey),  # Shaded background
+            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),  # Very light shaded background
+            ('BACKGROUND', (0, 1), (-1, -1), colors.white),  # No background for content
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, 0), 'MIDDLE'),  # Align header vertically
             ('VALIGN', (0, 1), (-1, -1), 'TOP'),  # Align content vertically
