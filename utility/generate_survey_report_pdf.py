@@ -302,16 +302,16 @@ def generate_alert_report(data, output_path):
 #         # Add the title to the report
 #         title = 'RSVP Report'
 #         story.append(Paragraph(title, styles['Title']))
-#         story.append(Spacer(1, 15))  # Increased spacing
+#         story.append(Spacer(1, 10))  # Increased spacing
 
 #         second_title = 'Alert Name: ' + data['name']
 #         story.append(Paragraph(second_title, styles['Heading3']))
-#         story.append(Spacer(1, 15))  # Increased spacing
+#         story.append(Spacer(1, 5))  # Increased spacing
 
 #         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
 #         third_title = 'Sent Date: ' + simplified_date
 #         story.append(Paragraph(third_title, styles['Heading3']))
-#         story.append(Spacer(1, 15))  # Increased spacing
+#         story.append(Spacer(1, 5))  # Increased spacing
 
 #         # Add the table for the stats
 #         rsvp_stats = [
@@ -345,7 +345,7 @@ def generate_alert_report(data, output_path):
 #         # Generate chart for the two options
 #         custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
 
-#         plt.figure(figsize=(2.5, 2.5))  # Further reduced chart size
+#         plt.figure(figsize=(2.5, 2.5))  # Adjusted chart size for better quality
 #         plt.pie([data['option_1_count'], data['option_2_count']], 
 #                 autopct='%1.1f%%', textprops={'fontsize': 8}, colors=custom_colors)
 #         plt.legend([data['option_1'], data['option_2']], 
@@ -392,11 +392,11 @@ def generate_alert_report(data, output_path):
 
 #         # Dimensions for shaded rectangle
 #         content_width = letter[0] - 2*inch
-#         content_height = 3*inch  # Reduced height for rectangle
+#         content_height = 2.5*inch  # Maintain height for rectangle
 
 #         # Create the shaded rectangle with chart and table
 #         shaded_rectangle = Table([
-#             [Image(image_buffer, content_width / 2, content_height / 2), option_table]  # Increased image height
+#             [Image(image_buffer, content_width / 2, content_height), option_table]  # Maintain content height
 #         ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
 #         shaded_rectangle.setStyle(TableStyle([
@@ -408,7 +408,6 @@ def generate_alert_report(data, output_path):
 
 #         # Add question box, shaded rectangle, and page break
 #         story.append(question_box)
-#         story.append(Spacer(1, 5))  # Reduced space between question box and shaded rectangle
 #         story.append(shaded_rectangle)
 #         story.append(PageBreak())
 
@@ -421,9 +420,6 @@ def generate_alert_report(data, output_path):
 #             "line": str(e.__traceback__.tb_lineno)
 #         }
 #         raise Exception(error_data)
-
-
-
 
 
 
@@ -449,7 +445,7 @@ def generate_rsvp_report(data, output_path):
 
             # Footer
             page_num_text = "Page %d" % (doc.page)
-            text_width = canvas.stringWidth(page_num_text, 'Helvetica', 10)
+            text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Smaller font size
             canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
             canvas.restoreState()
 
@@ -457,6 +453,11 @@ def generate_rsvp_report(data, output_path):
         frame = Frame(inch, inch, letter[0] - 2*inch, letter[1] - 2*inch, id='normal')
         template = PageTemplate(id='header_footer', frames=[frame], onPage=header_footer)
         pdf.addPageTemplates([template])
+
+        # Update font sizes in styles
+        styles['Title'].fontSize = 16
+        styles['Heading3'].fontSize = 12
+        styles['Normal'].fontSize = 10
 
         # Add the title to the report
         title = 'RSVP Report'
@@ -495,7 +496,7 @@ def generate_rsvp_report(data, output_path):
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
         story.append(stats_table)
@@ -528,7 +529,7 @@ def generate_rsvp_report(data, output_path):
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
 
@@ -537,11 +538,12 @@ def generate_rsvp_report(data, output_path):
         question_paragraph = Paragraph(ques, styles['Heading3'])
         question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
         question_box.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.lightgrey),  # Light shading for the box
+            ('BACKGROUND', (0, 0), (-1, -1), '#e0f7fa'),  # Ice blue color for the box
             ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
             ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
             ('TOPPADDING', (0, 0), (-1, -1), 6),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
@@ -559,7 +561,7 @@ def generate_rsvp_report(data, output_path):
         ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
         shaded_rectangle.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.white),  # No background for content
+            ('BACKGROUND', (0, 0), (-1, -1), '#e0f7fa'),  # Ice blue color for shaded area
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
