@@ -422,6 +422,8 @@ def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
         logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm_logo.png')
+        if not os.path.isfile(logo_path):
+            raise FileNotFoundError(f"Logo file not found at {logo_path}")
 
         # Create a PDF object
         pdf = SimpleDocTemplate(output_path, pagesize=letter)
