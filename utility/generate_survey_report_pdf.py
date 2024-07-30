@@ -1,11 +1,18 @@
 import matplotlib.pyplot as plt
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, Table, TableStyle,PageBreak
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, Table, TableStyle,PageBreak,Frame, PageTemplate
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import colors
 from datetime import datetime
 import io
+from alerts.settings import BASE_DIR
+import os
+from reportlab.pdfgen import canvas
+from reportlab.lib.units import inch
+
+
+
 
 
 def generate_report(data, output_path):
@@ -310,8 +317,112 @@ def generate_alert_report(data, output_path):
 
 
 
+# def generate_rsvp_report(data, output_path):
+#     try:
+#         # Create a PDF object
+#         pdf = SimpleDocTemplate(output_path, pagesize=letter)
+#         story = []
+#         styles = getSampleStyleSheet()
+
+#         # Add the title to the report
+#         title = 'RSVP Report'
+#         story.append(Paragraph(title, styles['Title']))
+
+#         second_title = 'Alert Name: ' + data['name']
+#         story.append(Paragraph(second_title, styles['Heading3']))
+#         story.append(Spacer(1, 12))
+
+#         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
+#         third_title = 'Sent Date: ' + simplified_date
+#         story.append(Paragraph(third_title, styles['Heading3']))
+#         story.append(Spacer(1, 12))
+
+#         # Add the table for the stats
+#         rsvp_stats = [
+#             ['RSVP Stats', 'Count'],
+#             ['Recipients', data['total_recipients']],
+#             ['Sent', data['sent']],
+#             ['Received', data['received']],
+#             ['Displayed', data['displayed']],
+#             ['Not Received', data['not_received']],
+#             ['Voted', data['voted']],
+#             ['Displayed but Not Voted', data['displayed_but_not_voted']],
+#             ['Option 1', data['option_1']],
+#             ['Option 1 Count', data['option_1_count']],
+#             ['Option 2', data['option_2']],
+#             ['Option 2 Count', data['option_2_count']],
+#             ['Total Questions', data['total_question']],
+#         ]
+
+#         stats_table = Table(rsvp_stats)
+#         stats_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+#                                          ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+#                                          ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+#                                          ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+#                                          ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+#                                          ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+#         story.append(stats_table)
+#         story.append(Spacer(1, 12))
+
+#         # Generate chart for the two options
+#         custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
+
+#         plt.figure(figsize=(8, 6))
+#         plt.pie([data['option_1_count'], data['option_2_count']], 
+#                 autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
+#         plt.legend([data['option_1'], data['option_2']], 
+#                    loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
+#         plt.subplots_adjust(left=0.1, right=0.7)
+#         plt.axis('equal')
+#         plt.tight_layout()
+
+#         # Save chart to a BytesIO buffer
+#         image_buffer = io.BytesIO()
+#         plt.savefig(image_buffer, format='png')
+#         image_buffer.seek(0)
+#         plt.close()
+
+#         # Add the chart and table for the options
+#         ques = "RSVP Question: " + data['question_1_text']
+#         story.append(Paragraph(ques, styles['Heading3']))
+#         story.append(Spacer(1, 12))
+
+#         # Create a table for the option details
+#         option_data = [['Option', 'Count']]
+#         option_data.append([data['option_1'], data['option_1_count']])
+#         option_data.append([data['option_2'], data['option_2_count']])
+#         option_table = Table(option_data)
+#         option_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+#                                           ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+#                                           ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+#                                           ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+#                                           ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+#                                           ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+
+#         image = Image(image_buffer, 8*25, 6*25)
+#         data_table = [[image, option_table]]
+#         table = Table(data_table)
+#         table.setStyle(TableStyle([('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+#                                   ('VALIGN', (0, 0), (-1, -1), 'CENTER')]))
+#         story.append(table)
+#         story.append(PageBreak())
+
+#         # Build the PDF
+#         pdf.build(story)
+
+#     except Exception as e:
+#         error_data = {
+#             "error": str(e),
+#             "line": str(e.__traceback__.tb_lineno)
+#         }
+#         raise Exception(error_data)
+    
+
 def generate_rsvp_report(data, output_path):
     try:
+        # Define logo path
+        logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm-logo.jpg')
+
         # Create a PDF object
         pdf = SimpleDocTemplate(output_path, pagesize=letter)
         story = []
@@ -362,7 +473,7 @@ def generate_rsvp_report(data, output_path):
 
         plt.figure(figsize=(8, 6))
         plt.pie([data['option_1_count'], data['option_2_count']], 
-                autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
+                autopct='%1.1%%', textprops={'fontsize': 24}, colors=custom_colors)
         plt.legend([data['option_1'], data['option_2']], 
                    loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
         plt.subplots_adjust(left=0.1, right=0.7)
@@ -400,6 +511,25 @@ def generate_rsvp_report(data, output_path):
         story.append(table)
         story.append(PageBreak())
 
+        # Header and Footer
+        def header_footer(canvas, doc):
+            canvas.saveState()
+            width, height = letter
+            # Header
+            header_logo = Image(logo_path, width=2*inch, height=1*inch)
+            header_logo.drawOn(canvas, inch, height - 1.25 * inch)
+            canvas.drawString(3 * inch, height - 1 * inch, "Company Name")
+
+            # Footer
+            canvas.drawString(inch, 0.75 * inch, "Company Address")
+            canvas.drawString(width - 3 * inch, 0.75 * inch, "Page %d" % (doc.page))
+            canvas.restoreState()
+
+        # Create a PageTemplate with the header/footer
+        frame = Frame(inch, inch, letter[0] - 2*inch, letter[1] - 2*inch, id='normal')
+        template = PageTemplate(id='header_footer', frames=[frame], onPage=header_footer)
+        pdf.addPageTemplates([template])
+
         # Build the PDF
         pdf.build(story)
 
@@ -409,3 +539,4 @@ def generate_rsvp_report(data, output_path):
             "line": str(e.__traceback__.tb_lineno)
         }
         raise Exception(error_data)
+
