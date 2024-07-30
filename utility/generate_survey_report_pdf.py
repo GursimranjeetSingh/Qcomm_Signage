@@ -496,11 +496,11 @@ def generate_rsvp_report(data, output_path):
         # Generate chart for the two options
         custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
 
-        plt.figure(figsize=(4, 4))  # Reduced chart size
+        plt.figure(figsize=(3, 3))  # Reduced chart size
         plt.pie([data['option_1_count'], data['option_2_count']], 
-                autopct='%1.1f%%', textprops={'fontsize': 14}, colors=custom_colors)
+                autopct='%1.1f%%', textprops={'fontsize': 10}, colors=custom_colors)
         plt.legend([data['option_1'], data['option_2']], 
-                   loc='center left', bbox_to_anchor=(1, 0.5), fontsize='large')
+                   loc='center left', bbox_to_anchor=(1, 0.5), fontsize='small')
         plt.axis('equal')
         plt.tight_layout()
 
@@ -509,11 +509,6 @@ def generate_rsvp_report(data, output_path):
         plt.savefig(image_buffer, format='png')
         image_buffer.seek(0)
         plt.close()
-
-        # Add the chart and table for the options
-        ques = "RSVP Question: " + data['question_1_text']
-        story.append(Paragraph(ques, styles['Heading3']))
-        story.append(Spacer(1, 12))
 
         # Create a table for the option details
         option_data = [['Option', 'Count']]
@@ -529,26 +524,22 @@ def generate_rsvp_report(data, output_path):
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
 
-        # Create a rectangle divided into two halves with a question row
-        image = Image(image_buffer, 3.5*inch, 3.5*inch)  # Further reduced image size
-        chart_and_table = Table([[image, option_table]], colWidths=[3.5*inch, 3.5*inch])
-        chart_and_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),  # Shaded rectangle
+        # Create a single shaded rectangle with the question and content
+        ques = "RSVP Question: " + data['question_1_text']
+        content_width = letter[0] - 2*inch
+        content_height = 3.5*inch
+
+        # Create a table for the shaded rectangle
+        shaded_rectangle = Table([
+            [Paragraph(ques, styles['Heading3'])],
+            [Image(image_buffer, 2.5*inch, 2.5*inch), option_table]  # Adjusted size
+        ], colWidths=[content_width / 2] * 2, rowHeights=[0.5*inch, content_height - 0.5*inch])
+
+        shaded_rectangle.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.lightgrey),  # Shaded background
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
-
-        # Create the shaded rectangle with the question at the top
-        shaded_rectangle = Table([
-            [Paragraph(ques, styles['Heading3'])],
-            [chart_and_table]
-        ], colWidths=[letter[0] - 2*inch])
-        shaded_rectangle.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('VALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('GRID', (0, 0), (-1, -1), 0, colors.black)
         ]))
         story.append(shaded_rectangle)
         story.append(PageBreak())
