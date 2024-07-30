@@ -427,7 +427,6 @@ def generate_alert_report(data, output_path):
 
 
 
-
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -462,16 +461,16 @@ def generate_rsvp_report(data, output_path):
         # Add the title to the report
         title = 'RSVP Report'
         story.append(Paragraph(title, styles['Title']))
-        story.append(Spacer(1, 8))  # Adjusted spacing
+        story.append(Spacer(1, 12))  # Increased spacing
 
         second_title = 'Alert Name: ' + data['name']
         story.append(Paragraph(second_title, styles['Heading3']))
-        story.append(Spacer(1, 8))  # Adjusted spacing
+        story.append(Spacer(1, 10))  # Increased spacing
 
         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
         third_title = 'Sent Date: ' + simplified_date
         story.append(Paragraph(third_title, styles['Heading3']))
-        story.append(Spacer(1, 8))  # Adjusted spacing
+        story.append(Spacer(1, 10))  # Increased spacing
 
         # Add the table for the stats
         rsvp_stats = [
@@ -496,16 +495,16 @@ def generate_rsvp_report(data, output_path):
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 8),  # Adjusted padding
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
         story.append(stats_table)
-        story.append(Spacer(1, 8))  # Adjusted spacing
+        story.append(Spacer(1, 10))  # Reduced space
 
         # Generate chart for the two options
         custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
 
-        plt.figure(figsize=(2, 2))  # Reduced chart size
+        plt.figure(figsize=(2.5, 2.5))  # Adjusted chart size for better quality
         plt.pie([data['option_1_count'], data['option_2_count']], 
                 autopct='%1.1f%%', textprops={'fontsize': 8}, colors=custom_colors)
         plt.legend([data['option_1'], data['option_2']], 
@@ -529,7 +528,7 @@ def generate_rsvp_report(data, output_path):
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 8),  # Adjusted padding
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
 
@@ -552,12 +551,12 @@ def generate_rsvp_report(data, output_path):
 
         # Dimensions for shaded rectangle
         content_width = letter[0] - 2*inch
-        content_height = 2*inch  # Reduced height for rectangle
+        content_height = 2.5*inch  # Maintain height for rectangle
 
         # Create the shaded rectangle with chart and table
         shaded_rectangle = Table([
-            [Image(image_buffer, content_width / 2 - inch, content_height), option_table]  # Adjusted image height
-        ], colWidths=[content_width / 2 - inch, content_width / 2], rowHeights=[content_height])
+            [Image(image_buffer, content_width / 2, content_height), option_table]  # Maintain content height
+        ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
         shaded_rectangle.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.white),  # No background for content
