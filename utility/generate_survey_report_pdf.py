@@ -567,7 +567,7 @@ def generate_rsvp_report(data, output_path):
 
         # Add question box, shaded rectangle, and page break
         story.append(question_box)
-        story.append(Spacer(1, 5))  # Reduced space between question box and shaded rectangle
+        # story.append(Spacer(1, 5))  # Reduced space between question box and shaded rectangle
         story.append(shaded_rectangle)
         story.append(PageBreak())
 
