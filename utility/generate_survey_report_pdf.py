@@ -285,7 +285,7 @@ def generate_rsvp_report(data, output_path):
             canvas.saveState()
             width, height = letter
             # Header
-            header_logo = Image(logo_path, width=1.10*inch, height=0.75*inch)  # Reduced logo size
+            header_logo = Image(logo_path, width=1*inch, height=0.75*inch)  # Reduced logo size
             header_logo.drawOn(canvas, width - 1.25*inch - 0.5*inch, height - 0.75*inch)  # Positioned logo on the right
 
             # Footer
@@ -302,16 +302,16 @@ def generate_rsvp_report(data, output_path):
         # Add the title to the report
         title = 'RSVP Report'
         story.append(Paragraph(title, styles['Title']))
-        story.append(Spacer(1, 12))
+        story.append(Spacer(1, 10))
 
         second_title = 'Alert Name: ' + data['name']
         story.append(Paragraph(second_title, styles['Heading3']))
-        story.append(Spacer(1, 12))
+        story.append(Spacer(1, 10))
 
         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
         third_title = 'Sent Date: ' + simplified_date
         story.append(Paragraph(third_title, styles['Heading3']))
-        story.append(Spacer(1, 12))
+        story.append(Spacer(1, 10))
 
         # Add the table for the stats
         rsvp_stats = [
