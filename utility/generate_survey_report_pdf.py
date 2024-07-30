@@ -267,6 +267,8 @@ def generate_alert_report(data, output_path):
 
 
 
+
+
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -372,9 +374,23 @@ def generate_rsvp_report(data, output_path):
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
 
-        # Create the question paragraph and content rectangle
+        # Create the question paragraph with a shaded box
         ques = "RSVP Question: " + data['question_1_text']
         question_paragraph = Paragraph(ques, styles['Heading3'])
+        question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
+        question_box.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.lightgrey),  # Light shading for the box
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+            ('TOPPADDING', (0, 0), (-1, -1), 12),
+            ('LEFTPADDING', (0, 0), (-1, -1), 12),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 12),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black)
+        ]))
+
         content_width = letter[0] - 2*inch
         content_height = 3.5*inch
 
@@ -390,8 +406,8 @@ def generate_rsvp_report(data, output_path):
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
 
-        # Add question paragraph, shaded rectangle, and page break
-        story.append(question_paragraph)
+        # Add question box, shaded rectangle, and page break
+        story.append(question_box)
         story.append(Spacer(1, 12))
         story.append(shaded_rectangle)
         story.append(PageBreak())
