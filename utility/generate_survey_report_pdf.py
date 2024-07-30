@@ -418,6 +418,8 @@ def generate_alert_report(data, output_path):
 #         raise Exception(error_data)
     
 
+
+
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -429,6 +431,23 @@ def generate_rsvp_report(data, output_path):
         pdf = SimpleDocTemplate(output_path, pagesize=letter)
         story = []
         styles = getSampleStyleSheet()
+
+        # Header and Footer functions
+        def header_footer(canvas, doc):
+            canvas.saveState()
+            width, height = letter
+            # Header
+            header_logo = Image(logo_path, width=1.5*inch, height=0.75*inch)  # Adjusted logo size
+            header_logo.drawOn(canvas, width - 1.5*inch - 0.5*inch, height - 0.75*inch)  # Positioned logo on the right
+
+            # Footer
+            canvas.drawString(width - 2 * inch, 0.75 * inch, "Page %d" % (doc.page))
+            canvas.restoreState()
+
+        # Create a PageTemplate with the header/footer
+        frame = Frame(inch, inch, letter[0] - 2*inch, letter[1] - 2*inch, id='normal')
+        template = PageTemplate(id='header_footer', frames=[frame], onPage=header_footer)
+        pdf.addPageTemplates([template])
 
         # Add the title to the report
         title = 'RSVP Report'
@@ -461,24 +480,25 @@ def generate_rsvp_report(data, output_path):
         ]
 
         stats_table = Table(rsvp_stats)
-        stats_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-                                         ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-                                         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                                         ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                                         ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-                                         ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+        stats_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black)
+        ]))
         story.append(stats_table)
         story.append(Spacer(1, 12))
 
         # Generate chart for the two options
         custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
 
-        plt.figure(figsize=(8, 6))
+        plt.figure(figsize=(6, 6))
         plt.pie([data['option_1_count'], data['option_2_count']], 
-                autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
+                autopct='%1.1f%%', textprops={'fontsize': 18}, colors=custom_colors)
         plt.legend([data['option_1'], data['option_2']], 
                    loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
-        plt.subplots_adjust(left=0.1, right=0.7)
         plt.axis('equal')
         plt.tight_layout()
 
@@ -498,37 +518,25 @@ def generate_rsvp_report(data, output_path):
         option_data.append([data['option_1'], data['option_1_count']])
         option_data.append([data['option_2'], data['option_2_count']])
         option_table = Table(option_data)
-        option_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-                                          ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-                                          ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                                          ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                                          ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-                                          ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
+        option_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black)
+        ]))
 
-        image = Image(image_buffer, 6*inch, 4*inch)  # Adjusted image size
-        data_table = [[image, option_table]]
-        table = Table(data_table)
-        table.setStyle(TableStyle([('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                                  ('VALIGN', (0, 0), (-1, -1), 'CENTER')]))
-        story.append(table)
+        # Create a rectangle divided into two halves
+        image = Image(image_buffer, 4*inch, 4*inch)  # Adjusted image size
+        chart_and_table = Table([[image, option_table]], colWidths=[4*inch, 4*inch])
+        chart_and_table.setStyle(TableStyle([
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('VALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black)
+        ]))
+        story.append(chart_and_table)
         story.append(PageBreak())
-
-        # Header and Footer
-        def header_footer(canvas, doc):
-            canvas.saveState()
-            width, height = letter
-            # Header
-            header_logo = Image(logo_path, width=1.5*inch, height=0.75*inch)  # Adjusted logo size
-            header_logo.drawOn(canvas, width - 2.5*inch, height - 1*inch)  # Positioned logo on the right
-
-            # Footer
-            canvas.drawString(width - 3 * inch, 0.75 * inch, "Page %d" % (doc.page))
-            canvas.restoreState()
-
-        # Create a PageTemplate with the header/footer
-        frame = Frame(inch, inch, letter[0] - 2*inch, letter[1] - 2*inch, id='normal')
-        template = PageTemplate(id='header_footer', frames=[frame], onPage=header_footer)
-        pdf.addPageTemplates([template])
 
         # Build the PDF
         pdf.build(story)
