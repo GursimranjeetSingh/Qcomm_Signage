@@ -420,6 +420,8 @@ def generate_alert_report(data, output_path):
 
 
 
+
+
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -494,11 +496,11 @@ def generate_rsvp_report(data, output_path):
         # Generate chart for the two options
         custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
 
-        plt.figure(figsize=(6, 6))
+        plt.figure(figsize=(4, 4))  # Reduced chart size
         plt.pie([data['option_1_count'], data['option_2_count']], 
-                autopct='%1.1f%%', textprops={'fontsize': 18}, colors=custom_colors)
+                autopct='%1.1f%%', textprops={'fontsize': 14}, colors=custom_colors)
         plt.legend([data['option_1'], data['option_2']], 
-                   loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
+                   loc='center left', bbox_to_anchor=(1, 0.5), fontsize='large')
         plt.axis('equal')
         plt.tight_layout()
 
@@ -527,15 +529,28 @@ def generate_rsvp_report(data, output_path):
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
 
-        # Create a rectangle divided into two halves
-        image = Image(image_buffer, 4*inch, 4*inch)  # Adjusted image size
-        chart_and_table = Table([[image, option_table]], colWidths=[4*inch, 4*inch])
+        # Create a rectangle divided into two halves with a question row
+        image = Image(image_buffer, 3.5*inch, 3.5*inch)  # Further reduced image size
+        chart_and_table = Table([[image, option_table]], colWidths=[3.5*inch, 3.5*inch])
         chart_and_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),  # Shaded rectangle
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
-        story.append(chart_and_table)
+
+        # Create the shaded rectangle with the question at the top
+        shaded_rectangle = Table([
+            [Paragraph(ques, styles['Heading3'])],
+            [chart_and_table]
+        ], colWidths=[letter[0] - 2*inch])
+        shaded_rectangle.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('VALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('GRID', (0, 0), (-1, -1), 0, colors.black)
+        ]))
+        story.append(shaded_rectangle)
         story.append(PageBreak())
 
         # Build the PDF
