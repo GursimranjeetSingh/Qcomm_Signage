@@ -425,6 +425,7 @@ def generate_alert_report(data, output_path):
 
 
 
+
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -459,16 +460,16 @@ def generate_rsvp_report(data, output_path):
         # Add the title to the report
         title = 'RSVP Report'
         story.append(Paragraph(title, styles['Title']))
-        story.append(Spacer(1, 12))  # Increased spacing
+        story.append(Spacer(1, 8))  # Adjusted spacing
 
         second_title = 'Alert Name: ' + data['name']
         story.append(Paragraph(second_title, styles['Heading3']))
-        story.append(Spacer(1, 10))  # Increased spacing
+        story.append(Spacer(1, 8))  # Adjusted spacing
 
         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
         third_title = 'Sent Date: ' + simplified_date
         story.append(Paragraph(third_title, styles['Heading3']))
-        story.append(Spacer(1, 10))  # Increased spacing
+        story.append(Spacer(1, 8))  # Adjusted spacing
 
         # Add the table for the stats
         rsvp_stats = [
@@ -493,11 +494,11 @@ def generate_rsvp_report(data, output_path):
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 8),  # Adjusted padding
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
         story.append(stats_table)
-        story.append(Spacer(1, 10))  # Reduced space
+        story.append(Spacer(1, 8))  # Adjusted spacing
 
         # Generate chart for the two options
         custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
@@ -526,7 +527,7 @@ def generate_rsvp_report(data, output_path):
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 8),  # Adjusted padding
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
 
