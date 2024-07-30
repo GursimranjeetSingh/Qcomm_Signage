@@ -138,6 +138,7 @@ from reportlab.lib.units import inch
 
 
 
+
 def generate_report(data, output_path):
     try:
         # Define logo path
@@ -216,15 +217,15 @@ def generate_report(data, output_path):
         # Add the charts and tables for the questions
         for count, question in enumerate(data['questions']):
             # Create a chart for the question
-            plt.figure(figsize=(6, 4))  # Adjusted size
-            plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%', textprops={'fontsize': 12}, colors=custom_colors)
-            plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='small')
+            plt.figure(figsize=(8, 6))
+            plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
+            plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
             plt.axis('equal')
             plt.tight_layout()
 
             # Save chart to a BytesIO buffer
             image_buffer = io.BytesIO()
-            plt.savefig(image_buffer, format='png', bbox_inches='tight', pad_inches=0.1)
+            plt.savefig(image_buffer, format='png')
             image_buffer.seek(0)
             plt.close()
 
@@ -264,14 +265,13 @@ def generate_report(data, output_path):
 
             # Create the shaded rectangle with chart and table
             content_width = letter[0] - 2*inch
-            content_height = 3*inch  # Adjust height if needed
+            content_height = 2.5*inch  # Maintain height for rectangle
 
             shaded_rectangle = Table([
-                [Image(image_buffer, content_width / 2, content_height), option_table]
+                [Image(image_buffer, 8*25, 6*25), option_table]
             ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
             shaded_rectangle.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, -1), '#d6d6d6'),  # Ice blue color for shaded rectangle
                 ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                 ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
                 ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
@@ -290,6 +290,7 @@ def generate_report(data, output_path):
             "line": str(e.__traceback__.tb_lineno)
         }
         raise Exception(data)
+
 
 
     
