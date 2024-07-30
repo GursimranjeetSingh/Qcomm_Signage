@@ -454,6 +454,7 @@ def generate_rsvp_report(data, output_path):
         # Add the title to the report
         title = 'RSVP Report'
         story.append(Paragraph(title, styles['Title']))
+        story.append(Spacer(1, 12))
 
         second_title = 'Alert Name: ' + data['name']
         story.append(Paragraph(second_title, styles['Heading3']))
@@ -539,8 +540,8 @@ def generate_rsvp_report(data, output_path):
             ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),  # Very light shaded background for question
             ('BACKGROUND', (0, 1), (-1, -1), colors.white),  # No background for content
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('VALIGN', (0, 0), (-1, 0), 'MIDDLE'),  # Align header vertically
-            ('VALIGN', (0, 1), (-1, -1), 'TOP'),  # Align content vertically
+            ('VALIGN', (0, 0), (-1, 0), 'TOP'),  # Align question field at the top
+            ('VALIGN', (0, 1), (-1, -1), 'CENTER'),  # Center content within its division
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
         story.append(shaded_rectangle)
