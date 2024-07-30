@@ -440,7 +440,7 @@ def generate_rsvp_report(data, output_path):
             canvas.saveState()
             width, height = letter
             # Header
-            header_logo = Image(logo_path, width=1*inch, height=0.75*inch)  # Reduced logo size
+            header_logo = Image(logo_path, width=0*inch, height=0.75*inch)  # Reduced logo size
             header_logo.drawOn(canvas, width - 1.25*inch - 0.5*inch, height - 0.75*inch)  # Positioned logo on the right
 
             # Footer
