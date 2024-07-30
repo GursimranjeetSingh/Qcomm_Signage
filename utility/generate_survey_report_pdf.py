@@ -229,9 +229,24 @@ def generate_report(data, output_path):
             image_buffer.seek(0)
             plt.close()
 
-            # Add the chart to the report
+            # Add the question box
             ques = "Question " + str(count + 1) + ": " + question['question_text']
-            story.append(Paragraph(ques, styles['Heading3']))
+            question_paragraph = Paragraph(ques, styles['Heading3'])
+            question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
+            question_box.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, -1), '#f2f0f5'),  # Color for the question box
+                ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+                ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+                ('TOPPADDING', (0, 0), (-1, -1), 6),
+                ('LEFTPADDING', (0, 0), (-1, -1), 6),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+                ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+            ]))
+            story.append(question_box)
             story.append(Spacer(1, 10))
 
             # Add the table for the options
@@ -248,15 +263,22 @@ def generate_report(data, output_path):
                 ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
             ]))
 
-            # Add image and table in horizontal line
-            image = Image(image_buffer, 8 * 25, 6 * 25)
-            data = [[image, option_table]]
-            table = Table(data)
-            table.setStyle(TableStyle([
+            # Create the shaded rectangle with chart and table
+            content_width = letter[0] - 2*inch
+            content_height = 2.5*inch  # Maintain height for rectangle
+
+            shaded_rectangle = Table([
+                [Image(image_buffer, 8*25, 6*25), option_table]
+            ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
+
+            shaded_rectangle.setStyle(TableStyle([
                 ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                ('VALIGN', (0, 0), (-1, -1), 'CENTER')
+                ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
+                ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
             ]))
-            story.append(table)
+
+            # Add shaded rectangle and page break
+            story.append(shaded_rectangle)
             story.append(PageBreak())
 
         # Build the PDF
