@@ -507,9 +507,9 @@ def generate_rsvp_report(data, output_path):
 
         plt.figure(figsize=(8,6))  # Adjusted chart size for better quality
         plt.pie([data['option_1_count'], data['option_2_count']], 
-                autopct='%1.1f%%', textprops={'fontsize': 8}, colors=custom_colors)
+                autopct='%1.1f%%', textprops={'fontsize': 18}, colors=custom_colors)
         plt.legend([data['option_1'], data['option_2']], 
-                   loc='center left', bbox_to_anchor=(1, 0.5), fontsize='small')
+                   loc='center left', bbox_to_anchor=(1, 0.5), fontsize='medium')
         plt.axis('equal')
         plt.tight_layout()
 
@@ -557,7 +557,7 @@ def generate_rsvp_report(data, output_path):
 
         # Create the shaded rectangle with chart and table
         shaded_rectangle = Table([
-            [Image(image_buffer,  8*30, 6*30), option_table]  # Maintain content height
+            [Image(image_buffer,  8*20, 6*20), option_table]  # Maintain content height
         ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
         shaded_rectangle.setStyle(TableStyle([
