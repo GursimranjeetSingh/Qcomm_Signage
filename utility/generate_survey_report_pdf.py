@@ -268,6 +268,163 @@ def generate_alert_report(data, output_path):
 
 
 
+# def generate_rsvp_report(data, output_path):
+#     try:
+#         # Define logo path
+#         logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm-logo.jpg')
+#         if not os.path.isfile(logo_path):
+#             raise FileNotFoundError(f"Logo file not found at {logo_path}")
+
+#         # Create a PDF object
+#         pdf = SimpleDocTemplate(output_path, pagesize=letter)
+#         story = []
+#         styles = getSampleStyleSheet()
+
+#         # Header and Footer functions
+#         def header_footer(canvas, doc):
+#             canvas.saveState()
+#             width, height = letter
+#             # Header
+#             header_logo = Image(logo_path, width=1*inch, height=0.75*inch)  # Reduced logo size
+#             header_logo.drawOn(canvas, width - 1.25*inch - 0.5*inch, height - 0.75*inch)  # Positioned logo on the right
+
+#             # Footer
+#             page_num_text = "Page %d" % (doc.page)
+#             text_width = canvas.stringWidth(page_num_text, 'Helvetica', 10)
+#             canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
+#             canvas.restoreState()
+
+#         # Create a PageTemplate with the header/footer
+#         frame = Frame(inch, inch, letter[0] - 2*inch, letter[1] - 2*inch, id='normal')
+#         template = PageTemplate(id='header_footer', frames=[frame], onPage=header_footer)
+#         pdf.addPageTemplates([template])
+
+#         # Add the title to the report
+#         title = 'RSVP Report'
+#         story.append(Paragraph(title, styles['Title']))
+#         story.append(Spacer(1, 15))  # Increased spacing
+
+#         second_title = 'Alert Name: ' + data['name']
+#         story.append(Paragraph(second_title, styles['Heading3']))
+#         story.append(Spacer(1, 15))  # Increased spacing
+
+#         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
+#         third_title = 'Sent Date: ' + simplified_date
+#         story.append(Paragraph(third_title, styles['Heading3']))
+#         story.append(Spacer(1, 15))  # Increased spacing
+
+#         # Add the table for the stats
+#         rsvp_stats = [
+#             ['RSVP Stats', 'Count'],
+#             ['Recipients', data['total_recipients']],
+#             ['Sent', data['sent']],
+#             ['Received', data['received']],
+#             ['Displayed', data['displayed']],
+#             ['Not Received', data['not_received']],
+#             ['Voted', data['voted']],
+#             ['Displayed but Not Voted', data['displayed_but_not_voted']],
+#             ['Option 1', data['option_1']],
+#             ['Option 1 Count', data['option_1_count']],
+#             ['Option 2', data['option_2']],
+#             ['Option 2 Count', data['option_2_count']],
+#             ['Total Questions', data['total_question']],
+#         ]
+
+#         stats_table = Table(rsvp_stats)
+#         stats_table.setStyle(TableStyle([
+#             ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+#             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+#             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+#             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+#             ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+#             ('GRID', (0, 0), (-1, -1), 1, colors.black)
+#         ]))
+#         story.append(stats_table)
+#         story.append(Spacer(1, 10))  # Reduced space
+
+#         # Generate chart for the two options
+#         custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
+
+#         plt.figure(figsize=(2.5, 2.5))  # Further reduced chart size
+#         plt.pie([data['option_1_count'], data['option_2_count']], 
+#                 autopct='%1.1f%%', textprops={'fontsize': 8}, colors=custom_colors)
+#         plt.legend([data['option_1'], data['option_2']], 
+#                    loc='center left', bbox_to_anchor=(1, 0.5), fontsize='small')
+#         plt.axis('equal')
+#         plt.tight_layout()
+
+#         # Save chart to a BytesIO buffer
+#         image_buffer = io.BytesIO()
+#         plt.savefig(image_buffer, format='png')
+#         image_buffer.seek(0)
+#         plt.close()
+
+#         # Create a table for the option details
+#         option_data = [['Option', 'Count']]
+#         option_data.append([data['option_1'], data['option_1_count']])
+#         option_data.append([data['option_2'], data['option_2_count']])
+#         option_table = Table(option_data)
+#         option_table.setStyle(TableStyle([
+#             ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+#             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+#             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+#             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+#             ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+#             ('GRID', (0, 0), (-1, -1), 1, colors.black)
+#         ]))
+
+#         # Create the question paragraph with a shaded box
+#         ques = "RSVP Question: " + data['question_1_text']
+#         question_paragraph = Paragraph(ques, styles['Heading3'])
+#         question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
+#         question_box.setStyle(TableStyle([
+#             ('BACKGROUND', (0, 0), (-1, -1), colors.lightgrey),  # Light shading for the box
+#             ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+#             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+#             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+#             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+#             ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+#             ('TOPPADDING', (0, 0), (-1, -1), 6),
+#             ('LEFTPADDING', (0, 0), (-1, -1), 6),
+#             ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+#             ('GRID', (0, 0), (-1, -1), 1, colors.black)
+#         ]))
+
+#         # Dimensions for shaded rectangle
+#         content_width = letter[0] - 2*inch
+#         content_height = 3*inch  # Reduced height for rectangle
+
+#         # Create the shaded rectangle with chart and table
+#         shaded_rectangle = Table([
+#             [Image(image_buffer, content_width / 2, content_height / 2), option_table]  # Increased image height
+#         ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
+
+#         shaded_rectangle.setStyle(TableStyle([
+#             ('BACKGROUND', (0, 0), (-1, 0), colors.white),  # No background for content
+#             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+#             ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
+#             ('GRID', (0, 0), (-1, -1), 1, colors.black)
+#         ]))
+
+#         # Add question box, shaded rectangle, and page break
+#         story.append(question_box)
+#         story.append(Spacer(1, 5))  # Reduced space between question box and shaded rectangle
+#         story.append(shaded_rectangle)
+#         story.append(PageBreak())
+
+#         # Build the PDF
+#         pdf.build(story)
+
+#     except Exception as e:
+#         error_data = {
+#             "error": str(e),
+#             "line": str(e.__traceback__.tb_lineno)
+#         }
+#         raise Exception(error_data)
+
+
+
+
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -302,16 +459,16 @@ def generate_rsvp_report(data, output_path):
         # Add the title to the report
         title = 'RSVP Report'
         story.append(Paragraph(title, styles['Title']))
-        story.append(Spacer(1, 15))  # Increased spacing
+        story.append(Spacer(1, 12))  # Increased spacing
 
         second_title = 'Alert Name: ' + data['name']
         story.append(Paragraph(second_title, styles['Heading3']))
-        story.append(Spacer(1, 15))  # Increased spacing
+        story.append(Spacer(1, 10))  # Increased spacing
 
         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
         third_title = 'Sent Date: ' + simplified_date
         story.append(Paragraph(third_title, styles['Heading3']))
-        story.append(Spacer(1, 15))  # Increased spacing
+        story.append(Spacer(1, 10))  # Increased spacing
 
         # Add the table for the stats
         rsvp_stats = [
@@ -345,7 +502,7 @@ def generate_rsvp_report(data, output_path):
         # Generate chart for the two options
         custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
 
-        plt.figure(figsize=(2.5, 2.5))  # Further reduced chart size
+        plt.figure(figsize=(2, 2))  # Reduced chart size
         plt.pie([data['option_1_count'], data['option_2_count']], 
                 autopct='%1.1f%%', textprops={'fontsize': 8}, colors=custom_colors)
         plt.legend([data['option_1'], data['option_2']], 
@@ -392,11 +549,11 @@ def generate_rsvp_report(data, output_path):
 
         # Dimensions for shaded rectangle
         content_width = letter[0] - 2*inch
-        content_height = 3*inch  # Reduced height for rectangle
+        content_height = 2.5*inch  # Reduced height for rectangle
 
         # Create the shaded rectangle with chart and table
         shaded_rectangle = Table([
-            [Image(image_buffer, content_width / 2, content_height / 2), option_table]  # Increased image height
+            [Image(image_buffer, content_width / 2, content_height), option_table]  # Adjusted image height
         ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
         shaded_rectangle.setStyle(TableStyle([
