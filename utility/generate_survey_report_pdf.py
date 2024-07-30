@@ -461,16 +461,16 @@ def generate_rsvp_report(data, output_path):
         # Add the title to the report
         title = 'RSVP Report'
         story.append(Paragraph(title, styles['Title']))
-        story.append(Spacer(1, 12))  # Increased spacing
+        story.append(Spacer(1, 10))  # Increased spacing
 
         second_title = 'Alert Name: ' + data['name']
         story.append(Paragraph(second_title, styles['Heading3']))
-        story.append(Spacer(1, 10))  # Increased spacing
+        story.append(Spacer(1, 5))  # Increased spacing
 
         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
         third_title = 'Sent Date: ' + simplified_date
         story.append(Paragraph(third_title, styles['Heading3']))
-        story.append(Spacer(1, 10))  # Increased spacing
+        story.append(Spacer(1, 5))  # Increased spacing
 
         # Add the table for the stats
         rsvp_stats = [
@@ -567,7 +567,6 @@ def generate_rsvp_report(data, output_path):
 
         # Add question box, shaded rectangle, and page break
         story.append(question_box)
-        # story.append(Spacer(1, 5))  # Reduced space between question box and shaded rectangle
         story.append(shaded_rectangle)
         story.append(PageBreak())
 
