@@ -268,7 +268,6 @@ def generate_alert_report(data, output_path):
 
 
 
-
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -346,9 +345,9 @@ def generate_rsvp_report(data, output_path):
         # Generate chart for the two options
         custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
 
-        plt.figure(figsize=(3, 3))  # Reduced chart size
+        plt.figure(figsize=(2.5, 2.5))  # Further reduced chart size
         plt.pie([data['option_1_count'], data['option_2_count']], 
-                autopct='%1.1f%%', textprops={'fontsize': 10}, colors=custom_colors)
+                autopct='%1.1f%%', textprops={'fontsize': 8}, colors=custom_colors)
         plt.legend([data['option_1'], data['option_2']], 
                    loc='center left', bbox_to_anchor=(1, 0.5), fontsize='small')
         plt.axis('equal')
@@ -384,19 +383,20 @@ def generate_rsvp_report(data, output_path):
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
-            ('TOPPADDING', (0, 0), (-1, -1), 12),
-            ('LEFTPADDING', (0, 0), (-1, -1), 12),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+            ('TOPPADDING', (0, 0), (-1, -1), 6),
+            ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 6),
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
 
+        # Dimensions for shaded rectangle
         content_width = letter[0] - 2*inch
-        content_height = 3.5*inch
+        content_height = 3*inch  # Reduced height for rectangle
 
         # Create the shaded rectangle with chart and table
         shaded_rectangle = Table([
-            [Image(image_buffer, content_width / 2, content_height / 2), option_table]  # Adjusted size for content
+            [Image(image_buffer, content_width / 2 - 0.5*inch, content_height / 2 - 0.5*inch), option_table]  # Adjusted size for content
         ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
         shaded_rectangle.setStyle(TableStyle([
