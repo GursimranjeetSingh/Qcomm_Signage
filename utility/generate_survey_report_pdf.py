@@ -463,12 +463,13 @@ def generate_rsvp_report(data, output_path):
         #         color = '#f4f5f7' if i % 2 == 1 else 'white'
         #         row_styles.append(('BACKGROUND', (0, i), (-1, i), color))
 
-        stats_table.setStyle(TableStyle(row_styles + [
+        stats_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-            ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6'),
+            ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
         story.append(stats_table)
         story.append(Spacer(1, 10))  # Reduced space
