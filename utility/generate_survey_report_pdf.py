@@ -372,7 +372,7 @@ def generate_rsvp_report(data, output_path):
           width, height = letter
 
           # Header
-          header_height = 1.5 * inch  # Height of the top border
+          header_height = 0.75 * inch  # Height of the top border
           canvas.saveState()
           
           # Draw top border
@@ -384,10 +384,10 @@ def generate_rsvp_report(data, output_path):
           header_logo.drawOn(canvas, width - 1.25*inch - 0.5*inch, height - header_height + 0.1*inch)  # Position logo within the border
 
           # Draw border around the page (excluding the top border)
-          border_margin = 0.5 * inch
-          canvas.setStrokeColor('#d6d6d6')  # Border color
-          canvas.setLineWidth(1)  # Border width
-          canvas.rect(border_margin, border_margin, width - 2 * border_margin, height - 2 * border_margin - header_height)
+          # border_margin = 0.5 * inch
+          # canvas.setStrokeColor('#d6d6d6')  # Border color
+          # canvas.setLineWidth(1)  # Border width
+          # canvas.rect(border_margin, border_margin, width - 2 * border_margin, height - 2 * border_margin - header_height)
 
           # Footer
           page_num_text = "Page %d" % (doc.page)
