@@ -350,6 +350,11 @@ def generate_alert_report(data, output_path):
 
 
 
+
+
+
+
+
 # def generate_rsvp_report(data, output_path):
 #     try:
 #         # Define logo path
@@ -362,17 +367,20 @@ def generate_alert_report(data, output_path):
 #         story = []
 #         styles = getSampleStyleSheet()
 
+
 #         # Header and Footer functions
 #         def header_footer(canvas, doc):
-#             canvas.saveState()
 #             width, height = letter
+#             # Draw watermark
+            
+#             canvas.saveState()
 #             # Header
 #             header_logo = Image(logo_path, width=0.8*inch, height=0.75*inch)  # Reduced logo size
 #             header_logo.drawOn(canvas, width - 1.25*inch - 0.5*inch, height - 0.75*inch)  # Positioned logo on the right
 
 #             # Footer
 #             page_num_text = "Page %d" % (doc.page)
-#             text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Smaller font size
+#             text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Page number font size
 #             canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
 #             canvas.restoreState()
 
@@ -454,7 +462,7 @@ def generate_alert_report(data, output_path):
 #         option_table.setStyle(TableStyle([
 #             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
 #             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-#             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+#             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
 #             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
 #             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
 #             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
@@ -493,29 +501,22 @@ def generate_alert_report(data, output_path):
 #             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
 #         ]))
 
-#         # Add question box, shaded rectangle, and page break
 #         story.append(question_box)
 #         story.append(shaded_rectangle)
-#         story.append(PageBreak())
 
 #         # Build the PDF
 #         pdf.build(story)
+#         print(f'Report generated successfully: {output_path}')
 
 #     except Exception as e:
-#         error_data = {
-#             "error": str(e),
-#             "line": str(e.__traceback__.tb_lineno)
-#         }
-#         raise Exception(error_data)
-
-
+#         print(f'Error generating report: {e}')
 
 
 
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
-        logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm-logo.jpg')
+        logo_path = os.path.join('/mnt/data', 'image.png')
         if not os.path.isfile(logo_path):
             raise FileNotFoundError(f"Logo file not found at {logo_path}")
 
@@ -524,44 +525,14 @@ def generate_rsvp_report(data, output_path):
         story = []
         styles = getSampleStyleSheet()
 
-        def draw_watermark(canvas, width, height):
-            canvas.saveState()
-            canvas.setFont('Helvetica', 100)  # Adjust font size for visibility
-            canvas.setFillColor('#f2f0f5')  # Light color for watermark
-            watermark_text = "QCOMM"
-            text_width = canvas.stringWidth(watermark_text, 'Helvetica', 100)
-            text_height = 90  # Approximate height of the watermark text
-
-            # Diagonal watermark
-            angle = 45  # Angle of rotation
-            canvas.translate(width / 2, height / 2)  # Move origin to center
-            canvas.rotate(angle)  # Rotate canvas
-
-            # Position watermark centrally
-            x_center = -text_width / 2
-            y_center = -text_height / 2
-            canvas.drawString(x_center, y_center, watermark_text)
-
-            # Position watermark in the opposite diagonal corner
-            x_opposite_corner = width / 2 - text_width
-            y_opposite_corner = height / 2 - text_height
-            canvas.drawString(x_opposite_corner, y_opposite_corner, watermark_text)
-
-            canvas.restoreState()
-
-
-
-
         # Header and Footer functions
         def header_footer(canvas, doc):
             width, height = letter
-            # Draw watermark
-            draw_watermark(canvas, width, height)
-            
+
             canvas.saveState()
             # Header
-            header_logo = Image(logo_path, width=0.8*inch, height=0.75*inch)  # Reduced logo size
-            header_logo.drawOn(canvas, width - 1.25*inch - 0.5*inch, height - 0.75*inch)  # Positioned logo on the right
+            header_logo = Image(logo_path, width=1.5*inch, height=0.75*inch)  # Adjusted logo size
+            header_logo.drawOn(canvas, width - 1.5*inch - 0.5*inch, height - 0.75*inch)  # Positioned logo on the right
 
             # Footer
             page_num_text = "Page %d" % (doc.page)
@@ -625,7 +596,7 @@ def generate_rsvp_report(data, output_path):
         # Generate chart for the two options
         custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
 
-        plt.figure(figsize=(8,6))  # Adjusted chart size for better quality
+        plt.figure(figsize=(8, 6))  # Adjusted chart size for better quality
         plt.pie([data['option_1_count'], data['option_2_count']], 
                 autopct='%1.1f%%', textprops={'fontsize': 25}, colors=custom_colors)
         plt.legend([data['option_1'], data['option_2']], 
