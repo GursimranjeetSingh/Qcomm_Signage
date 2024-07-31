@@ -750,6 +750,7 @@ def generate_alert_report(data, output_path):
 
 
 
+
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -884,7 +885,7 @@ def generate_rsvp_report(data, output_path):
 
         # Create the shaded rectangle with chart and table
         shaded_rectangle = Table([
-            [Image(image_buffer,  8*20, 6*20), option_table]  # Maintain content height
+            [Image(image_buffer, width=content_width / 2, height=content_height), option_table]
         ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
         shaded_rectangle.setStyle(TableStyle([
@@ -899,7 +900,7 @@ def generate_rsvp_report(data, output_path):
         story.append(PageBreak())
 
         # Build the PDF
-        pdf.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
+        pdf.build(story)
 
     except Exception as e:
         error_data = {
