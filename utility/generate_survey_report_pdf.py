@@ -840,7 +840,6 @@ def generate_rsvp_report(data, output_path):
         plt.axis('equal')
         plt.tight_layout()
 
-
         # Save chart to a BytesIO buffer
         image_buffer = io.BytesIO()
         plt.savefig(image_buffer, format='png')
@@ -863,7 +862,7 @@ def generate_rsvp_report(data, output_path):
 
         # Create the question paragraph with a shaded box
         ques = "RSVP Question: " + data['question_1_text']
-        question_paragraph = Paragraph(ques, styles['Heading3'], style=styles['Normal'])
+        question_paragraph = Paragraph(ques, styles['Heading3'])
         question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
         question_box.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), '#f2f0f5'),  # Color for the question box
