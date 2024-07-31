@@ -536,6 +536,12 @@ def generate_rsvp_report(data, output_path):
             ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
+        for row in range(1, len(option_data)):
+            if row % 2 == 1:
+                bg_color = None
+            else:
+                bg_color = '#f4f5f7'
+            option_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
         story.append(question_box)
         story.append(shaded_rectangle)
 
