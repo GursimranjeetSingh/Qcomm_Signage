@@ -770,26 +770,30 @@ def generate_rsvp_report(data, output_path):
         story = []
         styles = getSampleStyleSheet()
 
-        # Watermark function
         def draw_watermark(canvas, width, height):
-            canvas.saveState()
-            canvas.setFont('Helvetica', 40)  # Watermark font size
-            canvas.setFillColor('#f2f0f5')  # Light color for watermark
-            watermark_text = "QCOMM"
-            text_width = canvas.stringWidth(watermark_text, 'Helvetica', 40)
-            text_height = 40  # Approximate height of the watermark text
+          canvas.saveState()
+          canvas.setFont('Helvetica', 40)  # Watermark font size
+          canvas.setFillColor('#f2f0f5')  # Light color for watermark
+          watermark_text = "QCOMM"
+          text_width = canvas.stringWidth(watermark_text, 'Helvetica', 40)
+          text_height = 40  # Approximate height of the watermark text
 
-            # Repeating watermark
-            x = 0
-            y = 0
-            while y < height:
-                while x < width:
-                    canvas.drawString(x, y, watermark_text)
-                    x += text_width + 30  # Adjust space between repetitions horizontally
-                x = 0
-                y += text_height + 30  # Adjust space between repetitions vertically
+          # Diagonal watermark
+          angle = 45  # Angle of rotation
+          canvas.translate(width / 2, height / 2)  # Move origin to center
+          canvas.rotate(angle)  # Rotate canvas
 
-            canvas.restoreState()
+          x = -width / 2
+          y = -height / 2
+          while y < height:
+              while x < width:
+                  canvas.drawString(x, y, watermark_text)
+                  x += text_width + 100  # Adjust space between repetitions horizontally
+              x = -width / 2
+              y += text_height + 100  # Adjust space between repetitions vertically
+
+          canvas.restoreState()
+
 
         # Header and Footer functions
         def header_footer(canvas, doc):
