@@ -771,28 +771,25 @@ def generate_rsvp_report(data, output_path):
         styles = getSampleStyleSheet()
 
         def draw_watermark(canvas, width, height):
-          canvas.saveState()
-          canvas.setFont('Helvetica', 40)  # Watermark font size
-          canvas.setFillColor('#f2f0f5')  # Light color for watermark
-          watermark_text = "QCOMM"
-          text_width = canvas.stringWidth(watermark_text, 'Helvetica', 40)
-          text_height = 40  # Approximate height of the watermark text
+            canvas.saveState()
+            canvas.setFont('Helvetica', 100)  # Increase font size for a more prominent watermark
+            canvas.setFillColor('#f2f0f5')  # Light color for watermark
+            watermark_text = "QCOMM"
+            text_width = canvas.stringWidth(watermark_text, 'Helvetica', 100)
+            text_height = 100  # Approximate height of the watermark text
 
-          # Diagonal watermark
-          angle = 45  # Angle of rotation
-          canvas.translate(width / 2, height / 2)  # Move origin to center
-          canvas.rotate(angle)  # Rotate canvas
+            # Diagonal watermark
+            angle = 45  # Angle of rotation
+            canvas.translate(width / 2, height / 2)  # Move origin to center
+            canvas.rotate(angle)  # Rotate canvas
 
-          x = -width / 2
-          y = -height / 2
-          while y < height:
-              while x < width:
-                  canvas.drawString(x, y, watermark_text)
-                  x += text_width + 100  # Adjust space between repetitions horizontally
-              x = -width / 2
-              y += text_height + 100  # Adjust space between repetitions vertically
+            # Position watermark centrally
+            x = -text_width / 2
+            y = -text_height / 2
 
-          canvas.restoreState()
+            canvas.drawString(x, y, watermark_text)
+
+            canvas.restoreState()
 
 
         # Header and Footer functions
