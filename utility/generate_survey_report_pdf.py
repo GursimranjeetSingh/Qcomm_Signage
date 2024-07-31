@@ -471,7 +471,7 @@ def generate_rsvp_report(data, output_path):
             stats_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
 
         story.append(stats_table)
-        story.append(Spacer(1, 10))  # Reduced space
+        story.append(Spacer(1, 20))  # Reduced space
 
         # Generate chart for the two options
         random_colors = random.sample(color_list, 2)  # Pick 2 random colors
