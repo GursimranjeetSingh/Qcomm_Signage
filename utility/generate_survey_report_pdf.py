@@ -917,4 +917,21 @@ def generate_rsvp_report(data, output_path):
         # Create the shaded rectangle with chart and table
         shaded_rectangle = Table([
             [Image(image_buffer, width=content_width / 2, height=content_height), option_table]
-        ], colWidths=[content_width /
+        ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
+
+        shaded_rectangle.setStyle(TableStyle([
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
+            ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+        ]))
+
+        story.append(question_box)
+        story.append(Spacer(1, 12))  # Reduced space
+        story.append(shaded_rectangle)
+
+        # Build the PDF
+        pdf.build(story)
+        print(f'Report generated successfully: {output_path}')
+
+    except Exception as e:
+        print(f'Error generating report: {e}')
