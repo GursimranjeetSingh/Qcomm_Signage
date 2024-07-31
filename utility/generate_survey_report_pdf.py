@@ -344,7 +344,7 @@ def generate_report(data, output_path):
                         line = word
             if line:
                 lines.append(line)
-            return "\n.join(lines)
+            return "\n".join(lines)
 
         # Add the charts and tables for the questions
         for count, question in enumerate(data['questions']):
