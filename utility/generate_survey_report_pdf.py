@@ -863,7 +863,7 @@ def generate_rsvp_report(data, output_path):
 
         # Create the question paragraph with a shaded box
         ques = "RSVP Question: " + data['question_1_text']
-        question_paragraph = Paragraph(ques, styles['Heading3'])
+        question_paragraph = Paragraph(ques, styles['Heading3'], style=styles['Normal'])
         question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
         question_box.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), '#f2f0f5'),  # Color for the question box
@@ -900,7 +900,7 @@ def generate_rsvp_report(data, output_path):
         story.append(PageBreak())
 
         # Build the PDF
-        pdf.build(story)
+        pdf.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
 
     except Exception as e:
         error_data = {
