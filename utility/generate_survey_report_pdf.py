@@ -218,8 +218,8 @@ def generate_report(data, output_path):
         for count, question in enumerate(data['questions']):
             # Create a chart for the question
             plt.figure(figsize=(8, 6))
-            plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
-            plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
+            plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%', textprops={'fontsize': 20}, colors=custom_colors)
+            plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='medium')
             plt.axis('equal')
             plt.tight_layout()
 
@@ -247,7 +247,7 @@ def generate_report(data, output_path):
                 ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
             ]))
             story.append(question_box)
-            story.append(Spacer(1, 10))
+            # story.append(Spacer(1, 10))
 
             # Add the table for the options
             option_data = [['Option', 'Correct', 'Selected Count']]
