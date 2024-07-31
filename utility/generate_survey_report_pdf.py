@@ -595,6 +595,7 @@ def generate_alert_report(data, output_path):
 
 
 
+
 # def generate_rsvp_report(data, output_path):
 #     try:
 #         # Define logo path
@@ -612,12 +613,12 @@ def generate_alert_report(data, output_path):
 #             canvas.saveState()
 #             width, height = letter
 #             # Header
-#             header_logo = Image(logo_path, width=1*inch, height=0.75*inch)  # Reduced logo size
+#             header_logo = Image(logo_path, width=0.8*inch, height=0.75*inch)  # Reduced logo size
 #             header_logo.drawOn(canvas, width - 1.25*inch - 0.5*inch, height - 0.75*inch)  # Positioned logo on the right
 
 #             # Footer
 #             page_num_text = "Page %d" % (doc.page)
-#             text_width = canvas.stringWidth(page_num_text, 'Helvetica', 10)
+#             text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Smaller font size
 #             canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
 #             canvas.restoreState()
 
@@ -625,6 +626,11 @@ def generate_alert_report(data, output_path):
 #         frame = Frame(inch, inch, letter[0] - 2*inch, letter[1] - 2*inch, id='normal')
 #         template = PageTemplate(id='header_footer', frames=[frame], onPage=header_footer)
 #         pdf.addPageTemplates([template])
+
+#         # Update font sizes in styles
+#         styles['Title'].fontSize = 16
+#         styles['Heading3'].fontSize = 12
+#         styles['Normal'].fontSize = 10
 
 #         # Add the title to the report
 #         title = 'RSVP Report'
@@ -659,12 +665,12 @@ def generate_alert_report(data, output_path):
 
 #         stats_table = Table(rsvp_stats)
 #         stats_table.setStyle(TableStyle([
-#             ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+#             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
 #             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
 #             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
 #             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-#             ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-#             ('GRID', (0, 0), (-1, -1), 1, colors.black)
+#             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+#             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
 #         ]))
 #         story.append(stats_table)
 #         story.append(Spacer(1, 10))  # Reduced space
@@ -672,11 +678,11 @@ def generate_alert_report(data, output_path):
 #         # Generate chart for the two options
 #         custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
 
-#         plt.figure(figsize=(2.5, 2.5))  # Adjusted chart size for better quality
+#         plt.figure(figsize=(8,6))  # Adjusted chart size for better quality
 #         plt.pie([data['option_1_count'], data['option_2_count']], 
-#                 autopct='%1.1f%%', textprops={'fontsize': 8}, colors=custom_colors)
+#                 autopct='%1.1f%%', textprops={'fontsize': 25}, colors=custom_colors)
 #         plt.legend([data['option_1'], data['option_2']], 
-#                    loc='center left', bbox_to_anchor=(1, 0.5), fontsize='small')
+#                    loc='center left', bbox_to_anchor=(1, 0.5), fontsize=35)  # Increased legend font size
 #         plt.axis('equal')
 #         plt.tight_layout()
 
@@ -692,12 +698,12 @@ def generate_alert_report(data, output_path):
 #         option_data.append([data['option_2'], data['option_2_count']])
 #         option_table = Table(option_data)
 #         option_table.setStyle(TableStyle([
-#             ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
+#             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
 #             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
 #             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
 #             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-#             ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-#             ('GRID', (0, 0), (-1, -1), 1, colors.black)
+#             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+#             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
 #         ]))
 
 #         # Create the question paragraph with a shaded box
@@ -705,16 +711,17 @@ def generate_alert_report(data, output_path):
 #         question_paragraph = Paragraph(ques, styles['Heading3'])
 #         question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
 #         question_box.setStyle(TableStyle([
-#             ('BACKGROUND', (0, 0), (-1, -1), colors.lightgrey),  # Light shading for the box
+#             ('BACKGROUND', (0, 0), (-1, -1), '#f2f0f5'),  # Color for the question box
 #             ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
 #             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
 #             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
 #             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+#             ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
 #             ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
 #             ('TOPPADDING', (0, 0), (-1, -1), 6),
 #             ('LEFTPADDING', (0, 0), (-1, -1), 6),
 #             ('RIGHTPADDING', (0, 0), (-1, -1), 6),
-#             ('GRID', (0, 0), (-1, -1), 1, colors.black)
+#             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
 #         ]))
 
 #         # Dimensions for shaded rectangle
@@ -723,14 +730,13 @@ def generate_alert_report(data, output_path):
 
 #         # Create the shaded rectangle with chart and table
 #         shaded_rectangle = Table([
-#             [Image(image_buffer, content_width / 2, content_height), option_table]  # Maintain content height
+#             [Image(image_buffer, width=content_width / 2, height=content_height), option_table]
 #         ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
 #         shaded_rectangle.setStyle(TableStyle([
-#             ('BACKGROUND', (0, 0), (-1, 0), colors.white),  # No background for content
 #             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
 #             ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
-#             ('GRID', (0, 0), (-1, -1), 1, colors.black)
+#             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
 #         ]))
 
 #         # Add question box, shaded rectangle, and page break
@@ -751,6 +757,7 @@ def generate_alert_report(data, output_path):
 
 
 
+
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -767,6 +774,14 @@ def generate_rsvp_report(data, output_path):
         def header_footer(canvas, doc):
             canvas.saveState()
             width, height = letter
+            # Watermark
+            canvas.setFont("Helvetica", 50)  # Large font for watermark
+            canvas.setFillColor(colors.grey)
+            canvas.saveState()
+            canvas.rotate(45)  # Rotate the watermark text
+            canvas.drawString(width / 4, height / 4, "QCOMM")  # Position watermark at the center
+            canvas.restoreState()
+
             # Header
             header_logo = Image(logo_path, width=0.8*inch, height=0.75*inch)  # Reduced logo size
             header_logo.drawOn(canvas, width - 1.25*inch - 0.5*inch, height - 0.75*inch)  # Positioned logo on the right
@@ -894,17 +909,13 @@ def generate_rsvp_report(data, output_path):
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
 
-        # Add question box, shaded rectangle, and page break
+        story.append(Spacer(1, 10))  # Add space before shaded rectangle
         story.append(question_box)
-        story.append(shaded_rectangle)
         story.append(PageBreak())
+        story.append(shaded_rectangle)
 
         # Build the PDF
         pdf.build(story)
-
+        
     except Exception as e:
-        error_data = {
-            "error": str(e),
-            "line": str(e.__traceback__.tb_lineno)
-        }
-        raise Exception(error_data)
+        print(f"An error occurred: {e}")
