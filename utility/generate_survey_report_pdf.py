@@ -789,8 +789,8 @@ def generate_rsvp_report(data, output_path):
             # canvas.drawString(x_center, y_center, watermark_text)
 
             # Position watermark in the opposite diagonal corner
-            x_opposite_corner = width / 1.5 - text_width
-            y_opposite_corner = height / 1.5 - text_height
+            x_opposite_corner = width / 2 - text_width
+            y_opposite_corner = height / 2 - text_height
             canvas.drawString(x_opposite_corner, y_opposite_corner, watermark_text)
 
             canvas.restoreState()
