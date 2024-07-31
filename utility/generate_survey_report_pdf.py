@@ -462,6 +462,14 @@ def generate_rsvp_report(data, output_path):
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
+
+        for row in range(1, len(rsvp_stats)):
+            if row % 2 == 1:
+                bg_color = '#f4f5f7'
+            else:
+                bg_color = None
+            stats_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
+
         story.append(stats_table)
         story.append(Spacer(1, 10))  # Reduced space
 
