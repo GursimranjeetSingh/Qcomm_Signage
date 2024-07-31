@@ -138,7 +138,6 @@ from reportlab.lib.units import inch
 
 
 
-
 def generate_report(data, output_path):
     try:
         # Define logo path
@@ -217,7 +216,7 @@ def generate_report(data, output_path):
         # Add the charts and tables for the questions
         for count, question in enumerate(data['questions']):
             # Create a chart for the question
-            plt.figure(figsize=(4, 4))  # Consistent chart size
+            plt.figure(figsize=(4, 4))  # Fixed size for all charts
             plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%', textprops={'fontsize': 10}, colors=custom_colors)
             plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='small')
             plt.axis('equal')
@@ -265,10 +264,10 @@ def generate_report(data, output_path):
 
             # Create the shaded rectangle with chart and table
             content_width = letter[0] - 2*inch
-            content_height = 2.5*inch  # Maintain height for rectangle
+            content_height = 3.5*inch  # Maintain height for rectangle
 
             shaded_rectangle = Table([
-                [Image(image_buffer, 3.5*inch, 3.5*inch), option_table]
+                [Image(image_buffer, 4*inch, 4*inch), option_table]
             ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
             shaded_rectangle.setStyle(TableStyle([
