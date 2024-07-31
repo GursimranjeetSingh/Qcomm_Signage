@@ -189,7 +189,7 @@ def generate_report(data, output_path):
         story.append(Paragraph(third_title, styles['Heading3']))
         story.append(Spacer(1, 5))  # Increased spacing
 
-        # Add the table for the questions
+        # Add the table for the alert stats
         alert_stats = [
             ['Feedback Alert Stats', 'Count'],
             ['Recipients', data['total_recipients']],
@@ -197,8 +197,8 @@ def generate_report(data, output_path):
             ['Recipients who did not vote', data['displayed_but_not_voted']]
         ]
 
-        question_table = Table(alert_stats)
-        question_table.setStyle(TableStyle([
+        alert_table = Table(alert_stats)
+        alert_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
@@ -206,7 +206,7 @@ def generate_report(data, output_path):
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
-        story.append(question_table)
+        story.append(alert_table)
         story.append(Spacer(1, 10))  # Reduced space
 
         custom_colors = [
@@ -217,9 +217,9 @@ def generate_report(data, output_path):
         # Add the charts and tables for the questions
         for count, question in enumerate(data['questions']):
             # Create a chart for the question
-            plt.figure(figsize=(8, 6))
-            plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%', textprops={'fontsize': 24}, colors=custom_colors)
-            plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='x-large')
+            plt.figure(figsize=(4, 4))  # Consistent chart size
+            plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%', textprops={'fontsize': 10}, colors=custom_colors)
+            plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='small')
             plt.axis('equal')
             plt.tight_layout()
 
@@ -268,7 +268,7 @@ def generate_report(data, output_path):
             content_height = 2.5*inch  # Maintain height for rectangle
 
             shaded_rectangle = Table([
-                [Image(image_buffer, 8*25, 6*25), option_table]
+                [Image(image_buffer, 3.5*inch, 3.5*inch), option_table]
             ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
 
             shaded_rectangle.setStyle(TableStyle([
@@ -290,6 +290,7 @@ def generate_report(data, output_path):
             "line": str(e.__traceback__.tb_lineno)
         }
         raise Exception(data)
+
 
 
 
