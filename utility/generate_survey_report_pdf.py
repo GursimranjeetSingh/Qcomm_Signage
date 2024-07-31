@@ -397,7 +397,7 @@ def generate_rsvp_report(data, output_path):
           logo_height = 0.75 * inch
           logo_x_position = width - right_margin - logo_width  # Position logo to the extreme right
           header_logo = Image(logo_path, width=logo_width, height=logo_height)
-          header_logo.drawOn(canvas, logo_x_position, height - header_height - top_margin + 0.04 * inch)  # Position logo within the border
+          header_logo.drawOn(canvas, logo_x_position, height - header_height - top_margin + 0.03 * inch)  # Position logo within the border
           
           # Footer
           page_num_text = "Page %d" % (doc.page)
@@ -425,7 +425,7 @@ def generate_rsvp_report(data, output_path):
 
         second_title = 'Alert Name: ' + data['name']
         story.append(Paragraph(second_title, styles['Heading3']))
-        story.append(Spacer(1, 5))  # Increased spacing
+        story.append(Spacer(1, 2))  # Increased spacing
 
         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
         third_title = 'Sent Date: ' + simplified_date
