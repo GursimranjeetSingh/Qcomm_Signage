@@ -372,8 +372,8 @@ def generate_rsvp_report(data, output_path):
           width, height = letter
 
           # Define margins for the top border
-          left_margin = 0.5 * inch
-          right_margin = 0.5 * inch
+          left_margin = 1* inch
+          right_margin = 1 * inch
           header_height = 0.75 * inch  # Height of the top border
 
           # Calculate the width available for the top border
