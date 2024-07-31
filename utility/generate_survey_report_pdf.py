@@ -11,6 +11,7 @@ import os
 from reportlab.pdfgen import canvas
 from reportlab.lib.units import inch
 from reportlab.lib.colors import HexColor
+import random
 
 
 
@@ -352,7 +353,12 @@ def generate_alert_report(data, output_path):
 
 
 
-
+color_list = [
+    '#54478c', '#2c699a', '#048ba8', '#0db39e', '#16db93', '#83e377', '#b9e769', '#efea5a',
+    '#f1c453', '#f29e4c', '#033270', '#1368aa', '#4091c9', '#9dcee2', '#fedfd4', '#f29479',
+    '#f26a4f', '#ef3c2d', '#cb1b16', '#65010c', '#264653', '#287271', '#2a9d8f', '#8ab17d',
+    '#babb74', '#e9c46a', '#efb366', '#f4a261', '#ee8959', '#e76f51'
+]
 
 
 
@@ -451,7 +457,7 @@ def generate_rsvp_report(data, output_path):
 
         content_width = letter[0] - 2*inch  # Width of the page minus margins
         stats_table = Table(rsvp_stats, colWidths=[content_width / 2.0] * 2)  # Adjust column widths
-        
+
         stats_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
@@ -464,11 +470,11 @@ def generate_rsvp_report(data, output_path):
         story.append(Spacer(1, 10))  # Reduced space
 
         # Generate chart for the two options
-        custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
+        random_colors = random.sample(color_list, 2)  # Pick 2 random colors
 
         plt.figure(figsize=(8,6))  # Adjusted chart size for better quality
         plt.pie([data['option_1_count'], data['option_2_count']], 
-                autopct='%1.1f%%', textprops={'fontsize': 25}, colors=custom_colors)
+                autopct='%1.1f%%', textprops={'fontsize': 25}, colors=random_colors)
         plt.legend([data['option_1'], data['option_2']], 
                    loc='center left', bbox_to_anchor=(1, 0.5), fontsize=35)  # Increased legend font size
         plt.axis('equal')
