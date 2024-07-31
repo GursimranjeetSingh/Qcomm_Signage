@@ -465,9 +465,9 @@ def generate_rsvp_report(data, output_path):
 
         for row in range(1, len(rsvp_stats)):
             if row % 2 == 1:
-                bg_color = '#f4f5f7'
-            else:
                 bg_color = None
+            else:
+                bg_color = '#f4f5f7'
             stats_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
 
         story.append(stats_table)
@@ -536,7 +536,6 @@ def generate_rsvp_report(data, output_path):
             ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
-
         story.append(question_box)
         story.append(shaded_rectangle)
 
