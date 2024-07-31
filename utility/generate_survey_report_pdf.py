@@ -373,10 +373,10 @@ def generate_rsvp_report(data, output_path):
           width, height = letter
 
           # Define margins for the top border
-          left_margin = 0.75 * inch
-          right_margin = 0.75 * inch
-          top_margin = 0.75 * inch  # Margin from the top
-          header_height = 0.75 * inch
+          left_margin = 0.20 * inch
+          right_margin = 0.20 * inch
+          top_margin = 0.20 * inch  # Margin from the top
+          header_height = 0.20* inch
           
           # Calculate the width available for the top border
           border_width = width - left_margin - right_margin
@@ -387,11 +387,11 @@ def generate_rsvp_report(data, output_path):
           canvas.setFillColor(HexColor('#264653'))  # Color for the top border
           canvas.rect(left_margin, height - header_height - top_margin, border_width, header_height, stroke=0, fill=1)
 
-          # Draw text in the left corner of the header
-          text = "Your Text Here"  # Replace with your actual text
-          canvas.setFillColor('white')
-          canvas.setFont('Helvetica', 10)  # Adjust font and size as needed
-          canvas.drawString(left_margin + 0.1 * inch, height - header_height - top_margin + 0.5 * inch, text)  # Adjust position as needed
+          # # Draw text in the left corner of the header
+          # text = "Your Text Here"  # Replace with your actual text
+          # canvas.setFillColor('white')
+          # canvas.setFont('Helvetica', 10)  # Adjust font and size as needed
+          # canvas.drawString(left_margin + 0.1 * inch, height - header_height - top_margin + 0.5 * inch, text)  # Adjust position as needed
 
           # Draw logo inside the top border
           logo_width = 0.8 * inch
@@ -415,6 +415,7 @@ def generate_rsvp_report(data, output_path):
 
         # Update font sizes in styles
         styles['Title'].fontSize = 16
+        styles['Title'].textColor = 'white'
         styles['Heading3'].fontSize = 12
         styles['Normal'].fontSize = 10
 
