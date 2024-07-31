@@ -14,7 +14,9 @@ from reportlab.lib.colors import HexColor
 import random
 
 
-
+color_list = [
+    '#352ba5','#004096','#13a6a6','#007680','67e9e9','#14c8c8','#4896ff','#006af9','#887dfd','5348ce'
+]
 
 def generate_report(data, output_path):
     try:
@@ -28,48 +30,43 @@ def generate_report(data, output_path):
         story = []
         styles = getSampleStyleSheet()
 
-
-
-        def draw_watermark(canvas, width, height):
-            canvas.saveState()
-            canvas.setFont('Helvetica', 100)  # Adjust font size for visibility
-            canvas.setFillColor('#f2f0f5')  # Light color for watermark
-            watermark_text = "QCOMM"
-            text_width = canvas.stringWidth(watermark_text, 'Helvetica', 60)
-            text_height = 60  # Approximate height of the watermark text
-
-            # Diagonal watermark
-            angle = 45  # Angle of rotation
-            canvas.translate(width / 2, height / 2)  # Move origin to center
-            canvas.rotate(angle)  # Rotate canvas
-
-            # Position watermark centrally
-            x_center = -text_width / 2
-            y_center = -text_height / 2
-            canvas.drawString(x_center, y_center, watermark_text)
-
-            # Position watermark in the opposite diagonal corner
-            x_opposite_corner = width / 2 - text_width
-            y_opposite_corner = height / 2 - text_height
-            canvas.drawString(x_opposite_corner, y_opposite_corner, watermark_text)
-
-            canvas.restoreState()
-
         # Header and Footer functions
         def header_footer(canvas, doc):
-            width, height = letter
-            draw_watermark(canvas, width, height)
-            canvas.saveState()
-            
-            # Header
-            header_logo = Image(logo_path, width=0.8*inch, height=0.75*inch)  # Reduced logo size
-            header_logo.drawOn(canvas, width - 1.25*inch - 0.5*inch, height - 0.75*inch)  # Positioned logo on the right
+          width, height = letter
 
-            # Footer
-            page_num_text = "Page %d" % (doc.page)
-            text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Smaller font size
-            canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
-            canvas.restoreState()
+          # Define margins for the top border
+          left_margin = 0.20 * inch
+          right_margin = 0.20 * inch
+          top_margin = 0.10 * inch  # Margin from the top
+          header_height = 0.75* inch
+          
+          # Calculate the width available for the top border
+          border_width = width - left_margin - right_margin
+
+          canvas.saveState()
+          
+          # Draw top border with margins
+          canvas.setFillColor(HexColor('#264653'))  # Color for the top border
+          canvas.rect(left_margin, height - header_height - top_margin, border_width, header_height, stroke=0, fill=1)
+
+          title_text = "Feedback Alert Report"
+          canvas.setFillColor('white')
+          canvas.setFont('Helvetica-Bold', 16)  # Use the same font and size as in styles
+          canvas.drawString(left_margin + 0.2 * inch, height - header_height - top_margin + 0.3 * inch, title_text)
+
+          # Draw logo inside the top border
+          logo_width = 0.8 * inch
+          logo_height = 0.75 * inch
+          logo_x_position = width - right_margin - logo_width  # Position logo to the extreme right
+          header_logo = Image(logo_path, width=logo_width, height=logo_height)
+          header_logo.drawOn(canvas, logo_x_position, height - header_height - top_margin + 0.02 * inch)  # Position logo within the border
+          
+          # Footer
+          page_num_text = "Page %d" % (doc.page)
+          text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Page number font size
+          canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
+
+          canvas.restoreState()
 
         
 
@@ -79,14 +76,8 @@ def generate_report(data, output_path):
         pdf.addPageTemplates([template])
 
         # Update font sizes in styles
-        styles['Title'].fontSize = 16
         styles['Heading3'].fontSize = 12
         styles['Normal'].fontSize = 10
-
-        # Add the title to the report
-        title = 'Feedback Alert Report'
-        story.append(Paragraph(title, styles['Title']))
-        story.append(Spacer(1, 10))  # Increased spacing
 
         second_title = 'Alert Name: ' + data['name']
         story.append(Paragraph(second_title, styles['Heading3']))
@@ -105,7 +96,8 @@ def generate_report(data, output_path):
             ['Recipients who did not vote', data['displayed_but_not_voted']]
         ]
 
-        question_table = Table(alert_stats)
+        content_width = letter[0] - 2*inch  # Width of the page minus margins
+        question_table = Table(alert_stats, colWidths=[content_width / 2.0] * 2)  # Adjust column widths
         question_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
@@ -114,13 +106,16 @@ def generate_report(data, output_path):
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
+        for row in range(1, len(alert_stats)):
+            if row % 2 == 1:
+                bg_color = None
+            else:
+                bg_color = '#f4f5f7'
+            question_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
         story.append(question_table)
         story.append(Spacer(1, 10))  # Reduced space
 
-        custom_colors = [
-            '#264653', '#287271', '#2a9d8f', '#8ab17d', '#babb74',
-            '#e9c46a', '#efb366', '#f4a261', '#ee8959', '#e76f51'
-        ]
+        random_colors = random.sample(color_list, 2)
 
         # Function to split text into lines
         def split_text(text, length):
@@ -144,7 +139,7 @@ def generate_report(data, output_path):
         for count, question in enumerate(data['questions']):
             # Create a chart for the question
             plt.figure(figsize=(8, 6))
-            plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%', textprops={'fontsize': 20}, colors=custom_colors)
+            plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%', textprops={'fontsize': 20}, colors=random_colors)
             plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='medium')
             plt.axis('equal')
             plt.tight_layout()
@@ -203,6 +198,13 @@ def generate_report(data, output_path):
                 ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
             ]))
 
+            for row in range(1, len(option_data)):
+                if row % 2 == 1:
+                    bg_color = None
+                else:
+                    bg_color = '#f4f5f7'
+                option_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
+
             # Add shaded rectangle
             story.append(shaded_rectangle)
             story.append(Spacer(1, 10))  # Add space between rectangles
@@ -219,7 +221,9 @@ def generate_report(data, output_path):
 
        
 
-
+# color_list = [
+#     '#352ba5','#004096','#13a6a6','#007680','67e9e9','#14c8c8','#4896ff','#006af9','#887dfd','5348ce'
+# ]
 # def generate_report(data, output_path):
 #     try:
 #         # Define logo path
@@ -251,7 +255,7 @@ def generate_report(data, output_path):
 #             canvas.setFillColor(HexColor('#264653'))  # Color for the top border
 #             canvas.rect(left_margin, height - header_height - top_margin, border_width, header_height, stroke=0, fill=1)
 
-#             title_text = "RSVP Report"
+#             title_text = "Feedback Alert Report"
 #             canvas.setFillColor('white')
 #             canvas.setFont('Helvetica-Bold', 16)  # Use the same font and size as in styles
 #             canvas.drawString(left_margin + 0.2 * inch, height - header_height - top_margin + 0.3 * inch, title_text)
@@ -276,17 +280,12 @@ def generate_report(data, output_path):
 #         pdf.addPageTemplates([template])
 
 #         # Update font sizes in styles
-#         styles['Title'].fontSize = 16
 #         styles['Heading3'].fontSize = 12
 #         styles['Normal'].fontSize = 10
 
-#         # Add the title to the report
-#         title = 'Feedback Alert Report'
-#         story.append(Spacer(1, 10))  # Increased spacing
-
 #         second_title = 'Alert Name: ' + data['name']
 #         story.append(Paragraph(second_title, styles['Heading3']))
-#         story.append(Spacer(1, 5))  # Increased spacing
+#         story.append(Spacer(1, 2))  # Increased spacing
 
 #         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
 #         third_title = 'Sent Date: ' + simplified_date
@@ -322,11 +321,8 @@ def generate_report(data, output_path):
 
 #         story.append(question_table)
 #         story.append(Spacer(1, 10))  # Reduced space
-
-#         custom_colors = [
-#             '#264653', '#287271', '#2a9d8f', '#8ab17d', '#babb74',
-#             '#e9c46a', '#efb366', '#f4a261', '#ee8959', '#e76f51'
-#         ]
+        
+#         random_colors = random.sample(color_list, 2)
 
 #         # Function to split text into lines
 #         def split_text(text, length):
@@ -350,7 +346,7 @@ def generate_report(data, output_path):
 #         for count, question in enumerate(data['questions']):
 #             # Create a chart for the question
 #             plt.figure(figsize=(8, 6))
-#             plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%', textprops={'fontsize': 20}, colors=custom_colors)
+#             plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%', textprops={'fontsize': 20}, colors=random_colors)
 #             plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='medium')
 #             plt.axis('equal')
 #             plt.tight_layout()
