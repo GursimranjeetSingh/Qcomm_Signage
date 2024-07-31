@@ -772,7 +772,7 @@ def generate_rsvp_report(data, output_path):
 
         def draw_watermark(canvas, width, height):
             canvas.saveState()
-            canvas.setFont('Helvetica', 100)  # Increase font size for visibility
+            canvas.setFont('Helvetica', 100)  # Adjust font size for visibility
             canvas.setFillColor('#f2f0f5')  # Light color for watermark
             watermark_text = "QCOMM"
             text_width = canvas.stringWidth(watermark_text, 'Helvetica', 100)
@@ -788,15 +788,13 @@ def generate_rsvp_report(data, output_path):
             y_center = -text_height / 2
             canvas.drawString(x_center, y_center, watermark_text)
 
-            # Position watermark in the top-left corner
-            x_top_left = width / 4 - text_width / 2
-            y_top_left = height / 4 - text_height / 2
-            canvas.saveState()
-            canvas.rotate(angle)  # Rotate canvas
-            canvas.drawString(x_top_left, y_top_left, watermark_text)
-            canvas.restoreState()
+            # Position watermark in the opposite diagonal corner
+            x_opposite_corner = width / 2 - text_width
+            y_opposite_corner = height / 2 - text_height
+            canvas.drawString(x_opposite_corner, y_opposite_corner, watermark_text)
 
             canvas.restoreState()
+
 
 
 
@@ -935,7 +933,6 @@ def generate_rsvp_report(data, output_path):
         ]))
 
         story.append(question_box)
-        story.append(Spacer(1, 12))  # Reduced space
         story.append(shaded_rectangle)
 
         # Build the PDF
