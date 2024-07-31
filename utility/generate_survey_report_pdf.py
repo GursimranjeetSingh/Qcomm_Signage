@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, Table, TableStyle,PageBreak,Frame, PageTemplate
-from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.styles import getSampleStyleSheet,ParagraphStyle
 from reportlab.lib import colors
 from datetime import datetime
 import io
@@ -516,7 +516,7 @@ def generate_alert_report(data, output_path):
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
-        logo_path = os.path.join('/mnt/data', 'image.png')
+        logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm-logo.jpg')
         if not os.path.isfile(logo_path):
             raise FileNotFoundError(f"Logo file not found at {logo_path}")
 
@@ -535,12 +535,6 @@ def generate_rsvp_report(data, output_path):
             spaceAfter=12,
             spaceBefore=12
         )
-
-        # Create a PageTemplate without watermark
-        frame = Frame(inch, inch, letter[0] - 2*inch, letter[1] - 2*inch, id='normal')
-        template = PageTemplate(id='no_watermark', frames=[frame])
-        pdf.addPageTemplates([template])
-
         # Add the header part with colored border
         header_data = [['RSVP Report']]
         header_table = Table(header_data, colWidths=[letter[0] - 2*inch])
