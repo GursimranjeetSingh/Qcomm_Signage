@@ -10,6 +10,7 @@ from alerts.settings import BASE_DIR
 import os
 from reportlab.pdfgen import canvas
 from reportlab.lib.units import inch
+from reportlab.lib.colors import HexColor
 
 
 
@@ -372,25 +373,33 @@ def generate_rsvp_report(data, output_path):
           width, height = letter
 
           # Define margins for the top border
-          left_margin = 0.75* inch
+          left_margin = 0.75 * inch
           right_margin = 0.75 * inch
           top_margin = 0.75 * inch  # Margin from the top
-          header_height = 0.75 * inch  
+          header_height = 0.75 * inch
+          
           # Calculate the width available for the top border
           border_width = width - left_margin - right_margin
 
           canvas.saveState()
           
           # Draw top border with margins
-          canvas.setFillColor('#264653')  # Color for the top border
-          canvas.rect(left_margin, height - header_height, border_width, header_height, stroke=0, fill=1)
+          canvas.setFillColor(HexColor('#264653'))  # Color for the top border
+          canvas.rect(left_margin, height - header_height - top_margin, border_width, header_height, stroke=0, fill=1)
+
+          # Draw text in the left corner of the header
+          text = "Your Text Here"  # Replace with your actual text
+          canvas.setFillColor('white')
+          canvas.setFont('Helvetica', 10)  # Adjust font and size as needed
+          canvas.drawString(left_margin + 0.1 * inch, height - header_height - top_margin + 0.5 * inch, text)  # Adjust position as needed
 
           # Draw logo inside the top border
           logo_width = 0.8 * inch
           logo_height = 0.75 * inch
           logo_x_position = width - right_margin - logo_width  # Position logo to the extreme right
           header_logo = Image(logo_path, width=logo_width, height=logo_height)
-          header_logo.drawOn(canvas, logo_x_position, height - header_height + 0.1*inch)  # Position logo within the border
+          header_logo.drawOn(canvas, logo_x_position, height - header_height - top_margin + 0.1 * inch)  # Position logo within the border
+          
           # Footer
           page_num_text = "Page %d" % (doc.page)
           text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Page number font size
