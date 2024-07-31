@@ -358,7 +358,6 @@ color_list = [
 ]
 
 
-
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -455,14 +454,6 @@ def generate_rsvp_report(data, output_path):
         content_width = letter[0] - 2*inch  # Width of the page minus margins
         stats_table = Table(rsvp_stats, colWidths=[content_width / 2.0] * 2)  # Adjust column widths
 
-        # row_styles = []
-        # for i, row in enumerate(rsvp_stats):
-        #     if i == 0:  # Header row
-        #         row_styles.append(('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'))
-        #     else:
-        #         color = '#f4f5f7' if i % 2 == 1 else 'white'
-        #         row_styles.append(('BACKGROUND', (0, i), (-1, i), color))
-
         stats_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
@@ -547,9 +538,6 @@ def generate_rsvp_report(data, output_path):
 
     except Exception as e:
         print(f'Error generating report: {e}')
-
-
-
 
 
 
