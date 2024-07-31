@@ -784,8 +784,8 @@ def generate_rsvp_report(data, output_path):
             canvas.rotate(angle)  # Rotate canvas
 
             # Position watermark centrally
-            x_center = -text_width / 2
-            y_center = -text_height / 2
+            x_center = -text_width / 1
+            y_center = -text_height / 1
             canvas.drawString(x_center, y_center, watermark_text)
 
             # Position watermark in the opposite diagonal corner
