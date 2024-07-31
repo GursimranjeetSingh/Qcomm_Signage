@@ -893,7 +893,7 @@ def generate_rsvp_report(data, output_path):
         option_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
