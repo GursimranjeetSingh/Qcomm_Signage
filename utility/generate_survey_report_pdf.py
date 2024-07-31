@@ -30,7 +30,7 @@ def generate_report(data, output_path):
 
         def draw_watermark(canvas, width, height):
             canvas.saveState()
-            canvas.setFont('Helvetica', 60)  # Adjust font size for visibility
+            canvas.setFont('Helvetica', 100)  # Adjust font size for visibility
             canvas.setFillColor('#f2f0f5')  # Light color for watermark
             watermark_text = "QCOMM"
             text_width = canvas.stringWidth(watermark_text, 'Helvetica', 60)
