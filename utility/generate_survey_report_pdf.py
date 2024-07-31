@@ -371,30 +371,33 @@ def generate_rsvp_report(data, output_path):
         def header_footer(canvas, doc):
           width, height = letter
 
-          # Header
+          # Define margins for the top border
+          left_margin = 0.5 * inch
+          right_margin = 0.5 * inch
           header_height = 0.75 * inch  # Height of the top border
+
+          # Calculate the width available for the top border
+          border_width = width - left_margin - right_margin
+
           canvas.saveState()
           
-          # Draw top border
+          # Draw top border with margins
           canvas.setFillColor('#264653')  # Color for the top border
-          canvas.rect(0, height - header_height, width, header_height, stroke=0, fill=1)
+          canvas.rect(left_margin, height - header_height, border_width, header_height, stroke=0, fill=1)
 
           # Draw logo inside the top border
-          header_logo = Image(logo_path, width=0.8*inch, height=0.75*inch)  # Adjust logo size as needed
-          header_logo.drawOn(canvas, width - 1.25*inch - 0.5*inch, height - header_height + 0.1*inch)  # Position logo within the border
-
-          # Draw border around the page (excluding the top border)
-          # border_margin = 0.5 * inch
-          # canvas.setStrokeColor('#d6d6d6')  # Border color
-          # canvas.setLineWidth(1)  # Border width
-          # canvas.rect(border_margin, border_margin, width - 2 * border_margin, height - 2 * border_margin - header_height)
-
+          logo_width = 0.8 * inch
+          logo_height = 0.75 * inch
+          logo_x_position = width - right_margin - logo_width  # Position logo to the extreme right
+          header_logo = Image(logo_path, width=logo_width, height=logo_height)
+          header_logo.drawOn(canvas, logo_x_position, height - header_height + 0.1*inch)  # Position logo within the border
           # Footer
           page_num_text = "Page %d" % (doc.page)
           text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Page number font size
           canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
 
           canvas.restoreState()
+
 
         # Create a PageTemplate with the header/footer
         frame = Frame(inch, inch, letter[0] - 2*inch, letter[1] - 2*inch, id='normal')
