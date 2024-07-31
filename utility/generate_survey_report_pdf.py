@@ -387,18 +387,17 @@ def generate_rsvp_report(data, output_path):
           canvas.setFillColor(HexColor('#264653'))  # Color for the top border
           canvas.rect(left_margin, height - header_height - top_margin, border_width, header_height, stroke=0, fill=1)
 
-          # # Draw text in the left corner of the header
-          # text = "Your Text Here"  # Replace with your actual text
-          # canvas.setFillColor('white')
-          # canvas.setFont('Helvetica', 10)  # Adjust font and size as needed
-          # canvas.drawString(left_margin + 0.1 * inch, height - header_height - top_margin + 0.5 * inch, text)  # Adjust position as needed
+          title_text = "RSVP Report"
+          canvas.setFillColor('white')
+          canvas.setFont('Helvetica-Bold', 16)  # Use the same font and size as in styles
+          canvas.drawString(left_margin + 0.2 * inch, height - header_height - top_margin + 0.5 * inch, title_text)
 
           # Draw logo inside the top border
           logo_width = 0.8 * inch
           logo_height = 0.75 * inch
           logo_x_position = width - right_margin - logo_width  # Position logo to the extreme right
           header_logo = Image(logo_path, width=logo_width, height=logo_height)
-          header_logo.drawOn(canvas, logo_x_position, height - header_height - top_margin + 0.05 * inch)  # Position logo within the border
+          header_logo.drawOn(canvas, logo_x_position, height - header_height - top_margin + 0.04 * inch)  # Position logo within the border
           
           # Footer
           page_num_text = "Page %d" % (doc.page)
@@ -414,15 +413,15 @@ def generate_rsvp_report(data, output_path):
         pdf.addPageTemplates([template])
 
         # Update font sizes in styles
-        styles['Title'].fontSize = 16
-        styles['Title'].textColor = 'white'
+        # styles['Title'].fontSize = 16
+        # styles['Title'].textColor = 'white'
         styles['Heading3'].fontSize = 12
         styles['Normal'].fontSize = 10
 
-        # Add the title to the report
-        title = 'RSVP Report'
-        story.append(Paragraph(title, styles['Title']))
-        story.append(Spacer(1, 10))  # Increased spacing
+        # # Add the title to the report
+        # title = 'RSVP Report'
+        # story.append(Paragraph(title, styles['Title']))
+        # story.append(Spacer(1, 10))  # Increased spacing
 
         second_title = 'Alert Name: ' + data['name']
         story.append(Paragraph(second_title, styles['Heading3']))
