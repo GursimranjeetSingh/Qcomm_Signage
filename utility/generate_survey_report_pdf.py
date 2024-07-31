@@ -398,7 +398,7 @@ def generate_rsvp_report(data, output_path):
           logo_height = 0.75 * inch
           logo_x_position = width - right_margin - logo_width  # Position logo to the extreme right
           header_logo = Image(logo_path, width=logo_width, height=logo_height)
-          header_logo.drawOn(canvas, logo_x_position, height - header_height - top_margin + 0.1 * inch)  # Position logo within the border
+          header_logo.drawOn(canvas, logo_x_position, height - header_height - top_margin + 0.2 * inch)  # Position logo within the border
           
           # Footer
           page_num_text = "Page %d" % (doc.page)
