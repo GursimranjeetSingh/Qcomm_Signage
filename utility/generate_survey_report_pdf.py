@@ -770,25 +770,41 @@ def generate_rsvp_report(data, output_path):
         story = []
         styles = getSampleStyleSheet()
 
-        # Header and Footer functions
-        def header_footer(canvas, doc):
+        # Watermark function
+        def draw_watermark(canvas, width, height):
             canvas.saveState()
-            width, height = letter
-            # Watermark
-            canvas.setFont("Helvetica", 50)  # Large font for watermark
-            canvas.setFillColor(colors.grey)
-            canvas.saveState()
-            canvas.rotate(45)  # Rotate the watermark text
-            canvas.drawString(width / 4, height / 4, "QCOMM")  # Position watermark at the center
+            canvas.setFont('Helvetica', 40)  # Watermark font size
+            canvas.setFillColor('#f2f0f5')  # Light color for watermark
+            watermark_text = "QCOMM"
+            text_width = canvas.stringWidth(watermark_text, 'Helvetica', 40)
+            text_height = 40  # Approximate height of the watermark text
+
+            # Repeating watermark
+            x = 0
+            y = 0
+            while y < height:
+                while x < width:
+                    canvas.drawString(x, y, watermark_text)
+                    x += text_width + 30  # Adjust space between repetitions horizontally
+                x = 0
+                y += text_height + 30  # Adjust space between repetitions vertically
+
             canvas.restoreState()
 
+        # Header and Footer functions
+        def header_footer(canvas, doc):
+            width, height = letter
+            # Draw watermark
+            draw_watermark(canvas, width, height)
+            
+            canvas.saveState()
             # Header
             header_logo = Image(logo_path, width=0.8*inch, height=0.75*inch)  # Reduced logo size
             header_logo.drawOn(canvas, width - 1.25*inch - 0.5*inch, height - 0.75*inch)  # Positioned logo on the right
 
             # Footer
             page_num_text = "Page %d" % (doc.page)
-            text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Smaller font size
+            text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Page number font size
             canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
             canvas.restoreState()
 
@@ -901,21 +917,4 @@ def generate_rsvp_report(data, output_path):
         # Create the shaded rectangle with chart and table
         shaded_rectangle = Table([
             [Image(image_buffer, width=content_width / 2, height=content_height), option_table]
-        ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
-
-        shaded_rectangle.setStyle(TableStyle([
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
-            ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
-        ]))
-
-        story.append(Spacer(1, 10))  # Add space before shaded rectangle
-        story.append(question_box)
-        story.append(PageBreak())
-        story.append(shaded_rectangle)
-
-        # Build the PDF
-        pdf.build(story)
-        
-    except Exception as e:
-        print(f"An error occurred: {e}")
+        ], colWidths=[content_width /
