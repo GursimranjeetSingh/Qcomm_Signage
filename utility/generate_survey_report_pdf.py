@@ -449,7 +449,9 @@ def generate_rsvp_report(data, output_path):
             ['Total Questions', data['total_question']],
         ]
 
-        stats_table = Table(rsvp_stats)
+        content_width = letter[0] - 2*inch  # Width of the page minus margins
+        stats_table = Table(rsvp_stats, colWidths=[content_width / 2.0] * 2)  # Adjust column widths
+        
         stats_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
