@@ -390,7 +390,7 @@ def generate_rsvp_report(data, output_path):
           title_text = "RSVP Report"
           canvas.setFillColor('white')
           canvas.setFont('Helvetica-Bold', 16)  # Use the same font and size as in styles
-          canvas.drawString(left_margin + 0.2 * inch, height - header_height - top_margin + 0.5 * inch, title_text)
+          canvas.drawString(left_margin + 0.2 * inch, height - header_height - top_margin + 0.04 * inch, title_text)
 
           # Draw logo inside the top border
           logo_width = 0.8 * inch
