@@ -513,6 +513,11 @@ def generate_alert_report(data, output_path):
 
 
 
+
+
+
+
+
 def generate_rsvp_report(data, output_path):
     try:
         # Define logo path
@@ -525,41 +530,53 @@ def generate_rsvp_report(data, output_path):
         story = []
         styles = getSampleStyleSheet()
 
-        # Define a custom style for the colored header part
-        header_style = ParagraphStyle(
-            name='HeaderStyle',
+        # Title and Header Section
+        title_style = ParagraphStyle(
+            'Title',
             parent=styles['Heading1'],
             fontSize=14,
-            textColor=colors.black,
-            alignment=1,  # Center alignment
-            spaceAfter=12,
-            spaceBefore=12
+            alignment=1,
+            spaceAfter=14
         )
-        # Add the header part with colored border
-        header_data = [['RSVP Report']]
-        header_table = Table(header_data, colWidths=[letter[0] - 2*inch])
-        header_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.lightblue),  # Background color for header
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 14),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
-            ('TOPPADDING', (0, 0), (-1, -1), 12),
-            ('BOX', (0, 0), (-1, -1), 2, colors.blue),  # Border color and width
-        ]))
-        story.append(header_table)
+        story.append(Paragraph("RSVP Report", title_style))
+        date_str = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%fZ').strftime('%B %d, %Y - %I:%M %p')
+        story.append(Paragraph(f"Created on: {date_str}", styles['Normal']))
         story.append(Spacer(1, 12))
 
-        # Add the title to the report
+        # Header and Footer functions
+        def header_footer(canvas, doc):
+            width, height = letter
+            # Draw watermark
+            canvas.saveState()
+            # Header
+            header_logo = Image(logo_path, width=0.8*inch, height=0.75*inch)  # Reduced logo size
+            header_logo.drawOn(canvas, width - 1.25*inch - 0.5*inch, height - 0.75*inch)  # Positioned logo on the right
+
+            # Footer
+            page_num_text = "Page %d" % (doc.page)
+            text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Page number font size
+            canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
+            canvas.restoreState()
+
+        # Create a PageTemplate with the header/footer
+        frame = Frame(inch, inch, letter[0] - 2*inch, letter[1] - 2*inch, id='normal')
+        template = PageTemplate(id='header_footer', frames=[frame], onPage=header_footer)
+        pdf.addPageTemplates([template])
+
+        # Update font sizes in styles
+        styles['Title'].fontSize = 16
+        styles['Heading3'].fontSize = 12
+        styles['Normal'].fontSize = 10
+
+        # Add the alert name and sent date to the report
         second_title = 'Alert Name: ' + data['name']
         story.append(Paragraph(second_title, styles['Heading3']))
-        story.append(Spacer(1, 5))
+        story.append(Spacer(1, 5))  # Increased spacing
 
         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
         third_title = 'Sent Date: ' + simplified_date
         story.append(Paragraph(third_title, styles['Heading3']))
-        story.append(Spacer(1, 5))
+        story.append(Spacer(1, 5))  # Increased spacing
 
         # Add the table for the stats
         rsvp_stats = [
@@ -578,7 +595,7 @@ def generate_rsvp_report(data, output_path):
             ['Total Questions', data['total_question']],
         ]
 
-        stats_table = Table(rsvp_stats, colWidths=[3*inch, 3*inch])
+        stats_table = Table(rsvp_stats)
         stats_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
@@ -588,16 +605,16 @@ def generate_rsvp_report(data, output_path):
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
         story.append(stats_table)
-        story.append(Spacer(1, 10))
+        story.append(Spacer(1, 10))  # Reduced space
 
         # Generate chart for the two options
-        custom_colors = ['#264653', '#2a9d8f']
+        custom_colors = ['#264653', '#2a9d8f']  # Adjust colors for the two options
 
-        plt.figure(figsize=(4, 3))  # Adjusted chart size for better quality
+        plt.figure(figsize=(8,6))  # Adjusted chart size for better quality
         plt.pie([data['option_1_count'], data['option_2_count']], 
-                autopct='%1.1f%%', textprops={'fontsize': 10}, colors=custom_colors)
+                autopct='%1.1f%%', textprops={'fontsize': 25}, colors=custom_colors)
         plt.legend([data['option_1'], data['option_2']], 
-                   loc='center left', bbox_to_anchor=(1, 0.5), fontsize=10)  # Increased legend font size
+                   loc='center left', bbox_to_anchor=(1, 0.5), fontsize=35)  # Increased legend font size
         plt.axis('equal')
         plt.tight_layout()
 
@@ -631,7 +648,7 @@ def generate_rsvp_report(data, output_path):
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),  # Smaller font size
+            ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
             ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
             ('TOPPADDING', (0, 0), (-1, -1), 6),
             ('LEFTPADDING', (0, 0), (-1, -1), 6),
@@ -659,7 +676,7 @@ def generate_rsvp_report(data, output_path):
 
         # Build the PDF
         pdf.build(story)
-        print(f'Report generated successfully: {output_path}')
+        print(f'Report successfully generated at: {output_path}')
 
     except Exception as e:
-        print(f'Error generating report: {e}')
+        print(f"An error occurred while generating the report: {e}")
