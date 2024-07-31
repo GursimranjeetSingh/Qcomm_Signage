@@ -373,10 +373,10 @@ def generate_rsvp_report(data, output_path):
           width, height = letter
 
           # Define margins for the top border
-          left_margin = 0.50 * inch
-          right_margin = 0.50 * inch
-          top_margin = 0.50 * inch  # Margin from the top
-          header_height = 0.50* inch
+          left_margin = 0.20 * inch
+          right_margin = 0.20 * inch
+          top_margin = 0.10 * inch  # Margin from the top
+          header_height = 0.75* inch
           
           # Calculate the width available for the top border
           border_width = width - left_margin - right_margin
@@ -415,7 +415,7 @@ def generate_rsvp_report(data, output_path):
 
         # Update font sizes in styles
         styles['Title'].fontSize = 16
-        styles['Title'].textColor = 'black'
+        styles['Title'].textColor = 'white'
         styles['Heading3'].fontSize = 12
         styles['Normal'].fontSize = 10
 
