@@ -776,7 +776,7 @@ def generate_rsvp_report(data, output_path):
             canvas.setFillColor('#f2f0f5')  # Light color for watermark
             watermark_text = "QCOMM"
             text_width = canvas.stringWidth(watermark_text, 'Helvetica', 100)
-            text_height = 100  # Approximate height of the watermark text
+            text_height = 90  # Approximate height of the watermark text
 
             # Diagonal watermark
             angle = 45  # Angle of rotation
