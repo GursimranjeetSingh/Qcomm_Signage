@@ -447,12 +447,12 @@ def generate_report(data, output_path):
                 ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
             ]))
 
-            # Add shaded rectangle and page break
+            # Add shaded rectangle
             story.append(shaded_rectangle)
-            story.append(PageBreak())
+            story.append(Spacer(1, 10))  # Add space between rectangles
 
         # Build the PDF
-        pdf.build(story)
+        pdf.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
 
     except Exception as e:
         data = {
@@ -460,6 +460,9 @@ def generate_report(data, output_path):
             "line": str(e.__traceback__.tb_lineno)
         }
         raise Exception(data)
+
+       
+
 
 
     
