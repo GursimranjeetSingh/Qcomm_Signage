@@ -715,7 +715,7 @@ def generate_rsvp_report(data, output_path):
         # Create the shaded rectangle with chart and table
         shaded_rectangle = Table([
             [Image(image_buffer, width=content_width / 2, height=content_height), option_table]
-        ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
+        ])
 
         shaded_rectangle.setStyle(TableStyle([
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
