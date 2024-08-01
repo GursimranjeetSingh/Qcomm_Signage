@@ -599,7 +599,7 @@ def generate_rsvp_report(data, output_path):
           # Footer
           page_num_text = "Page %d" % (doc.page)
           text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Page number font size
-          canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
+          canvas.drawString((width - text_width) / 2.0, 0.75 * inch, page_num_text)  # Centered page number
 
           canvas.restoreState()
 
@@ -732,7 +732,16 @@ def generate_rsvp_report(data, output_path):
         story.append(shaded_rectangle)
 
         # Build the PDF
-        pdf.build(story)
+        # Add footer with created date
+        created_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z')
+        created_date_str = created_date.strftime('%B %d, %Y - %I:%M %p')
+        footer_text = f"Report generated on {created_date_str}"
+        footer_paragraph = Paragraph(footer_text, styles['Normal'])
+        story.append(Spacer(1, 50))  # Increased space before footer
+        story.append(footer_paragraph)
+
+        # Build the PDF
+        pdf.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
         print(f'Report generated successfully: {output_path}')
 
     except Exception as e:
