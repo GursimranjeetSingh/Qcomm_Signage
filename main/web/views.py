@@ -13464,7 +13464,15 @@ class DashboardstatsViewSet(ModelViewSet):
 
             data = {
                 'status': True,
-                'total_counts': total_alert_counts_dict,
+                'total_counts': {
+                    'popup_alerts_count': total_alert_counts_dict['PopupAlert'],
+                    'ticker_alerts_count': total_alert_counts_dict['TickerAlert'],
+                    'rsvp_alerts_count': total_alert_counts_dict['RsvpAlert'],
+                    'video_alerts_count': total_alert_counts_dict['VideoAlert'],
+                    'survey_alerts_count': total_alert_counts_dict['SurveyAlert'],
+                    'emergency_alerts_count': total_alert_counts_dict['EmergencyPopupAlert']
+                    },
+
                 'interval_alert_counts_dict': interval_alert_counts_dict,
                 'client_version_list': client_version_list,
                 'user_stats': user_stats,
