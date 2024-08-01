@@ -13383,6 +13383,7 @@ class LocalImportViewSet(ModelViewSet):
 
 class DashboardstatsViewSet(ModelViewSet):
 
+
     def list(self, request, *args, **kwargs):
         try:
             start_date_str = request.query_params.get("start_date", 'undefined')
@@ -13423,7 +13424,7 @@ class DashboardstatsViewSet(ModelViewSet):
                     for i in range(0, 24, 2):  # 2-hour intervals
                         interval_start = start_time + timedelta(hours=i)
                         interval_end = interval_start + timedelta(hours=2)
-                        interval_key = f"{interval_start.strftime('%Y-%m-%d %H:%M:%S')} - {interval_end.strftime('%H:%M:%S')}"
+                        interval_key = f"{interval_start.strftime('%H:%M:%S')} - {interval_end.strftime('%H:%M:%S')}"
 
                         interval_alert_counts_dict[interval_key] = {
                             'PopupAlert': 0,
@@ -13444,6 +13445,14 @@ class DashboardstatsViewSet(ModelViewSet):
                                 total_alert_counts_dict[alert] += 1
 
                     current_date += timedelta(days=1)
+
+                data = {
+                    'status': True,
+                    'total_counts': total_alert_counts_dict,
+                    'interval_alert_counts_dict': interval_alert_counts_dict,
+                    'token': token_refresh(request),
+                }
+
             elif date_diff >= 180:  # Handle the case for ranges spanning 6 months or more by month
                 current_date = start_date
                 while current_date <= end_date:
@@ -13473,6 +13482,14 @@ class DashboardstatsViewSet(ModelViewSet):
                             total_alert_counts_dict[alert] += 1
 
                     current_date = month_end + timedelta(days=1)
+
+                data = {
+                    'status': True,
+                    'total_counts': total_alert_counts_dict,
+                    'interval_alert_counts_dict': interval_alert_counts_dict,
+                    'token': token_refresh(request),
+                }
+
             else:  # Handle the default case for all dates between start_date and end_date
                 current_date = start_date
                 while current_date <= end_date:
@@ -13498,22 +13515,26 @@ class DashboardstatsViewSet(ModelViewSet):
 
                     current_date += timedelta(days=1)
 
+                data = {
+                    'status': True,
+                    'total_counts': total_alert_counts_dict,
+                    'interval_alert_counts_dict': interval_alert_counts_dict,
+                    'token': token_refresh(request),
+                }
+
             # Get additional data
             client_version_list = self.get_client_version_list()
             user_stats = self.get_user_stats()
             client_screen_stats = self.get_client_and_screen_stats(start_date, end_date)
             users_list = self.users_list(request)
 
-            data = {
-                'status': True,
-                'total_counts': total_alert_counts_dict,
-                'interval_alert_counts_dict': interval_alert_counts_dict,
+            data.update({
                 'client_version_list': client_version_list,
                 'user_stats': user_stats,
                 'client_screen_stats': client_screen_stats,
                 'users_list': users_list,
-                'token': token_refresh(request),
-            }
+            })
+
             return Response(data)
 
         except Exception as e:
@@ -13526,6 +13547,7 @@ class DashboardstatsViewSet(ModelViewSet):
             }
             logger.error(f"Error: {str(e)}, Line: {sys.exc_info()[-1].tb_lineno}")
             return Response(data)
+
 
 
 
