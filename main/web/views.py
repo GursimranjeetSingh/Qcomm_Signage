@@ -13391,8 +13391,8 @@ class DashboardstatsViewSet(ModelViewSet):
             if start_date_str == 'undefined' or end_date_str == 'undefined':
                 return Response(
                     {'error': 'start_date and end_date are required',
-                     'status': False,
-                     })
+                    'status': False,
+                    })
 
             # Parse dates
             try:
@@ -13400,18 +13400,8 @@ class DashboardstatsViewSet(ModelViewSet):
                 end_date = datetime.strptime(end_date_str, '%Y-%m-%d')
             except ValueError:
                 return Response({'error': 'Invalid date format, should be YYYY-MM-DD',
-                                 'status': False,
-                                 })
-
-            # if start_date >= end_date:
-            #     return Response({'error': 'start_date must be before end_date'})
-
-            # Calculate the total duration in seconds
-            total_duration = (end_date - start_date).total_seconds()
-            interval_duration = total_duration / 10
-
-            # Initialize results
-            results = []
+                                'status': False,
+                                })
 
             # Initialize total counts for each alert type
             total_alert_counts_dict = {
@@ -13423,17 +13413,16 @@ class DashboardstatsViewSet(ModelViewSet):
                 'EmergencyPopupAlert': 0
             }
 
-            # Loop through each interval
-            for i in range(10):
-                interval_start = start_date + timedelta(seconds=i * interval_duration)
-                interval_end = start_date + timedelta(seconds=(i + 1) * interval_duration)
+            # Initialize dictionary to store alert counts by date
+            interval_alert_counts_dict = {}
 
-                # Ensure the last interval's end time is exactly the end_date
-                if i == 9:
-                    interval_end = end_date + timedelta(days=1) - timedelta(seconds=1)
+            # Initialize a date variable to loop through each date in the range
+            current_date = start_date
 
-                # Initialize counts for each alert type for the current interval
-                interval_alert_counts_dict = {
+            # Loop through each date in the range
+            while current_date <= end_date:
+                # Initialize counts for each alert type for the current date
+                interval_alert_counts_dict[current_date.strftime('%Y-%m-%d')] = {
                     'PopupAlert': 0,
                     'TickerAlert': 0,
                     'RsvpAlert': 0,
@@ -13442,32 +13431,19 @@ class DashboardstatsViewSet(ModelViewSet):
                     'EmergencyPopupAlert': 0
                 }
 
-                # Query alerts and count by alert type
+                # Query alerts for the current date
                 alerts = AlertsDataBase.objects.filter(
-                    created_date__range=(interval_start, interval_end)
+                    created_date__date=current_date
                 ).values_list('alert_type', flat=True)
 
                 # Accumulate counts based on alert types
                 for alert in alerts:
-                    if alert in interval_alert_counts_dict:
-                        interval_alert_counts_dict[alert] += 1
-                        total_alert_counts_dict[alert] += 1  # Update total counts
+                    if alert in interval_alert_counts_dict[current_date.strftime('%Y-%m-%d')]:
+                        interval_alert_counts_dict[current_date.strftime('%Y-%m-%d')][alert] += 1
+                        total_alert_counts_dict[alert] += 1
 
-
-                # Format dates as "DD,MMM-YY"
-                formatted_interval_start = interval_start.strftime('%d,%b-%y')
-                formatted_interval_end = interval_end.strftime('%d,%b-%y')
-
-                results.append({
-                    'interval_start':formatted_interval_start,
-                    'interval_end':formatted_interval_end,
-                    'popup_alerts_count': interval_alert_counts_dict['PopupAlert'],
-                    'ticker_alerts_count': interval_alert_counts_dict['TickerAlert'],
-                    'rsvp_alerts_count': interval_alert_counts_dict['RsvpAlert'],
-                    'video_alerts_count': interval_alert_counts_dict['VideoAlert'],
-                    'survey_alerts_count': interval_alert_counts_dict['SurveyAlert'],
-                    'emergency_alerts_count': interval_alert_counts_dict['EmergencyPopupAlert']
-                })
+                # Move to the next date
+                current_date += timedelta(days=1)
 
             # Get client version data
             client_version_list = self.get_client_version_list()
@@ -13475,26 +13451,19 @@ class DashboardstatsViewSet(ModelViewSet):
             # Get user stats data
             user_stats = self.get_user_stats()
 
-            #Get stat for License
+            # Get stat for License
             client_screen_stats = self.get_client_and_screen_stats(start_date, end_date)
 
-            #users list
-            users_list=self.users_list(request)
+            # Users list
+            users_list = self.users_list(request)
 
             data = {
                 'status': True,
-                'count': results,
-                'total_counts': {
-                    'popup_alerts_count': total_alert_counts_dict['PopupAlert'],
-                    'ticker_alerts_count': total_alert_counts_dict['TickerAlert'],
-                    'rsvp_alerts_count': total_alert_counts_dict['RsvpAlert'],
-                    'video_alerts_count': total_alert_counts_dict['VideoAlert'],
-                    'survey_alerts_count': total_alert_counts_dict['SurveyAlert'],
-                    'emergency_alerts_count': total_alert_counts_dict['EmergencyPopupAlert']
-                },
+                'total_counts': total_alert_counts_dict,
+                'interval_alert_counts_dict': interval_alert_counts_dict,
                 'client_version_list': client_version_list,
                 'user_stats': user_stats,
-                'client_screen_stats':client_screen_stats,
+                'client_screen_stats': client_screen_stats,
                 'users_list': users_list,
                 'token': token_refresh(request),
             }
@@ -13509,6 +13478,7 @@ class DashboardstatsViewSet(ModelViewSet):
                 'token': token_refresh(request),
             }
             return Response(data)
+
         
     def users_list(self, request):
         search=request.query_params.get('search','')
