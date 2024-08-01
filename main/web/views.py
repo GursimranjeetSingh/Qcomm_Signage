@@ -13383,6 +13383,8 @@ class LocalImportViewSet(ModelViewSet):
 
 class DashboardstatsViewSet(ModelViewSet):
 
+
+
     def list(self, request, *args, **kwargs):
         try:
             start_date_str = request.query_params.get("start_date", 'undefined')
@@ -13442,6 +13444,9 @@ class DashboardstatsViewSet(ModelViewSet):
                         interval_alert_counts_dict[current_date.strftime('%Y-%m-%d')][alert] += 1
                         total_alert_counts_dict[alert] += 1
 
+                # Log the count for the current date for debugging
+                logger.info(f"Date: {current_date.strftime('%Y-%m-%d')}, Counts: {interval_alert_counts_dict[current_date.strftime('%Y-%m-%d')]}")
+
                 # Move to the next date
                 current_date += timedelta(days=1)
 
@@ -13477,7 +13482,9 @@ class DashboardstatsViewSet(ModelViewSet):
                 'error': str(e),
                 'token': token_refresh(request),
             }
+            logger.error(f"Error: {str(e)}, Line: {sys.exc_info()[-1].tb_lineno}")
             return Response(data)
+
 
         
     def users_list(self, request):
