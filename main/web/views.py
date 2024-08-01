@@ -7412,7 +7412,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             #create folder if not exists
             if not os.path.exists(path):
                 os.makedirs(path)
-            filename='survey_report_1'+str(pk)+'.pdf'
+            filename='survey_report_'+str(pk)+'.pdf'
             full_path=os.path.join(path,filename)
             generate_report(stats_data,full_path)
 

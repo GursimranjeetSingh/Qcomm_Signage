@@ -188,9 +188,10 @@ def generate_report(data, output_path):
             content_width = letter[0] - 2*inch
             content_height = 2.5*inch  # Maintain height for rectangle
 
-            shaded_rectangle = Table([
+            shaded_rectangle = Table(
+                [
                 [Image(image_buffer, 8*25, 6*25), option_table]
-            ], colWidths=[content_width / 2] * 2, rowHeights=[content_height])
+            ], colWidths=[content_width / 2] * 2)
 
             shaded_rectangle.setStyle(TableStyle([
                 ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
