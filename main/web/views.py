@@ -13424,7 +13424,7 @@ class DashboardstatsViewSet(ModelViewSet):
                     for i in range(0, 24, 2):  # 2-hour intervals
                         interval_start = start_time + timedelta(hours=i)
                         interval_end = interval_start + timedelta(hours=2)
-                        interval_key = f"{interval_start.strftime('%H:%M:%S')} - {interval_end.strftime('%H:%M:%S')}"
+                        interval_key = f"{interval_start.strftime('%I:%M %p')} - {interval_end.strftime('%I:%M %p')}"
 
                         interval_alert_counts_dict[interval_key] = {
                             'PopupAlert': 0,
@@ -13456,14 +13456,9 @@ class DashboardstatsViewSet(ModelViewSet):
             elif date_diff >= 180:  # Handle the case for ranges spanning 6 months or more by month
                 current_date = start_date
                 while current_date <= end_date:
-                    month_start = datetime(current_date.year, current_date.month, 1).date()
-                    next_month = month_start + timedelta(days=31)
-                    month_end = datetime(next_month.year, next_month.month, 1).date() - timedelta(days=1)
-                    if month_end > end_date:
-                        month_end = end_date
+                    month_key = current_date.strftime('%Y-%m')
 
-                    interval_key = f"{month_start.strftime('%Y-%m')} - {month_end.strftime('%Y-%m')}"
-                    interval_alert_counts_dict[interval_key] = {
+                    interval_alert_counts_dict[month_key] = {
                         'PopupAlert': 0,
                         'TickerAlert': 0,
                         'RsvpAlert': 0,
@@ -13473,15 +13468,17 @@ class DashboardstatsViewSet(ModelViewSet):
                     }
 
                     alerts = AlertsDataBase.objects.filter(
-                        created_date__range=(month_start, month_end)
+                        created_date__year=current_date.year,
+                        created_date__month=current_date.month
                     ).values_list('alert_type', flat=True)
 
                     for alert in alerts:
-                        if alert in interval_alert_counts_dict[interval_key]:
-                            interval_alert_counts_dict[interval_key][alert] += 1
+                        if alert in interval_alert_counts_dict[month_key]:
+                            interval_alert_counts_dict[month_key][alert] += 1
                             total_alert_counts_dict[alert] += 1
 
-                    current_date = month_end + timedelta(days=1)
+                    # Move to the next month
+                    current_date = (current_date.replace(day=1) + timedelta(days=32)).replace(day=1)
 
                 data = {
                     'status': True,
