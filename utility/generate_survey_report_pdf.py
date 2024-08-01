@@ -732,15 +732,6 @@ def generate_rsvp_report(data, output_path):
         story.append(shaded_rectangle)
 
         # Build the PDF
-        # Add footer with created date
-        # created_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z')
-        # created_date_str = created_date.strftime('%B %d, %Y - %I:%M %p')
-        # footer_text = f"Report generated on {created_date_str}"
-        # footer_paragraph = Paragraph(footer_text, styles['Normal'])
-        # story.append(Spacer(1, 50))  # Increased space before footer
-        # story.append(footer_paragraph)
-
-        # Build the PDF
         pdf.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
         print(f'Report generated successfully: {output_path}')
 

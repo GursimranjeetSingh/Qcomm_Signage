@@ -13382,9 +13382,6 @@ class LocalImportViewSet(ModelViewSet):
 
 
 class DashboardstatsViewSet(ModelViewSet):
-
-
-
     def list(self, request, *args, **kwargs):
         try:
             start_date_str = request.query_params.get("start_date", 'undefined')
@@ -13405,7 +13402,10 @@ class DashboardstatsViewSet(ModelViewSet):
                                 'status': False,
                                 })
 
-            # Initialize total counts for each alert type
+            today = timezone.now().date()
+            # six_months_ago = today - timedelta(days=180)
+
+            interval_alert_counts_dict = {}
             total_alert_counts_dict = {
                 'PopupAlert': 0,
                 'TickerAlert': 0,
@@ -13415,64 +13415,100 @@ class DashboardstatsViewSet(ModelViewSet):
                 'EmergencyPopupAlert': 0
             }
 
-            # Initialize dictionary to store alert counts by date
-            interval_alert_counts_dict = {}
+            if end_date >= today - timedelta(days=1) and start_date >= today - timedelta(days=1):
+                # Handle the case for today or yesterday with 2-hour intervals
+                current_date = start_date
+                while current_date <= end_date:
+                    start_time = datetime.combine(current_date, datetime.min.time())
+                    for i in range(0, 24, 2):  # 2-hour intervals
+                        interval_start = start_time + timedelta(hours=i)
+                        interval_end = interval_start + timedelta(hours=2)
+                        interval_key = f"{interval_start.strftime('%Y-%m-%d %H:%M:%S')} - {interval_end.strftime('%H:%M:%S')}"
 
-            # Initialize a date variable to loop through each date in the range
-            current_date = start_date
+                        interval_alert_counts_dict[interval_key] = {
+                            'PopupAlert': 0,
+                            'TickerAlert': 0,
+                            'RsvpAlert': 0,
+                            'VideoAlert': 0,
+                            'SurveyAlert': 0,
+                            'EmergencyPopupAlert': 0
+                        }
 
-            # Loop through each date in the range
-            while current_date <= end_date:
-                # Initialize counts for each alert type for the current date
-                interval_alert_counts_dict[current_date.strftime('%Y-%m-%d')] = {
-                    'PopupAlert': 0,
-                    'TickerAlert': 0,
-                    'RsvpAlert': 0,
-                    'VideoAlert': 0,
-                    'SurveyAlert': 0,
-                    'EmergencyPopupAlert': 0
-                }
+                        alerts = AlertsDataBase.objects.filter(
+                            created_date__range=(interval_start, interval_end)
+                        ).values_list('alert_type', flat=True)
 
-                # Query alerts for the current date
-                alerts = AlertsDataBase.objects.filter(
-                    created_date__date=current_date
-                ).values_list('alert_type', flat=True)
+                        for alert in alerts:
+                            if alert in interval_alert_counts_dict[interval_key]:
+                                interval_alert_counts_dict[interval_key][alert] += 1
+                                total_alert_counts_dict[alert] += 1
 
-                # Accumulate counts based on alert types
-                for alert in alerts:
-                    if alert in interval_alert_counts_dict[current_date.strftime('%Y-%m-%d')]:
-                        interval_alert_counts_dict[current_date.strftime('%Y-%m-%d')][alert] += 1
-                        total_alert_counts_dict[alert] += 1
+                    current_date += timedelta(days=1)
+            elif (end_date - start_date).days >= 180:
+                # Handle the case for ranges spanning 6 months or more by month
+                current_date = start_date
+                while current_date <= end_date:
+                    month_start = datetime(current_date.year, current_date.month, 1)
+                    next_month = month_start + timedelta(days=31)
+                    month_end = datetime(next_month.year, next_month.month, 1) - timedelta(days=1)
+                    if month_end > end_date:
+                        month_end = end_date
 
-                # Log the count for the current date for debugging
-                logger.info(f"Date: {current_date.strftime('%Y-%m-%d')}, Counts: {interval_alert_counts_dict[current_date.strftime('%Y-%m-%d')]}")
+                    interval_key = f"{month_start.strftime('%Y-%m')} - {month_end.strftime('%Y-%m')}"
+                    interval_alert_counts_dict[interval_key] = {
+                        'PopupAlert': 0,
+                        'TickerAlert': 0,
+                        'RsvpAlert': 0,
+                        'VideoAlert': 0,
+                        'SurveyAlert': 0,
+                        'EmergencyPopupAlert': 0
+                    }
 
-                # Move to the next date
-                current_date += timedelta(days=1)
+                    alerts = AlertsDataBase.objects.filter(
+                        created_date__range=(month_start, month_end)
+                    ).values_list('alert_type', flat=True)
 
-            # Get client version data
+                    for alert in alerts:
+                        if alert in interval_alert_counts_dict[interval_key]:
+                            interval_alert_counts_dict[interval_key][alert] += 1
+                            total_alert_counts_dict[alert] += 1
+
+                    current_date = month_end + timedelta(days=1)
+            else:
+                # Handle the default case for all dates between start_date and end_date
+                current_date = start_date
+                while current_date <= end_date:
+                    date_key = current_date.strftime('%Y-%m-%d')
+
+                    interval_alert_counts_dict[date_key] = {
+                        'PopupAlert': 0,
+                        'TickerAlert': 0,
+                        'RsvpAlert': 0,
+                        'VideoAlert': 0,
+                        'SurveyAlert': 0,
+                        'EmergencyPopupAlert': 0
+                    }
+
+                    alerts = AlertsDataBase.objects.filter(
+                        created_date__date=current_date
+                    ).values_list('alert_type', flat=True)
+
+                    for alert in alerts:
+                        if alert in interval_alert_counts_dict[date_key]:
+                            interval_alert_counts_dict[date_key][alert] += 1
+                            total_alert_counts_dict[alert] += 1
+
+                    current_date += timedelta(days=1)
+
+            # Get additional data
             client_version_list = self.get_client_version_list()
-
-            # Get user stats data
             user_stats = self.get_user_stats()
-
-            # Get stat for License
             client_screen_stats = self.get_client_and_screen_stats(start_date, end_date)
-
-            # Users list
             users_list = self.users_list(request)
 
             data = {
                 'status': True,
-                'total_counts': {
-                    'popup_alerts_count': total_alert_counts_dict['PopupAlert'],
-                    'ticker_alerts_count': total_alert_counts_dict['TickerAlert'],
-                    'rsvp_alerts_count': total_alert_counts_dict['RsvpAlert'],
-                    'video_alerts_count': total_alert_counts_dict['VideoAlert'],
-                    'survey_alerts_count': total_alert_counts_dict['SurveyAlert'],
-                    'emergency_alerts_count': total_alert_counts_dict['EmergencyPopupAlert']
-                    },
-
+                'total_counts': total_alert_counts_dict,
                 'interval_alert_counts_dict': interval_alert_counts_dict,
                 'client_version_list': client_version_list,
                 'user_stats': user_stats,
