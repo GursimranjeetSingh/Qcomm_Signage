@@ -13382,6 +13382,7 @@ class LocalImportViewSet(ModelViewSet):
 
 
 class DashboardstatsViewSet(ModelViewSet):
+
     def list(self, request, *args, **kwargs):
         try:
             start_date_str = request.query_params.get("start_date", 'undefined')
@@ -13395,16 +13396,14 @@ class DashboardstatsViewSet(ModelViewSet):
 
             # Parse dates
             try:
-                start_date = datetime.strptime(start_date_str, '%Y-%m-%d')
-                end_date = datetime.strptime(end_date_str, '%Y-%m-%d')
+                start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+                end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
             except ValueError:
                 return Response({'error': 'Invalid date format, should be YYYY-MM-DD',
                                 'status': False,
                                 })
 
             today = timezone.now().date()
-            # six_months_ago = today - timedelta(days=180)
-
             interval_alert_counts_dict = {}
             total_alert_counts_dict = {
                 'PopupAlert': 0,
@@ -13415,8 +13414,9 @@ class DashboardstatsViewSet(ModelViewSet):
                 'EmergencyPopupAlert': 0
             }
 
-            if end_date >= today - timedelta(days=1) and start_date >= today - timedelta(days=1):
-                # Handle the case for today or yesterday with 2-hour intervals
+            date_diff = (end_date - start_date).days
+
+            if date_diff <= 1:  # Handle the case for today or yesterday with 2-hour intervals
                 current_date = start_date
                 while current_date <= end_date:
                     start_time = datetime.combine(current_date, datetime.min.time())
@@ -13444,13 +13444,12 @@ class DashboardstatsViewSet(ModelViewSet):
                                 total_alert_counts_dict[alert] += 1
 
                     current_date += timedelta(days=1)
-            elif (end_date - start_date).days >= 180:
-                # Handle the case for ranges spanning 6 months or more by month
+            elif date_diff >= 180:  # Handle the case for ranges spanning 6 months or more by month
                 current_date = start_date
                 while current_date <= end_date:
-                    month_start = datetime(current_date.year, current_date.month, 1)
+                    month_start = datetime(current_date.year, current_date.month, 1).date()
                     next_month = month_start + timedelta(days=31)
-                    month_end = datetime(next_month.year, next_month.month, 1) - timedelta(days=1)
+                    month_end = datetime(next_month.year, next_month.month, 1).date() - timedelta(days=1)
                     if month_end > end_date:
                         month_end = end_date
 
@@ -13474,8 +13473,7 @@ class DashboardstatsViewSet(ModelViewSet):
                             total_alert_counts_dict[alert] += 1
 
                     current_date = month_end + timedelta(days=1)
-            else:
-                # Handle the default case for all dates between start_date and end_date
+            else:  # Handle the default case for all dates between start_date and end_date
                 current_date = start_date
                 while current_date <= end_date:
                     date_key = current_date.strftime('%Y-%m-%d')
@@ -13528,6 +13526,7 @@ class DashboardstatsViewSet(ModelViewSet):
             }
             logger.error(f"Error: {str(e)}, Line: {sys.exc_info()[-1].tb_lineno}")
             return Response(data)
+
 
 
         
