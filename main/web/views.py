@@ -13677,23 +13677,18 @@ class DashboardstatsViewSet(ModelViewSet):
 
 
 class ExportUsersViewSet(ModelViewSet):
-    queryset = DummyModel.objects.all()
-    serializer_class = DummyModelSerializer
+    queryset = AD_Users.objects.all()
+    serializer_class = AD_Users_Serializer
 
     def list(self, request):
         try:
-            data_to_send = []
-
             # Fetch data from the AD_Users model
             users = AD_Users.objects.all()
             data_to_send = AD_Users_Serializer(users, many=True).data
 
-            # Convert data to DataFrame
+            # Create DataFrame and filter to only include the specified fields
             df = pd.DataFrame(data_to_send)
-
-            # Ensure all datetime columns are timezone-naive
-            for column in df.select_dtypes(include=['datetime64']).columns:
-                df[column] = df[column].apply(lambda x: x.tz_localize(None) if pd.notnull(x) and x.tzinfo is not None else x)
+            df = df[['username', 'domain', 'display_name', 'unobtrusive_mode', 'online', 'client_version']]
 
             # Export to Excel using pandas
             filename = 'users_list.xlsx'
