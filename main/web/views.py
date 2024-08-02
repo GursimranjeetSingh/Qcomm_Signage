@@ -12002,10 +12002,13 @@ class ReportsViewSet(ModelViewSet):
                     last_active,
                     license_type
                 ])
-
+            data={
+                'status': True,
+                'token' : token_refresh(request),
+                'message': 'Success',
+                'data': data
+                }
             return Response(data)
-
-
         except Exception as e:
             data={
                 'status': False,
@@ -12015,6 +12018,72 @@ class ReportsViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+
+    @action(detail=False, methods=['get'])
+    def license_reports_excel(self, request, *args, **kwargs):
+        try:
+            clients=ClientsList.objects.all()
+            serializer=ClientsListReportsSerializers(clients,many=True)
+            header_data=[
+                'Sr. No.',
+                'Username',
+                'Last Connected',
+                'Type',
+            ]
+            data=[]
+            for i,client in enumerate(serializer.data):
+                sr_no=i+1
+
+                username=client['logon_name']
+
+                last_connected=client['last_online_time']
+
+                license_type='Desktop Client'
+
+                data.append([
+                    sr_no,
+                    username,
+                    last_connected,
+                    license_type
+                ])
+                previous_sr_no=sr_no
+            
+            degital_signage=DigitialSignageUsers.objects.all()
+            digital_signage_serializer=DigitialSignageUsersReportsSerializer(degital_signage,many=True).data
+            for i,client in enumerate(digital_signage_serializer):
+                sr_no=i+1+previous_sr_no
+
+                username=client['name']
+
+                last_active=client['last_active']
+
+                license_type='Digital Signage'
+
+                data.append([
+                    sr_no,
+                    username,
+                    last_active,
+                    license_type
+                ])
+            file_url = excel_generation(request, data, header_data)
+
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': file_url
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'token' : token_refresh(request),
+                'message': 'Some Error Occured',
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
 
     @action(detail=False, methods=['get'])
     def ad_user_excel(self, request, *args, **kwargs):
