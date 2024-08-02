@@ -11873,6 +11873,7 @@ class ReportsViewSet(ModelViewSet):
             all_alerts=AlertsDataBaseSerializer(all_alerts,many=True).data
             excel_header=[
                 'Sr. No.',
+                'Alert ID',
                 'Alert Pourpose',
                 'Alert Type',
                 'Alert Status',
@@ -11889,6 +11890,8 @@ class ReportsViewSet(ModelViewSet):
             for i,alert in enumerate(all_alerts):
 
                 sr_no=i+1
+
+                id=alert['id']
 
                 alert_pourpose=alert['name']
 
@@ -11926,6 +11929,7 @@ class ReportsViewSet(ModelViewSet):
 
                 data.append([
                     sr_no,
+                    id,
                     alert_pourpose,
                     alert_type,
                     alert_status,
