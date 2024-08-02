@@ -88,14 +88,6 @@ def token_refresh(request):
         current_server_ip_sessions=settings['current_server_ip_sessions']
 
 
-        #commented because we need the system to work after user limit exceeded
-        # clients_count=Client.objects.all()
-        # if len(clients_count)<=0:
-        #     clients_count=0
-        # else:
-        #     clients_count=Client.objects.get(id=1).clients
-        #     clients_count=len(json.loads(clients_count))
-        # available_count=clients_count
         diffrence=laksjd-datetime.now()
         diffrence=diffrence.days
 
@@ -11945,6 +11937,23 @@ class ReportsViewSet(ModelViewSet):
 
             return Response(data)
         
+        except Exception as e:
+            data={
+                'status': False,
+                'token' : token_refresh(request),
+                'message': 'Some Error Occured',
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+
+
+    @action(detail=False, methods=['get'])
+    def license_reports(self, request, *args, **kwargs):
+        try:
+            clients=ClientsList.objects.all()
+            serializer=ClientsListReportsSerializers(clients,many=True)
         except Exception as e:
             data={
                 'status': False,

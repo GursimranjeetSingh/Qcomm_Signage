@@ -658,7 +658,7 @@ class VideoAlertSkinSerializer(serializers.ModelSerializer):
 
 
 class AlertsDataBaseSerializer(serializers.ModelSerializer):
-    created_date=serializers.DateTimeField(format="%Y-%m-%d %H:%M:%S")
+    created_date=serializers.DateTimeField(format="%Y-%m-%d %H:%M:%S",read_only=True)
     class Meta:
         model = AlertsDataBase
         fields='__all__'
@@ -2485,3 +2485,13 @@ class ExportUsersSerializer(serializers.ModelSerializer):
     class Meta:
         model = AD_Users
         fields=['username', 'display_name','domain','unobtrusive_mode', 'online', 'client_version','last_online_time','reg_date']
+
+
+
+
+
+class ClientsListReportsSerializers:
+    last_online_time=serializers.DateTimeField(format="%Y-%m-%d %H:%M:%S")
+    class Meta:
+        model = ClientsList
+        fields = ['logon_name','last_online_time','machine_name']
