@@ -11973,7 +11973,7 @@ class ReportsViewSet(ModelViewSet):
 
                 username=client['logon_name']
 
-                last_connected=client['last_connected']
+                last_connected=client['last_online_time']
 
                 license_type='Desktop Client'
 
@@ -12005,7 +12005,7 @@ class ReportsViewSet(ModelViewSet):
 
             return Response(data)
 
-            
+
         except Exception as e:
             data={
                 'status': False,
