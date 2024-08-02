@@ -18,7 +18,8 @@ import numpy as np
 import requests
 from utility.background_tasks import *
 from main.web.serializers import AlertSkinsSerializer,PoliciesSerializer,ImportLocalUsersSerializer, Local_Company_Branch_Serializer
-
+import os
+from django.conf import settings
 
 class Local_OU_tree_Serializer (serializers.ModelSerializer):
     text=serializers.CharField(source='name')
@@ -875,9 +876,8 @@ def send_otp_email(email,otp):
 
 
     
-def excel_generation(data_to_send):
+def excel_generation(request,data_to_send):
     df = pd.DataFrame(data_to_send)
-    df = df[['username', 'domain', 'display_name', 'unobtrusive_mode', 'online', 'client_version']]
 
     # Export to Excel using pandas
     filename = 'users_list.xlsx'
