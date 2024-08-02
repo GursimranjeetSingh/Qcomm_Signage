@@ -11960,7 +11960,7 @@ class ReportsViewSet(ModelViewSet):
     def license_reports(self, request, *args, **kwargs):
         try:
             # Get parameters
-            type = request.query_params.get('type', None)
+            type = request.query_params.get('type', 'client')
             search= request.query_params.get('search', '')
 
             # Normalize search query
