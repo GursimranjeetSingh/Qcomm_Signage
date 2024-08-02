@@ -11956,17 +11956,20 @@ class ReportsViewSet(ModelViewSet):
 
 
 
+
+
     @action(detail=False, methods=['get'])
     def license_reports(self, request, *args, **kwargs):
         try:
             # Get parameters
             type = request.query_params.get('type', 'client')
-            search= request.query_params.get('search', '')
+            search = request.query_params.get('search', '')
 
             # Normalize search query
             if search in ['', None, 'undefined', 'null']:
                 search = None
 
+            # Initialize data variable
             data = []
 
             if type == 'screen':
@@ -11977,7 +11980,20 @@ class ReportsViewSet(ModelViewSet):
                         Q(name=search)
                     )
                 digital_signage_serializer = DigitialSignageUsersReportsSerializer(digital_signage, many=True)
-                data = digital_signage_serializer.data
+                serialized_data = digital_signage_serializer.data
+
+                # Customize the data dictionary
+                data = {
+                    'total_count': len(serialized_data),
+                    'results': [
+                        {
+                            'name': item['name'],
+                            'lastConnected': item['last_active'],
+                            'type':'Digital Signage' 
+                        }
+                        for item in serialized_data
+                    ]
+                }
 
             elif type == 'client':
                 clients = ClientsList.objects.all()
@@ -11987,7 +12003,20 @@ class ReportsViewSet(ModelViewSet):
                         Q(logon_name=search)
                     )
                 client_serializer = ClientsListReportsSerializers(clients, many=True)
-                data = client_serializer.data
+                serialized_data = client_serializer.data
+
+                # Customize the data dictionary
+                data = {
+                    'total_count': len(serialized_data),
+                    'results': [
+                        {
+                            'name': item['logon_name'],
+                            'lastConnected': item['last_online_time'],
+                            'type':'Desktop Client'
+                        }
+                        for item in serialized_data
+                    ]
+                }
 
             else:
                 return Response({
@@ -12013,6 +12042,7 @@ class ReportsViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(error_data)
+
 
     @action(detail=False, methods=['get'])
     def license_reports_excel(self, request, *args, **kwargs):
