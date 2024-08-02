@@ -11965,6 +11965,37 @@ class ReportsViewSet(ModelViewSet):
             }
             return Response(data)
 
+    @action(detail=False, methods=['get'])
+    def ad_user_excel(self, request, *args, **kwargs):
+        try:
+            users = AD_Users.objects.all()
+            data_to_send = ExportUsersSerializer(users,many=True).data # Convert queryset to a list of dictionaries
+
+            # Define custom headers
+            heading = ['Username', 'Display Name','Domain', 'Unobtrusive Mode', 'Online', 'Client Version','Last Online Time','Registration Time']
+
+            # Generate the Excel file and get the file URL
+            file_url = excel_generation(request, data_to_send, heading)
+
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': file_url
+            }
+            return Response(data)
+
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+
 
 
 class TemplatesViewSet(ModelViewSet):
@@ -13776,35 +13807,3 @@ class DashboardstatsViewSet(ModelViewSet):
 
 
 
-class ExportUsersViewSet(ModelViewSet):
-    queryset = AD_Users.objects.all()
-    serializer_class = AD_Users_Serializer
-
-    def list(self, request):
-        try:
-            users = AD_Users.objects.all()
-            data_to_send = ExportUsersSerializer(users,many=True).data # Convert queryset to a list of dictionaries
-
-            # Define custom headers
-            heading = ['Username', 'Display Name','Domain', 'Unobtrusive Mode', 'Online', 'Client Version','Last Online Time','Registration Time']
-
-            # Generate the Excel file and get the file URL
-            file_url = excel_generation(request, data_to_send, heading)
-
-            data = {
-                'status': True,
-                'message': 'Success',
-                'token': token_refresh(request),
-                'data': file_url
-            }
-            return Response(data)
-
-        except Exception as e:
-            data = {
-                'status': False,
-                'message': 'Some Error Occurred',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
