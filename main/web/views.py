@@ -11954,7 +11954,51 @@ class ReportsViewSet(ModelViewSet):
         try:
             clients=ClientsList.objects.all()
             serializer=ClientsListReportsSerializers(clients,many=True)
-            return Response(serializer.data)
+            header_data=[
+                'Sr. No.',
+                'Username',
+                'Last Connected',
+                'Type',
+            ]
+            data=[]
+            for i,client in enumerate(serializer.data):
+                sr_no=i+1
+
+                username=client['logon_name']
+
+                last_connected=client['last_connected']
+
+                license_type='Desktop Client'
+
+                data.append([
+                    sr_no,
+                    username,
+                    last_connected,
+                    license_type
+                ])
+                previous_sr_no=sr_no
+            
+            degital_signage=DigitialSignageUsers.objects.all()
+            digital_signage_serializer=DigitialSignageUsersReportsSerializer(degital_signage,many=True).data
+            for i,client in enumerate(digital_signage_serializer):
+                sr_no=i+1+previous_sr_no
+
+                username=client['name']
+
+                last_active=client['last_active']
+
+                license_type='Digital Signage'
+
+                data.append([
+                    sr_no,
+                    username,
+                    last_active,
+                    license_type
+                ])
+
+            return Response(data)
+
+            
         except Exception as e:
             data={
                 'status': False,

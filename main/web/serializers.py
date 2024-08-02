@@ -2496,3 +2496,12 @@ class ClientsListReportsSerializers(serializers.ModelSerializer):
     class Meta:
         model = ClientsList
         fields = ['logon_name','last_online_time','machine_name']
+
+
+
+
+class DigitialSignageUsersReportsSerializer(serializers.ModelSerializer):
+    last_active=serializers.DateTimeField(format="%Y-%m-%d %H:%M:%S")
+    class Meta:
+        model = DigitialSignageUsers
+        fields='__all__'
