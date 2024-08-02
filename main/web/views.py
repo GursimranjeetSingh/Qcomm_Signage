@@ -13684,15 +13684,16 @@ class ExportUsersViewSet(ModelViewSet):
         try:
             data_to_send = []
 
+            # Fetch data from the AD_Users model
             users = AD_Users.objects.all()
             data_to_send = AD_Users_Serializer(users, many=True).data
 
-            # Convert timezone-aware datetime columns to timezone-naive
+            # Convert data to DataFrame
             df = pd.DataFrame(data_to_send)
 
-            # Ensure datetime columns are timezone-naive
-            for column in df.select_dtypes(include=['datetime']).columns:
-                df[column] = df[column].apply(lambda x: x.tz_localize(None) if x is not None and x.tzinfo is not None else x)
+            # Ensure all datetime columns are timezone-naive
+            for column in df.select_dtypes(include=['datetime64']).columns:
+                df[column] = df[column].apply(lambda x: x.tz_localize(None) if pd.notnull(x) and x.tzinfo is not None else x)
 
             # Export to Excel using pandas
             filename = 'users_list.xlsx'
