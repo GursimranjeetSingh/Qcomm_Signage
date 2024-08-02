@@ -11959,65 +11959,60 @@ class ReportsViewSet(ModelViewSet):
     @action(detail=False, methods=['get'])
     def license_reports(self, request, *args, **kwargs):
         try:
-            clients=ClientsList.objects.all()
-            serializer=ClientsListReportsSerializers(clients,many=True)
-            header_data=[
-                'Sr. No.',
-                'Username',
-                'Last Connected',
-                'Type',
-            ]
-            data=[]
-            for i,client in enumerate(serializer.data):
-                sr_no=i+1
+            # Get parameters
+            type = request.query_params.get('type', None)
+            search= request.query_params.get('search', '')
 
-                username=client['logon_name']
+            # Normalize search query
+            if search in ['', None, 'undefined', 'null']:
+                search = None
 
-                last_connected=client['last_online_time']
+            data = []
 
-                license_type='Desktop Client' 
+            if type == 'screen':
+                digital_signage = DigitialSignageUsers.objects.all()
+                if search:
+                    digital_signage = digital_signage.filter(
+                        Q(name__icontains=search) | 
+                        Q(name=search)
+                    )
+                digital_signage_serializer = DigitialSignageUsersReportsSerializer(digital_signage, many=True)
+                data = digital_signage_serializer.data
 
-                data.append([
-                    sr_no,
-                    username,
-                    last_connected,
-                    license_type
-                ])
-                previous_sr_no=sr_no
-            
-            degital_signage=DigitialSignageUsers.objects.all()
-            digital_signage_serializer=DigitialSignageUsersReportsSerializer(degital_signage,many=True).data
-            for i,client in enumerate(digital_signage_serializer):
-                sr_no=i+1+previous_sr_no
+            elif type == 'client':
+                clients = ClientsList.objects.all()
+                if search:
+                    clients = clients.filter(
+                        Q(logon_name__icontains=search) | 
+                        Q(logon_name=search)
+                    )
+                client_serializer = ClientsListReportsSerializers(clients, many=True)
+                data = client_serializer.data
 
-                username=client['name']
+            else:
+                return Response({
+                    'status': False,
+                    'token': token_refresh(request),
+                    'message': 'Invalid type parameter. Must be either "screen" or "client".'
+                })
 
-                last_active=client['last_active']
-
-                license_type='Digital Signage'
-
-                data.append([
-                    sr_no,
-                    username,
-                    last_active,
-                    license_type
-                ])
-            data={
+            response_data = {
                 'status': True,
-                'token' : token_refresh(request),
+                'token': token_refresh(request),
                 'message': 'Success',
                 'data': data
-                }
-            return Response(data)
+            }
+            return Response(response_data)
+            
         except Exception as e:
-            data={
+            error_data = {
                 'status': False,
-                'token' : token_refresh(request),
-                'message': 'Some Error Occured',
-                'line_number':sys.exc_info()[-1].tb_lineno,
+                'token': token_refresh(request),
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            return Response(data)
+            return Response(error_data)
 
     @action(detail=False, methods=['get'])
     def license_reports_excel(self, request, *args, **kwargs):
