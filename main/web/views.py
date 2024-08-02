@@ -11919,8 +11919,10 @@ class ReportsViewSet(ModelViewSet):
                 sent_to=', '.join(sent_to)
 
                 recieved_to=alert['displayed_users_list']
-                recieved_to = re.findall(r'-(\w+)-[A-Z][a-z]+-', recieved_to)
-                recieved_to = ', '.join(recieved_to)
+                recieved_to=recieved_to.split(',')
+                recieved_to=[i[1:-1] for i in recieved_to]
+                recieved_to=[i.split('-')[0] for i in recieved_to]
+                recieved_to=', '.join(recieved_to)
 
                 created_by=User.objects.get(id=int(alert['sent_by'])).username
 
