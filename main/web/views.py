@@ -11935,8 +11935,15 @@ class ReportsViewSet(ModelViewSet):
                     sent_on
                 ])
 
+            file_url = excel_generation(request, data, excel_header)
+
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': file_url
+            }
             return Response(data)
-        
         except Exception as e:
             data={
                 'status': False,
