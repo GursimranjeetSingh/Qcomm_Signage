@@ -7412,7 +7412,9 @@ class AlertsDatabaseViewSet(ModelViewSet):
             #create folder if not exists
             if not os.path.exists(path):
                 os.makedirs(path)
-            filename='survey_report_'+str(pk)+'.pdf'
+            datetime_str=datetime.now()
+            datetime_str=datetime_str.strftime('%Y-%m-%d_%H-%M')
+            filename=datetime_str+'_survey_report_'+str(pk)+'.pdf'
             full_path=os.path.join(path,filename)
             generate_report(stats_data,full_path)
 
@@ -13465,6 +13467,7 @@ class LocalImportViewSet(ModelViewSet):
 
 class DashboardstatsViewSet(ModelViewSet):
 
+
     def list(self, request, *args, **kwargs):
         try:
             start_date_str = request.query_params.get("start_date", 'undefined')
@@ -13473,29 +13476,20 @@ class DashboardstatsViewSet(ModelViewSet):
             if start_date_str == 'undefined' or end_date_str == 'undefined':
                 return Response(
                     {'error': 'start_date and end_date are required',
-                     'status': False,
-                     })
+                    'status': False,
+                    })
 
             # Parse dates
             try:
-                start_date = datetime.strptime(start_date_str, '%Y-%m-%d')
-                end_date = datetime.strptime(end_date_str, '%Y-%m-%d')
+                start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+                end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
             except ValueError:
                 return Response({'error': 'Invalid date format, should be YYYY-MM-DD',
-                                 'status': False,
-                                 })
+                                'status': False,
+                                })
 
-            # if start_date >= end_date:
-            #     return Response({'error': 'start_date must be before end_date'})
-
-            # Calculate the total duration in seconds
-            total_duration = (end_date - start_date).total_seconds()
-            interval_duration = total_duration / 10
-
-            # Initialize results
-            results = []
-
-            # Initialize total counts for each alert type
+            today = timezone.now().date()
+            interval_alert_counts_dict = {}
             total_alert_counts_dict = {
                 'PopupAlert': 0,
                 'TickerAlert': 0,
@@ -13505,81 +13499,124 @@ class DashboardstatsViewSet(ModelViewSet):
                 'EmergencyPopupAlert': 0
             }
 
-            # Loop through each interval
-            for i in range(10):
-                interval_start = start_date + timedelta(seconds=i * interval_duration)
-                interval_end = start_date + timedelta(seconds=(i + 1) * interval_duration)
+            date_diff = (end_date - start_date).days
 
-                # Ensure the last interval's end time is exactly the end_date
-                if i == 9:
-                    interval_end = end_date + timedelta(days=1) - timedelta(seconds=1)
+            if date_diff <= 1:  # Handle the case for today or yesterday with 2-hour intervals
+                current_date = start_date
+                while current_date <= end_date:
+                    start_time = datetime.combine(current_date, datetime.min.time())
+                    for i in range(0, 24, 2):  # 2-hour intervals
+                        interval_start = start_time + timedelta(hours=i)
+                        interval_end = interval_start + timedelta(hours=2)
+                        interval_key = f"{interval_start.strftime('%I:%M %p')} - {interval_end.strftime('%I:%M %p')}"
 
-                # Initialize counts for each alert type for the current interval
-                interval_alert_counts_dict = {
-                    'PopupAlert': 0,
-                    'TickerAlert': 0,
-                    'RsvpAlert': 0,
-                    'VideoAlert': 0,
-                    'SurveyAlert': 0,
-                    'EmergencyPopupAlert': 0
+                        interval_alert_counts_dict[interval_key] = {
+                            'PopupAlert': 0,
+                            'TickerAlert': 0,
+                            'RsvpAlert': 0,
+                            'VideoAlert': 0,
+                            'SurveyAlert': 0,
+                            'EmergencyPopupAlert': 0
+                        }
+
+                        alerts = AlertsDataBase.objects.filter(
+                        created_date__gte=interval_start,
+                        created_date__lt=interval_end  # Note the change here
+                        ).values_list('alert_type', flat=True)
+
+                        for alert in alerts:
+                            if alert in interval_alert_counts_dict[interval_key]:
+                                interval_alert_counts_dict[interval_key][alert] += 1
+                                total_alert_counts_dict[alert] += 1
+
+                    current_date += timedelta(days=1)
+
+                data = {
+                    'status': True,
+                    'total_counts': total_alert_counts_dict,
+                    'interval_alert_counts_dict': interval_alert_counts_dict,
+                    'token': token_refresh(request),
                 }
 
-                # Query alerts and count by alert type
-                alerts = AlertsDataBase.objects.filter(
-                    created_date__range=(interval_start, interval_end)
-                ).values_list('alert_type', flat=True)
+            elif date_diff >= 180:  # Handle the case for ranges spanning 6 months or more by month
+                current_date = start_date
+                while current_date <= end_date:
+                    month_key = current_date.strftime('%Y-%m')
 
-                # Accumulate counts based on alert types
-                for alert in alerts:
-                    if alert in interval_alert_counts_dict:
-                        interval_alert_counts_dict[alert] += 1
-                        total_alert_counts_dict[alert] += 1  # Update total counts
+                    interval_alert_counts_dict[month_key] = {
+                        'PopupAlert': 0,
+                        'TickerAlert': 0,
+                        'RsvpAlert': 0,
+                        'VideoAlert': 0,
+                        'SurveyAlert': 0,
+                        'EmergencyPopupAlert': 0
+                    }
 
+                    alerts = AlertsDataBase.objects.filter(
+                        created_date__year=current_date.year,
+                        created_date__month=current_date.month
+                    ).values_list('alert_type', flat=True)
 
-                # Format dates as "DD,MMM-YY"
-                formatted_interval_start = interval_start.strftime('%d,%b-%y')
-                formatted_interval_end = interval_end.strftime('%d,%b-%y')
+                    for alert in alerts:
+                        if alert in interval_alert_counts_dict[month_key]:
+                            interval_alert_counts_dict[month_key][alert] += 1
+                            total_alert_counts_dict[alert] += 1
 
-                results.append({
-                    'interval_start':formatted_interval_start,
-                    'interval_end':formatted_interval_end,
-                    'popup_alerts_count': interval_alert_counts_dict['PopupAlert'],
-                    'ticker_alerts_count': interval_alert_counts_dict['TickerAlert'],
-                    'rsvp_alerts_count': interval_alert_counts_dict['RsvpAlert'],
-                    'video_alerts_count': interval_alert_counts_dict['VideoAlert'],
-                    'survey_alerts_count': interval_alert_counts_dict['SurveyAlert'],
-                    'emergency_alerts_count': interval_alert_counts_dict['EmergencyPopupAlert']
-                })
+                    # Move to the next month
+                    current_date = (current_date.replace(day=1) + timedelta(days=32)).replace(day=1)
 
-            # Get client version data
+                data = {
+                    'status': True,
+                    'total_counts': total_alert_counts_dict,
+                    'interval_alert_counts_dict': interval_alert_counts_dict,
+                    'token': token_refresh(request),
+                }
+
+            else:  # Handle the default case for all dates between start_date and end_date
+                current_date = start_date
+                while current_date <= end_date:
+                    date_key = current_date.strftime('%Y-%m-%d')
+
+                    interval_alert_counts_dict[date_key] = {
+                        'PopupAlert': 0,
+                        'TickerAlert': 0,
+                        'RsvpAlert': 0,
+                        'VideoAlert': 0,
+                        'SurveyAlert': 0,
+                        'EmergencyPopupAlert': 0
+                    }
+
+                    alerts = AlertsDataBase.objects.filter(
+                        created_date__date=current_date
+                    ).values_list('alert_type', flat=True)
+
+                    for alert in alerts:
+                        if alert in interval_alert_counts_dict[date_key]:
+                            interval_alert_counts_dict[date_key][alert] += 1
+                            total_alert_counts_dict[alert] += 1
+
+                    current_date += timedelta(days=1)
+
+                data = {
+                    'status': True,
+                    'total_counts': total_alert_counts_dict,
+                    'interval_alert_counts_dict': interval_alert_counts_dict,
+                    'token': token_refresh(request),
+                }
+
+            # Get additional data
             client_version_list = self.get_client_version_list()
-
-            # Get user stats data
             user_stats = self.get_user_stats()
-
-            #Get stat for License
             client_screen_stats = self.get_client_and_screen_stats(start_date, end_date)
+            users_list = self.users_list(request)
 
-            #users list
-            users_list=self.users_list(request)
-
-            data = {
-                'status': True,
-                'count': results,
-                'total_counts': {
-                    'popup_alerts_count': total_alert_counts_dict['PopupAlert'],
-                    'ticker_alerts_count': total_alert_counts_dict['TickerAlert'],
-                    'rsvp_alerts_count': total_alert_counts_dict['RsvpAlert'],
-                    'video_alerts_count': total_alert_counts_dict['VideoAlert'],
-                    'survey_alerts_count': total_alert_counts_dict['SurveyAlert'],
-                    'emergency_alerts_count': total_alert_counts_dict['EmergencyPopupAlert']
-                },
+            data.update({
                 'client_version_list': client_version_list,
                 'user_stats': user_stats,
-                'client_screen_stats':client_screen_stats,
+                'client_screen_stats': client_screen_stats,
                 'users_list': users_list,
-                'token': token_refresh(request),
-            }
+            })
+
             return Response(data)
 
         except Exception as e:
@@ -13590,7 +13627,12 @@ class DashboardstatsViewSet(ModelViewSet):
                 'error': str(e),
                 'token': token_refresh(request),
             }
+            logger.error(f"Error: {str(e)}, Line: {sys.exc_info()[-1].tb_lineno}")
             return Response(data)
+
+
+
+
         
     def users_list(self, request):
         search=request.query_params.get('search','')
@@ -13714,3 +13756,40 @@ class DashboardstatsViewSet(ModelViewSet):
             error_message = f"Error fetching client and screen stats: {str(e)}"
             print(error_message)
             return [error_message]
+
+
+
+
+class ExportUsersViewSet(ModelViewSet):
+    queryset = AD_Users.objects.all()
+    serializer_class = AD_Users_Serializer
+
+    def list(self, request):
+        try:
+            # Fetch data from the AD_Users model as dictionaries
+            users = AD_Users.objects.all().values('username', 'domain', 'display_name', 'unobtrusive_mode', 'online', 'client_version')
+            data_to_send = list(users)  # Convert queryset to a list of dictionaries
+
+            # Define custom headers
+            heading = ['Username', 'Domain', 'Display Name', 'Unobtrusive Mode', 'Online', 'Client Version']
+
+            # Generate the Excel file and get the file URL
+            file_url = excel_generation(request, data_to_send, heading)
+
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': file_url
+            }
+            return Response(data)
+
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)

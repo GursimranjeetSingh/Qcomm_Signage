@@ -15,10 +15,11 @@ from api.models import *
 from rest_framework import serializers
 from datetime import datetime,timedelta
 import numpy as np
-
+import requests
 from utility.background_tasks import *
 from main.web.serializers import AlertSkinsSerializer,PoliciesSerializer,ImportLocalUsersSerializer, Local_Company_Branch_Serializer
-
+import os
+from django.conf import settings
 
 class Local_OU_tree_Serializer (serializers.ModelSerializer):
     text=serializers.CharField(source='name')
@@ -875,3 +876,20 @@ def send_otp_email(email,otp):
 
 
     
+def excel_generation(request, data_to_send, heading):
+    df = pd.DataFrame(data_to_send)
+
+    # If custom headers are provided, update the DataFrame columns
+    if heading:
+        df.columns = heading
+
+    # Export to Excel using pandas
+    filename = 'users_list.xlsx'
+    file_path = os.path.join(settings.MEDIA_ROOT, 'active_directory_users_excel_sheet', filename)
+    os.makedirs(os.path.dirname(file_path), exist_ok=True)
+    df.to_excel(file_path, index=False, engine='openpyxl')
+
+    # Build the file URL
+    base_url = request.build_absolute_uri('/')[:-1]
+    file_url = base_url + '/media/active_directory_users_excel_sheet/' + filename
+    return file_url
