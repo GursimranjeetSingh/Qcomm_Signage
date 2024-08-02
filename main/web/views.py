@@ -11864,6 +11864,90 @@ class ReportsViewSet(ModelViewSet):
             return Response(data)
 
 
+    @action(detail=False, methods=['get'])
+    def alerts_report_excel(self, request, *args, **kwargs):
+        try:
+            all_alerts=AlertsDataBase.objects.all()
+            all_alerts=AlertsDataBaseSerializer(all_alerts,many=True).data
+            excel_header=[
+                'Sr. No.',
+                'Alert Pourpose',
+                'Alert Type',
+                'Alert Status',
+                'Alert Approval Status',
+                'Alert Rejection Message',
+                'Sent To',
+                'Recieved By',
+                'Created By',
+                'Sent Date',
+            ]
+
+            data=[]
+
+            for i,alert in enumerate(all_alerts):
+
+                sr_no=i+1
+
+                alert_pourpose=alert['name']
+
+                alert_type=alert['alert_type']
+                if alert_type=='PopupAlert':
+                    alert_type='Alert Box'
+                elif alert_type=='TickerAlert':
+                    alert_type='Alert Bar'
+                elif alert_type=='RsvpAlert':
+                    alert_type='Opinion Alert'
+                elif alert_type=='SurveyAlert':
+                    alert_type='Feedback Alert'
+                elif alert_type=='VideoAlert':
+                    alert_type='Video Alert'
+
+                alert_status=alert['status']
+
+                alert_approval_status=alert['approved_status']
+
+                alert_rejection_message=alert['approved_message']
+
+                sent_to=alert['eligible_users_list']
+                sent_to=sent_to.split(',')
+                sent_to=[ user[1:-1] for user in sent_to  ]
+                sent_to=', '.join(sent_to)
+
+                recieved_to=alert['displayed_users_list']
+                recieved_to = re.findall(r'-(\w+)-[A-Z][a-z]+-', recieved_to)
+                recieved_to = ', '.join(recieved_to)
+
+                created_by=User.objects.get(id=int(alert['sent_by'])).username
+
+                sent_on=alert['created_date']
+                sent_on=sent_on.strftime('%d-%m-%Y %H:%M:%S')
+
+                data.append([
+                    sr_no,
+                    alert_pourpose,
+                    alert_type,
+                    alert_status,
+                    alert_approval_status,
+                    alert_rejection_message,
+                    sent_to,
+                    recieved_to,
+                    created_by,
+                    sent_on
+                ])
+
+            return Response(data)
+        
+        except Exception as e:
+            data={
+                'status': False,
+                'token' : token_refresh(request),
+                'message': 'Some Error Occured',
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+
 
 class TemplatesViewSet(ModelViewSet):
     queryset = Templates.objects.all()
