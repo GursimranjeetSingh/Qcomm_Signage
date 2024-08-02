@@ -876,8 +876,12 @@ def send_otp_email(email,otp):
 
 
     
-def excel_generation(request,data_to_send):
+def excel_generation(request, data_to_send, heading):
     df = pd.DataFrame(data_to_send)
+
+    # If custom headers are provided, update the DataFrame columns
+    if heading:
+        df.columns = heading
 
     # Export to Excel using pandas
     filename = 'users_list.xlsx'

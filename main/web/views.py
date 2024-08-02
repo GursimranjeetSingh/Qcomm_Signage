@@ -13685,9 +13685,12 @@ class ExportUsersViewSet(ModelViewSet):
             # Fetch data from the AD_Users model as dictionaries
             users = AD_Users.objects.all().values('username', 'domain', 'display_name', 'unobtrusive_mode', 'online', 'client_version')
             data_to_send = list(users)  # Convert queryset to a list of dictionaries
-            
+
+            # Define custom headers
+            heading = ['Username', 'Domain', 'Display Name', 'Unobtrusive Mode', 'Online', 'Client Version']
+
             # Generate the Excel file and get the file URL
-            file_url = excel_generation(request, data_to_send)
+            file_url = excel_generation(request, data_to_send, heading)
 
             data = {
                 'status': True,
