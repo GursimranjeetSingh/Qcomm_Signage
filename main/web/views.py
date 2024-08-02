@@ -13680,168 +13680,12 @@ class ExportUsersViewSet(ModelViewSet):
     queryset = DummyModel.objects.all()
     serializer_class = DummyModelSerializer
 
-    def create(self, request):
+    def list(self, request):
         try:
-            directory = request.data.get('directory', 'active')  # active or local
-            result_type = request.data.get('result_type')
-            search = request.data.get('search')
-            edit_policy_id = request.data.get('edit_policy_id', None)
-
-            if search == '' or search == 'undefined':
-                search = None
-            if result_type == 'undefined' or result_type == '':
-                result_type = 'users'
-            ou = request.data.get('ou')
-            domains = []
             data_to_send = []
 
-            if ou != 'all':
-                ou_tree = request.data.get('ou_tree')
-                ou_tree = json.loads(ou_tree)
-                ous = get_checked_tree(ou_tree)
-
-            if result_type == 'users' and directory == 'active':
-                if ou == 'all':
-                    users = AD_Users.objects.all()
-                    if search:
-                        users = users.filter(Q(username=search) | Q(username__icontains=search) | Q(display_name=search) | Q(display_name__icontains=search))
-                    users = users.exclude(object_category__startswith='CN=Computer')
-                else:
-                    query = reduce(or_, (Q(distinguished_name__contains=item) for item in ous))
-                    users = AD_Users.objects.filter(query)
-                    if search:
-                        users = users.filter(Q(username=search) | Q(username__icontains=search) | Q(display_name=search) | Q(display_name__icontains=search))
-                    users = users.exclude(object_category__startswith='CN=Computer')
-
-                count = users.count()
-                users = self.paginate_queryset(users)
-                data_to_send = AD_Users_Serializer(users, many=True).data
-
-            elif result_type == 'users' and directory == 'local':
-                if ou == 'all':
-                    users = Local_Users.objects.all()
-                    if search:
-                        users = users.filter(Q(username=search) | Q(username__icontains=search))
-                else:
-                    users = Local_Users.objects.filter(ou__name__in=ous)
-                    if search:
-                        users = users.filter(Q(username=search) | Q(username__icontains=search))
-
-                count = users.count()
-                users = self.paginate_queryset(users)
-                data_to_send = LocalUsersListOrganizationSerializer(users, many=True).data
-
-            # Continue for other result_types...
-            elif (result_type == 'groups' or result_type == 'top_groups') and directory == 'active':
-                if ou == 'all':
-                    groups = AD_Groups.objects.all()
-                    if search:
-                        groups = groups.filter(Q(group_name=search) | Q(group_name__icontains=search))
-                else:
-                    query = reduce(or_, (Q(distinguished_name__contains=item) for item in ous))
-                    groups = AD_Groups.objects.filter(query)
-                    if search:
-                        groups = groups.filter(Q(group_name=search) | Q(group_name__icontains=search))
-                count = groups.count()
-                groups = self.paginate_queryset(groups)
-                data_to_send = AD_Groups_Serializer(groups, many=True).data
-
-            elif (result_type == 'groups' or result_type == 'top_groups') and directory == 'local':
-                if ou == 'all':
-                    groups = Local_Groups.objects.all()
-                    if search:
-                        groups = groups.filter(Q(group_name=search) | Q(group_name__icontains=search))
-                else:
-                    groups = Local_Groups.objects.filter(ou__name__in=ous)
-                    if search:
-                        groups = groups.filter(Q(group_name=search) | Q(group_name__icontains=search))
-                count = groups.count()
-                groups = self.paginate_queryset(groups)
-                data_to_send = Local_GroupsPolicySerializer(groups, many=True).data
-
-            elif result_type == 'branches' and directory == 'local':
-                branches = Local_Company_Branch.objects.all()
-                if search:
-                    branches = branches.filter(Q(name=search) | Q(name__icontains=search))
-                count = branches.count()
-                branches = self.paginate_queryset(branches)
-                data_to_send = branches.values_list('name', flat=True)
-
-            elif result_type == 'computers':
-                if ou == 'all':
-                    computers = AD_Users.objects.filter(object_category__icontains='CN=Computer')
-                    if search:
-                        computers = computers.filter(Q(username=search) | Q(username__icontains=search) | Q(display_name=search) | Q(display_name__icontains=search))
-                else:
-                    query = reduce(or_, (Q(distinguished_name__contains=item) for item in ous))
-                    computers = AD_Users.objects.filter(query)
-                    if search:
-                        computers = computers.filter(Q(username=search) | Q(username__icontains=search) | Q(display_name=search) | Q(display_name__icontains=search))
-                    computers = computers.filter(object_category__icontains='CN=Computer')
-
-                count = computers.count()
-                computers = self.paginate_queryset(computers)
-                data_to_send = AD_Users_Serializer(computers, many=True).data
-
-            user = request.user
-            try:
-                policy = Publishers.objects.get(user=user.id).policy
-            except:
-                policy = Policies.objects.filter(role='administrator').first()
-
-            if edit_policy_id:
-                edit_policy = Policies.objects.get(id=edit_policy_id)
-                if result_type == 'users':
-                    users_list = json.loads(edit_policy.users_list)
-                    usernames_list = [item['username'] for item in users_list]
-                    for item in data_to_send:
-                        if item['username'] in usernames_list:
-                            item['selected'] = True
-
-                elif result_type == 'groups':
-                    groups_list = json.loads(edit_policy.groups_list)
-                    groupsname_list = [item['group_name'] for item in groups_list]
-                    for item in data_to_send:
-                        if item['group_name'] in groupsname_list:
-                            item['selected'] = True
-
-                elif result_type == 'top_groups':
-                    top_groups = json.loads(edit_policy.top_groups)
-                    top_groupsname_list = [item['group_name'] for item in top_groups]
-                    for item in data_to_send:
-                        if item['group_name'] in top_groupsname_list:
-                            item['selected'] = True
-
-                elif result_type == 'computers':
-                    computers_list = json.loads(edit_policy.computers_list)
-                    computersname_list = [item['username'] for item in computers_list]
-                    for item in data_to_send:
-                        if item['username'] in computersname_list:
-                            item['selected'] = True
-
-            if policy.role == 'publisher':
-                if policy.recipients_list_choice == 'selected':
-                    empty_list = []
-                    username = []
-                    groups = []
-                    users_list = json.loads(policy.users_list)
-                    computers_list = json.loads(policy.computers_list)
-                    groups_list = json.loads(policy.groups_list)
-                    if result_type == 'users':
-                        username = [item['username'] for item in users_list]
-                    elif result_type == 'computers':
-                        username = [item['username'] for item in computers_list]
-                    elif result_type == 'groups':
-                        groups = [item['group_name'] for item in groups_list]
-
-                    if result_type == 'users':
-                        empty_list = [item for item in data_to_send if item['username'] in username]
-                    elif result_type == 'computers':
-                        empty_list = [item for item in data_to_send if item['username'] in username]
-                    elif result_type == 'groups':
-                        empty_list = [item for item in data_to_send if item['group_name'] in groups]
-
-                    data_to_send = empty_list
+            users = AD_Users.objects.all()
+            data_to_send = AD_Users_Serializer(users, many=True).data
 
             # Export to Excel using pandas
             df = pd.DataFrame(data_to_send)
@@ -13854,7 +13698,13 @@ class ExportUsersViewSet(ModelViewSet):
             base_url = request.build_absolute_uri('/')[:-1]
             file_url = base_url + '/media/active_directory_users_excel_sheet/' + filename
 
-            return Response({'status': True, 'file_url': file_url})
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': file_url
+            }
+            return Response(data)
 
         except Exception as e:
             data = {
