@@ -11975,7 +11975,7 @@ class ReportsViewSet(ModelViewSet):
 
                 last_connected=client['last_online_time']
 
-                license_type='Desktop Client'
+                license_type='Desktop Client' 
 
                 data.append([
                     sr_no,
