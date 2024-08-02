@@ -13687,8 +13687,12 @@ class ExportUsersViewSet(ModelViewSet):
             users = AD_Users.objects.all()
             data_to_send = AD_Users_Serializer(users, many=True).data
 
-            # Export to Excel using pandas
+            # Convert timezone-aware datetime columns to timezone-naive
             df = pd.DataFrame(data_to_send)
+            for column in df.select_dtypes(include=['datetime']).columns:
+                df[column] = df[column].dt.tz_localize(None)
+
+            # Export to Excel using pandas
             filename = 'users_list.xlsx'
             file_path = os.path.join(settings.MEDIA_ROOT, 'active_directory_users_excel_sheet', filename)
             os.makedirs(os.path.dirname(file_path), exist_ok=True)
