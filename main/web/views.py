@@ -13689,8 +13689,10 @@ class ExportUsersViewSet(ModelViewSet):
 
             # Convert timezone-aware datetime columns to timezone-naive
             df = pd.DataFrame(data_to_send)
+
+            # Ensure datetime columns are timezone-naive
             for column in df.select_dtypes(include=['datetime']).columns:
-                df[column] = df[column].dt.tz_localize(None)
+                df[column] = df[column].apply(lambda x: x.tz_localize(None) if x is not None and x.tzinfo is not None else x)
 
             # Export to Excel using pandas
             filename = 'users_list.xlsx'
