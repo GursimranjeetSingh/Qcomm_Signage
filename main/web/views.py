@@ -13685,20 +13685,7 @@ class ExportUsersViewSet(ModelViewSet):
             # Fetch data from the AD_Users model
             users = AD_Users.objects.all()
             data_to_send = AD_Users_Serializer(users, many=True).data
-
-            # Create DataFrame and filter to only include the specified fields
-            df = pd.DataFrame(data_to_send)
-            df = df[['username', 'domain', 'display_name', 'unobtrusive_mode', 'online', 'client_version']]
-
-            # Export to Excel using pandas
-            filename = 'users_list.xlsx'
-            file_path = os.path.join(settings.MEDIA_ROOT, 'active_directory_users_excel_sheet', filename)
-            os.makedirs(os.path.dirname(file_path), exist_ok=True)
-            df.to_excel(file_path, index=False, engine='openpyxl')
-
-            # Build the file URL
-            base_url = request.build_absolute_uri('/')[:-1]
-            file_url = base_url + '/media/active_directory_users_excel_sheet/' + filename
+            file_url=excel_generation(data_to_send)
 
             data = {
                 'status': True,
