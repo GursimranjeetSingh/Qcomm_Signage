@@ -2479,3 +2479,9 @@ class PublishersWidgetsOnlySerializer(serializers.ModelSerializer):
         ]
 
 
+
+class ExportUsersSerializer(serializers.ModelSerializer):
+    created_date=serializers.DateTimeField(format="%Y-%m-%d %H:%M:%S")
+    class Meta:
+        model = AD_Users
+        fields=['username', 'display_name','domain','unobtrusive_mode', 'online', 'client_version','last_online_time','reg_date']
