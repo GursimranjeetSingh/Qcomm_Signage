@@ -11961,6 +11961,7 @@ class ReportsViewSet(ModelViewSet):
         try:
             clients=ClientsList.objects.all()
             serializer=ClientsListReportsSerializers(clients,many=True)
+            return Response(serializer.data)
         except Exception as e:
             data={
                 'status': False,

@@ -2491,7 +2491,7 @@ class ExportUsersSerializer(serializers.ModelSerializer):
 
 
 
-class ClientsListReportsSerializers:
+class ClientsListReportsSerializers(serializers.ModelSerializer):
     last_online_time=serializers.DateTimeField(format="%Y-%m-%d %H:%M:%S")
     class Meta:
         model = ClientsList
