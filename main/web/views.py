@@ -11922,7 +11922,7 @@ class ReportsViewSet(ModelViewSet):
                 created_by=User.objects.get(id=int(alert['sent_by'])).username
 
                 sent_on=alert['created_date']
-                sent_on=sent_on.strftime('%d-%m-%Y %H:%M:%S')
+                
 
                 data.append([
                     sr_no,

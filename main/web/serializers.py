@@ -658,6 +658,7 @@ class VideoAlertSkinSerializer(serializers.ModelSerializer):
 
 
 class AlertsDataBaseSerializer(serializers.ModelSerializer):
+    created_date=serializers.DateTimeField(format="%Y-%m-%d %H:%M:%S")
     class Meta:
         model = AlertsDataBase
         fields='__all__'
