@@ -1408,7 +1408,7 @@ class ClientEventDetailsViewSet(ViewSet):
     def create(self, request, *args, **kwargs):
         try:
             alert_id=request.data.get('alert_id', None)
-            logon_name = request.data.get('event_name', None)
+            logon_name = request.data.get('logon_name', None)
             event_name = request.data.get('event_name', None)
             data = {
                 'alert_id': alert_id,
@@ -1440,6 +1440,19 @@ class ClientEventDetailsViewSet(ViewSet):
                 'error': str(e)
             }
             return Response(data)
+        
+    def list(self,request,*args,**kwargs):
+        try:
+            pass
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some error occurred.',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
         
 
 
