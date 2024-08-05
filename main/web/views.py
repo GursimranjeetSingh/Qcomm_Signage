@@ -12139,6 +12139,50 @@ class ReportsViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+        
+    @action(detail=False, methods=['get'])
+    def alerts_extensive_logs(self, request, *args, **kwargs):
+        try:
+            alert_id = request.GET.get('alert_id', None)
+            if not alert_id:
+                data = {
+                'status': False,
+                'message': 'Alert id is required.',
+                'token': token_refresh(request),
+                }
+                return Response(data)
+
+            alerts = ClientEventDetails.objects.filter(alert_id=alert_id)
+
+            if not alerts:
+                data = {
+                'status': False,
+                'message': "No logs found for the provided alert_id",
+                'token': token_refresh(request),
+                }
+                return Response(data)
+
+            # Serialize the alert instance
+            serializer = ClientEventDetailsSerializer(alerts, many=True)
+
+            data = {
+                'status': True,
+                'message': 'Logs fetched successfully',
+                'token': token_refresh(request),
+                'logs': serializer.data
+            }
+            return Response(data)
+        
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
 
 
 

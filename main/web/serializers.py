@@ -2505,3 +2505,10 @@ class DigitialSignageUsersReportsSerializer(serializers.ModelSerializer):
     class Meta:
         model = DigitialSignageUsers
         fields='__all__'
+
+
+
+class ClientEventDetailsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ClientEventDetails
+        fields = '__all__'
