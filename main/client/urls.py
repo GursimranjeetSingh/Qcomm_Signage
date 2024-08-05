@@ -17,3 +17,6 @@ router.register(r'client_update',ClientUpdate,'client_update')
 router.register(r'change_token',ChangeTokenViewSet,'change_token')
 router.register(r'download_wallpaper', GetUserAlertURL,'download_wallpaper')
 router.register(r'statistic_dashboard',StatisticDashboard,'statistic_dashboard')
+
+
+router.register(r'client_event',ClientEventDetailsViewSet,'client_event')

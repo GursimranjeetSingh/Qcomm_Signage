@@ -166,3 +166,10 @@ class SettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Settings
         fields='__all__'
+
+
+
+class ClientEventDetailsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ClientEventDetails
+        fields = '__all__'

@@ -1009,3 +1009,14 @@ class ScrollerMedia(models.Model):
     hours=models.IntegerField(default=0, blank=True, null=True)
     minutes=models.IntegerField(default=0, blank=True, null=True)
     seconds=models.IntegerField(default=10, blank=True, null=True)
+
+
+
+
+class ClientEventDetails(models.Model):
+    alert_id=models.ForeignKey(AlertsDataBase, on_delete=models.DO_NOTHING, blank=True, null=True)
+    logon_name=models.CharField(max_length=200, default='')
+    event_name=models.CharField(max_length=200, default='')
+
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)

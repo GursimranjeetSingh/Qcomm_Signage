@@ -1395,3 +1395,51 @@ class StatisticDashboard(ViewSet):
             }
             return Response(data)
 
+
+
+
+
+
+
+class ClientEventDetailsViewSet(ViewSet):
+    queryset = ClientEventDetails.objects.all()
+    serializer_class = ClientEventDetailsSerializer
+
+    def create(self, request, *args, **kwargs):
+        try:
+            alert_id=request.data.get('alert_id', None)
+            logon_name = request.data.get('event_name', None)
+            event_name = request.data.get('event_name', None)
+            data = {
+                'alert_id': alert_id,
+                'logon_name': logon_name,
+                'event_name': event_name,
+            }
+
+            serializer = ClientEventDetailsSerializer(data=data)
+            if serializer.is_valid():
+                serializer.save()
+                data={
+                    "status":True,
+                    "message": "Client Event Details created successfully.",
+                    "data": serializer.data
+                }
+                return Response(data)
+            else:
+                data={
+                    "status":False,
+                    "message": "Some error occurred.",
+                    "data":serializer.errors
+                }
+                return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some error occurred.',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
+
+
