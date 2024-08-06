@@ -961,6 +961,16 @@ class RsvpAlertViewSet(ModelViewSet):
                             method: "POST",headers: {'Content-Type': 'application/json'}, 
                             body: JSON.stringify(data)
                         });
+                        var data1={
+                            alert_id: alert_id,
+                            logon_name: logon_name,
+                            event_name: 'Liked RSVP Alert',
+                            };
+                        fetch("'''+uri+'''client_event/", 
+                        {
+                            method: "POST",headers: {'Content-Type': 'application/json'}, 
+                            body: JSON.stringify(data1)
+                        });
                     }
             function close_alert()
                 {
@@ -1038,6 +1048,16 @@ class RsvpAlertViewSet(ModelViewSet):
                     body: JSON.stringify(data)
                 }).then(function(){
                 try {
+                var data1={
+                            alert_id: alert_id,
+                            logon_name: logon_name,
+                            event_name: 'Submit RSVP Alert',
+                            };
+                fetch("'''+uri+'''client_event/", 
+                {
+                    method: "POST",headers: {'Content-Type': 'application/json'}, 
+                    body: JSON.stringify(data1)
+                });
                 require('electron').ipcRenderer.send('closeAlert');
                 }
                 catch(err) {
@@ -1127,6 +1147,16 @@ class RsvpAlertViewSet(ModelViewSet):
                                 method: "POST",headers: {'Content-Type': 'application/json'}, 
                                 body: JSON.stringify(data)
                             });
+                            var data1={
+                            alert_id: alert_id,
+                            logon_name: logon_name,
+                            event_name: 'Liked RSVP Alert',
+                            };
+                            fetch("'''+uri+'''client_event/", 
+                            {
+                                method: "POST",headers: {'Content-Type': 'application/json'}, 
+                                body: JSON.stringify(data1)
+                            });
                         }
 
                 function url_connect(url)
@@ -1184,6 +1214,16 @@ class RsvpAlertViewSet(ModelViewSet):
                         body: JSON.stringify(data)
                     });
                     try {
+                    var data1={
+                            alert_id: alert_id,
+                            logon_name: logon_name,
+                            event_name: 'Submit RSVP Alert',
+                            };
+                    fetch("'''+uri+'''client_event/", 
+                    {
+                        method: "POST",headers: {'Content-Type': 'application/json'}, 
+                        body: JSON.stringify(data1)
+                    });
                     require('electron').ipcRenderer.send('closeAlert');
                     }
                     catch(err) {
