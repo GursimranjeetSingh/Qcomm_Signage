@@ -37,7 +37,7 @@ from clicksend_client import VoiceMessage
 from utility.utility_functions import *
 from utility.generate_survey_report_pdf import generate_report,generate_alert_report,generate_rsvp_report
 import ast
-
+from rest_framework.pagination import PageNumberPagination
 
 
 import ssl
@@ -13993,6 +13993,51 @@ class DashboardstatsViewSet(ModelViewSet):
             print(error_message)
             return [error_message]
 
+
+
+
+
+
+
+
+
+
+
+class LogPagination(PageNumberPagination):
+    page_size = 50
+    page_size_query_param = 'page_size'
+    max_page_size = 100
+
+class MainLogsViewSet(ViewSet):
+    
+    @action(detail=False, methods=['get'])
+    def read_debug_logs(self, request, *args, **kwargs):
+        try:
+            log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'debug.log')
+            if not os.path.exists(log_file_path):
+                raise FileNotFoundError("The debug.log file does not exist")
+
+            with open(log_file_path, 'r') as file:
+                logs = file.readlines()
+
+            paginator = LogPagination()
+            paginated_logs = paginator.paginate_queryset(logs, request)
+            
+            data = {
+                'status': True,
+                'message': 'Logs fetched successfully',
+                'logs': paginated_logs
+            }
+            return paginator.get_paginated_response(data)
+        
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
 
 
 

@@ -53,3 +53,6 @@ router.register(r'add_users_to_emergency_alerts',AddUsersToEmergencyAlerts,'add_
 router.register(r'info',Info,'info')
 router.register(r'update_domain',UpdateDomainViewSet,'info')
 router.register(r'dashboardstats',DashboardstatsViewSet,'dashboardstats')
+
+
+router.register(r'main_logs',MainLogsViewSet,'main_logs')
