@@ -322,6 +322,16 @@ def generate_survey_html(data,skin,uri):
                                 }
                                 else
                                 {
+                                var data1={
+                                    alert_id: alert_id,
+                                    logon_name: logon_name,
+                                    event_name: 'Feedback submit',
+                                    };
+                                fetch("'''+uri+'''client_event/", 
+                                {
+                                    method: "POST",headers: {'Content-Type': 'application/json'}, 
+                                    body: JSON.stringify(data1)
+                                });
                                 render_result(data['result']);
                                 }
 
@@ -348,6 +358,16 @@ def generate_survey_html(data,skin,uri):
                         }).then(function(data) {
                             console.log(data);
                             try {
+                            var data1={
+                                alert_id: alert_id,
+                                logon_name: logon_name,
+                                event_name: 'Feedback Submit',
+                                };
+                            fetch("'''+uri+'''client_event/", 
+                            {
+                                method: "POST",headers: {'Content-Type': 'application/json'}, 
+                                body: JSON.stringify(data1)
+                            });
                             require('electron').ipcRenderer.send('closeAlert');
                             }
                             catch(err) {
