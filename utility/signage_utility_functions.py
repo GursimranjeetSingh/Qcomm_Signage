@@ -219,6 +219,8 @@ def get_ip_from_request(request,add_suffix=True):
 
 
 def get_embedded_link(youtube_url):
+    if 'embed' in youtube_url:
+        return youtube_url
     # Regex patterns for different YouTube URL formats
     patterns = [
         r'youtu\.be\/([^\?]+)',  # Matches youtu.be/<video_id>
