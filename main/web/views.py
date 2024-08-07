@@ -13863,7 +13863,7 @@ class DashboardstatsViewSet(ModelViewSet):
                     }
 
                     alerts = AlertsDataBase.objects.filter(
-                        created_date__gte=start_date, created_date__lte=end_date
+                        created_date__date=current_date
                     ).values_list('alert_type', flat=True)
 
                     for alert in alerts:
