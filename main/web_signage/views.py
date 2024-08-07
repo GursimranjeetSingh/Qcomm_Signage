@@ -1823,11 +1823,11 @@ class DeviceGroupViewSet(ModelViewSet):
             media=ScrollerMedia.objects.filter(id__in=media)
             media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
 
-            youtube_video_link=content['youtube_video_link']
-            youtube_video_link=get_embedded_link(youtube_video_link)
-            content['youtube_video_link']=youtube_video_link
+            # youtube_video_link=content['youtube_video_link']
+            # youtube_video_link=get_embedded_link(youtube_video_link)
+            # content['youtube_video_link']=youtube_video_link
 
-            
+
             content['media']=media
             content['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
