@@ -739,6 +739,10 @@ class DigitialSignageViewSet(ModelViewSet):
                 content_1['media']=media
                 content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
+                youtube_video_link=content_1['youtube_video_link']
+                youtube_video_link=get_embedded_link(youtube_video_link)
+                content_1['youtube_video_link']=youtube_video_link
+
                 if content_1['rss_feed_link']!='':
                     rss_feed_content=feedparser.parse(content_1['rss_feed_link'])
                 else:
@@ -773,6 +777,10 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_2['media']=media
                 content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+                youtube_video_link=content_2['youtube_video_link']
+                youtube_video_link=get_embedded_link(youtube_video_link)
+                content_2['youtube_video_link']=youtube_video_link
 
                 if content_2['rss_feed_link']!='':
                     rss_feed_content=feedparser.parse(content_2['rss_feed_link'])
@@ -809,6 +817,10 @@ class DigitialSignageViewSet(ModelViewSet):
                 content_3['media']=media
                 content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
+                youtube_video_link=content_3['youtube_video_link']
+                youtube_video_link=get_embedded_link(youtube_video_link)
+                content_3['youtube_video_link']=youtube_video_link
+
                 if content_3['rss_feed_link']!='':
                     rss_feed_content=feedparser.parse(content_3['rss_feed_link'])
                 else:
@@ -844,6 +856,10 @@ class DigitialSignageViewSet(ModelViewSet):
                 content_4['media']=media
                 content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
+                youtube_video_link=content_4['youtube_video_link']
+                youtube_video_link=get_embedded_link(youtube_video_link)
+                content_4['youtube_video_link']=youtube_video_link
+
                 if content_4['rss_feed_link']!='':
                     rss_feed_content=feedparser.parse(content_4['rss_feed_link'])
                 else:
@@ -868,7 +884,7 @@ class DigitialSignageViewSet(ModelViewSet):
 
                 content_4['ticker_text']=ticker_text
 
-
+            
             data={
                 'status': True,
                 'message': 'Success',

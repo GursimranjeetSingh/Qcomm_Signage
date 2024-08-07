@@ -8,6 +8,7 @@ import sys
 import numpy as np
 import random
 import smtplib
+import re
 
 
 def generate_otp():
@@ -213,3 +214,38 @@ def get_ip_from_request(request,add_suffix=True):
         return 'IP Address: '+str(ip)+' '
     else:
         return str(ip)
+    
+
+
+
+def get_embedded_link(youtube_url):
+    # Regex patterns for different YouTube URL formats
+    patterns = [
+        r'youtu\.be\/([^\?]+)',  # Matches youtu.be/<video_id>
+        r'youtube\.com\/watch\?v=([^\&]+)'  # Matches youtube.com/watch?v=<video_id>
+    ]
+    
+    video_id = None
+    
+    # Try to match each pattern and extract the video ID
+    for pattern in patterns:
+        match = re.search(pattern, youtube_url)
+        if match:
+            video_id = match.group(1)
+            break
+    
+    if not video_id:
+        raise ValueError("Invalid YouTube URL")
+    
+    # Extract the additional parameters if any
+    params = youtube_url.split('?')[1] if '?' in youtube_url else ''
+    
+    # Construct the embedded URL
+    embedded_url = f"https://www.youtube.com/embed/{video_id}"
+    
+    if params:
+        embedded_url += f"?{params}"
+    
+    return embedded_url
+
+
