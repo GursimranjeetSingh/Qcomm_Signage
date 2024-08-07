@@ -14097,7 +14097,7 @@ class MainLogsViewSet(ViewSet):
             logs = [log.strip() for log in logs]
             
             # Manual pagination
-            page_size = int(request.query_params.get('page_size', 50))
+            page_size = int(50)
             page = int(request.query_params.get('page', 1))
             start = (page - 1) * page_size
             end = start + page_size
