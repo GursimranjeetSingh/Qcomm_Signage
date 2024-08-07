@@ -14107,7 +14107,8 @@ class MainLogsViewSet(ViewSet):
                 'status': True,
                 'message': 'Logs fetched successfully',
                 'logs': paginated_logs,
-                'count': len(logs)
+                'count': len(logs),
+                'token': token_refresh(request)
                 }
             return Response(data)
         
@@ -14116,6 +14117,7 @@ class MainLogsViewSet(ViewSet):
                 'status': False,
                 'message': 'Some Error Occurred',
                 'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
+                'error': str(e),
+                'token': token_refresh(request)
             }
             return Response(data)
