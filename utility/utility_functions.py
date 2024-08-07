@@ -478,9 +478,9 @@ data=[{
 
 
 def check_for_empty_skins(data_list):
-    for data in data_list:
-        queryset = AlertSkins.objects.all()
-        if queryset.count() < 1:
+    queryset = AlertSkins.objects.all()
+    if queryset.count() < 1:
+        for data in data_list:        
             alert_skin = AlertSkins(
                 name=data.get('name'),
                 header_bar_height=data.get('header_bar_height'),
