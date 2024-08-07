@@ -14093,6 +14093,9 @@ class MainLogsViewSet(ViewSet):
             with open(log_file_path, 'r') as file:
                 logs = file.readlines()
             
+            # Remove newline characters from each log entry
+            logs = [log.strip() for log in logs]
+            
             # Manual pagination
             page_size = int(request.query_params.get('page_size', 50))
             page = int(request.query_params.get('page', 1))
@@ -14103,12 +14106,8 @@ class MainLogsViewSet(ViewSet):
             data = {
                 'status': True,
                 'message': 'Logs fetched successfully',
-                'logs': paginated_logs,
-                'total_logs': len(logs),
-                'page': page,
-                'page_size': page_size,
-                'total_pages': (len(logs) + page_size - 1) // page_size
-            }
+                'logs': paginated_logs
+                }
             return Response(data)
         
         except Exception as e:
