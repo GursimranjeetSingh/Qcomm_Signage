@@ -14043,10 +14043,43 @@ class DashboardstatsViewSet(ModelViewSet):
 
 
 
-class LogPagination(PageNumberPagination):
-    page_size = 50
-    page_size_query_param = 'page_size'
-    max_page_size = 100
+# class LogPagination(PageNumberPagination):
+#     page_size = 50
+#     page_size_query_param = 'page_size'
+#     max_page_size = 100
+
+# class MainLogsViewSet(ViewSet):
+    
+#     @action(detail=False, methods=['get'])
+#     def read_debug_logs(self, request, *args, **kwargs):
+#         try:
+#             log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'debug.log')
+#             if not os.path.exists(log_file_path):
+#                 raise FileNotFoundError("The debug.log file does not exist")
+
+#             with open(log_file_path, 'r') as file:
+#                 logs = file.readlines()
+
+#             paginator = LogPagination()
+#             paginated_logs = paginator.paginate_queryset(logs, request)
+            
+#             data = {
+#                 'status': True,
+#                 'message': 'Logs fetched successfully',
+#                 'logs': paginated_logs
+#             }
+#             return paginator.get_paginated_response(data)
+        
+#         except Exception as e:
+#             data = {
+#                 'status': False,
+#                 'message': 'Some Error Occurred',
+#                 'line_number': sys.exc_info()[-1].tb_lineno,
+#                 'error': str(e)
+#             }
+#             return Response(data)
+
+
 
 class MainLogsViewSet(ViewSet):
     
@@ -14056,19 +14089,27 @@ class MainLogsViewSet(ViewSet):
             log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'debug.log')
             if not os.path.exists(log_file_path):
                 raise FileNotFoundError("The debug.log file does not exist")
-
+            
             with open(log_file_path, 'r') as file:
                 logs = file.readlines()
-
-            paginator = LogPagination()
-            paginated_logs = paginator.paginate_queryset(logs, request)
             
+            # Manual pagination
+            page_size = int(request.query_params.get('page_size', 50))
+            page = int(request.query_params.get('page', 1))
+            start = (page - 1) * page_size
+            end = start + page_size
+            paginated_logs = logs[start:end]
+
             data = {
                 'status': True,
                 'message': 'Logs fetched successfully',
-                'logs': paginated_logs
+                'logs': paginated_logs,
+                'total_logs': len(logs),
+                'page': page,
+                'page_size': page_size,
+                'total_pages': (len(logs) + page_size - 1) // page_size
             }
-            return paginator.get_paginated_response(data)
+            return Response(data)
         
         except Exception as e:
             data = {
@@ -14078,6 +14119,3 @@ class MainLogsViewSet(ViewSet):
                 'error': str(e)
             }
             return Response(data)
-
-
-
