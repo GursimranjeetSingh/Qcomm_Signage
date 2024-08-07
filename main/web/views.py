@@ -14106,7 +14106,8 @@ class MainLogsViewSet(ViewSet):
             data = {
                 'status': True,
                 'message': 'Logs fetched successfully',
-                'logs': paginated_logs
+                'logs': paginated_logs,
+                'count': len(logs)
                 }
             return Response(data)
         
