@@ -13863,7 +13863,7 @@ class DashboardstatsViewSet(ModelViewSet):
                     }
 
                     alerts = AlertsDataBase.objects.filter(
-                        created_date__date=current_date
+                        created_date__date__range=[start_date, end_date]
                     ).values_list('alert_type', flat=True)
 
                     for alert in alerts:
@@ -14033,51 +14033,6 @@ class DashboardstatsViewSet(ModelViewSet):
             print(error_message)
             return [error_message]
 
-
-
-
-
-
-
-
-
-
-
-# class LogPagination(PageNumberPagination):
-#     page_size = 50
-#     page_size_query_param = 'page_size'
-#     max_page_size = 100
-
-# class MainLogsViewSet(ViewSet):
-    
-#     @action(detail=False, methods=['get'])
-#     def read_debug_logs(self, request, *args, **kwargs):
-#         try:
-#             log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'debug.log')
-#             if not os.path.exists(log_file_path):
-#                 raise FileNotFoundError("The debug.log file does not exist")
-
-#             with open(log_file_path, 'r') as file:
-#                 logs = file.readlines()
-
-#             paginator = LogPagination()
-#             paginated_logs = paginator.paginate_queryset(logs, request)
-            
-#             data = {
-#                 'status': True,
-#                 'message': 'Logs fetched successfully',
-#                 'logs': paginated_logs
-#             }
-#             return paginator.get_paginated_response(data)
-        
-#         except Exception as e:
-#             data = {
-#                 'status': False,
-#                 'message': 'Some Error Occurred',
-#                 'line_number': sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
 
 
 
