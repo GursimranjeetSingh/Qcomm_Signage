@@ -432,7 +432,7 @@ def check_for_empty_skins(data_list):
                 enable_ticker_custom_width=data.get('enable_ticker_custom_width'),
                 enable_ticker_custom_height=data.get('enable_ticker_custom_height'),
                 body_text_color=data.get('body_text_color'),
-                selected=data.get('selected'),
+                # selected=data.get('selected'),
             )
             alert_skin.save()
 
