@@ -314,8 +314,9 @@ LOGGING = {
             'filename': os.path.join(BASE_DIR, 'logs','debug.log'),
             'formatter': 'verbose',
             'backupCount': 100, # keep at most 10 log files
+            'maxBytes': 10240,
             # 'maxBytes': 1073741824, # 1024*1024*1024 bytes (1024MB)
-            'maxBytes': 104857600, # 1024*1024*1024 bytes 100mb
+            # 'maxBytes': 104857600, # 1024*1024*1024 bytes 100mb
         },
     },
     'loggers': {
