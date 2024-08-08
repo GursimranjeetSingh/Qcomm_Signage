@@ -13828,9 +13828,16 @@ class DashboardstatsViewSet(ModelViewSet):
                         'EmergencyPopupAlert': 0
                     }
 
+                    # alerts = AlertsDataBase.objects.filter(
+                    #     created_date__year=current_date.year,
+                    #     created_date__month=current_date.month
+                    # ).values_list('alert_type', flat=True)
+
+                    next_month = current_date.replace(day=1) + timedelta(days=32)
+                    next_month = next_month.replace(day=1)
                     alerts = AlertsDataBase.objects.filter(
-                        created_date__year=current_date.year,
-                        created_date__month=current_date.month
+                        created_date__gte=current_date,
+                        created_date__lt=next_month
                     ).values_list('alert_type', flat=True)
 
                     for alert in alerts:
