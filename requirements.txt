@@ -32,3 +32,8 @@ firebase_admin
 feedparser
 static-ranges
 dj-static
+pandas
+drf-api-logger
+openpyxl
+reportlab
+matplotlib
