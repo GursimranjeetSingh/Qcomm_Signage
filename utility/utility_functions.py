@@ -432,8 +432,12 @@ def check_for_empty_skins(data_list):
                 enable_ticker_custom_width=data.get('enable_ticker_custom_width'),
                 enable_ticker_custom_height=data.get('enable_ticker_custom_height'),
                 body_text_color=data.get('body_text_color'),
-                # selected=data.get('selected'),
-            )
+                ticker_border_thickness=data.get('ticker_border_thickness'),
+                ticker_border_color=data.get('ticker_border_color'),
+                ticker_header_logo=data.get('ticker_header_logo').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('ticker_header_logo') else None,
+                ticker_background_color=data.get('ticker_background_color'),
+                ticker_body_text_color=data.get('ticker_body_text_color'),
+                skin_type=data.get('skin_type'))
             alert_skin.save()
 
 

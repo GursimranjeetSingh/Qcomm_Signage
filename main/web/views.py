@@ -241,6 +241,12 @@ data_list=[{
   "enable_ticker_custom_width": "50",
   "enable_ticker_custom_height": "50",
   "body_text_color": None,
+  "ticker_border_thickness": 0,
+  "ticker_border_color": None,
+  "ticker_header_logo": None,
+  "ticker_background_color": None,
+  "ticker_body_text_color": None,
+  "skin_type": "PopupAlert"
 },
 {
   "name": "Default",
@@ -287,6 +293,12 @@ data_list=[{
   "enable_ticker_custom_width": "45",
   "enable_ticker_custom_height": "50",
   "body_text_color": None,
+  "ticker_border_thickness": 0,
+  "ticker_border_color": None,
+  "ticker_header_logo": None,
+  "ticker_background_color": None,
+  "ticker_body_text_color": None,
+  "skin_type": "PopupAlert"
 },
 {
   "name": "Blue",
@@ -333,6 +345,12 @@ data_list=[{
   "enable_ticker_custom_width": "45",
   "enable_ticker_custom_height": "50",
   "body_text_color": None,
+  "ticker_border_thickness": 0,
+  "ticker_border_color": None,
+  "ticker_header_logo": None,
+  "ticker_background_color": None,
+  "ticker_body_text_color": None,
+  "skin_type": "PopupAlert"
 },
 {
   "name": "White",
@@ -379,6 +397,12 @@ data_list=[{
   "enable_ticker_custom_width": "45",
   "enable_ticker_custom_height": "50",
   "body_text_color": "#000000",
+  "ticker_border_thickness": 0,
+  "ticker_border_color": None,
+  "ticker_header_logo": None,
+  "ticker_background_color": None,
+  "ticker_body_text_color": None,
+  "skin_type": "PopupAlert"
 },
 {
   "name": "HR Message",
@@ -425,6 +449,12 @@ data_list=[{
   "enable_ticker_custom_width": "45",
   "enable_ticker_custom_height": "50",
   "body_text_color": "#000000",
+  "ticker_border_thickness": 0,
+  "ticker_border_color": None,
+  "ticker_header_logo": None,
+  "ticker_background_color": None,
+  "ticker_body_text_color": None,
+  "skin_type": "PopupAlert"
 },
 {
   "name": "Cyber Security",
@@ -471,6 +501,12 @@ data_list=[{
   "enable_ticker_custom_width": "45",
   "enable_ticker_custom_height": "50",
   "body_text_color": "#000000",
+  "ticker_border_thickness": 0,
+  "ticker_border_color": None,
+  "ticker_header_logo": None,
+  "ticker_background_color": None,
+  "ticker_body_text_color": None,
+  "skin_type": "PopupAlert"
 },
 {
   "name": "IT infra",
@@ -517,6 +553,12 @@ data_list=[{
   "enable_ticker_custom_width": "45",
   "enable_ticker_custom_height": "50",
   "body_text_color": "#000000",
+  "ticker_border_thickness": 0,
+  "ticker_border_color": None,
+  "ticker_header_logo": None,
+  "ticker_background_color": None,
+  "ticker_body_text_color": None,
+  "skin_type": "PopupAlert"
 },
 {
   "name": "IT infra Ticker",
@@ -563,6 +605,12 @@ data_list=[{
   "enable_ticker_custom_width": "50",
   "enable_ticker_custom_height": "50",
   "body_text_color": "#000000",
+  "ticker_border_thickness": 0,
+  "ticker_border_color": "",
+  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/331923-P9V2QO-670-removebg-preview_CxqAwKH.png",
+  "ticker_background_color": "#44ceb2",
+  "ticker_body_text_color": "#ffffff",
+  "skin_type": "TickerAlert"
 },
 {
   "name": "Cyber Security Ticker",
@@ -609,6 +657,12 @@ data_list=[{
   "enable_ticker_custom_width": "50",
   "enable_ticker_custom_height": "50",
   "body_text_color": "#000000",
+  "ticker_border_thickness": 0,
+  "ticker_border_color": "",
+  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/modern-technology-cybersecurity-icon-pack-free-png_ZpK7K4f.webp",
+  "ticker_background_color": "#cbcbce",
+  "ticker_body_text_color": "#000000",
+  "skin_type": "TickerAlert"
 },
 {
   "name": "HR Message Ticker",
@@ -655,6 +709,12 @@ data_list=[{
   "enable_ticker_custom_width": "50",
   "enable_ticker_custom_height": "50",
   "body_text_color": "#000000",
+  "ticker_border_thickness": 0,
+  "ticker_border_color": "",
+  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/lock-alert_dSIIw1B.png",
+  "ticker_background_color": "#5b5b5b",
+  "ticker_body_text_color": "#ffffff",
+  "skin_type": "TickerAlert"
 },
 {
   "name": "Critical Alert Ticker",
@@ -701,6 +761,12 @@ data_list=[{
   "enable_ticker_custom_width": "50",
   "enable_ticker_custom_height": "50",
   "body_text_color": "#000000",
+  "ticker_border_thickness": 0,
+  "ticker_border_color": "",
+  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/exclamation_Alert_XQpZ12b.png",
+  "ticker_background_color": "#fb4b4b",
+  "ticker_body_text_color": "#ffffff",
+  "skin_type": "TickerAlert"
 },
 {
   "name": "Important Alert Ticker",
@@ -747,6 +813,12 @@ data_list=[{
   "enable_ticker_custom_width": "50",
   "enable_ticker_custom_height": "50",
   "body_text_color": "#000000",
+  "ticker_border_thickness": 0,
+  "ticker_border_color": "",
+  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/bulb-alert_6kT7qof.png",
+  "ticker_background_color": "#4886f0",
+  "ticker_body_text_color": "#ffffff",
+  "skin_type": "TickerAlert"
 },
 {
   "name": "Employee Milestone Ticker",
@@ -793,6 +865,12 @@ data_list=[{
   "enable_ticker_custom_width": "50",
   "enable_ticker_custom_height": "50",
   "body_text_color": "#000000",
+  "ticker_border_thickness": 0,
+  "ticker_border_color": "",
+  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/user1-alert_FmS33Gb.png",
+  "ticker_background_color": "#48cef0",
+  "ticker_body_text_color": "#ffffff",
+  "skin_type": "TickerAlert"
 },
 {
   "name": "Leader Communication Ticker",
@@ -839,6 +917,12 @@ data_list=[{
   "enable_ticker_custom_width": "50",
   "enable_ticker_custom_height": "50",
   "body_text_color": "#000000",
+  "ticker_border_thickness": 0,
+  "ticker_border_color": "#81e8f2",
+  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/userss_a8oL1z2.png",
+  "ticker_background_color": "#fbb74b",
+  "ticker_body_text_color": "#ffffff",
+  "skin_type": "TickerAlert"
 }]
 
 
