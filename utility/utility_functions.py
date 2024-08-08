@@ -20,6 +20,7 @@ from utility.background_tasks import *
 from main.web.serializers import AlertSkinsSerializer,PoliciesSerializer,ImportLocalUsersSerializer, Local_Company_Branch_Serializer
 import os
 from django.conf import settings
+from django.utils.dateparse import parse_datetime
 
 class Local_OU_tree_Serializer (serializers.ModelSerializer):
     text=serializers.CharField(source='name')
@@ -380,360 +381,508 @@ def background_tasks_check():
     
     return background_tasks
 
+data=[{
+    "name": "Urgent Message",
+    "header_bar_height": 10,
+    "footer_text": "Effective Communications, Simplified",
+    "show_alert_title": True,
+    "created_at": "2024-07-12T11:41:33.125133+04:00",
+    "footer_text_color": "#000000",
+    "header_background_color": "#fbb74b",
+    "show_header_logo": True,
+    "created_by": None,
+    "header_custom_message": "LEADERSHIP COMMUNICATION",
+    "new_footer_image": "https://devsignagebe.qcomm.co/media/alerts/footer_frame.png",
+    "alert_background_image": "https://devsignagebe.qcomm.co/media/alerts/dubai-water_XozLqwN.png",
+    "footer_background_color": "#ffffff",
+    "header_text_color": "#ffffff",
+    "header_logo_height": 10,
+    "alternate_footer_image": "https://devsignagebe.qcomm.co/media/alerts/Product-Regular_AZdIm7Y.png",
+    "footer_logo_height": 7,
+    "team_image_boolean": True,
+    "header_custom_message_font_color": "14",
+    "border_thickness": 0,
+    "info_logo": "https://devsignagebe.qcomm.co/media/alerts/emergency.png",
+    "footer_bar_height": 10,
+    "alert_background_color": "#ffffff",
+    "show_footer_logo": True,
+    "team_image_align": "header-top-left",
+    "new_logo": "https://devsignagebe.qcomm.co/media/alerts/Dewa_round_logo.jpg",
+    "border_color": "#fbb74b",
+    "footer_background_image": "https://devsignagebe.qcomm.co/media/alerts/qcomm.new-removebg-preview_1_bFXIlIE.png",
+    "updated_at": "2024-08-02T13:40:54.330702+04:00",
+    "header_logo_width": 10,
+    "footer_logo_width": 10,
+    "footer_font_size": 12,
+    "footer_align": "left",
+    "team_image": "https://devsignagebe.qcomm.co/media/alerts/userss.png",
+    "show_alert_footer": False,
+    "enable_custom_header_width": True,
+    "enable_custom_header_height": False,
+    "enable_custom_footer_width": True,
+    "enable_custom_footer_height": False,
+    "enable_ticker_custom_header_width": True,
+    "enable_ticker_custom_header_height": True,
+    "enable_ticker_custom_width": "50",
+    "enable_ticker_custom_height": "50",
+    "body_text_color": None,
+    "selected": False,
+  },
+  {
+    "name": "Default",
+    "header_bar_height": 10,
+    "footer_text": "Effective Communications, Simplified",
+    "show_alert_title": False,
+    "created_at": "2024-07-12T11:41:33.226609+04:00",
+    "footer_text_color": "#000000",
+    "header_background_color": "#48cef0",
+    "show_header_logo": True,
+    "created_by": None,
+    "header_custom_message": "EMPLOYEE MILESTONES",
+    "new_footer_image": "https://devsignagebe.qcomm.co/media/alerts/footer_frame.png",
+    "alert_background_image": "https://devsignagebe.qcomm.co/media/alerts/2_be_innovations_logo-removebg-preview_1euZwFG.png",
+    "footer_background_color": "#ffffff00",
+    "header_text_color": "#ffffff",
+    "header_logo_height": 10,
+    "alternate_footer_image": "https://devsignagebe.qcomm.co/media/alerts/dewa_white_lines.png",
+    "footer_logo_height": 0,
+    "team_image_boolean": False,
+    "header_custom_message_font_color": "12",
+    "border_thickness": 0,
+    "info_logo": "https://devsignagebe.qcomm.co/media/alerts/send.png",
+    "footer_bar_height": 10,
+    "alert_background_color": "#ffffff",
+    "show_footer_logo": True,
+    "team_image_align": "header-top-left",
+    "new_logo": "https://devsignagebe.qcomm.co/media/alerts/new_logo.png",
+    "border_color": "#48cef0",
+    "footer_background_image": "https://devsignagebe.qcomm.co/media/alerts/qcomm-logo_Mvvuzx5.jpg",
+    "updated_at": "2024-08-01T12:23:58.222741+04:00",
+    "header_logo_width": 10,
+    "footer_logo_width": 10,
+    "footer_font_size": 14,
+    "footer_align": "right",
+    "team_image": "https://devsignagebe.qcomm.co/media/alerts/user1-alert.png",
+    "show_alert_footer": True,
+    "enable_custom_header_width": True,
+    "enable_custom_header_height": False,
+    "enable_custom_footer_width": True,
+    "enable_custom_footer_height": False,
+    "enable_ticker_custom_header_width": True,
+    "enable_ticker_custom_header_height": True,
+    "enable_ticker_custom_width": "45",
+    "enable_ticker_custom_height": "50",
+    "body_text_color": None,
+    "selected": False,
+  }]
+
+
+def check_for_empty_skins(data_list):
+    queryset = AlertSkins.objects.all()
+    if queryset.count() < 1:
+        for data in data_list:        
+            alert_skin = AlertSkins(
+                name=data.get('name'),
+                header_bar_height=data.get('header_bar_height'),
+                footer_text=data.get('footer_text'),
+                show_alert_title=data.get('show_alert_title'),
+                created_at=parse_datetime(data.get('created_at')),
+                footer_text_color=data.get('footer_text_color'),
+                header_background_color=data.get('header_background_color'),
+                show_header_logo=data.get('show_header_logo'),
+                created_by=data.get('created_by'),
+                header_custom_message=data.get('header_custom_message'),
+                new_footer_image=data.get('new_footer_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('new_footer_image') else None,
+                alert_background_image=data.get('alert_background_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('alert_background_image') else None,
+                footer_background_color=data.get('footer_background_color'),
+                header_text_color=data.get('header_text_color'),
+                header_logo_height=data.get('header_logo_height'),
+                alternate_footer_image=data.get('alternate_footer_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('alternate_footer_image') else None,
+                footer_logo_height=data.get('footer_logo_height'),
+                team_image_boolean=data.get('team_image_boolean'),
+                header_custom_message_font_color=data.get('header_custom_message_font_color'),
+                border_thickness=data.get('border_thickness'),
+                info_logo=data.get('info_logo').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('info_logo') else None,
+                footer_bar_height=data.get('footer_bar_height'),
+                alert_background_color=data.get('alert_background_color'),
+                show_footer_logo=data.get('show_footer_logo'),
+                team_image_align=data.get('team_image_align'),
+                new_logo=data.get('new_logo').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('new_logo') else None,
+                border_color=data.get('border_color'),
+                footer_background_image=data.get('footer_background_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('footer_background_image') else None,
+                updated_at=parse_datetime(data.get('updated_at')),
+                header_logo_width=data.get('header_logo_width'),
+                footer_logo_width=data.get('footer_logo_width'),
+                footer_font_size=data.get('footer_font_size'),
+                footer_align=data.get('footer_align'),
+                team_image=data.get('team_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('team_image') else None,
+                show_alert_footer=data.get('show_alert_footer'),
+                enable_custom_header_width=data.get('enable_custom_header_width'),
+                enable_custom_header_height=data.get('enable_custom_header_height'),
+                enable_custom_footer_width=data.get('enable_custom_footer_width'),
+                enable_custom_footer_height=data.get('enable_custom_footer_height'),
+                enable_ticker_custom_header_width=data.get('enable_ticker_custom_header_width'),
+                enable_ticker_custom_header_height=data.get('enable_ticker_custom_header_height'),
+                enable_ticker_custom_width=data.get('enable_ticker_custom_width'),
+                enable_ticker_custom_height=data.get('enable_ticker_custom_height'),
+                body_text_color=data.get('body_text_color'),
+                selected=data.get('selected'),
+            )
+            alert_skin.save()
 
 
 
 
-def check_for_empty_skins():
-        queryset=AlertSkins.objects.all()
-        skin_serialized=AlertSkinsSerializer(queryset,many=True)
-        skin_serialized_data=skin_serialized.data
-        if len(skin_serialized_data) < 1:
-            data={
-                "name": "Urgent Message",
-                "header_bar_height": 12,
-                "footer_text": "Effective Communications, Simplified",
-                "show_alert_title": True,
-                "created_at": "2024-04-01T14:34:07.531713+04:00",
-                "footer_text_color": "#000000",
-                "header_background_color": "#fbb74b",
-                "show_header_logo": True,
-                "created_by": None,
-                "header_custom_message": "LEADERSHIP COMMUNICATION",
-                "footer_background_color": "#ffffff",
-                "header_text_color": "#ffffff",
-                "header_logo_height": 0,
-                "footer_logo_height": 0,
-                "team_image_boolean": True,
-                "header_custom_message_font_color": "14",
-                "border_thickness": 0,
-                "footer_bar_height": 10,
-                "alert_background_color": "#ffffff",
-                "show_footer_logo": True,
-                "team_image_align": "header-top-left",
-                "border_color": "#fbb74b",
-                "updated_at": "2024-07-11T15:34:15.975175+04:00",
-                "header_logo_width": 10,
-                "footer_logo_width": 10,
-                "footer_font_size": 12,
-                "footer_align": "left",
-                "show_alert_footer": False,
-                "enable_custom_header_width": True,
-                "enable_custom_header_height": False,
-                "enable_custom_footer_width": True,
-                "enable_custom_footer_height": False,
-                "enable_ticker_custom_header_width": True,
-                "enable_ticker_custom_header_height": True,
-                "enable_ticker_custom_width": "45",
-                "enable_ticker_custom_height": "55",
-                "body_text_color": None,
-                "selected": False
+# def check_for_empty_skins():
+#         queryset=AlertSkins.objects.all()
+#         skin_serialized=AlertSkinsSerializer(queryset,many=True)
+#         skin_serialized_data=skin_serialized.data
+#         if len(skin_serialized_data) < 1:
+#             data={
+#                 "name": "Urgent Message",
+#                 "header_bar_height": 12,
+#                 "footer_text": "Effective Communications, Simplified",
+#                 "show_alert_title": True,
+#                 "created_at": "2024-04-01T14:34:07.531713+04:00",
+#                 "footer_text_color": "#000000",
+#                 "header_background_color": "#fbb74b",
+#                 "show_header_logo": True,
+#                 "created_by": None,
+#                 "header_custom_message": "LEADERSHIP COMMUNICATION",
+#                 "footer_background_color": "#ffffff",
+#                 "header_text_color": "#ffffff",
+#                 "header_logo_height": 0,
+#                 "footer_logo_height": 0,
+#                 "team_image_boolean": True,
+#                 "header_custom_message_font_color": "14",
+#                 "border_thickness": 0,
+#                 "footer_bar_height": 10,
+#                 "alert_background_color": "#ffffff",
+#                 "show_footer_logo": True,
+#                 "team_image_align": "header-top-left",
+#                 "border_color": "#fbb74b",
+#                 "updated_at": "2024-07-11T15:34:15.975175+04:00",
+#                 "header_logo_width": 10,
+#                 "footer_logo_width": 10,
+#                 "footer_font_size": 12,
+#                 "footer_align": "left",
+#                 "show_alert_footer": False,
+#                 "enable_custom_header_width": True,
+#                 "enable_custom_header_height": False,
+#                 "enable_custom_footer_width": True,
+#                 "enable_custom_footer_height": False,
+#                 "enable_ticker_custom_header_width": True,
+#                 "enable_ticker_custom_header_height": True,
+#                 "enable_ticker_custom_width": "45",
+#                 "enable_ticker_custom_height": "55",
+#                 "body_text_color": None,
+#                 "selected": False
 
-            }
-            serializer=AlertSkinsSerializer(data=data)
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
-            id=serializer.data['id']
+#             }
+#             serializer=AlertSkinsSerializer(data=data)
+#             serializer.is_valid(raise_exception=True)
+#             serializer.save()
+#             id=serializer.data['id']
 
-            queryset=AlertSkins.objects.get(id=id)
-            queryset.team_image="alerts/userss.png"
-            queryset.alert_background_image="alerts/dubai-water_XozLqwN.png"
-            queryset.footer_background_image="alerts/qcomm-logo_jV2ICgY.jpg"
-            queryset.new_logo="alerts/Dewa_round_logo.jpg"
-            queryset.info_logo="alerts/emergency.png"
-            queryset.new_footer_image="alerts/footer_frame.png"
-            queryset.alternate_footer_image="alerts/Product-Regular_AZdIm7Y.png"
-            queryset.save()
+#             queryset=AlertSkins.objects.get(id=id)
+#             queryset.team_image="alerts/userss.png"
+#             queryset.alert_background_image="alerts/dubai-water_XozLqwN.png"
+#             queryset.footer_background_image="alerts/qcomm-logo_jV2ICgY.jpg"
+#             queryset.new_logo="alerts/Dewa_round_logo.jpg"
+#             queryset.info_logo="alerts/emergency.png"
+#             queryset.new_footer_image="alerts/footer_frame.png"
+#             queryset.alternate_footer_image="alerts/Product-Regular_AZdIm7Y.png"
+#             queryset.save()
 
-            data={
-                "manual_footer": False,
-                "name": "Message",
-                "header_bar_height": 12,
-                "footer_text": "Effective Communications, Simplified",
-                "show_alert_title": True,
-                "created_at": "2024-04-01T14:34:07.617048+04:00",
-                "footer_text_color": "#000000",
-                "header_background_color": "#44ceb2",
-                "show_header_logo": True,
-                "created_by": None,
-                "header_custom_message": "INFORMATIONAL ALERT",
-                "footer_background_color": "#ffffff",
-                "header_text_color": "#ffffff",
-                "header_logo_height": 0,
-                "footer_logo_height": 0,
-                "team_image_boolean": True,
-                "header_custom_message_font_color": "12",
-                "border_thickness": 0,
-                "footer_bar_height": 10,
-                "alert_background_color": "#ffffff",
-                "show_footer_logo": True,
-                "team_image_align": "header-top-left",
-                "border_color": "#44ceb2",
-                "updated_at": "2024-07-11T14:47:49.866531+04:00",
-                "header_logo_width": 10,
-                "footer_logo_width": 10,
-                "footer_font_size": 12,
-                "footer_align": "left",
-                "show_alert_footer": False,
-                "enable_custom_header_width": True,
-                "enable_custom_header_height": False,
-                "enable_custom_footer_width": True,
-                "enable_custom_footer_height": False,
-                "enable_ticker_custom_header_width": True,
-                "enable_ticker_custom_header_height": True,
-                "enable_ticker_custom_width": "45",
-                "enable_ticker_custom_height": "55",
-                "body_text_color": None,
-                "selected": False
-                }
-            queryset=AlertSkins.objects.all()
-            serializer=AlertSkinsSerializer(data=data)
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
-            id=serializer.data['id']
+#             data={
+#                 "manual_footer": False,
+#                 "name": "Message",
+#                 "header_bar_height": 12,
+#                 "footer_text": "Effective Communications, Simplified",
+#                 "show_alert_title": True,
+#                 "created_at": "2024-04-01T14:34:07.617048+04:00",
+#                 "footer_text_color": "#000000",
+#                 "header_background_color": "#44ceb2",
+#                 "show_header_logo": True,
+#                 "created_by": None,
+#                 "header_custom_message": "INFORMATIONAL ALERT",
+#                 "footer_background_color": "#ffffff",
+#                 "header_text_color": "#ffffff",
+#                 "header_logo_height": 0,
+#                 "footer_logo_height": 0,
+#                 "team_image_boolean": True,
+#                 "header_custom_message_font_color": "12",
+#                 "border_thickness": 0,
+#                 "footer_bar_height": 10,
+#                 "alert_background_color": "#ffffff",
+#                 "show_footer_logo": True,
+#                 "team_image_align": "header-top-left",
+#                 "border_color": "#44ceb2",
+#                 "updated_at": "2024-07-11T14:47:49.866531+04:00",
+#                 "header_logo_width": 10,
+#                 "footer_logo_width": 10,
+#                 "footer_font_size": 12,
+#                 "footer_align": "left",
+#                 "show_alert_footer": False,
+#                 "enable_custom_header_width": True,
+#                 "enable_custom_header_height": False,
+#                 "enable_custom_footer_width": True,
+#                 "enable_custom_footer_height": False,
+#                 "enable_ticker_custom_header_width": True,
+#                 "enable_ticker_custom_header_height": True,
+#                 "enable_ticker_custom_width": "45",
+#                 "enable_ticker_custom_height": "55",
+#                 "body_text_color": None,
+#                 "selected": False
+#                 }
+#             queryset=AlertSkins.objects.all()
+#             serializer=AlertSkinsSerializer(data=data)
+#             serializer.is_valid(raise_exception=True)
+#             serializer.save()
+#             id=serializer.data['id']
 
-            queryset=AlertSkins.objects.get(id=id)
-            queryset.team_image="alerts/lockscreenss-alert.png"
-            queryset.alert_background_image="alerts/dubai-bg-remv_mEaVKxm.png"
-            queryset.footer_background_image="alerts/qcomm-logo_xjUHY1g.jpg"
-            queryset.new_logo="alerts/Dewa_round_logo.jpg"
-            queryset.info_logo="alerts/send.png"
-            queryset.new_footer_image="alerts/footer_frame.png"
-            queryset.alternate_footer_image="alerts/Product-Regular_jKNU6dk.png"
-            queryset.save()
-
-
+#             queryset=AlertSkins.objects.get(id=id)
+#             queryset.team_image="alerts/lockscreenss-alert.png"
+#             queryset.alert_background_image="alerts/dubai-bg-remv_mEaVKxm.png"
+#             queryset.footer_background_image="alerts/qcomm-logo_xjUHY1g.jpg"
+#             queryset.new_logo="alerts/Dewa_round_logo.jpg"
+#             queryset.info_logo="alerts/send.png"
+#             queryset.new_footer_image="alerts/footer_frame.png"
+#             queryset.alternate_footer_image="alerts/Product-Regular_jKNU6dk.png"
+#             queryset.save()
 
 
-            data={
-                "manual_footer": True,
-                "name": "Default",
-                "header_bar_height": 12,
-                "footer_text": "Effective Communications, Simplified",
-                "show_alert_title": False,
-                "created_at": "2024-04-01T14:34:07.645427+04:00",
-                "footer_text_color": "#000000",
-                "header_background_color": "#48cef0",
-                "show_header_logo": True,
-                "created_by": None,
-                "header_custom_message": "EMPLOYEE MILESTONES",
-                "footer_background_color": "#ffffff00",
-                "header_text_color": "#ffffff",
-                "header_logo_height": 0,
-                "footer_logo_height": 0,
-                "team_image_boolean": False,
-                "header_custom_message_font_color": "12",
-                "border_thickness": 0,
-                "footer_bar_height": 10,
-                "alert_background_color": "#ffffff",
-                "show_footer_logo": True,
-                "team_image_align": "header-top-left",
-                "border_color": "#48cef0",
-                "updated_at": "2024-07-11T15:17:59.564235+04:00",
-                "header_logo_width": 10,
-                "footer_logo_width": 10,
-                "footer_font_size": 14,
-                "footer_align": "right",
-                "show_alert_footer": True,
-                "enable_custom_header_width": True,
-                "enable_custom_header_height": False,
-                "enable_custom_footer_width": True,
-                "enable_custom_footer_height": False,
-                "enable_ticker_custom_header_width": True,
-                "enable_ticker_custom_header_height": True,
-                "enable_ticker_custom_width": "45",
-                "enable_ticker_custom_height": "55",
-                "body_text_color": None,
-                "selected": False
-            }
-            serializer=AlertSkinsSerializer(data=data)
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
-            id=serializer.data['id']
-
-            queryset=AlertSkins.objects.get(id=id)
-            queryset.team_image="alerts/user1-alert.png"
-            queryset.alternate_footer_image="alerts/dewa_white_lines.png"
-            queryset.new_logo="alerts/new_logo.png"
-            queryset.info_logo="alerts/send.png"
-            queryset.new_footer_image="alerts/footer_frame.png"
-            queryset.alert_background_image="alerts/2_be_innovations_logo-removebg-preview_1euZwFG.png"
-            queryset.footer_background_image="alerts/qcomm-logo_Mvvuzx5.jpg"
-            queryset.save()
 
 
-            data={
-                "manual_footer": True,
-                "name": "Blue",
-                "header_bar_height": 12,
-                "footer_text": "Effective Communications, Simplified",
-                "show_alert_title": False,
-                "created_at": "2024-04-01T14:34:07.673257+04:00",
-                "footer_text_color": "#000000",
-                "header_background_color": "#4886f0",
-                "show_header_logo": True,
-                "created_by": None,
-                "header_custom_message": "IMPORTANT ALERT",
-                "footer_background_color": "#ffffff00",
-                "header_text_color": "#ffffff",
-                "header_logo_height": 0,
-                "footer_logo_height": 0,
-                "team_image_boolean": False,
-                "header_custom_message_font_color": "12",
-                "border_thickness": 0,
-                "footer_bar_height": 0,
-                "alert_background_color": "#ffffff",
-                "show_footer_logo": True,
-                "team_image_align": "header-top-left",
-                "border_color": "#4886f0",
-                "updated_at": "2024-07-11T15:18:05.964801+04:00",
-                "header_logo_width": 10,
-                "footer_logo_width": 10,
-                "footer_font_size": 14,
-                "footer_align": "right",
-                "show_alert_footer": True,
-                "enable_custom_header_width": True,
-                "enable_custom_header_height": False,
-                "enable_custom_footer_width": True,
-                "enable_custom_footer_height": False,
-                "enable_ticker_custom_header_width": True,
-                "enable_ticker_custom_header_height": True,
-                "enable_ticker_custom_width": "45",
-                "enable_ticker_custom_height": "55",
-                "body_text_color": None,
-                "selected": False
-            }
-            serializer=AlertSkinsSerializer(data=data)
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
-            id=serializer.data['id']
+#             data={
+#                 "manual_footer": True,
+#                 "name": "Default",
+#                 "header_bar_height": 12,
+#                 "footer_text": "Effective Communications, Simplified",
+#                 "show_alert_title": False,
+#                 "created_at": "2024-04-01T14:34:07.645427+04:00",
+#                 "footer_text_color": "#000000",
+#                 "header_background_color": "#48cef0",
+#                 "show_header_logo": True,
+#                 "created_by": None,
+#                 "header_custom_message": "EMPLOYEE MILESTONES",
+#                 "footer_background_color": "#ffffff00",
+#                 "header_text_color": "#ffffff",
+#                 "header_logo_height": 0,
+#                 "footer_logo_height": 0,
+#                 "team_image_boolean": False,
+#                 "header_custom_message_font_color": "12",
+#                 "border_thickness": 0,
+#                 "footer_bar_height": 10,
+#                 "alert_background_color": "#ffffff",
+#                 "show_footer_logo": True,
+#                 "team_image_align": "header-top-left",
+#                 "border_color": "#48cef0",
+#                 "updated_at": "2024-07-11T15:17:59.564235+04:00",
+#                 "header_logo_width": 10,
+#                 "footer_logo_width": 10,
+#                 "footer_font_size": 14,
+#                 "footer_align": "right",
+#                 "show_alert_footer": True,
+#                 "enable_custom_header_width": True,
+#                 "enable_custom_header_height": False,
+#                 "enable_custom_footer_width": True,
+#                 "enable_custom_footer_height": False,
+#                 "enable_ticker_custom_header_width": True,
+#                 "enable_ticker_custom_header_height": True,
+#                 "enable_ticker_custom_width": "45",
+#                 "enable_ticker_custom_height": "55",
+#                 "body_text_color": None,
+#                 "selected": False
+#             }
+#             serializer=AlertSkinsSerializer(data=data)
+#             serializer.is_valid(raise_exception=True)
+#             serializer.save()
+#             id=serializer.data['id']
 
-            queryset=AlertSkins.objects.get(id=id)
-            queryset.team_image="alerts/bulb-alert.png"
-            queryset.alternate_footer_image="alerts/dewa_white_lines.png"
-            queryset.new_logo="alerts/new_logo.png"
-            queryset.info_logo="alerts/warning.png"
-            queryset.new_footer_image="alerts/footer_frame.png"
-            queryset.footer_background_image="alerts/qcomm-logo_Zv0CssR.jpg"
-            queryset.alert_background_image="alerts/2blogo_gy6Dsg5.png"
-            queryset.save()
+#             queryset=AlertSkins.objects.get(id=id)
+#             queryset.team_image="alerts/user1-alert.png"
+#             queryset.alternate_footer_image="alerts/dewa_white_lines.png"
+#             queryset.new_logo="alerts/new_logo.png"
+#             queryset.info_logo="alerts/send.png"
+#             queryset.new_footer_image="alerts/footer_frame.png"
+#             queryset.alert_background_image="alerts/2_be_innovations_logo-removebg-preview_1euZwFG.png"
+#             queryset.footer_background_image="alerts/qcomm-logo_Mvvuzx5.jpg"
+#             queryset.save()
+
+
+#             data={
+#                 "manual_footer": True,
+#                 "name": "Blue",
+#                 "header_bar_height": 12,
+#                 "footer_text": "Effective Communications, Simplified",
+#                 "show_alert_title": False,
+#                 "created_at": "2024-04-01T14:34:07.673257+04:00",
+#                 "footer_text_color": "#000000",
+#                 "header_background_color": "#4886f0",
+#                 "show_header_logo": True,
+#                 "created_by": None,
+#                 "header_custom_message": "IMPORTANT ALERT",
+#                 "footer_background_color": "#ffffff00",
+#                 "header_text_color": "#ffffff",
+#                 "header_logo_height": 0,
+#                 "footer_logo_height": 0,
+#                 "team_image_boolean": False,
+#                 "header_custom_message_font_color": "12",
+#                 "border_thickness": 0,
+#                 "footer_bar_height": 0,
+#                 "alert_background_color": "#ffffff",
+#                 "show_footer_logo": True,
+#                 "team_image_align": "header-top-left",
+#                 "border_color": "#4886f0",
+#                 "updated_at": "2024-07-11T15:18:05.964801+04:00",
+#                 "header_logo_width": 10,
+#                 "footer_logo_width": 10,
+#                 "footer_font_size": 14,
+#                 "footer_align": "right",
+#                 "show_alert_footer": True,
+#                 "enable_custom_header_width": True,
+#                 "enable_custom_header_height": False,
+#                 "enable_custom_footer_width": True,
+#                 "enable_custom_footer_height": False,
+#                 "enable_ticker_custom_header_width": True,
+#                 "enable_ticker_custom_header_height": True,
+#                 "enable_ticker_custom_width": "45",
+#                 "enable_ticker_custom_height": "55",
+#                 "body_text_color": None,
+#                 "selected": False
+#             }
+#             serializer=AlertSkinsSerializer(data=data)
+#             serializer.is_valid(raise_exception=True)
+#             serializer.save()
+#             id=serializer.data['id']
+
+#             queryset=AlertSkins.objects.get(id=id)
+#             queryset.team_image="alerts/bulb-alert.png"
+#             queryset.alternate_footer_image="alerts/dewa_white_lines.png"
+#             queryset.new_logo="alerts/new_logo.png"
+#             queryset.info_logo="alerts/warning.png"
+#             queryset.new_footer_image="alerts/footer_frame.png"
+#             queryset.footer_background_image="alerts/qcomm-logo_Zv0CssR.jpg"
+#             queryset.alert_background_image="alerts/2blogo_gy6Dsg5.png"
+#             queryset.save()
         
 
-            data={
-                "manual_footer": True,
-                "name": "White",
-                "header_bar_height": 12,
-                "footer_text": "Effective Communications, Simplified",
-                "show_alert_title": False,
-                "created_at": "2024-04-01T14:34:07.701226+04:00",
-                "footer_text_color": "#000000",
-                "header_background_color": "#fb4b4b",
-                "show_header_logo": True,
-                "created_by": None,
-                "header_custom_message": "CRITICAL ALERT",
-                "footer_background_color": "#ffffff00",
-                "header_text_color": "#ffffff",
-                "header_logo_height": 0,
-                "footer_logo_height": 0,
-                "team_image_boolean": False,
-                "header_custom_message_font_color": "#ffffff00",
-                "border_thickness": 0,
-                "footer_bar_height": 10,
-                "alert_background_color": "#ffffff",
-                "show_footer_logo": True,
-                "team_image_align": "header-top-left",
-                "border_color": "#00838f",
-                "updated_at": "2024-07-11T15:04:16.543697+04:00",
-                "header_logo_width": 10,
-                "footer_logo_width": 10,
-                "footer_font_size": 14,
-                "footer_align": "right",
-                "show_alert_footer": True,
-                "enable_custom_header_width": True,
-                "enable_custom_header_height": False,
-                "enable_custom_footer_width": True,
-                "enable_custom_footer_height": False,
-                "enable_ticker_custom_header_width": True,
-                "enable_ticker_custom_header_height": True,
-                "enable_ticker_custom_width": "45",
-                "enable_ticker_custom_height": "55",
-                "body_text_color": "#000000",
-                "selected": False
-            }
-            serializer=AlertSkinsSerializer(data=data)
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
-            id=serializer.data['id']
+#             data={
+#                 "manual_footer": True,
+#                 "name": "White",
+#                 "header_bar_height": 12,
+#                 "footer_text": "Effective Communications, Simplified",
+#                 "show_alert_title": False,
+#                 "created_at": "2024-04-01T14:34:07.701226+04:00",
+#                 "footer_text_color": "#000000",
+#                 "header_background_color": "#fb4b4b",
+#                 "show_header_logo": True,
+#                 "created_by": None,
+#                 "header_custom_message": "CRITICAL ALERT",
+#                 "footer_background_color": "#ffffff00",
+#                 "header_text_color": "#ffffff",
+#                 "header_logo_height": 0,
+#                 "footer_logo_height": 0,
+#                 "team_image_boolean": False,
+#                 "header_custom_message_font_color": "#ffffff00",
+#                 "border_thickness": 0,
+#                 "footer_bar_height": 10,
+#                 "alert_background_color": "#ffffff",
+#                 "show_footer_logo": True,
+#                 "team_image_align": "header-top-left",
+#                 "border_color": "#00838f",
+#                 "updated_at": "2024-07-11T15:04:16.543697+04:00",
+#                 "header_logo_width": 10,
+#                 "footer_logo_width": 10,
+#                 "footer_font_size": 14,
+#                 "footer_align": "right",
+#                 "show_alert_footer": True,
+#                 "enable_custom_header_width": True,
+#                 "enable_custom_header_height": False,
+#                 "enable_custom_footer_width": True,
+#                 "enable_custom_footer_height": False,
+#                 "enable_ticker_custom_header_width": True,
+#                 "enable_ticker_custom_header_height": True,
+#                 "enable_ticker_custom_width": "45",
+#                 "enable_ticker_custom_height": "55",
+#                 "body_text_color": "#000000",
+#                 "selected": False
+#             }
+#             serializer=AlertSkinsSerializer(data=data)
+#             serializer.is_valid(raise_exception=True)
+#             serializer.save()
+#             id=serializer.data['id']
 
 
-            queryset=AlertSkins.objects.get(id=id)
-            queryset.team_image="alerts/exclamation_Alert.png"
-            queryset.alternate_footer_image="alerts/transparent-DW_9idkOoI.png"
-            queryset.new_logo="alerts/new_logo.png"
-            queryset.info_logo="alerts/checked.png"
-            queryset.new_footer_image="alerts/footer_frame.png"
-            queryset.footer_background_image="alerts/qcomm-logo.jpg"
-            queryset.alert_background_image="alerts/dubai-bg-remv_66lpMjz.png"
-            queryset.save()
+#             queryset=AlertSkins.objects.get(id=id)
+#             queryset.team_image="alerts/exclamation_Alert.png"
+#             queryset.alternate_footer_image="alerts/transparent-DW_9idkOoI.png"
+#             queryset.new_logo="alerts/new_logo.png"
+#             queryset.info_logo="alerts/checked.png"
+#             queryset.new_footer_image="alerts/footer_frame.png"
+#             queryset.footer_background_image="alerts/qcomm-logo.jpg"
+#             queryset.alert_background_image="alerts/dubai-bg-remv_66lpMjz.png"
+#             queryset.save()
 
 
 
-            data={
-                    "manual_footer": False,
-                    "name": "HR Message",
-                    "header_bar_height": 10,
-                    "footer_text": "Regards, HR Director",
-                    "show_alert_title": False,
-                    "created_at": "2024-07-09T16:07:42.873690+04:00",
-                    "footer_text_color": "#0c0c0c",
-                    "header_background_color": "#5b5b5b",
-                    "show_header_logo": True,
-                    "created_by": None,
-                    "header_custom_message": "Message from HR",
-                    "new_footer_image": None,
-                    "alert_background_image": None,
-                    "footer_background_color": "#ffffff",
-                    "header_text_color": "#ffffff",
-                    "header_logo_height": 0,
-                    "alternate_footer_image": None,
-                    "footer_logo_height": 10,
-                    "team_image_boolean": False,
-                    "header_custom_message_font_color": "16",
-                    "border_thickness": 0,
-                    "info_logo": None,
-                    "footer_bar_height": 0,
-                    "alert_background_color": "#fff",
-                    "show_footer_logo": True,
-                    "team_image_align": "header-top-left",
-                    "new_logo": None,
-                    "border_color": "#5b5b5b",
-                    "updated_at": "2024-07-11T15:04:12.971246+04:00",
-                    "header_logo_width": 10,
-                    "footer_logo_width": 10,
-                    "footer_font_size": 12,
-                    "footer_align": "left",
-                    "show_alert_footer": False,
-                    "enable_custom_header_width": True,
-                    "enable_custom_header_height": False,
-                    "enable_custom_footer_width": True,
-                    "enable_custom_footer_height": False,
-                    "enable_ticker_custom_header_width": True,
-                    "enable_ticker_custom_header_height": True,
-                    "enable_ticker_custom_width": "45",
-                    "enable_ticker_custom_height": "55",
-                    "body_text_color": "#000000",
-                    "selected": False
-                }
-            serializer=AlertSkinsSerializer(data=data)
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
-            id=serializer.data['id']
+#             data={
+#                     "manual_footer": False,
+#                     "name": "HR Message",
+#                     "header_bar_height": 10,
+#                     "footer_text": "Regards, HR Director",
+#                     "show_alert_title": False,
+#                     "created_at": "2024-07-09T16:07:42.873690+04:00",
+#                     "footer_text_color": "#0c0c0c",
+#                     "header_background_color": "#5b5b5b",
+#                     "show_header_logo": True,
+#                     "created_by": None,
+#                     "header_custom_message": "Message from HR",
+#                     "new_footer_image": None,
+#                     "alert_background_image": None,
+#                     "footer_background_color": "#ffffff",
+#                     "header_text_color": "#ffffff",
+#                     "header_logo_height": 0,
+#                     "alternate_footer_image": None,
+#                     "footer_logo_height": 10,
+#                     "team_image_boolean": False,
+#                     "header_custom_message_font_color": "16",
+#                     "border_thickness": 0,
+#                     "info_logo": None,
+#                     "footer_bar_height": 0,
+#                     "alert_background_color": "#fff",
+#                     "show_footer_logo": True,
+#                     "team_image_align": "header-top-left",
+#                     "new_logo": None,
+#                     "border_color": "#5b5b5b",
+#                     "updated_at": "2024-07-11T15:04:12.971246+04:00",
+#                     "header_logo_width": 10,
+#                     "footer_logo_width": 10,
+#                     "footer_font_size": 12,
+#                     "footer_align": "left",
+#                     "show_alert_footer": False,
+#                     "enable_custom_header_width": True,
+#                     "enable_custom_header_height": False,
+#                     "enable_custom_footer_width": True,
+#                     "enable_custom_footer_height": False,
+#                     "enable_ticker_custom_header_width": True,
+#                     "enable_ticker_custom_header_height": True,
+#                     "enable_ticker_custom_width": "45",
+#                     "enable_ticker_custom_height": "55",
+#                     "body_text_color": "#000000",
+#                     "selected": False
+#                 }
+#             serializer=AlertSkinsSerializer(data=data)
+#             serializer.is_valid(raise_exception=True)
+#             serializer.save()
+#             id=serializer.data['id']
 
 
-            queryset=AlertSkins.objects.get(id=id)
-            queryset.team_image="alerts/lock-alert.png"
-            queryset.footer_background_image="alerts/qcomm-logo_sitJjOa.jpg"
-            queryset.save()
+#             queryset=AlertSkins.objects.get(id=id)
+#             queryset.team_image="alerts/lock-alert.png"
+#             queryset.footer_background_image="alerts/qcomm-logo_sitJjOa.jpg"
+#             queryset.save()
 
 
 
