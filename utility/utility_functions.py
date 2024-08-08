@@ -381,7 +381,7 @@ def background_tasks_check():
     
     return background_tasks
 
-data=[{
+data_list=[{
     "name": "Urgent Message",
     "header_bar_height": 10,
     "footer_text": "Effective Communications, Simplified",
