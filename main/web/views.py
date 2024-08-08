@@ -14787,6 +14787,9 @@ class MainLogsViewSet(ViewSet):
             
             # Remove newline characters from each log entry
             logs = [log.strip() for log in logs]
+
+
+            logs.reverse()
             
             # Manual pagination
             page_size = int(50)
