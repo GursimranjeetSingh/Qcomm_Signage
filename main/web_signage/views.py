@@ -49,6 +49,59 @@ laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
 
 
 
+def log_error(data):
+    try:
+        data.pop('token', None)
+        json_data = json.dumps(data)
+        logger.error(json_data)
+        return {
+            'status': True,
+            'message': 'Error logged successfully'
+        }
+    except Exception as e:
+        print(f'Error logging the message: {e}')
+        return {
+            'status': False,
+            'message': 'Failed to log the error',
+            'line_number': sys.exc_info()[-1].tb_lineno,
+            'error': str(e)
+        }
+
+
+def log_info(data):
+    try:
+        data.pop('token', None)
+        json_data = json.dumps(data)
+        logger.info(json_data)
+        return {
+            'status': True,
+            'message': 'Info logged successfully'
+        }
+    except Exception as e:
+        return {
+            'status': False,
+            'message': 'Failed to log the info ',
+            'line_number': sys.exc_info()[-1].tb_lineno,
+            'error': str(e)
+        }
+    
+
+def log_warning(data):
+    try:
+        data.pop('token', None)
+        json_data = json.dumps(data)
+        logger.warning(json_data)
+        return {
+            'status': True,
+            'message': 'Warning logged successfully'
+        }
+    except Exception as e:
+        return {
+            'status': False,
+            'message': 'Failed to log the warning ',
+            'line_number': sys.exc_info()[-1].tb_lineno,
+            'error': str(e)
+        }
 
 
 
@@ -496,6 +549,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
+            log_error(data)
             return Response(data)
 
    
@@ -546,6 +600,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
+            log_error(data)
             return Response(data)
 
         
@@ -601,6 +656,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
+            log_error(data)
             return Response(data)
 
 
@@ -1153,6 +1209,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
+            log_error(data)
             return Response(data)
 
     def create(self, request, *args, **kwargs):
@@ -1199,6 +1256,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
+            log_error(data)
             return Response(data)
         
     def destroy(self, request, *args, **kwargs):
@@ -1237,6 +1295,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
+            log_error(data)
             return Response(data)
         
     def list(self, request, *args, **kwargs):
@@ -1655,7 +1714,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-
+            log_error(data)
             return Response(data)
 
 
@@ -1733,6 +1792,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
+            log_error(data)
 
             return Response(data)
     
@@ -1977,7 +2037,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-
+            log_error(data)
             return Response(data)       
     @action(detail=True, methods=['get'])
     def get_grid_all_content(self, request, *args, **kwargs):
@@ -2196,7 +2256,7 @@ class PlaylistViewPage(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-
+            log_error(data)
             return Response(data)
         
 
@@ -2340,7 +2400,7 @@ class PlaylistViewPage(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-
+            log_error(data)
             return Response(data)
 
 
@@ -2375,7 +2435,7 @@ class PlaylistViewPage(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-
+            log_error(data)
             return Response(data)
         
 
@@ -2896,6 +2956,7 @@ class WidgetViewSet(ViewSet):
                 'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
+            log_error(data)
             return Response(data)
         
 
