@@ -84,7 +84,7 @@ def generate_report(data, output_path):
         story.append(Paragraph(second_title, styles['Heading3']))
         story.append(Spacer(1, 5))  # Increased spacing
 
-        simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
+        simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%d %H:%M:%S').strftime('%Y-%m-%d %H:%M:%S')
         third_title = 'Sent Date: ' + simplified_date
         story.append(Paragraph(third_title, styles['Heading3']))
         story.append(Spacer(1, 5))  # Increased spacing
@@ -514,7 +514,7 @@ def generate_alert_report(data, output_path):
     story.append(Spacer(1, 12))
     story.append(second_title)
 
-    simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%dT%H:%M:%S.%f%z').strftime('%Y-%m-%d %H:%M:%S')
+    simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%d %H:%M:%S').strftime('%Y-%m-%d %H:%M:%S')
     third_title = 'Sent Date: ' + simplified_date
     title = Paragraph(third_title, styles['Heading3'])
     story.append(title)
