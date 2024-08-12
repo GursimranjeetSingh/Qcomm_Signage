@@ -89,6 +89,42 @@ def log_error(data):
             'error': str(e)
         }
 
+
+def log_info(data):
+    try:
+        data.pop('token', None)
+        json_data = json.dumps(data)
+        logger.info(json_data)
+        return {
+            'status': True,
+            'message': 'Info logged successfully'
+        }
+    except Exception as e:
+        return {
+            'status': False,
+            'message': 'Failed to log the info ',
+            'line_number': sys.exc_info()[-1].tb_lineno,
+            'error': str(e)
+        }
+    
+
+def log_warning(data):
+    try:
+        data.pop('token', None)
+        json_data = json.dumps(data)
+        logger.warning(json_data)
+        return {
+            'status': True,
+            'message': 'Warning logged successfully'
+        }
+    except Exception as e:
+        return {
+            'status': False,
+            'message': 'Failed to log the warning ',
+            'line_number': sys.exc_info()[-1].tb_lineno,
+            'error': str(e)
+        }
+
 def token_refresh(request):
     try:
         if request.auth==None or request.auth=='' or request.auth=='null' or request.auth=='undefined' or request.auth=='None' or request.auth=='none' or request.auth=='NULL' or request.auth=='UNDEFINED':
