@@ -12,6 +12,7 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.units import inch
 from reportlab.lib.colors import HexColor
 import random
+import sys
 
 
 color_list = [
@@ -735,8 +736,21 @@ def generate_rsvp_report(data, output_path):
         pdf.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
         print(f'Report generated successfully: {output_path}')
 
+        data={
+            'status':True,
+            'message':f'Report generated successfully: {output_path}'
+        }
+        return data
+
     except Exception as e:
         print(f'Error generating report: {e}')
+        data={
+            'status':False,
+            'message': 'Some Error Occurred',
+            'line_number': sys.exc_info()[-1].tb_lineno,
+            'error': str(e)
+        }
+        return data
 
 
 

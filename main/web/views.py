@@ -8425,7 +8425,10 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 os.makedirs(path)
             filename = 'rsvp_report_' + str(pk) + '.pdf'
             full_path = os.path.join(path, filename)
-            generate_rsvp_report(data_to_send, full_path)
+            res=generate_rsvp_report(data_to_send, full_path)
+
+            if res['status']==False:
+                raise Exception(res)
 
             base_url = request.build_absolute_uri('/')[:-1]
             url = base_url + '/media/rsvp_report_pdf/' + filename
