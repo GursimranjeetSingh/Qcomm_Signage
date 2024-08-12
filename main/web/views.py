@@ -51,6 +51,9 @@ logger = getLogger(__name__)
 
 
 
+
+
+
 try:
     data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logo.png')), 2)
     logo_data = data
@@ -68,7 +71,23 @@ except Exception as e:
 
 
 
-
+def log_error(data):
+    try:
+        data.pop('token', None)
+        json_data = json.dumps(data)
+        logger.error(json_data)
+        return {
+            'status': True,
+            'message': 'Error logged successfully'
+        }
+    except Exception as e:
+        print(f'Error logging the message: {e}')
+        return {
+            'status': False,
+            'message': 'Failed to log the error',
+            'line_number': sys.exc_info()[-1].tb_lineno,
+            'error': str(e)
+        }
 
 def token_refresh(request):
     try:
@@ -1434,6 +1453,7 @@ class PopupAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
+            log_error(data)
             return Response(data)
 
     def update(self, request, *args, **kwargs):
@@ -1593,6 +1613,7 @@ class PopupAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
+            log_error(data)
             return Response(data)
 
     @action(detail=False, methods=['post'])
@@ -2505,6 +2526,7 @@ class AD_Group_ViewSet(ViewSet):
                 'token' : token_refresh(request),
                 'data': groups,
             }
+
             return Response(data)
         except Exception as e:
             data={

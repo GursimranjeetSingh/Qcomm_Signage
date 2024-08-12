@@ -290,6 +290,8 @@ SIMPLE_JWT = {
 
 
 
+
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -302,45 +304,103 @@ LOGGING = {
         },
     },
     'handlers': {
-        # 'file': {
-        #     'level': 'DEBUG',
-        #     'class': 'logging.FileHandler',
-        #     'filename': os.path.join(BASE_DIR, 'logs','django.log'),
-        #     'formatter': 'verbose',
-        # },
-        'debug_file': {
-            'level': 'DEBUG',
+        'info_file': {
+            'level': 'INFO',
             'class': 'logging.handlers.RotatingFileHandler',
-            'filename': os.path.join(BASE_DIR, 'logs','debug.log'),
+            'filename': os.path.join(BASE_DIR, 'logs', 'info.log'),
             'formatter': 'verbose',
-            'backupCount': 100, # keep at most 10 log files
-            # 'maxBytes': 1073741824, # 1024*1024*1024 bytes (1024MB)
-            'maxBytes': 104857600, # 1024*1024*1024 bytes 100mb
+            'backupCount': 10,  # keep at most 10 log files
+            'maxBytes': 104857600,  # 100MB
+        },
+        'warning_file': {
+            'level': 'WARNING',
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': os.path.join(BASE_DIR, 'logs', 'warning.log'),
+            'formatter': 'verbose',
+            'backupCount': 10,
+            'maxBytes': 104857600,  # 100MB
+        },
+        'error_file': {
+            'level': 'ERROR',
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': os.path.join(BASE_DIR, 'logs', 'error.log'),
+            'formatter': 'verbose',
+            'backupCount': 10,
+            'maxBytes': 104857600,  # 100MB
         },
     },
     'loggers': {
-        # 'django': {
-        #      'handlers': ['file'],
-        #      'level': 'DEBUG',
-        #      'propagate': True,
-        #  },
         'main': {
-            'handlers': ['debug_file'],
+            'handlers': ['info_file', 'warning_file', 'error_file'],
             'level': 'DEBUG',
             'propagate': True,
         },
-         'main.web': {  # Adjusted for the 'web' subfolder inside 'main'
-            'handlers': ['debug_file'],
+        'main.web': {
+            'handlers': ['info_file', 'warning_file', 'error_file'],
             'level': 'DEBUG',
             'propagate': True,
         },
-        'main.web_signage': { 
-            'handlers': ['debug_file'],
+        'main.web_signage': {
+            'handlers': ['info_file', 'warning_file', 'error_file'],
             'level': 'DEBUG',
             'propagate': True,
         },
     },
 }
+
+
+
+# LOGGING = {
+#     'version': 1,
+#     'disable_existing_loggers': False,
+#     'formatters': {
+#         'verbose': {
+#             'format': '%(levelname)s %(asctime)s %(message)s'
+#         },
+#         'simple': {
+#             'format': '%(levelname)s %(message)s'
+#         },
+#     },
+#     'handlers': {
+#         # 'file': {
+#         #     'level': 'DEBUG',
+#         #     'class': 'logging.FileHandler',
+#         #     'filename': os.path.join(BASE_DIR, 'logs','django.log'),
+#         #     'formatter': 'verbose',
+#         # },
+#         'debug_file': {
+#             'level': 'DEBUG',
+#             'class': 'logging.handlers.RotatingFileHandler',
+#             'filename': os.path.join(BASE_DIR, 'logs','debug.log'),
+#             'formatter': 'verbose',
+#             'backupCount': 100, # keep at most 10 log files
+#             # 'maxBytes': 1073741824, # 1024*1024*1024 bytes (1024MB)
+#             'maxBytes': 104857600, # 1024*1024*1024 bytes 100mb
+#         },
+#     },
+#     'loggers': {
+#         # 'django': {
+#         #      'handlers': ['file'],
+#         #      'level': 'DEBUG',
+#         #      'propagate': True,
+#         #  },
+#         'main': {
+#             'handlers': ['debug_file'],
+#             'level': 'DEBUG',
+#             'propagate': True,
+#         },
+#          'main.web': {  # Adjusted for the 'web' subfolder inside 'main'
+#             'handlers': ['debug_file'],
+#             'level': 'DEBUG',
+#             'propagate': True,
+#         },
+#         'main.web_signage': { 
+#             'handlers': ['debug_file'],
+#             'level': 'DEBUG',
+#             'propagate': True,
+#         },
+#     },
+# }
 
 
 
