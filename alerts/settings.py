@@ -333,11 +333,6 @@ LOGGING = {
         },
     },
     'loggers': {
-        'main': {
-            'handlers': ['info_file', 'warning_file', 'error_file'],
-            'level': 'DEBUG',
-            'propagate': True,
-        },
         'main.web': {
             'handlers': ['info_file', 'warning_file', 'error_file'],
             'level': 'DEBUG',
