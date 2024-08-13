@@ -314,7 +314,6 @@ LOGGING = {
             'formatter': 'verbose',
             'backupCount': 10,  # keep at most 10 log files
             'maxBytes': 104857600,  # 100MB
-            'filters': ['info_only_filter'],
         },
         'warning_file': {
             'level': 'WARNING',
@@ -323,7 +322,6 @@ LOGGING = {
             'formatter': 'verbose',
             'backupCount': 10,
             'maxBytes': 104857600,  # 100MB
-            'filters': ['warning_only_filter'],
         },
         'error_file': {
             'level': 'ERROR',
