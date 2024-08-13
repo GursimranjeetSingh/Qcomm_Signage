@@ -14903,19 +14903,26 @@ class DashboardstatsViewSet(ModelViewSet):
 class MainLogsViewSet(ViewSet):
     
     @action(detail=False, methods=['get'])
-    def read_debug_logs(self, request, *args, **kwargs):
+    def read_logs(self, request, *args, **kwargs):
+        type = request.query_params.get('type', 'info').lower()
         try:
-            log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'debug.log')
+            if type == 'info':
+                log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'info.log')
+            elif type == 'warning':
+                log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'warning.log')
+            elif type == 'error':
+                log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'error.log')
+            else:
+                raise ValueError(f"Invalid log type: {type}")
+            
             if not os.path.exists(log_file_path):
-                raise FileNotFoundError("The debug.log file does not exist")
+                raise FileNotFoundError(f"The {type}.log file does not exist")
             
             with open(log_file_path, 'r') as file:
                 logs = file.readlines()
             
             # Remove newline characters from each log entry
             logs = [log.strip() for log in logs]
-
-
             logs.reverse()
             
             # Manual pagination
@@ -14927,11 +14934,11 @@ class MainLogsViewSet(ViewSet):
 
             data = {
                 'status': True,
-                'message': 'Logs fetched successfully',
+                'message': f'{type.capitalize()} logs fetched successfully',
                 'logs': paginated_logs,
                 'count': len(logs),
                 'token': token_refresh(request)
-                }
+            }
             return Response(data)
         
         except Exception as e:
