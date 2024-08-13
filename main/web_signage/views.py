@@ -2302,6 +2302,350 @@ class PlaylistViewPage(ModelViewSet):
 
 
 
+    @action(detail=True, methods=['post'])
+    def create_grid(self, request, *args, **kwargs):
+        try:
+            pk=kwargs['pk']
+            type=request.data['type']
+            instance=ContentPlaylist.objects.get(id=int(pk))
+            
+            grid=Grid.objects.create(type=int(type))
+            grid.save()
+            instance.grid=grid
+            instance.save()
+            data={
+                'status': True,
+                'message': 'Success',
+                'grid_id': grid.id,
+                'token' : token_refresh(request),
+            }
+            logger.info(f"{get_ip_from_request(request)}: Grid with ID {grid.id} created  by {request.user.username}")
+            return Response(data)
+        
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Cannot add users in this group.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            log_error(data)
+            return Response(data)
+        
+    @action(detail=True, methods=['get'])
+    def get_grid_all_content(self, request, *args, **kwargs):
+        try:
+            id=kwargs['pk']
+            grid=Grid.objects.get(id=int(id))
+            content_1=grid.content_1
+            content_2=grid.content_2
+            content_3=grid.content_3
+            content_4=grid.content_4
+            group_name=DeviceGroup.objects.filter(grid=grid).first().name
+            default_data={
+                            "id": 0,
+                            "media": [],
+                            "ticker_text": "",
+                            "ticker_text_color": "",
+                            "ticker_visibility":"",
+                            "ticker_position":"top",
+                            "ticker_font_size":10,
+                            "ticker_background_color": "",
+                            "youtube_video_link": "",
+                            "rss_feed_link": "",
+                            "marquee_content_type": "ticker",
+                            "group_name": group_name
+                        }
+
+            
+            if content_1==None:
+                content_1=default_data
+            else:
+                content_1=GridContentSerializer(content_1, context={'request': request}).data
+                media=content_1['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                content_1['media']=media
+                content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+            if content_2==None:
+                content_2=default_data
+            else:
+                content_2=GridContentSerializer(content_2, context={'request': request}).data
+                media=content_2['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                content_2['media']=media
+                content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+            if content_3==None:
+                content_3=default_data
+            else:
+                content_3=GridContentSerializer(content_3, context={'request': request}).data
+                media=content_3['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                content_3['media']=media
+                content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+            if content_4==None:
+                content_4=default_data
+            else:
+                content_4=GridContentSerializer(content_4, context={'request': request}).data
+                media=content_4['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                content_4['media']=media
+                content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': {
+                    'content_1': content_1,
+                    'content_2': content_2,
+                    'content_3': content_3,
+                    'content_4': content_4
+                }
+            }
+            return Response(data)
+        
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Error in getting grid content.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+
+            return Response(data)
+
+
+    
+    @action(detail=True, methods=['get'])
+    def get_grid_content(self, request, *args, **kwargs):
+        try:
+           
+            id=kwargs['pk']
+            qudarant_id=request.GET.get('qudarant_id', '1')
+            qudarant_id=int(qudarant_id)
+            grid=Grid.objects.get(id=int(id))
+            grid_content=None
+            default_data={
+                            "id": 0,
+                            "media": [],
+                            "ticker_text": "",
+                            "ticker_text_color": "",
+                            "ticker_visibility":"",
+                            "ticker_position":"top",
+                            "ticker_font_size":10,
+                            "ticker_background_color": "",
+                            "youtube_video_link": "",
+                            "rss_feed_link": "",
+                            "marquee_content_type": "ticker",
+                            "group_name": DeviceGroup.objects.filter(grid=grid).first().name
+                        }
+            if qudarant_id==1:
+                grid_content=grid.content_1
+            elif qudarant_id==2:
+                grid_content=grid.content_2
+            elif qudarant_id==3:
+                grid_content=grid.content_3
+            elif qudarant_id==4:
+                grid_content=grid.content_4
+            
+            if grid_content==None:
+                data={
+                    'data':default_data,
+                    'status': True,
+                    'message': 'No content found',
+                    'token' : token_refresh(request),
+                }
+                return Response(data)
+
+            print(grid_content)
+            content=GridContentSerializer(grid_content, context={'request': request}).data
+            media=content['media']
+            media=json.loads(media)
+            media=ScrollerMedia.objects.filter(id__in=media)
+            media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+
+            # youtube_video_link=content['youtube_video_link']
+            # youtube_video_link=get_embedded_link(youtube_video_link)
+            # content['youtube_video_link']=youtube_video_link
+
+
+            content['media']=media
+            content['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+
+
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': content
+            }
+            return Response(data)
+        
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Error in getting grid content.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+
+            return Response(data)
+
+
+
+    @action(detail=False, methods=['post'])
+    def widget(self, request, *args, **kwargs):
+        try:
+            widget = request.data.get('widget')
+            city = request.data.get('city')
+            widget_position=request.data.get('widget_position')
+            id = request.data.get('id')
+
+            # Check if the city is required based on the widget type
+            if widget == 'weather_widget' and not city:
+                data = {
+                    "status": False,
+                    "message": "City is required for weather widget. Please enter a valid city name."
+                }
+                return Response(data)
+
+            # Check if the city exists using OpenWeather API (only if it's a weather widget)
+            if widget == 'weather_widget':
+                weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
+                response = requests.get(weather_api_url)
+                if response.status_code != 200:
+                    data = {
+                        "status": False,
+                        "message": "City not found. Please enter a valid city name."
+                    }
+                    return Response(data)
+
+            # City exists or not required, proceed to save to the database
+            playlist = ContentPlaylist.objects.filter(grid=id).first()
+            if not playlist:
+                data = {
+                    "status": False,
+                    "message": 'Invalid Device Group ID'
+                }
+                return Response(data)
+
+            playlist.widget = widget
+            playlist.city = city
+            playlist.widget_position = widget_position
+            playlist.save()
+            data = {
+                "status": True,
+                "message": 'Widget Added Successfully',
+                'token' : token_refresh(request)
+            }
+            logger.info(f"{get_ip_from_request(request)} Widget added: {widget},Device Group ID: {id}. User: {request.user.username}")
+            return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'token': token_refresh(request),
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            log_error(data)
+            return Response(data)
+
+
+
+    @action(detail=False, methods=['post'])
+    def save_content(self, request, *args, **kwargs):
+        try:
+            
+            data={}
+            grid_id=request.data.get('grid_id', None)
+            if grid_id=='' or grid_id==None or grid_id=='null' or grid_id=='undefined':
+                grid_id=None
+
+            if grid_id==None:
+                data={
+                    'status': False,
+                    'message': 'Please select a grid first.',
+                    'token' : token_refresh(request),
+                    'error': 'Please select a grid first.'
+                }
+                return Response(data)
+            qudarant_id=request.data.get('qudarant_id', '1')
+            qudarant_id=int(qudarant_id)
+            orientation=DeviceGroup.objects.filter(grid__id=int(grid_id)).first().orientation
+            for item in request.data:
+                data[item]=request.data[item]
+
+            if 'media' in data:
+                data['media']=json.dumps(list(map(lambda x: x['id'], json.loads(data['media']))))
+
+
+            serializer=GridContentSerializer(data=data, context={'request': request})
+            if serializer.is_valid():
+                serializer.save()
+                id=serializer.data['id']
+
+                grid=Grid.objects.get(id=int(grid_id))
+                if qudarant_id==1:
+                    grid.content_1=GridContent.objects.get(id=int(id))
+                elif qudarant_id==2:
+                    grid.content_2=GridContent.objects.get(id=int(id))
+                elif qudarant_id==3:
+                    grid.content_3=GridContent.objects.get(id=int(id))
+                elif qudarant_id==4:
+                    grid.content_4=GridContent.objects.get(id=int(id))
+
+                grid.save()
+
+            
+                
+                data={
+                    'status': True,
+                    'message': 'Success',
+                    'token' : token_refresh(request),
+                    'type':grid.type,
+                    'orientation': orientation,
+                    'data': serializer.data
+                }
+                logger.info(f"{get_ip_from_request(request)}: Content with ID {id} saved in quadrant {qudarant_id} of grid with ID {grid_id} by {request.user.username}")
+                return Response(data)
+            else:
+                data={
+                    'status': False,
+                    'message': 'Some Error Occured',
+                    'token' : token_refresh(request),
+                    'error': serializer.errors
+                }
+                return Response(data)
+            
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Cannot add users in this group.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            log_error(data)
+
+            return Response(data)
+    
+
 
 class WeatherWidgetViewSet(ViewSet):
     permission_classes = [IsAuthenticated]
@@ -2353,411 +2697,6 @@ class WeatherWidgetViewSet(ViewSet):
 
 
 
-
-# class PublisherViewSet(ModelViewSet):
-#     queryset = Publishers.objects.all()
-#     serializer_class=PublisherSerializer
-#     permission_classes = [IsAuthenticated]
-#     def create(self,request):
-#         try:
-#             name = request.data.get('name')
-#             password=request.data.get('password')
-#             email=request.data.get('email')
-#             policy_id=request.data.get('policy_id')
-            
-#             if Publishers.objects.filter(user__username=name).exists():
-#                 data={
-#                     'status':False,
-#                     'message':'Publisher Already Exists'
-#                 }
-#                 return Response(data)
-#             if User.objects.filter(username=name).exists():
-#                 data={
-#                     'status':False,
-#                     'message':'Username not available'
-#                 }
-#                 return Response(data)
-            
-#             user=User.objects.create_user(username=name,password=password,email=email)
-#             user_id=user.id
-            
-#             data={
-#                 'user':user_id,
-#                 'name':name,
-#                 'email':email,
-#                 'policy':policy_id
-#             }
-            
-#             serializer=PublisherSerializer(data=data,partial=True)
-#             serializer.is_valid(raise_exception=True)
-#             serializer.save()
-            
-#             data={
-#                 'status':True,
-#                 'message':'Publisher Created Successfully',
-#                 'token' : token_refresh(request)
-                
-#             }
-#             return Response(data)
-#         except Exception as e:
-#             return Response({
-#                 'status': False,
-#                 'token' : token_refresh(request),
-#                 'message': 'Error Occured Creating  Publisher',
-#                 'error': str(e),
-#             })
-        
-
-
-#     def list(self, request):
-#         try:
-#             search = request.GET.get('search', '')
-#             queryset = Publishers.objects.all()
-            
-#             if search != '':
-#                 queryset = queryset.filter(name__icontains=search)
-                
-#             count = queryset.count()
-#             queryset = self.paginate_queryset(queryset)
-#             serialized_data = []
-#             for publisher in queryset:
-#                 serialized_publisher = PublisherSerializer(publisher).data
-#                 policy_name = publisher.policy.name if publisher.policy else None
-#                 serialized_publisher['policy_name'] = policy_name
-#                 serialized_publisher['email'] = publisher.user.email
-
-#                 serialized_data.append(serialized_publisher)
-                
-#             data = {
-#                 'status': True,
-#                 'data': serialized_data,
-#                 'count': count,
-#                 'token': token_refresh(request)
-#             }
-#             return Response(data)
-#         except Exception as e:
-#             return Response({
-#                 'status': False,
-#                 'message': 'Error Occurred Creating Publisher',
-#                 'error': str(e),
-#                 'token': token_refresh(request)
-#             })
-
-        
-
-#     def retrieve(self, request, pk=None): 
-#         try:
-#             queryset = Publishers.objects.get(id=int(pk))
-#             email = queryset.user.email
-#             serializer = PublisherSerializer(queryset)
-#             data = serializer.data
-#             data['email'] = email
-#             response_data = {
-#                 'status': True,
-#                 'message': 'Retrieved Successfully',
-#                 'data': data,
-#                 'token': token_refresh(request)
-#             }
-#             return Response(response_data)
-#         except Exception as e:
-#             data = {
-#                 'status': False,
-#                 'token': token_refresh(request),
-#                 'message': 'Some Error Occurred',
-#                 'line_number': sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-
-
-#     def partial_update(self, request, pk=None):
-#         try:
-#             name=request.data.get('name')
-#             password=request.data.get('password',None)
-#             email=request.data.get('email')
-#             policy=request.data.get('policy')
-#             if int(pk) == 1:
-#                 policy=Publishers.objects.get(id=int(pk)).policy.id
-#                 name=Publishers.objects.get(id=int(pk)).user.username
-#             publisher=Publishers.objects.get(id=int(pk))
-#             user=publisher.user
-#             user.username=name
-#             user.email=email
-#             if password and password!='':
-#                 password_policy=check_password(password)
-#                 if password_policy['status']==False:
-#                     data={
-#                         'status': False,
-#                         'token' : token_refresh(request),
-#                         'message': password_policy['message']
-#                     }
-#                     return Response(data)
-#                 user.set_password(password)
-#             user.save()
-#             publisher.policy=Policies.objects.get(id=int(policy))
-#             publisher.save()
-#             publisher_data=PublisherSerializer(publisher).data
-#             data={
-#                 'status': True,
-#                 'token' : token_refresh(request),
-#                 'message': 'Success'
-#             }
-#             return Response(data)
-#         except Exception as e:
-#             data={
-#                 'status': False,
-#                 'token' : token_refresh(request),
-#                 'message': 'Some Error Occured',
-#                 'line_number':sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-        
-
-    
-#     @action(methods=['get'], detail=False)
-#     def policies_name_list(self,request):
-#         queryset = Policies.objects.all()
-#         serializer = PoiliciesNamesSerilizers(queryset, many=True)
-#         data={
-#             'status': True,
-#             'token' : token_refresh(request),
-#             'message': 'Success',
-#             'result': serializer.data
-#             }
-#         return Response(data)
-    
-#     @action(methods=['post'], detail=True)
-#     def enable_disable_publisher(self, request, *args, **kwargs):
-#         try:
-#             id=kwargs['pk']
-#             print(id)
-#             if int(id) == 1:
-#                 print("True")
-#                 data = {
-#                     'status': False,
-#                     'message': 'Cannot enable disable default Publisher',
-#                     'error': 'Publisher with ID 1 cannot be updated'
-#                 }
-#                 return Response(data)
-#             publisher=Publishers.objects.get(id=id)
-#             publisher.disabled= not publisher.disabled
-#             publisher.save()
-#             data={
-#                 'status': True,
-#                 'token' : token_refresh(request),
-#                 'message': 'Success'
-#             }
-#             return Response(data)
-#         except Exception as e:
-#             data={
-#                 'status': False,
-#                 'message': 'Some Error Occured',
-#                 'token' : token_refresh(request),
-#                 'line_number':sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-
-# class PoliciesViewSet(ModelViewSet):
-#     queryset = Policies.objects.all()
-#     serializer_class=PolicySerializer
-#     permission_classes = [IsAuthenticated]
-
-#     def create(self, request, *args, **kwargs):
-#         try:
-#             data = request.data
-#             print(data)
-#             serializer = PolicySerializer(data=data)
-#             if serializer.is_valid():
-#                 serializer.save()
-#                 data={
-#                     'status': True,
-#                     'token' : token_refresh(request),
-#                     'message': 'Success'
-#                 }
-#                 return Response(data)
-#             else:
-#                 data={
-#                     'status': False,
-#                     'token' : token_refresh(request),
-#                     'message': 'Some Error Occured',
-#                     'error': serializer.errors
-#                 }
-#                 return Response(data)
-#         except Exception as e:
-#             data={
-#                 'status': False,
-#                 'token' : token_refresh(request),
-#                 'message': 'Some Error Occured',
-#                 'line_number':sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-        
-#     def retrieve(self,request,pk=None): 
-#         try:
-#             queryset=Policies.objects.get(id=int(pk))
-#             serializer=PolicySerializer(queryset)
-#             data = {
-#                         'status': True,
-#                         'message': 'Retrieved Successfully',
-#                         'data':serializer.data,
-#                         'token' : token_refresh(request),
-#                         }
-#             return Response(data)
-#         except Exception as e:
-#             data={
-#                 'status': False,
-#                 'token' : token_refresh(request),
-#                 'message': 'Some Error Occured',
-#                 'line_number':sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-        
-#     def partial_update(self, request, pk=None):
-#         try:
-#             if int(pk) == 1:
-#                 data = {
-#                     'status': False,
-#                     'message': 'Cannot update the default Policy',
-#                     'error': 'Policy with ID 1 cannot be updated'
-#                 }
-#                 return Response(data)
-#             instance = Policies.objects.get(id=int(pk))
-#             serializer = PolicySerializer(instance, data=request.data)
-#             if serializer.is_valid():
-#                 serializer.save()
-#                 data = {
-#                     'status': True,
-#                     'token' : token_refresh(request),
-#                     'message': 'Updated Successfully',
-#                 }
-#                 return Response(data)
-#             else:
-#                 return Response(serializer.errors)
-#         except Policies.DoesNotExist:
-#             data = {
-#                 'status': False,
-#                 'message': 'Policy not found',
-#                 'error': 'Policy with id {} does not exist'.format(pk)
-#             }
-#             return Response(data)
-#         except Exception as e:
-#             data = {
-#                 'status': False,
-#                 'token': token_refresh(request),
-#                 'message': 'Some Error Occurred',
-#                 'line_number': sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-        
-
-#     def destroy(self, request, *args, **kwargs):
-#         try:
-#             id = kwargs['pk']
-#             policy = Policies.objects.get(id=id)
-            
-#             # Check if the policy is the default policy (ID 1)
-#             if policy.id == 1:
-#                 data = {
-#                     'status': False,
-#                     'message': 'Cannot delete default policy',
-#                     'error': 'Default policy (ID 1) cannot be deleted'
-#                 }
-#                 return Response(data)
-            
-#             # Check if any publisher references this policy
-#             if Publishers.objects.filter(policy=policy).exists():
-#                 data = {
-#                     'status': False,
-#                     'message': 'Cannot delete policy because it is referenced by one or more publishers',
-#                     'error': 'Policy is referenced by publisher(s)'
-#                 }
-#                 return Response(data)
-            
-#             # No referencing records found and not default policy, proceed with deletion
-#             policy.delete()
-#             data = {
-#                 'status': True,
-#                 'message': 'Deleted Successfully',
-#                 'token': token_refresh(request)
-#             }
-#             return Response(data)
-            
-#         except Policies.DoesNotExist:
-#             data = {
-#                 'status': False,
-#                 'message': 'Policy not found',
-#                 'token': token_refresh(request)
-#             }
-#             return Response(data)
-        
-#         except Exception as e:
-#             data = {
-#                 'status': False,
-#                 'message': 'Some Error Occurred',
-#                 'token': token_refresh(request),
-#                 'line_number': sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-
-
-#     @action(methods=['get'], detail=False)
-#     def dashboard_list(self,request):
-#         search=request.GET.get('search',None)
-#         if search=='' or search==None:
-#             search=None
-
-#         queryset = self.get_queryset()
-#         if search:
-#             queryset=queryset.filter(name__icontains=search)
-#         count=queryset.count()
-#         queryset=self.paginate_queryset(queryset)
-#         serializer = PoiliciesSerilizersForDashboard(queryset, many=True)
-#         data={
-#             'status': True,
-#             'count': count,
-#             'token' : token_refresh(request),
-#             'message': 'Success',
-#             'result': serializer.data
-#         }
-#         return Response(data)
-    
-#     @action(detail=False, methods=['get'])
-#     def empty_access_control_list(self, request):
-#         return Response(negative_data)
-    
-
-#     @action(detail=False, methods=['get'])
-#     def top_groups_list(self,request):
-#         try:
-#             search=request.GET.get('search','')
-#             queryset = DeviceGroup.objects.all()
-#             if search!='':
-#                 queryset=queryset.filter(name__icontains=search)
-#             count=queryset.count()
-#             queryset=self.paginate_queryset(queryset)
-#             serializer =DeviceGroupsSerializer(queryset,many=True)
-#             data={
-#                     'status':True,
-#                     'data':serializer.data,
-#                     'count':count,
-#                     'token' : token_refresh(request)
-#                     }
-#             return Response(data)
-#         except Exception as e:
-#             data={
-#                 'status': False,
-#                 'token' : token_refresh(request),
-#                 'message': 'Some Error Occured',
-#                 'line_number':sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
 
 
 
