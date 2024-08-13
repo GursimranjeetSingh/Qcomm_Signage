@@ -46,6 +46,8 @@ import pytz
 from logging import getLogger
 
 
+from django.http import FileResponse
+
 
 logger = getLogger(__name__)
 
@@ -14940,6 +14942,37 @@ class MainLogsViewSet(ViewSet):
                 'token': token_refresh(request)
             }
             return Response(data)
+        
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e),
+                'token': token_refresh(request)
+            }
+            return Response(data)
+
+        @action(detail=False, methods=['get'])
+    def download_logs(self, request, *args, **kwargs):
+        log_type = request.query_params.get('type', 'info').lower()
+        try:
+            if log_type == 'info':
+                log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'info.log')
+            elif log_type == 'warning':
+                log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'warning.log')
+            elif log_type == 'error':
+                log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'error.log')
+            else:
+                raise ValueError(f"Invalid log type: {log_type}")
+            
+            if not os.path.exists(log_file_path):
+                raise FileNotFoundError(f"The {log_type}.log file does not exist")
+
+            # Serve the log file as a downloadable response
+            response = FileResponse(open(log_file_path, 'rb'))
+            response['Content-Disposition'] = f'attachment; filename={log_type}.log'
+            return response
         
         except Exception as e:
             data = {
