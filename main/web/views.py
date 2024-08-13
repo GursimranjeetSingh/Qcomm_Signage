@@ -14953,7 +14953,7 @@ class MainLogsViewSet(ViewSet):
             }
             return Response(data)
 
-        @action(detail=False, methods=['get'])
+    @action(detail=False, methods=['get'])
     def download_logs(self, request, *args, **kwargs):
         log_type = request.query_params.get('type', 'info').lower()
         try:
