@@ -14,8 +14,7 @@ from datetime import timedelta
 from pathlib import Path
 from django.utils import timezone
 import json
-import logging
-
+import logging.config
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 #from pylogger.pylogger import logger
@@ -474,6 +473,6 @@ LOGGING = {
         }
     },
 }
-
+logging.config.dictConfig(LOGGING)
 USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
