@@ -2212,32 +2212,25 @@ class VideoStreamPage(ViewSet):
 
 
 class PlaylistViewPage(ModelViewSet):
-    queryset=GridContent.objects.all()
-    serializer_class = GridContentSerializer
+    queryset=ContentPlaylist.objects.all()
+    serializer_class = ContentPlaylistSerializer
     permission_classes = [IsAuthenticated]
-    def create(self, request):
+
+
+    def create(self,request):
         try:
             data={}
             for item in request.data:
-                if request.data[item]=='null' or request.data[item]=='undefined' or request.data[item]=='None' or request.data[item]=='none' or request.data[item]=='NULL' or request.data[item]=='UNDEFINED':
-                    data[item]=None
-                else:
-                    data[item]=request.data[item]
-
-            if 'media' in data:
-                data['media']=json.dumps(list(map(lambda x: x['id'], json.loads(data['media']))))
-            data['template'] = True   
-            serializer=GridContentSerializer(data=data, context={'request': request})
+                data[item]=request.data[item]
+            serializer=ContentPlaylistSerializer(data=data, partial=True)
             if serializer.is_valid():
                 serializer.save()
-                id=serializer.data['id']
                 data={
                     'status': True,
-                    'message': 'Success',
+                    'message': 'Playlist Created Successfully',
                     'token' : token_refresh(request),
                     'data': serializer.data
-                    }
-                logger.info(f"{get_ip_from_request(request)}: Playlist created with ID {id} and name '{str(serializer.data.get('name', 'N/A'))}' by {request.user.username}")
+                }
                 return Response(data)
             else:
                 data={
@@ -2247,197 +2240,65 @@ class PlaylistViewPage(ModelViewSet):
                     'error': serializer.errors
                 }
                 return Response(data)
-            
         except Exception as e:
             data={
                 'status': False,
-                'message': 'Cannot create the  playlist',
+                'message': 'Cannot create playlist.',
                 'token' : token_refresh(request),
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
             return Response(data)
         
 
     def list(self,request):
         try:
             search = request.GET.get('search', '')
-            queryset = GridContent.objects.filter(template=True)
+            queryset = ContentPlaylist.objects.all()
             if search != '':
-                queryset = queryset.filter(name__icontains=search)
+                queryset = queryset.filter(Q(name__icontains=search) | Q(name=search))
             count = queryset.count()
             queryset = self.paginate_queryset(queryset)
-            all_contents=GridContentSerializer(queryset, context={'request': request},many=True).data
-            # print(all_contents)
-            for content in all_contents:
-                media=content['media']
-                media=json.loads(media)
-                # print(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
-                content['media']=media
-            # print(all_contents)
-            # content['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+            serializers = ContentPlaylistSerializer(queryset, many=True)
             data = {
-                'count':count,
                 'status': True,
                 'message': 'Success',
+                'count': count,
                 'token': token_refresh(request),
-                'data': all_contents
-                }
-            return Response (data)
-
-
-        except Exception as e:
-            data = {
-                'status': False,
-                'message': 'Playlist Not Found',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
+                'data': serializers.data
             }
-
             return Response(data)
-
-    @action(detail=False, methods=['get'])
-    def get_template_list(self, request, *args, **kwargs):
-        try:
-            queryset = GridContent.objects.filter(template=True)
-            all_contents=GridContentSerializer(queryset, context={'request': request},many=True).data
-            for content in all_contents:
-                media=content['media']
-                media=json.loads(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
-                content['media']=media
-            data = {
-                'status': True,
-                'message': 'Success',
-                'token': token_refresh(request),
-                'data': all_contents
-                }
-            return Response (data)
-
         except Exception as e:
             data = {
                 'status': False,
-                'message': 'Playlist Not Found',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
+                'message': 'Error Occurred Creating Publisher',
+                'error': str(e),
+                'token': token_refresh(request)
             }
             return Response(data)
         
 
-   
-
-
-
-
-    def retrieve(self, request, *args, **kwargs):
+    def retrieve(self, request, pk=None):
         try:
-            pk = int(kwargs['pk'])
-            template = GridContent.objects.get(id=pk)
-            
-            # Serialize single object, no need for 'many=True'
-            serialized_template = GridContentSerializer(template, context={'request': request}).data
-            
-            # Process media for the single object
-            media = serialized_template['media']
-            media = json.loads(media)
-            media_objects = ScrollerMedia.objects.filter(id__in=media)
-            serialized_media = ScrollerMediaSerializer(media_objects, many=True, context={'request': request}).data
-            
-            # Update media in the serialized template
-            serialized_template['media'] = serialized_media
-
-            data = {
+            queryset = ContentPlaylist.objects.get(id=int(pk))
+            serializer = ContentPlaylistSerializer(queryset)
+            data = serializer.data
+            response_data = {
                 'status': True,
-                'message': 'Success',
-                'token': token_refresh(request),
-                'data': serialized_template
+                'message': 'Retrieved Successfully',
+                'data': data,
+                'token': token_refresh(request)
             }
-            return Response(data)
+            return Response(response_data)
         except Exception as e:
             data = {
                 'status': False,
-                'message': 'Cannot retrieve the playlist',
                 'token': token_refresh(request),
+                'message': 'Some Error Occurred',
                 'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
             return Response(data)
-
-        
-    def destroy(self, request, *args, **kwargs):
-        try:
-            id=kwargs['pk']
-            grid_exists=Grid.objects.filter(content_1__id=id).exists() or Grid.objects.filter(content_2__id=id).exists() or Grid.objects.filter(content_3__id=id).exists() or Grid.objects.filter(content_4__id=id).exists()
-            if grid_exists:
-                data={
-                    'status': False,
-                    'message': 'This template is being used . You cannot delete it.',
-                    'token' : token_refresh(request),
-                }
-                return Response(data)
-
-
-            queryset=GridContent.objects.get(id=id)
-            queryset.delete()
-            logger.info(f"{get_ip_from_request(request)}: Playlist with ID {id} deleted by {request.user.username}")
-            data = {
-                'status': True,
-                'message': 'Deleted Successfully',
-                'token' : token_refresh(request)
-            }
-            return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'message': 'Cannot Delete',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            log_error(data)
-            return Response(data)
-
-
-    def partial_update(self, request, *args, **kwargs):
-        try:
-            id=kwargs['pk']
-            queryset=GridContent.objects.get(id=id)
-            data={}
-            for item in request.data:
-                if request.data[item]=='null' or request.data[item]=='undefined' or request.data[item]=='None' or request.data[item]=='none' or request.data[item]=='NULL' or request.data[item]=='UNDEFINED':
-                    data[item]=None
-                else:
-                    data[item]=request.data[item]
-            if 'media' in data:
-                data['media']=json.dumps(list(map(lambda x: x['id'], json.loads(data['media']))))
-            serializer=GridContentSerializer(queryset,data=data,partial=True)
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
-            logger.info(f"{get_ip_from_request(request)}: GridContent with ID {id} updated by {request.user.username}.")
-            data={
-                'status':True,
-                # 'data':serializer.data,
-                'message':'Updated Successfully',
-                'token' : token_refresh(request)
-            }
-            return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'message': 'Cannot create the  playlist',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            log_error(data)
-            return Response(data)
-        
 
 
 
