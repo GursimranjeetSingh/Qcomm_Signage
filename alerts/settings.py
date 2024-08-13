@@ -333,17 +333,17 @@ LOGGING = {
         },
     },
     'loggers': {
-        'main.web': {  # Adjusted for the 'web' subfolder inside 'main'
+        'web': {  # Adjusted for the 'web' subfolder inside 'main'
             'handlers': ['info_file'],
             'level': 'INFO',
             'propagate': True,
         },
-        'main.web': {
+        'web': {
             'handlers': ['warning_file'],
             'level': 'WARNING',
             'propagate': True,
         },
-        'main.web': {
+        'web': {
             'handlers': ['error_file'],
             'level': 'ERROR',
             'propagate': True,
