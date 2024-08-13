@@ -333,14 +333,29 @@ LOGGING = {
         },
     },
     'loggers': {
-        'main.web': {
+        'django': {
             'handlers': ['info_file', 'warning_file', 'error_file'],
-            'level': 'DEBUG',
+            'level': 'INFO',
+            'propagate': True,
+        },
+        'django.request': {
+            'handlers': ['info_file', 'warning_file', 'error_file'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+        'main': {
+            'handlers': ['info_file', 'warning_file', 'error_file'],
+            'level': 'INFO',
+            'propagate': True,
+        },
+        'main.web': {  # Adjusted for the 'web' subfolder inside 'main'
+            'handlers': ['info_file', 'warning_file', 'error_file'],
+            'level': 'INFO',
             'propagate': True,
         },
         'main.web_signage': {
             'handlers': ['info_file', 'warning_file', 'error_file'],
-            'level': 'DEBUG',
+            'level': 'INFO',
             'propagate': True,
         },
     },
