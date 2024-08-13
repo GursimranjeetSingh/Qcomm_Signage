@@ -333,29 +333,34 @@ LOGGING = {
         },
     },
     'loggers': {
-        'django': {
-            'handlers': ['info_file', 'warning_file', 'error_file'],
-            'level': 'INFO',
-            'propagate': True,
-        },
-        'django.request': {
-            'handlers': ['info_file', 'warning_file', 'error_file'],
-            'level': 'INFO',
-            'propagate': False,
-        },
-        'main': {
-            'handlers': ['info_file', 'warning_file', 'error_file'],
-            'level': 'INFO',
-            'propagate': True,
-        },
         'main.web': {  # Adjusted for the 'web' subfolder inside 'main'
-            'handlers': ['info_file', 'warning_file', 'error_file'],
+            'handlers': ['info_file'],
+            'level': 'INFO',
+            'propagate': True,
+        },
+        'main.web': {
+            'handlers': ['warning_file'],
+            'level': 'WARNING',
+            'propagate': True,
+        },
+        'main.web': {
+            'handlers': ['error_file'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+        'main.web_signage': {
+            'handlers': ['info_file'],
             'level': 'INFO',
             'propagate': True,
         },
         'main.web_signage': {
-            'handlers': ['info_file', 'warning_file', 'error_file'],
-            'level': 'INFO',
+            'handlers': ['warning_file'],
+            'level': 'WARNING',
+            'propagate': True,
+        },
+        'main.web_signage': {
+            'handlers': ['error_file'],
+            'level': 'ERROR',
             'propagate': True,
         },
     },
