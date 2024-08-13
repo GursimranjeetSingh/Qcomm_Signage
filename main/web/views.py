@@ -1473,8 +1473,6 @@ class PopupAlertViewSet(ModelViewSet):
                 }
             </script>'''
             data['html']=data['html']+script_code
-
-            raise Exception("Testing Error")
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
