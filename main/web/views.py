@@ -14970,8 +14970,8 @@ class MainLogsViewSet(ViewSet):
                 raise FileNotFoundError(f"The {log_type}.log file does not exist")
 
             # Serve the log file as a downloadable response
-            response = FileResponse(open(log_file_path, 'rb'))
-            response['Content-Disposition'] = f'attachment; filename={log_type}.log'
+            response = FileResponse(open(log_file_path, 'rb'), content_type='text/plain')
+            response['Content-Disposition'] = f'attachment; filename={log_type}.txt'
             return response
         
         except Exception as e:
