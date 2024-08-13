@@ -73,9 +73,11 @@ except Exception as e:
 
 
 
-def log_error(data):
+def log_error(data,request):
     try:
         data.pop('token', None)
+        data['ip_address']=get_ip_from_request(request)
+        data['date_time']=datetime
         json_data = json.dumps(data)
         logger.error(json_data)
         return {
@@ -1491,7 +1493,7 @@ class PopupAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def update(self, request, *args, **kwargs):

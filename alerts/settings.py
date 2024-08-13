@@ -299,6 +299,9 @@ LOGGING = {
         'verbose': {
             'format': '%(levelname)s %(asctime)s %(message)s'
         },
+        'message_only': {
+            'format': '%(message)s'
+        },
         'simple': {
             'format': '%(levelname)s %(message)s'
         },
@@ -324,7 +327,7 @@ LOGGING = {
             'level': 'ERROR',
             'class': 'logging.handlers.RotatingFileHandler',
             'filename': os.path.join(BASE_DIR, 'logs', 'error.log'),
-            'formatter': 'verbose',
+            'formatter': 'message_only',
             'backupCount': 10,
             'maxBytes': 104857600,  # 100MB
         },
