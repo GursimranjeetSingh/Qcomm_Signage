@@ -332,7 +332,6 @@ LOGGING = {
             'formatter': 'message_only',
             'backupCount': 10,
             'maxBytes': 104857600,  # 100MB
-            'filters': ['error_only_filter'],
         },
     },
     'loggers': {
