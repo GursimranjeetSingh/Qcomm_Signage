@@ -183,3 +183,9 @@ class DeviceGroupsSerializer(serializers.ModelSerializer):
     class Meta:
         model = DeviceGroup
         fields=['id','name','parent']
+
+
+class ContentPlaylistSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ContentPlaylist
+        fields='__all__'
