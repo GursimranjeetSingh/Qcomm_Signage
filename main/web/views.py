@@ -77,7 +77,7 @@ def log_error(data,request):
     try:
         data.pop('token', None)
         data['ip_address']=get_ip_from_request(request)
-        data['date_time']=datetime
+        data['date_time']=datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         json_data = json.dumps(data)
         logger.error(json_data)
         return {
@@ -1357,6 +1357,7 @@ class PopupAlertViewSet(ModelViewSet):
                     'status': False,
                     'message': 'Alert Body is required'
                 }
+                log_warning(data)
                 return Response(data)
             data['html']=resolve_html_image_click_issue(data['html'])
             script_code='''
@@ -2146,6 +2147,7 @@ class TickerAlertViewSet(ModelViewSet):
                     'status': False,
                     'message': 'Alert Bar Body is required'
                 }
+                log_warning(data)
                 return Response(data)
 
             schedule_sample_data={
@@ -2626,7 +2628,13 @@ class SynchronizationViewSet(ModelViewSet):
                 use_ssl=False
 
             if not domain or not username or not password or not port:
-                return Response({'status': False, 'token' : token_refresh(request), 'message': 'Domain, username, password and port are required'})
+                data={
+                    'status': False,
+                    'token' : token_refresh(request), 
+                    'message': 'Domain, username, password and port are required'
+                    }
+                log_warning(data)
+                return Response(data)
 
             tls_configuration = Tls(validate=ssl.CERT_REQUIRED, version=ssl.PROTOCOL_TLSv1_2)
             tls_configuration.validate = ssl.CERT_NONE
@@ -2895,6 +2903,7 @@ class SynchronizationViewSet(ModelViewSet):
                 'error': 'Synchronization is already running',
                 'token' : token_refresh(request),
             }
+            log_warning(data)
             return Response(data)
         
         sync.status='Sync is about to start...'
@@ -7320,6 +7329,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'Already Approved',
                 }
+                log_warning(data)
                 return Response(data)
 
             if instance.approved_status=='Rejected':
@@ -7328,6 +7338,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'Cannot Approve Rejected Alert',
                 }
+                log_warning(data)
                 return Response(data)
             
             instance.approved_status='Approved'
@@ -7373,6 +7384,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'Already Rejected',
                 }
+                log_warning(data)
                 return Response(data)
 
             if instance.approved_status=='Approved':
@@ -7381,6 +7393,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'Cannot Reject Approved Alert',
                 }
+                log_warning(data)
                 return Response(data)
             instance.approved_status='Rejected'
             instance.approved_message=message
@@ -8676,6 +8689,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     'message': 'Only Approved Alerts can be Resent',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             alert=None
             if alert_type=='PopupAlert':
@@ -8816,7 +8830,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             try:
                 logger.info(get_ip_from_request(request)+ str(alert_type) + " with type "+str(choice) + " and id "+ str(instance_id) +" has been resent." )
             except:
-                logger.info("Resending failed")
+                pass
 
             data={
                 'status': True,
@@ -8970,6 +8984,7 @@ class AddUserToAlertViewSet(ViewSet):
                     'message': 'Alert is being created, it will appear in sent list soon',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             
             alert=AlertsDataBase.objects.filter(id=dummy_alert_id).values_list('status',flat=True)
@@ -9242,6 +9257,7 @@ class SurveyViewSet(ModelViewSet):
                     'message': 'Some Error Occured',
                     'error': serializer.errors
                 }
+                log_error(data)
                 return Response(data)
         except Exception as e:
             data={
@@ -9561,6 +9577,7 @@ class PublishersViewSet(ModelViewSet):
                 'token' : token_refresh(request),
                 'message': password_policy['message']
             }
+            log_warning(data)
             return Response(data)
         policy_id=data.get('policy_id')
 
@@ -9573,6 +9590,7 @@ class PublishersViewSet(ModelViewSet):
                     'message': 'Username already exists',
                     'error': 'Username already exists'
                 }
+                log_warning(data)
                 return Response(data)
             user=User.objects.create_user(username=name,password=password,email=email)
             user.save()
@@ -9641,6 +9659,7 @@ class PublishersViewSet(ModelViewSet):
                     'message': 'Cannot update default Publisher',
                     'error': 'Publisher with ID 1 cannot be updated'
                     }
+                log_warning(data)
                 return Response(data)
             user=publisher.user
             user.username=name
@@ -9652,6 +9671,7 @@ class PublishersViewSet(ModelViewSet):
                         'token' : token_refresh(request),
                         'message': password_policy['message']
                     }
+                    log_warning(data)
                     return Response(data)
                 user.set_password(password)
             user.save()
@@ -9738,6 +9758,7 @@ class PublishersViewSet(ModelViewSet):
                     'message': 'Cannot enable/disable default Publisher',
                     'error': 'Publisher with ID 1 cannot be updated'
                     }
+                log_warning(data)
                 return Response(data)
                     
             # Fetch the publisher instance
@@ -9953,14 +9974,17 @@ class PublishersViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': password_policy['message']
                 }
+                log_warning(data)
                 return Response(data)
             user=request.user
             if user.username == 'Admin' :
-                return Response({
+                data={
                     'status' : False,
                     'token' : token_refresh(request),
                     'message' : 'Cannot Change Password of Admin'
-                })
+                }
+                log_warning(data)
+                return Response(data)
             if user.check_password(old_password):
                 user.set_password(new_password)
                 user.save()
@@ -10016,6 +10040,7 @@ class PoliciesViewSet(ModelViewSet):
                     'message': 'Some Error Occured',
                     'error': serializer.errors
                 }
+                log_error(data)
                 return Response(data)
         except Exception as e:
             data={
@@ -10082,6 +10107,7 @@ class PoliciesViewSet(ModelViewSet):
                     'message': 'Cannot update Default Policy',
                     'token' : token_refresh(request),
                     }
+                log_warning(data)
                 return Response(data)
             data = request.data
             serializer = PoliciesSerializer(instance, data=data)
@@ -10126,6 +10152,7 @@ class PoliciesViewSet(ModelViewSet):
                     'message': 'Cannot Delete Default Policy',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             instance.delete()
             try:
@@ -10272,6 +10299,7 @@ class SettingsViewSet(ModelViewSet):
                     'message': 'Client Polling Interval should be greater than 60 seconds',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
 
             if 'client_file' in data:
@@ -10285,6 +10313,7 @@ class SettingsViewSet(ModelViewSet):
                         'message': 'Please Enter Version Number',
                         'token' : token_refresh(request),
                     }
+                    log_warning(data)
                     return Response(data)
                 
                 if is_float(data['uploaded_version'])==False:
@@ -10293,6 +10322,7 @@ class SettingsViewSet(ModelViewSet):
                         'message': 'Please Enter Valid Version Number',
                         'token' : token_refresh(request),
                     }
+                    log_warning(data)
                     return Response(data)
 
             queryset = self.get_queryset().get(id=1)
@@ -11688,6 +11718,7 @@ class EmergencyTickerViewSet(ModelViewSet):
                     'status': False,
                     'message': 'Alert Bar Body is required'
                 }
+                log_warning(data)
                 return Response(data)
             html_code=data['html']
             scheduled_data={
@@ -13232,6 +13263,7 @@ class ScheduleViewSet(ModelViewSet):
                             'status': False,
                             'message': 'Please provide Schedule start and end date',
                         }
+                        log_warning(data)
                         return Response(data)
                     
                     colon_count=data['once_start_date'].count(':')
@@ -13257,12 +13289,14 @@ class ScheduleViewSet(ModelViewSet):
                             'status': False,
                             'message': 'Schedule end date should be greater than start date',
                         }
+                        log_warning(data)
                         return Response(data)
                     if once_end_date<datetime.now():
                         data={
                             'status': False,
                             'message': 'Schedule end date should be greater than current date',
                         }
+                        log_warning(data)
                         return Response(data)
                     
 
@@ -13273,6 +13307,7 @@ class ScheduleViewSet(ModelViewSet):
                             'status': False,
                             'message': 'Schedule start date should be greater than current date',
                         }
+                        log_warning(data)
                         return Response(data)
 
                     if data['schedule_end_choice']=='endbydate':
@@ -13281,6 +13316,7 @@ class ScheduleViewSet(ModelViewSet):
                                 'status': False,
                                 'message': 'Please provide Schedule end date',
                             }
+                            log_warning(data)
                             return Response(data)
                         end_after_date=datetime.strptime(data['end_after_date'],'%Y-%m-%d')
                         if end_after_date<datetime.now():
@@ -13288,6 +13324,7 @@ class ScheduleViewSet(ModelViewSet):
                                 'status': False,
                                 'message': 'Schedule end date should be greater than current date',
                             }
+                            log_warning(data)
                             return Response(data)
                     elif data['schedule_end_choice']=='endafterOccurrences':
                         if data['end_after_occurrence']==None or data['end_after_occurrence']==0 :
@@ -13295,6 +13332,7 @@ class ScheduleViewSet(ModelViewSet):
                                 'status': False,
                                 'message': 'Please provide Schedule end after occurrence',
                             }
+                            log_warning(data)
                             return Response(data)
                         # check if data['end_after_occurrence'] is float or not
                         try:
@@ -13305,6 +13343,7 @@ class ScheduleViewSet(ModelViewSet):
                                 'message': 'Please provide valid Schedule end after occurrence',
                                 'error': 'end_after_occurrence should be integer'
                             }
+                            log_warning(data)
                             return Response(data)
                             
 
@@ -13313,6 +13352,7 @@ class ScheduleViewSet(ModelViewSet):
                             'status': False,
                             'message': 'Please provide Schedule start and end time',
                         }
+                        log_warning(data)
                         return Response(data)
 
                     colon_count=data['alert_start_time'].count(':')
@@ -13332,6 +13372,7 @@ class ScheduleViewSet(ModelViewSet):
                             'status': False,
                             'message': 'Schedule end time should be greater than start time',
                         }
+                        log_warning(data)
                         return Response(data)
 
 
@@ -13546,6 +13587,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': password_policy['message']
                 }
+                log_warning(data)
                 return Response(data)
             user.set_password(password)
             user.save()
@@ -13957,6 +13999,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'message': 'Branch Name Already Exists',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             
             branch=Local_Company_Branch.objects.get(id=branch_id)
@@ -13993,6 +14036,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'Group Already Exists',
                 }
+                log_warning(data)
                 return Response(data)
             
             data={
@@ -14035,6 +14079,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'OU Already Exists',
                 }
+                log_warning(data)
                 return Response(data)
             
             data={
@@ -14075,6 +14120,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'Branch Already Exists',
                 }
+                log_warning(data)
                 return Response(data)
             
             data={
@@ -14133,6 +14179,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'message': 'User Already Exists',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             
             if ou=='undefined' or ou=='null':
@@ -14145,6 +14192,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'message': 'Please Select Branch',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
                 
             # password=generatePassword(10)
