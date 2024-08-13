@@ -49,7 +49,7 @@ from logging import getLogger
 from django.http import FileResponse
 
 
-logger = getLogger('web')
+logger = getLogger(__name__)
 
 
 

@@ -333,34 +333,19 @@ LOGGING = {
         },
     },
     'loggers': {
-        'web': {  # Adjusted for the 'web' subfolder inside 'main'
-            'handlers': ['info_file'],
+        'main': {
+            'handlers': ['info_file', 'warning_file', 'error_file'],
             'level': 'INFO',
             'propagate': True,
         },
-        'web': {
-            'handlers': ['warning_file'],
-            'level': 'WARNING',
-            'propagate': True,
-        },
-        'web': {
-            'handlers': ['error_file'],
-            'level': 'ERROR',
+        'main.web': {
+            'handlers': ['info_file', 'warning_file', 'error_file'],
+            'level': 'DEBUG',
             'propagate': True,
         },
         'main.web_signage': {
-            'handlers': ['info_file'],
-            'level': 'INFO',
-            'propagate': True,
-        },
-        'main.web_signage': {
-            'handlers': ['warning_file'],
-            'level': 'WARNING',
-            'propagate': True,
-        },
-        'main.web_signage': {
-            'handlers': ['error_file'],
-            'level': 'ERROR',
+            'handlers': ['info_file', 'warning_file', 'error_file'],
+            'level': 'DEBUG',
             'propagate': True,
         },
     },
