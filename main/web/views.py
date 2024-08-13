@@ -1301,6 +1301,7 @@ class PopupAlertViewSet(ModelViewSet):
         }
         schedule_sample_data=ScheduleSerializers(schedule_sample_data).data
         schedule_sample_data_id=schedule_sample_data['id']
+        raise Exception('Hello Rashmi, how do you do?')
         try:
             data={
                 'name' : data.get('name',None),
