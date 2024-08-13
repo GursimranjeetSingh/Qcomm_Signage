@@ -572,6 +572,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     'message': 'More screens are not allowed. Please contact admin',
                     'token': token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             serializer = self.get_serializer(data=data)
             if serializer.is_valid():
@@ -1270,6 +1271,7 @@ class DeviceGroupViewSet(ModelViewSet):
                     'message': 'Remove all child groups first.',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             exists=DigitialSignageUsers.objects.filter(groups__id=id).exists()
             if exists:
@@ -1278,6 +1280,7 @@ class DeviceGroupViewSet(ModelViewSet):
                     'message': 'Remove all screens from this group first.',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             instance.delete()
             data={
@@ -1735,6 +1738,7 @@ class DeviceGroupViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'error': 'Please select a grid first.'
                 }
+                log_warning(data)
                 return Response(data)
             qudarant_id=request.data.get('qudarant_id', '1')
             qudarant_id=int(qudarant_id)
@@ -1998,6 +2002,7 @@ class DeviceGroupViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'error': 'Template ID is required'
                 }
+                log_warning(data)
                 return Response(data)
 
             template_id=int(template_id)
@@ -2776,6 +2781,7 @@ class WidgetViewSet(ViewSet):
                     "status": False,
                     "message": "City is required for weather widget. Please enter a valid city name."
                 }
+                log_warning(data)
                 return Response(data)
 
             # Check if the city exists using OpenWeather API (only if it's a weather widget)
@@ -2787,6 +2793,7 @@ class WidgetViewSet(ViewSet):
                         "status": False,
                         "message": "City not found. Please enter a valid city name."
                     }
+                    log_warning(data)
                     return Response(data)
 
             # City exists or not required, proceed to save to the database
@@ -2796,6 +2803,7 @@ class WidgetViewSet(ViewSet):
                     "status": False,
                     "message": 'Invalid Device Group ID'
                 }
+                log_warning(data)
                 return Response(data)
 
             device_group.widget = widget
