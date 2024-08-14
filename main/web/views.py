@@ -15025,7 +15025,7 @@ class MainLogsViewSet(ViewSet):
                 'Content-Disposition':f'attachment; filename={log_type}.txt',
                 'message': f'{log_type.capitalize()} logs downloaded successfully',
                 'token': token_refresh(request)     
-            }
+                }
             # response['Content-Disposition'] = f'attachment; filename={log_type}.txt'
             # response ['status']=True
             return data
