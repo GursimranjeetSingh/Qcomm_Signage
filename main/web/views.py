@@ -15002,6 +15002,36 @@ class MainLogsViewSet(ViewSet):
             }
             return Response(data)
 
+
+    @action(detail=False,methods=['get'])
+    def logs(self, request):
+        try:
+            # sample https://devsignagebe.qcomm.co/main_logs/download_logs/?type=info
+            log_type = request.query_params.get('type', 'info').lower()
+            host=request.get_host()
+            uri=request.build_absolute_uri()
+            uri=uri.split(host)[0]
+            uri=uri+host+'/'
+
+            uri=uri+'main_logs/download_logs/?type='+log_type
+            data={
+                'status':True,
+                'data':uri
+            }
+            return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e),
+                }
+            return Response(data)
+        
+            
+
+
+
     @action(detail=False, methods=['get'])
     def download_logs(self, request, *args, **kwargs):
         log_type = request.query_params.get('type', 'info').lower()
