@@ -2347,7 +2347,7 @@ class PlaylistViewPage(ModelViewSet):
             content_2=grid.content_2
             content_3=grid.content_3
             content_4=grid.content_4
-            group_name=DeviceGroup.objects.filter(grid=grid).first().name
+            group_name=ContentPlaylist.objects.filter(grid=grid).first().name
             default_data={
                             "id": 0,
                             "media": [],
@@ -2373,7 +2373,7 @@ class PlaylistViewPage(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_1['media']=media
-                content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+                content_1['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
             if content_2==None:
                 content_2=default_data
@@ -2384,7 +2384,7 @@ class PlaylistViewPage(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_2['media']=media
-                content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+                content_2['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
             if content_3==None:
                 content_3=default_data
@@ -2395,7 +2395,7 @@ class PlaylistViewPage(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_3['media']=media
-                content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+                content_3['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
             if content_4==None:
                 content_4=default_data
@@ -2406,7 +2406,7 @@ class PlaylistViewPage(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_4['media']=media
-                content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+                content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
             data={
                 'status': True,
