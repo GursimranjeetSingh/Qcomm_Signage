@@ -2455,7 +2455,7 @@ class PlaylistViewPage(ModelViewSet):
                             "youtube_video_link": "",
                             "rss_feed_link": "",
                             "marquee_content_type": "ticker",
-                            "group_name": DeviceGroup.objects.filter(grid=grid).first().name
+                            "group_name": ContentPlaylist.objects.filter(grid=grid).first().name
                         }
             if qudarant_id==1:
                 grid_content=grid.content_1
@@ -2488,7 +2488,7 @@ class PlaylistViewPage(ModelViewSet):
 
 
             content['media']=media
-            content['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+            content['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
 
 
