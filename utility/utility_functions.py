@@ -952,3 +952,20 @@ def excel_generation(request, data_to_send, heading):
     base_url = request.build_absolute_uri('/')[:-1]
     file_url = base_url + '/media/active_directory_users_excel_sheet/' + filename
     return file_url
+
+
+
+def log_file_generation(log_type):
+    if log_type == 'info':
+        log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'info.log')
+    elif log_type == 'warning':
+        log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'warning.log')
+    elif log_type == 'error':
+        log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'error.log')
+    else:
+        raise ValueError(f"Invalid log type: {log_type}")
+
+    if not os.path.exists(log_file_path):
+        raise FileNotFoundError(f"The {log_type}.log file does not exist")
+
+    return log_file_path

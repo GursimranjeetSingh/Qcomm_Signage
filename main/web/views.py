@@ -15006,25 +15006,19 @@ class MainLogsViewSet(ViewSet):
     def download_logs(self, request, *args, **kwargs):
         log_type = request.query_params.get('type', 'info').lower()
         try:
-            if log_type == 'info':
-                log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'info.log')
-            elif log_type == 'warning':
-                log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'warning.log')
-            elif log_type == 'error':
-                log_file_path = os.path.join(settings.BASE_DIR, 'logs', 'error.log')
-            else:
-                raise ValueError(f"Invalid log type: {log_type}")
-            
-            if not os.path.exists(log_file_path):
-                raise FileNotFoundError(f"The {log_type}.log file does not exist")
+            log_file_path = log_file_generation(log_type)
 
             # Serve the log file as a downloadable response
             response = FileResponse(open(log_file_path, 'rb'), content_type='text/plain')
             response['Content-Disposition'] = f'attachment; filename={log_type}.txt'
-            response['status'] = True  # Custom header
-            response['message'] = f"{log_type.capitalize()} log file download successful"
-            response['token'] = token_refresh(request)
-            return response
+
+            data = {
+                'status': True,
+                'message': f"{log_type.capitalize()} log file download successful",
+                'token': token_refresh(request),
+            }
+            return Response(data)
+
         except Exception as e:
             data = {
                 'status': False,
