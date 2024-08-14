@@ -14,7 +14,7 @@ from datetime import timedelta
 from pathlib import Path
 from django.utils import timezone
 import json
-
+import logging.config
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 #from pylogger.pylogger import logger
@@ -289,9 +289,6 @@ SIMPLE_JWT = {
 # }
 
 
-
-
-
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -314,6 +311,7 @@ LOGGING = {
             'formatter': 'verbose',
             'backupCount': 10,  # keep at most 10 log files
             'maxBytes': 104857600,  # 100MB
+            'filters': ['info_filter'],
         },
         'warning_file': {
             'level': 'WARNING',
@@ -322,6 +320,7 @@ LOGGING = {
             'formatter': 'verbose',
             'backupCount': 10,
             'maxBytes': 104857600,  # 100MB
+            'filters': ['warning_filter'],
         },
         'error_file': {
             'level': 'ERROR',
@@ -330,72 +329,36 @@ LOGGING = {
             'formatter': 'message_only',
             'backupCount': 10,
             'maxBytes': 104857600,  # 100MB
+            'filters': ['error_filter'],
+        },
+    },
+    'filters': {
+        'info_filter': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda record: record.levelno == logging.INFO,
+        },
+        'warning_filter': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda record: record.levelno == logging.WARNING,
+        },
+        'error_filter': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda record: record.levelno == logging.ERROR,
         },
     },
     'loggers': {
         'main.web': {
             'handlers': ['info_file', 'warning_file', 'error_file'],
             'level': 'DEBUG',
-            'propagate': True,
+            'propagate': False,
+        },
+        'main.web_signage': {
+            'handlers': ['info_file', 'warning_file', 'error_file'],
+            'level': 'DEBUG',
+            'propagate': False,
         }
     },
 }
-
-
-
-# LOGGING = {
-#     'version': 1,
-#     'disable_existing_loggers': False,
-#     'formatters': {
-#         'verbose': {
-#             'format': '%(levelname)s %(asctime)s %(message)s'
-#         },
-#         'simple': {
-#             'format': '%(levelname)s %(message)s'
-#         },
-#     },
-#     'handlers': {
-#         # 'file': {
-#         #     'level': 'DEBUG',
-#         #     'class': 'logging.FileHandler',
-#         #     'filename': os.path.join(BASE_DIR, 'logs','django.log'),
-#         #     'formatter': 'verbose',
-#         # },
-#         'debug_file': {
-#             'level': 'DEBUG',
-#             'class': 'logging.handlers.RotatingFileHandler',
-#             'filename': os.path.join(BASE_DIR, 'logs','debug.log'),
-#             'formatter': 'verbose',
-#             'backupCount': 100, # keep at most 10 log files
-#             # 'maxBytes': 1073741824, # 1024*1024*1024 bytes (1024MB)
-#             'maxBytes': 104857600, # 1024*1024*1024 bytes 100mb
-#         },
-#     },
-#     'loggers': {
-#         # 'django': {
-#         #      'handlers': ['file'],
-#         #      'level': 'DEBUG',
-#         #      'propagate': True,
-#         #  },
-#         'main': {
-#             'handlers': ['debug_file'],
-#             'level': 'DEBUG',
-#             'propagate': True,
-#         },
-#          'main.web': {  # Adjusted for the 'web' subfolder inside 'main'
-#             'handlers': ['debug_file'],
-#             'level': 'DEBUG',
-#             'propagate': True,
-#         },
-#         'main.web_signage': { 
-#             'handlers': ['debug_file'],
-#             'level': 'DEBUG',
-#             'propagate': True,
-#         },
-#     },
-# }
-
-
-
+logging.config.dictConfig(LOGGING)
 USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

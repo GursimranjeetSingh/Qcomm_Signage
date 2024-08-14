@@ -952,3 +952,6 @@ def excel_generation(request, data_to_send, heading):
     base_url = request.build_absolute_uri('/')[:-1]
     file_url = base_url + '/media/active_directory_users_excel_sheet/' + filename
     return file_url
+
+
+
