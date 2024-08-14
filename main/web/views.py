@@ -15021,8 +15021,12 @@ class MainLogsViewSet(ViewSet):
             # Serve the log file as a downloadable response
             response = FileResponse(open(log_file_path, 'rb'), content_type='text/plain')
             response['Content-Disposition'] = f'attachment; filename={log_type}.txt'
-            return response
-        
+            data = {
+                'status': True,
+                'message': f"{log_type.capitalize()} log file download successful",
+                'token': token_refresh(request)
+            }
+            return Response(data)
         except Exception as e:
             data = {
                 'status': False,
