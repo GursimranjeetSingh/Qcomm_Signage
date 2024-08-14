@@ -186,6 +186,12 @@ class DeviceGroupsSerializer(serializers.ModelSerializer):
 
 
 class ContentPlaylistSerializer(serializers.ModelSerializer):
+    grid=serializers.SerializerMethodField(read_only=True)
+
+    def get_grid(self,obj):
+        if obj.grid==None:
+            return 'null'
+        return GridSerializer(obj.grid).data
     class Meta:
         model = ContentPlaylist
         fields='__all__'
