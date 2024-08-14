@@ -2592,7 +2592,7 @@ class PlaylistViewPage(ModelViewSet):
                 return Response(data)
             qudarant_id=request.data.get('qudarant_id', '1')
             qudarant_id=int(qudarant_id)
-            orientation=DeviceGroup.objects.filter(grid__id=int(grid_id)).first().orientation
+            orientation=ContentPlaylist.objects.filter(grid__id=int(grid_id)).first().orientation
             for item in request.data:
                 data[item]=request.data[item]
 
