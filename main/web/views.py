@@ -15048,9 +15048,12 @@ class MainLogsViewSet(ViewSet):
             if not os.path.exists(log_file_path):
                 raise FileNotFoundError(f"The {log_type}.log file does not exist")
 
+            timestamp = datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
+            filename = f'{log_type}_{timestamp}.txt'
+
             # Serve the log file as a downloadable response
             response = FileResponse(open(log_file_path, 'rb'), content_type='text/plain')
-            response['Content-Disposition'] = f'attachment; filename={log_type}.txt'
+            response['Content-Disposition'] = f'attachment; filename={filename}'
             response ['Status']=True
             return response
             
