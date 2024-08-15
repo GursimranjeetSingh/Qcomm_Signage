@@ -1035,6 +1035,5 @@ class ContentPlaylist(models.Model):
 
 
 class ContentSchedule(models.Model):
-    group=models.ForeignKey(DeviceGroup, on_delete=models.DO_NOTHING, blank=True, null=True)
-    content=models.ForeignKey(ContentPlaylist, on_delete=models.DO_NOTHING, blank=True, null=True)
+    device_group=models.ForeignKey(DeviceGroup, on_delete=models.DO_NOTHING, blank=True, null=True,unique=True)
     schedule_data=models.TextField(blank=True, null=True, default='[]')

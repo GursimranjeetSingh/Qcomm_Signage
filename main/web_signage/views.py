@@ -1653,41 +1653,8 @@ class DeviceGroupViewSet(ModelViewSet):
             }
             return Response(data)
         
-
-    
-    # @action(detail=True, methods=['post'])
-    # def add_users_in_group(self, request, *args, **kwargs):
-    #     try:
-    #         pk = kwargs['pk']
-    #         users = request.data.getlist('users[]')  # Assuming users are submitted as a list
-    #         DigitialSignageUsers.groups.through.objects.filter(devicegroup_id=int(pk)).delete()
-    #         instance = DeviceGroup.objects.get(id=int(pk))
-    #         for user_id in users:
-    #             user = DigitialSignageUsers.objects.get(id=user_id)
-    #             instance.users.add(user)
-    #         data = {
-    #             'status': True,
-    #             'message': 'Success',
-    #             'token': token_refresh(request),
-    #         }
-    #         return Response(data)
-    #     except Exception as e:
-    #         data = {
-    #             'status': False,
-    #             'message': 'Cannot add users to this group.',
-    #             'token': token_refresh(request),
-    #             'line_number': sys.exc_info()[-1].tb_lineno,
-    #             'error': str(e)
-    #         }
-    #         return Response(data)
-
-
             
-                
-
-
-
-
+            
 
     @action(detail=True, methods=['post'])
     def create_grid(self, request, *args, **kwargs):
@@ -1799,43 +1766,7 @@ class DeviceGroupViewSet(ModelViewSet):
             log_error(data)
 
             return Response(data)
-    
 
-    # @action(detail=False, methods=['post'])
-    # def add_grid_content(self, request, *args, **kwargs):
-    #     try:
-    #         id=request.data['grid_id']
-    #         grid=Grid.objects.get(id=int(id))
-            
-    #         grid=GridSerializer(grid, data=request.data, partial=True)
-    #         if grid.is_valid():
-    #             grid.save()
-    #             data={
-    #                 'status': True,
-    #                 'message': 'Success',
-    #                 'token' : token_refresh(request),
-    #             }
-    #             return Response(data)
-    #         else:
-    #             data={
-    #                 'status': False,
-    #                 'message': 'Cannot add users in this group.',
-    #                 'token' : token_refresh(request),
-    #                 'error': grid.errors
-    #             }
-    #             return Response(data)
-        
-        
-    #     except Exception as e:
-    #         data={
-    #             'status': False,
-    #             'message': 'Cannot add users in this group.',
-    #             'token' : token_refresh(request),
-    #             'line_number':sys.exc_info()[-1].tb_lineno,
-    #             'error': str(e)
-    #         }
-
-    #         return Response(data)
 
 
 
@@ -1917,73 +1848,7 @@ class DeviceGroupViewSet(ModelViewSet):
             return Response(data)
 
 
-
-
-    # @action(detail=True, methods=['get'])
-    # def get_grid_content_from_template(self, request, *args, **kwargs):
-    #     try:
-    #         id=kwargs['pk']
-    #         qudarant_id=request.GET.get('qudarant_id', '1')
-    #         qudarant_id=int(qudarant_id)
-    #         template_id=request.GET.get('template_id', '1')
-    #         template_id=int(template_id)
-    #         grid=Grid.objects.get(id=int(id))
-    #         template=GridContent.objects.filter(id=template_id)
-    #         grid_content=None
-    #         if qudarant_id==1:
-    #             grid_content=template
-    #         elif qudarant_id==2:
-    #             grid_content=template
-    #         elif qudarant_id==3:
-    #             grid_content=template
-    #         elif qudarant_id==4:
-    #             grid_content=template
-    #         if grid_content==None:
-    #             data={
-    #                 'data':{
-    #                         "id": 0,
-    #                         "media": [],
-    #                         "ticker_text": "",
-    #                         "ticker_text_color": "",
-    #                         "ticker_background_color": "",
-    #                         "youtube_video_link": "",
-    #                         "rss_feed_link": "",
-    #                         'ticker_visibility': 'over',
-    #                         "marquee_content_type": "ticker",
-    #                         "group_name": DeviceGroup.objects.filter(grid=grid).first().name
-    #                     },
-    #                 'status': True,
-    #                 'message': 'No content found',
-    #                 'token' : token_refresh(request),
-    #             }
-    #             return Response(data)
-    #         print(grid_content)
-    #         all_contents=GridContentSerializer(grid_content, context={'request': request},many=True).data
-    #         for content in all_contents:
-    #             media=content['media']
-    #             media=json.loads(media)
-    #             media=ScrollerMedia.objects.filter(id__in=media)
-    #             media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
-    #             content['media']=media
-
-    #         data={
-    #             'status': True,
-    #             'message': 'Success',
-    #             'token' : token_refresh(request),
-    #             'data': all_contents
-    #         }
-    #         return Response(data)
-        
-    #     except Exception as e:
-    #         data={
-    #             'status': False,
-    #             'message': 'Error in getting grid content.',
-    #             'token' : token_refresh(request),
-    #             'line_number':sys.exc_info()[-1].tb_lineno,
-    #             'error': str(e)
-    #         }
-
-    #         return Response(data)  
+ 
 
     @action(detail=True, methods=['get'])
     def set_grid_from_template(self, request, *args, **kwargs):
@@ -2139,6 +2004,88 @@ class DeviceGroupViewSet(ModelViewSet):
             return Response(data)
 
 
+
+    @action(detail=True, methods=['post'])
+    def schedule_content(self, request, *args, **kwargs):
+        try:
+            pk=kwargs['pk']
+            content=ContentSchedule.objects.filter(group__id=int(pk)).first()
+            if content==None:
+                data={
+                    'device_group': int(pk),
+                }
+                serializer=ContentScheduleSerializer(data=data, context={'request': request})
+                if serializer.is_valid():
+                    serializer.save()
+                    data={
+                        'status': True,
+                        'message': 'Success',
+                        'token' : token_refresh(request),
+                        'data': serializer.data
+                    }
+                    return Response(data)
+                else:
+                    data={
+                        'status': False,
+                        'message': 'Some Error Occured',
+                        'token' : token_refresh(request),
+                        'error': serializer.errors
+                    }
+                    return Response(data)
+            else:
+                schedule_data=request.data.get('schedule_data', '[]')
+                content=ContentSchedule.objects.get(group__id=int(pk))
+                content.schedule_data=schedule_data
+                content.save()
+                data={
+                    'status': True,
+                    'message': 'Success',
+                    'token' : token_refresh(request),
+                    'data': ContentScheduleSerializer(content).data
+                }
+                return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Cannot add users in this group.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
+
+    @action(detail=True, methods=['get'])
+    def get_schedule_content(self, request, *args, **kwargs):
+        try:
+            pk=kwargs['pk']
+            content=ContentSchedule.objects.filter(group__id=int(pk)).first()
+            if content==None:
+                data={
+                    'status': True,
+                    'message': 'No content found',
+                    'token' : token_refresh(request),
+                    'data': []
+                }
+                return Response(data)
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': json.loads(content.schedule_data)
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Cannot add users in this group.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+                
 
 class VideoStreamViewSet(ViewSet):
     permission_classes = [IsAuthenticated]
@@ -2572,7 +2519,6 @@ class PlaylistViewPage(ModelViewSet):
             return Response(data)
 
 
-
     @action(detail=False, methods=['post'])
     def save_content(self, request, *args, **kwargs):
         try:
@@ -2650,6 +2596,10 @@ class PlaylistViewPage(ModelViewSet):
 
             return Response(data)
     
+
+
+
+
 
 
 class WeatherWidgetViewSet(ViewSet):
