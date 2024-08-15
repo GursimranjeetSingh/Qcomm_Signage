@@ -2459,7 +2459,6 @@ class PlaylistViewPage(ModelViewSet):
             return Response(data)
 
 
-
     @action(detail=False, methods=['post'])
     def widget(self, request, *args, **kwargs):
         try:
@@ -2517,7 +2516,6 @@ class PlaylistViewPage(ModelViewSet):
             }
             log_error(data)
             return Response(data)
-
 
     @action(detail=False, methods=['post'])
     def save_content(self, request, *args, **kwargs):
