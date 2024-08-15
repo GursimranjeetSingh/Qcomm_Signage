@@ -640,8 +640,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 'logon_name': name,
                 'machine_name': 'Digital Signage',
             }
-            logger.info(get_ip_from_request(request)+"A digital signage user has been deleted with name "+name +"id"+instance.id+ " by "+request.user.username)
-           
+            logger.info(get_ip_from_request(request) + "A digital signage user has been deleted with name " + name + " id " + str(instance.id) + " by " + request.user.username)
             instance.delete()
             data={
                 'status': True,
