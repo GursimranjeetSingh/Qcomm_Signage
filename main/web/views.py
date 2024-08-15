@@ -14924,10 +14924,10 @@ class DashboardstatsViewSet(ModelViewSet):
             while current_date <= end_date:
                 # Count clients and screens for the current date
                 clients_count = ClientsList.objects.filter(
-                    created_at__date__lte=current_date
+                    created_at__date__lte=current_date.date()
                 ).count()
                 screens_count = DigitialSignageUsers.objects.filter(
-                    created_date__date__lte=current_date
+                    created_date__date__lte=current_date.date()
                 ).count()
 
                 # Append the counts to the respective series
