@@ -125,7 +125,7 @@ def generate_survey_html(data,skin,uri):
 
         html+='''
                         
-                    <h2 style="margin: 0px;"> </h2>
+                    <h2 style="font-size:1.5rem; margin: 0px;"> '''+data['title']+'''</h2>
                     </div>
                     <div id="body-div"  style="margin: 5px; background: '''+ skin['alert_background_color'] +'''; padding:5px; flex: 1 1 0; min-height:0; overflow-y: scroll;">
                         
