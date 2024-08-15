@@ -15016,7 +15016,8 @@ class MainLogsViewSet(ViewSet):
             uri=uri+'main_logs/download_logs/?type='+log_type
             data={
                 'status':True,
-                'data':uri
+                'data':uri,
+                'token': token_refresh(request)
             }
             return Response(data)
         except Exception as e:
