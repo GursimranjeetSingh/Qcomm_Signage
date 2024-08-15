@@ -14935,8 +14935,8 @@ class DashboardstatsViewSet(ModelViewSet):
                 screens_series['data'].append(screens_count)
 
                 # Append the date to the dates list in "DD,MMM-YY" format
-                clients_series['dates'].append(current_date.strftime('%d,%b-%y'))
-                screens_series['dates'].append(current_date.strftime('%d,%b-%y'))
+                clients_series['dates'].append(current_date.strftime('%Y-%m-%d'))
+                screens_series['dates'].append(current_date.strftime('%Y-%m-%d'))
 
                 # Move to the next date
                 current_date += timedelta(days=1)
