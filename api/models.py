@@ -79,7 +79,7 @@ class AlertSkins(models.Model):
     footer_logo_width=models.IntegerField(default=0, blank=True, null=True)
     footer_font_size=models.IntegerField(default=0, blank=True, null=True)
     footer_align=models.CharField(max_length=50, blank=True, null=True,default='')
-    team_image=models.ImageField(upload_to='alerts/', blank=True, null=True)
+    team_image=models.ImageField(upload_to='alerts/', blank=True, null=True,default='alerts/qcomm.png')
     show_alert_footer=models.BooleanField(default=False)
     enable_custom_header_width=models.BooleanField(default=False)
     enable_custom_header_height=models.BooleanField(default=False)
