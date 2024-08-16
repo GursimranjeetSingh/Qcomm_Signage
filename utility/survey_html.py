@@ -93,7 +93,7 @@ def generate_survey_html(data,skin,uri):
             html+=f'''
             <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-between; flex:1;">
                 <image src="{skin['team_image']}" style="max-width:15rem; max-height:3rem; object-fit: contain;">
-                <h2  style=" font-size: 1.3rem; margin:0px; color:{skin['header_text_color']};">{skin['header_custom_message']}</h2>
+                <h2 title="{skin['header_custom_message']}" style="text-align: center; -webkit-app-region: no-drag; overflow: hidden; width: 50vw; white-space: nowrap; text-overflow: ellipsis; font-size: 1.3rem; margin:0px; color:{skin['header_text_color']};">{skin['header_custom_message']}</h2>
             
             '''
         else:
@@ -110,7 +110,7 @@ def generate_survey_html(data,skin,uri):
             '''
         else:
             html+='''
-            <div style="position: fixed; top:10; right:10; margin-right:10px;">
+            <div style="top:10; right:10; margin-right:10px;">
                             
             </div>
             </div>
@@ -125,7 +125,7 @@ def generate_survey_html(data,skin,uri):
 
         html+='''
                         
-                    <h2 style="margin: 0px;"> </h2>
+                    <h2 style="font-size:1.5rem; margin: 0px;"> '''+data['title']+'''</h2>
                     </div>
                     <div id="body-div"  style="margin: 5px; background: '''+ skin['alert_background_color'] +'''; padding:5px; flex: 1 1 0; min-height:0; overflow-y: scroll;">
                         
