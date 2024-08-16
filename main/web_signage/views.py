@@ -2253,6 +2253,41 @@ class PlaylistViewPage(ModelViewSet):
 
 
 
+
+    #will delete this later
+    @action(detail=False, methods=['get'])
+    def get_template_list(self, request, *args, **kwargs):
+        try:
+            queryset = GridContent.objects.filter(template=True)
+            all_contents=GridContentSerializer(queryset, context={'request': request},many=True).data
+            for content in all_contents:
+                media=content['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content['media']=media
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': all_contents
+                }
+            return Response (data)
+
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Playlist Not Found',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+
+
+
+
     @action(detail=True, methods=['post'])
     def create_grid(self, request, *args, **kwargs):
         try:
