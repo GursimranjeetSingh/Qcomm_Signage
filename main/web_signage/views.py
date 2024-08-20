@@ -729,7 +729,8 @@ class DigitialSignageViewSet(ModelViewSet):
             reload=user.reload
             user.save()
             track_inactivity(user)
-            group=user.groups.order_by('-grid__last_updated').first()
+            # group=user.groups.order_by('-grid__last_updated').first()
+            group=user.group
             if group==None:
                 data={
                     'status': False,
