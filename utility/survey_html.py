@@ -426,7 +426,7 @@ def generate_survey_html(data,skin,uri):
                     {
                         var question_text=question.question;
                         html_string='';
-                        html_string += `<p style="font-weight:700; font-size:1.3rem;margin: 0px ">${question_text}</p>`;
+                        html_string += `<p style="font-weight:500; font-size:1.1rem;margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
 
                         var answers = question.rowAns;
