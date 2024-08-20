@@ -49,7 +49,7 @@ laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
 
 
 
-def log_error(data):
+def log_error(data,request):
     try:
         data.pop('token', None)
         json_data = json.dumps(data)
@@ -549,7 +549,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
    
@@ -601,7 +601,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
         
@@ -656,7 +656,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -694,6 +694,7 @@ class DigitialSignageViewSet(ModelViewSet):
     
     @action(detail=False, methods=['get'],permission_classes=[])
     def user_polling_list(self, request, *args, **kwargs):
+        
         try:
             default_data={
                             "id": 0,
@@ -719,9 +720,15 @@ class DigitialSignageViewSet(ModelViewSet):
                 }
                 return Response(data)
             user=DigitialSignageUsers.objects.get(unique_code=unique_code)
-            user.last_active=timezone.now()
+            # user.last_active=timezone.now()
+            if user.last_active is None and user.second_last_active is None:
+                user.last_active = timezone.now()
+            else:
+                user.second_last_active = user.last_active
+                user.last_active = timezone.now()
             reload=user.reload
             user.save()
+            track_inactivity(user)
             group=user.groups.order_by('-grid__last_updated').first()
             if group==None:
                 data={
@@ -1209,7 +1216,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def create(self, request, *args, **kwargs):
@@ -1256,7 +1263,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     def destroy(self, request, *args, **kwargs):
@@ -1297,7 +1304,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     def list(self, request, *args, **kwargs):
@@ -1626,31 +1633,74 @@ class DeviceGroupViewSet(ModelViewSet):
     @action(detail=True, methods=['post'])
     def add_users_in_group(self, request, *args, **kwargs):
         try:
-            pk=kwargs['pk']
-            # DeviceGroup.users.through.objects.filter(devicegroup_id=int(pk)).delete()
-            DigitialSignageUsers.groups.through.objects.filter(devicegroup_id=int(pk)).delete()
-            instance=DeviceGroup.objects.get(id=int(pk))
-            users=request.data['users']
-            users=json.loads(users)
+            pk = kwargs['pk']
+            instance = DeviceGroup.objects.get(id=int(pk))
+            users = request.data['users']
+            users = json.loads(users)
+
             for each in users:
-                id=each['id']
-                user=DigitialSignageUsers.objects.get(id=id)
-                instance.users.add(user)
-            data={
+                id = each['id']
+                user = DigitialSignageUsers.objects.get(id=id)
+
+                if user.group is not None:
+                    data = {
+                        'status': False,
+                        'message': f'Cannot add {user.name} to this group. It is already part of another group.',
+                        'token': token_refresh(request),
+                    }
+                    return Response(data)
+
+                user.group = instance
+                user.save()
+
+            data = {
                 'status': True,
                 'message': 'Success',
-                'token' : token_refresh(request),
+                'token': token_refresh(request),
             }
             return Response(data)
+
         except Exception as e:
-            data={
+            data = {
                 'status': False,
-                'message': 'Cannot add users in this group.',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
+                'message': 'Cannot add users to this group.',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
             return Response(data)
+
+    
+    
+    
+    # @action(detail=True, methods=['post'])
+    # def add_users_in_group(self, request, *args, **kwargs):
+    #     try:
+    #         pk=kwargs['pk']
+    #         # DeviceGroup.users.through.objects.filter(devicegroup_id=int(pk)).delete()
+    #         # DigitialSignageUsers.groups.through.objects.filter(devicegroup_id=int(pk)).delete()
+    #         instance=DeviceGroup.objects.get(id=int(pk))
+    #         users=request.data['users']
+    #         users=json.loads(users)
+    #         for each in users:
+    #             id=each['id']
+    #             user=DigitialSignageUsers.objects.get(id=id)
+    #             instance.users.add(user)
+    #         data={
+    #             'status': True,
+    #             'message': 'Success',
+    #             'token' : token_refresh(request),
+    #         }
+    #         return Response(data)
+    #     except Exception as e:
+    #         data={
+    #             'status': False,
+    #             'message': 'Cannot add users in this group.',
+    #             'token' : token_refresh(request),
+    #             'line_number':sys.exc_info()[-1].tb_lineno,
+    #             'error': str(e)
+    #         }
+    #         return Response(data)
         
             
             
@@ -1683,7 +1733,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -1762,7 +1812,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
 
             return Response(data)
 
@@ -1906,7 +1956,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)       
     @action(detail=True, methods=['get'])
     def get_grid_all_content(self, request, *args, **kwargs):
@@ -2316,7 +2366,7 @@ class PlaylistViewPage(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(detail=True, methods=['get'])
@@ -2548,7 +2598,7 @@ class PlaylistViewPage(ModelViewSet):
                 'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['post'])
@@ -2624,7 +2674,7 @@ class PlaylistViewPage(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
 
             return Response(data)
     
@@ -2746,7 +2796,7 @@ class WidgetViewSet(ViewSet):
                 'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
 
