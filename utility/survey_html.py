@@ -127,7 +127,7 @@ def generate_survey_html(data,skin,uri):
                         
                     <h2 style="font-size:1.5rem; margin: 0px;"> '''+data['title']+'''</h2>
                     </div>
-                    <div id="body-div"  style="margin: 5px; background: '''+ skin['alert_background_color'] +'''; padding:5px; flex: 1 1 0; min-height:0; overflow-y: scroll;">
+                    <div id="body-div"  style="background: '''+ skin['alert_background_color'] +'''; padding:5px; flex: 1 1 0; min-height:0; overflow-y: auto;">
                         
                     
                 </div>'''
@@ -426,7 +426,7 @@ def generate_survey_html(data,skin,uri):
                     {
                         var question_text=question.question;
                         html_string='';
-                        html_string += `<p style="font-weight:700; font-size:1.3rem;">${question_text}</p>`;
+                        html_string += `<p style="font-weight:700; font-size:1.3rem;margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
 
                         var answers = question.rowAns;
@@ -462,7 +462,7 @@ def generate_survey_html(data,skin,uri):
                     {
                         var question_text=question.question;
                         html_string='';
-                        html_string += `<p style="font-weight:700;">${question_text}</p>`;
+                        html_string += `<p style="font-weight:700; margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
 
                         var answers = question.rowAns;
@@ -495,7 +495,7 @@ def generate_survey_html(data,skin,uri):
                     {
                         var question_text=question.question;
                         html_string='';
-                        html_string += `<p style="font-weight:700;">${question_text}</p>`;
+                        html_string += `<p style="font-weight:700; margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
                         html_string += `<p>${question.intermAnswer}</p>`;
                         html_string += `<button style="margin:10px;" onclick="next_interm_step('${question_text}')" >Next</button>`;
@@ -505,7 +505,7 @@ def generate_survey_html(data,skin,uri):
                     {
                         var question_text=question.question;
                         html_string='';
-                        html_string += `<p style="font-weight:700;">${question_text}</p>`;
+                        html_string += `<p style="font-weight:700; margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
                         html_string+=`<div class="value" id="range_value_display">${question.minNumber}</div>
                                     <div style="display:flex;"><p>${question.minLabel}</p><input id="range_slider" oninput="showVal(this.value)" onchange="showVal(this.value)" type="range" min="${question.minNumber}" max="${question.maxNumber}" step="1" value="${question.minNumber}"><p>${question.maxLabel}</p></div>`;
@@ -516,7 +516,7 @@ def generate_survey_html(data,skin,uri):
                     {
                         var question_text=question.question;
                         html_string='';
-                        html_string += `<p style="font-weight:700;">${question_text}</p>`;
+                        html_string += `<p style="font-weight:700; margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
                         html_string += `<textarea rows="5" id="free_answer_input" style="width:100%;"></textarea>`;
                         html_string += `<button style="margin:10px;" onclick="next_free_answer('${question_text}')" >Next</button>`;
@@ -526,7 +526,7 @@ def generate_survey_html(data,skin,uri):
                     {
                         var question_text=question.question;
                         html_string='';
-                        html_string += `<p style="font-weight:700;">${question_text}</p>`;
+                        html_string += `<p style="font-weight:700; margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
 
                         var answers = question.rowAns;
