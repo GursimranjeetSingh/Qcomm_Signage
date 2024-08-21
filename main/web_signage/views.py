@@ -2310,7 +2310,7 @@ class PlaylistViewPage(ModelViewSet):
     def get_template_list(self, request, *args, **kwargs):
         try:
             queryset = ContentPlaylist.objects.all()
-            serializers = ContentPlaylistSerializer(queryset, many=True)
+            serializers = ContentPlaylistListSerializer(queryset, many=True)
             data = {
                 'status': True,
                 'message': 'Success',

@@ -212,6 +212,12 @@ class ContentPlaylistSerializer(serializers.ModelSerializer):
     class Meta:
         model = ContentPlaylist
         fields='__all__'
+class ContentPlaylistListSerializer(serializers.ModelSerializer):
+   
+
+    class Meta:
+        model = ContentPlaylist
+        fields=['id','name']
 
 
 class ContentScheduleSerializer(serializers.ModelSerializer):
