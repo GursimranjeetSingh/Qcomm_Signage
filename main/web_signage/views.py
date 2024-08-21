@@ -2801,3 +2801,8 @@ class WidgetViewSet(ViewSet):
             return Response(data)
         
 
+
+
+class ScreensInactivityPeriodViewSet(ViewSet):
+    queryset = ScreensInactivityPeriod.objects.all()
+    serializer_class = ScreensInactivityPeriodSerializer

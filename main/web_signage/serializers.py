@@ -201,3 +201,10 @@ class ContentScheduleSerializer(serializers.ModelSerializer):
     class Meta:
         model = ContentSchedule
         fields='__all__'
+
+
+
+class ScreensInactivityPeriodSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ScreensInactivityPeriod
+        fields = '__all__'
