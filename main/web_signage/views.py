@@ -2005,7 +2005,7 @@ class DeviceGroupViewSet(ModelViewSet):
 
 
     @action(detail=True, methods=['post'])
-    def schedule_content(self, request, *args, **kwargs):
+    def set_schedule_content(self, request, *args, **kwargs):
         try:
             pk=kwargs['pk']
             content=ContentSchedule.objects.filter(group__id=int(pk)).first()
@@ -2055,7 +2055,7 @@ class DeviceGroupViewSet(ModelViewSet):
         
 
     @action(detail=True, methods=['get'])
-    def schedule_content(self, request, *args, **kwargs):
+    def get_schedule_content(self, request, *args, **kwargs):
         try:
             pk=kwargs['pk']
             content=ContentSchedule.objects.filter(group__id=int(pk)).first()
