@@ -2056,10 +2056,10 @@ class DeviceGroupViewSet(ModelViewSet):
 
 
     @action(detail=True, methods=['post'])
-    def schedule_content(self, request, *args, **kwargs):
+    def set_schedule_content(self, request, *args, **kwargs):
         try:
             pk=kwargs['pk']
-            content=ContentSchedule.objects.filter(group__id=int(pk)).first()
+            content=ContentSchedule.objects.filter(device_group__id=int(pk)).first()
             if content==None:
                 data={
                     'device_group': int(pk),
@@ -2084,7 +2084,7 @@ class DeviceGroupViewSet(ModelViewSet):
                     return Response(data)
             else:
                 schedule_data=request.data.get('schedule_data', '[]')
-                content=ContentSchedule.objects.get(group__id=int(pk))
+                content=ContentSchedule.objects.get(device_group__id=int(pk))
                 content.schedule_data=schedule_data
                 content.save()
                 data={
@@ -2106,10 +2106,10 @@ class DeviceGroupViewSet(ModelViewSet):
         
 
     @action(detail=True, methods=['get'])
-    def schedule_content(self, request, *args, **kwargs):
+    def get_schedule_content(self, request, *args, **kwargs):
         try:
             pk=kwargs['pk']
-            content=ContentSchedule.objects.filter(group__id=int(pk)).first()
+            content=ContentSchedule.objects.filter(device_group__id=int(pk)).first()
             if content==None:
                 data={
                     'status': True,
