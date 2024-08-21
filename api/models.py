@@ -790,6 +790,7 @@ class AdminProfile(models.Model):
 class ColorCode(models.Model):
     name=models.CharField(max_length=100, default='')
     code=models.CharField(max_length=100, default='')
+    image=models.ImageField(upload_to='alerts/', blank=True, null=True)
     created_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)
     
 
