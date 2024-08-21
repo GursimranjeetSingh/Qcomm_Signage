@@ -8,20 +8,37 @@ from datetime import datetime, timezone
 class DigitialSignageUsersSerializer(serializers.ModelSerializer):
     online=serializers.SerializerMethodField()
 
+    # def get_online(self,obj):
+    #     groups=obj.groups
+    #     last_active=obj.last_active
+    #     for group in groups.all(): 
+    #         refresh_time_seconds=group.refresh_time_seconds
+    #         current_time=datetime.now(timezone.utc)
+    #         if last_active==None:
+    #             return False
+    #         time_difference = (current_time - last_active).total_seconds()
+    #         if time_difference<refresh_time_seconds:
+    #             online=True
+    #         else:
+    #             online=False
+    #         return online
+
     def get_online(self,obj):
-        groups=obj.groups
+        group=obj.group
         last_active=obj.last_active
-        for group in groups.all(): 
+        if group:
             refresh_time_seconds=group.refresh_time_seconds
-            current_time=datetime.now(timezone.utc)
-            if last_active==None:
-                return False
-            time_difference = (current_time - last_active).total_seconds()
-            if time_difference<refresh_time_seconds:
-                online=True
-            else:
-                online=False
-            return online
+        else:
+            refresh_time_seconds=60
+        current_time=datetime.now(timezone.utc)
+        if last_active==None:
+            return False
+        time_difference = (current_time - last_active).total_seconds()
+        if time_difference<refresh_time_seconds:
+            online=True
+        else:
+            online=False
+        return online
     class Meta:
         model = DigitialSignageUsers
         fields='__all__'
