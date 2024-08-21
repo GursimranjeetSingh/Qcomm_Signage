@@ -26,7 +26,10 @@ class DigitialSignageUsersSerializer(serializers.ModelSerializer):
     def get_online(self,obj):
         group=obj.group
         last_active=obj.last_active
-        refresh_time_seconds=group.refresh_time_seconds
+        if group:
+            refresh_time_seconds=group.refresh_time_seconds
+        else:
+            refresh_time_seconds=60
         current_time=datetime.now(timezone.utc)
         if last_active==None:
             return False
