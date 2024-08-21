@@ -992,9 +992,13 @@ class DigitialSignageUsers(models.Model):
     name=models.CharField(max_length=200, default='',unique=True)
     unique_code=models.CharField(max_length=200, default='',unique=True)
     last_active=models.DateTimeField(null=True,blank=True)
+    second_last_active=models.DateTimeField(null=True,blank=True)
     reload=models.BooleanField(default=False)
 
-    groups=models.ManyToManyField(DeviceGroup, related_name='users',blank=True)
+
+    group = models.ForeignKey(DeviceGroup, related_name='users', blank=True, null=True, on_delete=models.DO_NOTHING)
+
+    # groups=models.ManyToManyField(DeviceGroup, related_name='users',blank=True)
 
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
@@ -1038,3 +1042,13 @@ class ContentSchedule(models.Model):
     # device_group=models.ForeignKey(DeviceGroup, on_delete=models.DO_NOTHING, blank=True, null=True,unique=True)
     device_group=models.OneToOneField(DeviceGroup, on_delete=models.DO_NOTHING, blank=True, null=True)
     schedule_data=models.TextField(blank=True, null=True, default='[]')
+
+
+class ScreensInactivityPeriod(models.Model):
+    user = models.ForeignKey(DigitialSignageUsers, on_delete=models.DO_NOTHING)
+    inactivity_start = models.DateTimeField(null=True,blank=True)
+    inactivity_end = models.DateTimeField(null=True,blank=True)
+    screen_name = models.CharField(max_length=200)
+    screen_code = models.CharField(max_length=200)
+    
+    created_date = models.DateTimeField(auto_now_add=True)

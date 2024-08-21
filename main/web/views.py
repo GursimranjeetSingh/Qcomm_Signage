@@ -80,10 +80,6 @@ def log_error(data,request):
         data['date_time']=datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         json_data = json.dumps(data)
         logger.error(json_data)
-        return {
-            'status': True,
-            'message': 'Error logged successfully'
-        }
     except Exception as e:
         print(f'Error logging the message: {e}')
         return {
@@ -1653,7 +1649,7 @@ class PopupAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['post'])
@@ -1899,7 +1895,7 @@ class RsvpAlertViewSet(ModelViewSet):
                 'error': str(e),
                 'message': 'Some Error Occured'
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def update(self, request, *args, **kwargs):
@@ -2066,7 +2062,7 @@ class RsvpAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['post'])
@@ -2245,7 +2241,7 @@ class TickerAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def update(self, request, *args, **kwargs):
@@ -2347,7 +2343,7 @@ class TickerAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['post'])
@@ -2677,7 +2673,7 @@ class SynchronizationViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -2861,7 +2857,7 @@ class SynchronizationViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def destroy(self, request, *args, **kwargs):
@@ -2889,7 +2885,7 @@ class SynchronizationViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=True, methods=['get'])
@@ -3764,7 +3760,7 @@ class SkinsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -3815,7 +3811,7 @@ class SkinsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     def destroy(self, request, *args, **kwargs):
@@ -3837,7 +3833,7 @@ class SkinsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def list(self, request, *args, **kwargs):
@@ -3962,7 +3958,7 @@ class WallpaperAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -4009,7 +4005,7 @@ class WallpaperAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def update(self, request, *args, **kwargs):
@@ -4043,7 +4039,7 @@ class WallpaperAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def list(self, request, *args, **kwargs):
@@ -4095,7 +4091,7 @@ class WallpaperAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=True, methods=['post'])
@@ -4120,7 +4116,7 @@ class WallpaperAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['get'])
@@ -4262,7 +4258,7 @@ class WallpaperAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -4305,7 +4301,7 @@ class LockscreenAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -4352,7 +4348,7 @@ class LockscreenAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def update(self, request, *args, **kwargs):
@@ -4386,7 +4382,7 @@ class LockscreenAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def list(self, request, *args, **kwargs):
@@ -4441,7 +4437,7 @@ class LockscreenAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=True, methods=['post'])
@@ -4470,7 +4466,7 @@ class LockscreenAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['get'])
@@ -4600,7 +4596,7 @@ class LockscreenAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -5467,7 +5463,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['post'])
@@ -6605,7 +6601,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=True, methods=['post'])
@@ -6635,7 +6631,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=True, methods=['post'])
@@ -7359,7 +7355,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     @action(detail=True, methods=['post'])
@@ -7414,7 +7410,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=True, methods=['post'])
@@ -8846,7 +8842,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     @action(detail=False, methods=['get'])
@@ -9139,7 +9135,7 @@ class AddUserToWallpaperViewSet(ViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -9207,7 +9203,7 @@ class SurveyViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     
@@ -9257,7 +9253,6 @@ class SurveyViewSet(ModelViewSet):
                     'message': 'Some Error Occured',
                     'error': serializer.errors
                 }
-                log_error(data)
                 return Response(data)
         except Exception as e:
             data={
@@ -9267,7 +9262,7 @@ class SurveyViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def list(self, request, *args, **kwargs):
@@ -9323,7 +9318,7 @@ class SurveyViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
             
     def retrieve(self, request, *args, **kwargs):
@@ -9413,7 +9408,7 @@ class SurveyViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -9561,7 +9556,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def create(self, request, *args, **kwargs):
@@ -9620,7 +9615,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def list(self, request, *args, **kwargs):
@@ -9693,7 +9688,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -9786,7 +9781,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
                 }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     @action(methods=['get'],detail=False)
     def get_profile(self, request, *args, **kwargs):
@@ -9881,7 +9876,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(methods=['get'],detail=False)
@@ -9956,7 +9951,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -10009,7 +10004,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)  
+            log_error(data,request)  
             return Response(data)
 
 
@@ -10040,7 +10035,7 @@ class PoliciesViewSet(ModelViewSet):
                     'message': 'Some Error Occured',
                     'error': serializer.errors
                 }
-                log_error(data)
+                log_error(data,request)
                 return Response(data)
         except Exception as e:
             data={
@@ -10050,7 +10045,7 @@ class PoliciesViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -10140,7 +10135,7 @@ class PoliciesViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def destroy(self, request, *args, **kwargs):
@@ -10173,7 +10168,7 @@ class PoliciesViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(methods=['get'], detail=False)
@@ -10244,7 +10239,7 @@ class PoliciesViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['get'])
@@ -10352,7 +10347,7 @@ class SettingsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(methods=['post'], detail=False)
@@ -10709,7 +10704,7 @@ class DefaultSettingsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -11161,7 +11156,7 @@ class VideoAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     def list(self, request, *args, **kwargs):
@@ -11528,7 +11523,7 @@ class EmergencyPopupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -11682,7 +11677,7 @@ class EmergencyPopupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -11820,7 +11815,7 @@ class EmergencyTickerViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def update(self, request, *args, **kwargs):
@@ -11899,7 +11894,7 @@ class EmergencyTickerViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -11989,7 +11984,7 @@ class AddUsersToEmergencyAlerts(ViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -12037,7 +12032,7 @@ class EmergencyAlertsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -12259,7 +12254,7 @@ class EmergencyAlertsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['post'])
@@ -13132,7 +13127,7 @@ class TemplatesViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     def update(self, request, *args, **kwargs):
@@ -13157,7 +13152,7 @@ class TemplatesViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def destroy(self, request, *args, **kwargs):
@@ -13179,7 +13174,7 @@ class TemplatesViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     def list(self, request, *args, **kwargs):
@@ -13402,7 +13397,7 @@ class ScheduleViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     @action(detail=False, methods=['post'])
@@ -13607,7 +13602,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'error': str(e),
                 'line_number':sys.exc_info()[-1].tb_lineno,
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(detail=True, methods=['post'])
@@ -13644,7 +13639,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'error': str(e),
                 'line_number':sys.exc_info()[-1].tb_lineno,
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(detail=False, methods=['post'])
@@ -14021,7 +14016,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(detail=False, methods=['post'])
@@ -14064,7 +14059,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(detail=False, methods=['post'])
@@ -14106,7 +14101,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'error': str(e),
                 'line_number':sys.exc_info()[-1].tb_lineno,
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(detail=False, methods=['post'])
@@ -14146,7 +14141,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'error': str(e),
                 'line_number':sys.exc_info()[-1].tb_lineno,
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(detail=False, methods=['get'])
@@ -14224,7 +14219,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     @action(detail=True, methods=['delete'])    
@@ -14250,7 +14245,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'error': str(e),
                 'line_number':sys.exc_info()[-1].tb_lineno,
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
      
@@ -14818,7 +14813,7 @@ class DashboardstatsViewSet(ModelViewSet):
                 'error': str(e),
                 'token': token_refresh(request),
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
