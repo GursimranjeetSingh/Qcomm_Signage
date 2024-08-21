@@ -2806,3 +2806,25 @@ class WidgetViewSet(ViewSet):
 class ScreensInactivityPeriodViewSet(ViewSet):
     queryset = ScreensInactivityPeriod.objects.all()
     serializer_class = ScreensInactivityPeriodSerializer
+    def list(self,request):
+        try:
+            screens_inactive=ScreensInactivityPeriod.objects.all()
+            serializer = ScreensInactivityPeriodSerializer(screens_inactive, many=True)
+            data={
+                "status": True,
+                "message": "Screens Inactivity Periods Retrieved Successfully",
+                'data':serializer.data
+            }
+            return Response(data)
+
+        except Exception as e:
+            data = {
+                'status': False,
+                'token': token_refresh(request),
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            log_error(data,request)
+            return Response(data)
+        
