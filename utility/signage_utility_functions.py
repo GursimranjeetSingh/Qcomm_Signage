@@ -258,7 +258,7 @@ from datetime import timedelta
 def track_inactivity(user):
     # for user in DigitialSignageUsers.objects.all():
         if user.last_active and user.second_last_active:
-            group = user.groups.order_by('-updated_date').first()
+            group = user.group
             if group:
                 time_diff = user.last_active - user.second_last_active
                 if time_diff.total_seconds() > group.refresh_time_seconds:
