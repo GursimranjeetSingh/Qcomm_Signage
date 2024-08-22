@@ -1957,13 +1957,11 @@ class DeviceGroupViewSet(ModelViewSet):
                 user = DigitialSignageUsers.objects.get(id=id)
 
                 if user.group is not None:
-                    data = {
-                        'status': False,
-                        'message': f'Cannot add {user.name} to this group. It is already part of another group.',
-                        'token': token_refresh(request),
-                    }
-                    return Response(data)
+                    # Remove user from the current group
+                    user.group = None
+                    user.save()
 
+                # Add user to the new group
                 user.group = instance
                 user.save()
 
@@ -1983,7 +1981,6 @@ class DeviceGroupViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
-
     
     
     
