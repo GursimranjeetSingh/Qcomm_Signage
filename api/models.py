@@ -842,7 +842,7 @@ class EmergencyPopup(models.Model):
 
 class EmergencyTicker(models.Model):
 
-    color_code = models.CharField(max_length=100, default='', blank=True, null=True)
+    color_code =models.ForeignKey(ColorCode, on_delete=models.DO_NOTHING, blank=True, null=True)
     name= models.CharField(max_length=200, blank=True, null=True, default=None)
     body = models.TextField(blank=True, null=True)
     body_text= models.TextField(blank=True, null=True)
