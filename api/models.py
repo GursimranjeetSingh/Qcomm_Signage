@@ -797,8 +797,8 @@ class ColorCode(models.Model):
 
 class EmergencyPopup(models.Model):
 
-    color_code =models.ForeignKey(ColorCode, on_delete=models.DO_NOTHING, blank=True, null=True)
-    # color_code =models.CharField(max_length=200, blank=True, null=True, default=None)
+    # color_code =models.ForeignKey(ColorCode, on_delete=models.DO_NOTHING, blank=True, null=True)
+    color_code =models.CharField(max_length=200, blank=True, null=True, default=None)
     name= models.CharField(max_length=200, blank=True, null=True, default=None)
     html= models.TextField(blank=True, null=True, default=None)
     body = models.TextField(blank=True, null=True)
