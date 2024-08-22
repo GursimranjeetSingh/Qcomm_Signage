@@ -1952,11 +1952,17 @@ class DeviceGroupViewSet(ModelViewSet):
             users = request.data['users']
             users = json.loads(users)
 
+
+            for user in instance.users.all():  # Adjust 'users' if a different related_name is used
+                user.group = None
+                user.save()
+
+
             for each in users:
                 id = each['id']
                 user = DigitialSignageUsers.objects.get(id=id)
 
-                if user.group is not None and user.group != instance:
+                if user.group is not None:
                     # Remove user from the current group
                     user.group = None
                     user.save()
