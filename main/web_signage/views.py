@@ -1952,24 +1952,18 @@ class DeviceGroupViewSet(ModelViewSet):
             users = request.data['users']
             users = json.loads(users)
 
-            # Extract the user IDs from the provided list
-            user_ids = [each['id'] for each in users]
-
-            # Remove any users in the group that are not in the provided list
-            for user in instance.digitialsignageusers_set.all():
-                if user.id not in user_ids:
-                    user.group = None
-                    user.save()
-
-            # Add or update users in the group
             for each in users:
                 id = each['id']
                 user = DigitialSignageUsers.objects.get(id=id)
 
-                # Update the user's group if necessary
-                if user.group != instance:
-                    user.group = instance
+                if user.group is not None and user.group != instance:
+                    # Remove user from the current group
+                    user.group = None
                     user.save()
+
+                # Add user to the new group
+                user.group = instance
+                user.save()
 
             data = {
                 'status': True,
@@ -1987,6 +1981,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+    
     
     
     # @action(detail=True, methods=['post'])
