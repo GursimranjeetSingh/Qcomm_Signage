@@ -1293,6 +1293,14 @@ class DigitialSignageViewSet(ModelViewSet):
             return Response(data)
 
 
+    @action(detail=False, methods=['get'],permission_classes=[])
+    def test_api(self, request, *args, **kwargs):
+        data={
+            'timezone':timezone.now(),
+            'datetime':datetime.now(),
+        }
+        return Response(data)
+
 
     @action(detail=False, methods=['get'])
     def reload_screens(self, request, *args, **kwargs):
