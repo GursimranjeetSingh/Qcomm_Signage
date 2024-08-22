@@ -1051,7 +1051,7 @@ class DigitialSignageViewSet(ModelViewSet):
             
 
             grid=content.grid
-            group_name=content.name
+            # group_name=content.name
             orientation=content.orientation
             refresh_time=group.refresh_time
             refresh_time_choice=group.refresh_time_choice
@@ -1114,7 +1114,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_1['media']=media
-                content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+                # content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
                 # youtube_video_link=content_1['youtube_video_link']
                 # youtube_video_link=get_embedded_link(youtube_video_link)
@@ -1153,7 +1153,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_2['media']=media
-                content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+                # content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
                 # youtube_video_link=content_2['youtube_video_link']
                 # youtube_video_link=get_embedded_link(youtube_video_link)
@@ -1192,7 +1192,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_3['media']=media
-                content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+                # content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
                 # youtube_video_link=content_3['youtube_video_link']
                 # youtube_video_link=get_embedded_link(youtube_video_link)
@@ -1231,7 +1231,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_4['media']=media
-                content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+                # content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
                 # youtube_video_link=content_4['youtube_video_link']
                 # youtube_video_link=get_embedded_link(youtube_video_link)
