@@ -1298,6 +1298,8 @@ class DigitialSignageViewSet(ModelViewSet):
         data={
             'timezone':timezone.now(),
             'datetime':datetime.now(),
+            'date_start':timezone.make_aware(datetime.strptime('2024-08-22T11:29:23.965040Z', "%Y-%m-%dT%H:%M:%S.%fZ")),
+            'date_end':datetime.strptime('2024-08-22T11:29:23.965040Z', "%Y-%m-%dT%H:%M:%S.%fZ")
         }
         return Response(data)
 
