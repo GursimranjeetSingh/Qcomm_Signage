@@ -1924,8 +1924,8 @@ class DeviceGroupViewSet(ModelViewSet):
     def get_users_in_group(self, request, *args, **kwargs):
         try:
             pk=kwargs['pk']
-            instance=DeviceGroup.objects.get(id=int(pk))
-            users=instance.users.all()
+            # instance=DeviceGroup.objects.get(id=int(pk))
+            users=DigitialSignageUsers.objects.filter(group__id=int(pk))
             serializers=DigitialSignageUsersSerializer(users, many=True)
             data={
                 'status': True,
@@ -1948,28 +1948,44 @@ class DeviceGroupViewSet(ModelViewSet):
     def add_users_in_group(self, request, *args, **kwargs):
         try:
             pk = kwargs['pk']
-            instance = DeviceGroup.objects.get(id=int(pk))
-            users = request.data['users']
-            users = json.loads(users)
+            # instance = DeviceGroup.objects.get(id=int(pk))
+            # users = request.data['users']
+            # users = json.loads(users)
 
 
-            for user in instance.users.all():  # Adjust 'users' if a different related_name is used
-                user.group = None
-                user.save()
+            # for user in instance.users.all():  # Adjust 'users' if a different related_name is used
+            #     user.group = None
+            #     user.save()
 
 
-            for each in users:
-                id = each['id']
-                user = DigitialSignageUsers.objects.get(id=id)
+            # for each in users:
+            #     id = each['id']
+            #     user = DigitialSignageUsers.objects.get(id=id)
 
-                if user.group is not None:
-                    # Remove user from the current group
-                    user.group = None
-                    user.save()
+            #     if user.group is not None:
+            #         # Remove user from the current group
+            #         user.group = None
+            #         user.save()
 
-                # Add user to the new group
-                user.group = instance
-                user.save()
+            #     # Add user to the new group
+            #     user.group = instance
+            #     user.save()
+
+
+            #better way
+
+            #removing all users from this group
+            DigitialSignageUsers.objects.filter(group__id=int(pk)).update(group=None)
+
+            #adding users to this group
+            instance=DeviceGroup.objects.get(id=int(pk))
+            users=request.data['users']
+            users=json.loads(users)
+            user_ids=[each['id'] for each in users]
+            DigitialSignageUsers.objects.filter(id__in=user_ids).update(group=instance)
+
+
+
 
             data = {
                 'status': True,
