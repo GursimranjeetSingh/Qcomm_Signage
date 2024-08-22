@@ -692,6 +692,294 @@ class DigitialSignageViewSet(ModelViewSet):
             return Response(data)
 
     
+    # @action(detail=False, methods=['get'],permission_classes=[])
+    # def user_polling_list(self, request, *args, **kwargs):
+        
+    #     try:
+    #         default_data={
+    #                         "id": 0,
+    #                         "media": [],
+    #                         "ticker_text": "",
+    #                         "ticker_text_color": "",
+    #                         "ticker_visibility":"",
+    #                         "ticker_position":"top",
+    #                         "ticker_font_size":10,
+    #                         "ticker_background_color": "",
+    #                         "youtube_video_link": "",
+    #                         "rss_feed_link": "",
+    #                         "marquee_content_type": "ticker",
+    #                         # "group_name":DeviceGroup.objects.filter(grid=grid).first().name
+    #                     }
+            
+    #         unique_code=request.query_params.get('unique_code', None)
+    #         is_available=DigitialSignageUsers.objects.filter(unique_code=unique_code).exists()
+    #         if  not is_available:
+    #             data={
+    #                 'status': False,
+    #                 'message': 'User not found',
+    #             }
+    #             return Response(data)
+    #         user=DigitialSignageUsers.objects.get(unique_code=unique_code)
+    #         # user.last_active=timezone.now()
+    #         if user.last_active is None and user.second_last_active is None:
+    #             user.last_active = timezone.now()
+    #         else:
+    #             user.second_last_active = user.last_active
+    #             user.last_active = timezone.now()
+    #         reload=user.reload
+    #         user.save()
+    #         track_inactivity(user)
+    #         # group=user.groups.order_by('-grid__last_updated').first()
+    #         group=user.group
+    #         if group==None:
+    #             data={
+    #                 'status': False,
+    #                 'message': 'No content available for this user',
+    #             }
+    #             return Response(data)
+    #         grid=group.grid
+    #         group_name=group.name
+    #         orientation=group.orientation
+    #         refresh_time=group.refresh_time
+    #         refresh_time_choice=group.refresh_time_choice
+    #         refresh_time_seconds=group.refresh_time_seconds
+    #         widget=group.widget
+    #         widget_position=group.widget_position
+    #         if widget == 'weather_widget':
+    #             type='weather_widget'
+    #             city = group.city
+    #             weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
+    #             response = requests.get(weather_api_url)
+    #             weather_data = response.json()
+
+    #             # Extracting specific fields from weather data
+    #             temperature_celsius = int(round(weather_data.get('main', {}).get('temp', 0) - 273.15, 2))  
+    #             wind_speed = weather_data.get('wind', {}).get('speed', 0)
+    #             humidity = weather_data.get('main', {}).get('humidity', 0)
+    #             city_name = weather_data.get('name', '')
+    #             weather_icon = weather_data.get('weather', [{}])[0].get('icon', '')
+    #             # print(weather_icon)
+
+    #             # Constructing URL for weather icon
+    #             weather_icon_url = f"http://openweathermap.org/img/wn/{weather_icon}.png"
+
+    #             # Constructing widget data
+    #             widget_data = {
+    #                 'temperature': temperature_celsius,
+    #                 'wind_speed': wind_speed,
+    #                 'humidity': humidity,
+    #                 'city_name': city_name,
+    #                 'weather_icon_url': weather_icon_url
+    #             }
+
+    #         elif widget=='clock_widget':
+    #             type='clock_widget'
+    #             widget_data= {}
+    #         else:
+    #             type='no_widget'
+    #             widget_data=''
+
+
+    #         if grid==None:
+    #             data={
+    #                 'status': False,
+    #                 'message': 'No content available for this user',
+    #             }
+    #             return Response(data)
+            
+    #         content_1=grid.content_1
+    #         content_2=grid.content_2
+    #         content_3=grid.content_3
+    #         content_4=grid.content_4
+
+    #         if content_1==None:
+    #             content_1=default_data
+    #         else:
+    #             content_1=GridContentSerializer(content_1, context={'request': request}).data
+    #             media=content_1['media']
+    #             media=json.loads(media)
+    #             media=ScrollerMedia.objects.filter(id__in=media)
+    #             media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+    #             content_1['media']=media
+    #             content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+    #             # youtube_video_link=content_1['youtube_video_link']
+    #             # youtube_video_link=get_embedded_link(youtube_video_link)
+    #             # content_1['youtube_video_link']=youtube_video_link
+
+    #             if content_1['rss_feed_link']!='':
+    #                 rss_feed_content=feedparser.parse(content_1['rss_feed_link'])
+    #             else:
+    #                 rss_feed_content={}
+
+    #             data_to_send=[]
+    #             for each in rss_feed_content.get('entries',[]):
+    #                 if each.get('title','')!='':
+    #                     data_to_send.append(each.get('title',''))
+
+
+    #             data_to_send=data_to_send[:10]
+    #             data_to_send='   ◦◦◦   '.join(data_to_send)
+
+
+    #             marquee_content_type=content_1['marquee_content_type']
+
+    #             if marquee_content_type=='ticker':
+    #                 ticker_text=content_1['ticker_text']
+    #             else:
+    #                 ticker_text=data_to_send
+
+    #             content_1['ticker_text']=ticker_text
+
+    #         if content_2==None:
+    #             content_2=default_data
+    #         else:
+    #             content_2=GridContentSerializer(content_2, context={'request': request}).data
+    #             media=content_2['media']
+    #             media=json.loads(media)
+    #             media=ScrollerMedia.objects.filter(id__in=media)
+    #             media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+    #             content_2['media']=media
+    #             content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+    #             # youtube_video_link=content_2['youtube_video_link']
+    #             # youtube_video_link=get_embedded_link(youtube_video_link)
+    #             # content_2['youtube_video_link']=youtube_video_link
+
+    #             if content_2['rss_feed_link']!='':
+    #                 rss_feed_content=feedparser.parse(content_2['rss_feed_link'])
+    #             else:
+    #                 rss_feed_content={}
+
+    #             data_to_send=[]
+    #             for each in rss_feed_content.get('entries',[]):
+    #                 if each.get('title','')!='':
+    #                     data_to_send.append(each.get('title',''))
+
+
+    #             data_to_send=data_to_send[:10]
+    #             data_to_send='   ◦◦◦   '.join(data_to_send)
+
+
+    #             marquee_content_type=content_2['marquee_content_type']
+
+    #             if marquee_content_type=='ticker':
+    #                 ticker_text=content_2['ticker_text']
+    #             else:
+    #                 ticker_text=data_to_send
+
+    #             content_2['ticker_text']=ticker_text
+
+    #         if content_3==None:
+    #             content_3=default_data
+    #         else:
+    #             content_3=GridContentSerializer(content_3, context={'request': request}).data
+    #             media=content_3['media']
+    #             media=json.loads(media)
+    #             media=ScrollerMedia.objects.filter(id__in=media)
+    #             media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+    #             content_3['media']=media
+    #             content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+    #             # youtube_video_link=content_3['youtube_video_link']
+    #             # youtube_video_link=get_embedded_link(youtube_video_link)
+    #             # content_3['youtube_video_link']=youtube_video_link
+
+    #             if content_3['rss_feed_link']!='':
+    #                 rss_feed_content=feedparser.parse(content_3['rss_feed_link'])
+    #             else:
+    #                 rss_feed_content={}
+
+    #             data_to_send=[]
+    #             for each in rss_feed_content.get('entries',[]):
+    #                 if each.get('title','')!='':
+    #                     data_to_send.append(each.get('title',''))
+
+
+    #             data_to_send=data_to_send[:10]
+    #             data_to_send='   ◦◦◦   '.join(data_to_send)
+
+
+    #             marquee_content_type=content_3['marquee_content_type']
+
+    #             if marquee_content_type=='ticker':
+    #                 ticker_text=content_3['ticker_text']
+    #             else:
+    #                 ticker_text=data_to_send
+
+    #             content_3['ticker_text']=ticker_text
+
+    #         if content_4==None:
+    #             content_4=default_data
+    #         else:
+    #             content_4=GridContentSerializer(content_4, context={'request': request}).data
+    #             media=content_4['media']
+    #             media=json.loads(media)
+    #             media=ScrollerMedia.objects.filter(id__in=media)
+    #             media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+    #             content_4['media']=media
+    #             content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+    #             # youtube_video_link=content_4['youtube_video_link']
+    #             # youtube_video_link=get_embedded_link(youtube_video_link)
+    #             # content_4['youtube_video_link']=youtube_video_link
+
+    #             if content_4['rss_feed_link']!='':
+    #                 rss_feed_content=feedparser.parse(content_4['rss_feed_link'])
+    #             else:
+    #                 rss_feed_content={}
+
+    #             data_to_send=[]
+    #             for each in rss_feed_content.get('entries',[]):
+    #                 if each.get('title','')!='':
+    #                     data_to_send.append(each.get('title',''))
+
+
+    #             data_to_send=data_to_send[:10]
+    #             data_to_send='   ◦◦◦   '.join(data_to_send)
+
+
+    #             marquee_content_type=content_4['marquee_content_type']
+
+    #             if marquee_content_type=='ticker':
+    #                 ticker_text=content_4['ticker_text']
+    #             else:
+    #                 ticker_text=data_to_send
+
+    #             content_4['ticker_text']=ticker_text
+
+            
+    #         data={
+    #             'status': True,
+    #             'message': 'Success',
+    #             'data': {
+    #                 'grid_type':grid.type,
+    #                 'orientation':orientation,
+    #                 'refresh_time':refresh_time,
+    #                 'refresh_time_choice':refresh_time_choice,
+    #                 'refresh_time_seconds':refresh_time_seconds,
+    #                 'content_1':content_1,
+    #                 'content_2':content_2,
+    #                 'content_3':content_3,
+    #                 'content_4':content_4,
+    #                 'type':type,
+    #                 'widget_data':widget_data,
+    #                 'widget_position':widget_position,
+    #                 'reload':reload,
+
+    #             }
+    #         }
+    #         return Response(data)
+    #     except Exception as e:
+    #         data={
+    #             'status': False,
+    #             'message': 'Some Error Occured',
+    #             'line_number':sys.exc_info()[-1].tb_lineno,
+    #             'error': str(e)
+    #         }
+    #         return Response(data)
+
+
     @action(detail=False, methods=['get'],permission_classes=[])
     def user_polling_list(self, request, *args, **kwargs):
         
@@ -737,14 +1025,39 @@ class DigitialSignageViewSet(ModelViewSet):
                     'message': 'No content available for this user',
                 }
                 return Response(data)
-            grid=group.grid
-            group_name=group.name
-            orientation=group.orientation
+            content_schedule = ContentSchedule.objects.filter(device_group=group).first()
+            if not content_schedule:
+                
+                return Response({'status': False, 'message': 'No scheduled content available for this user'})
+            
+            current_time = timezone.now()
+            schedule_data = json.loads(content_schedule.schedule_data)
+
+            selected_template_id = None
+            for schedule in schedule_data:
+                date_start = timezone.make_aware(datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ"))
+                date_end = timezone.make_aware(datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ"))
+                if date_start <= current_time <= date_end:
+                    selected_template_id = schedule['template']
+                    break
+
+            if selected_template_id is None:
+                return Response({'status': False, 'message': 'No content available for the current time'})
+            
+            content=ContentPlaylist.objects.filter(id=selected_template_id).first()
+
+            if content is None:
+                return Response({'status': False, 'message': 'No content available'})
+            
+
+            grid=content.grid
+            group_name=content.name
+            orientation=content.orientation
             refresh_time=group.refresh_time
             refresh_time_choice=group.refresh_time_choice
             refresh_time_seconds=group.refresh_time_seconds
-            widget=group.widget
-            widget_position=group.widget_position
+            widget=content.widget
+            widget_position=content.widget_position
             if widget == 'weather_widget':
                 type='weather_widget'
                 city = group.city
