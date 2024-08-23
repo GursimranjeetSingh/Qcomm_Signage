@@ -1022,13 +1022,13 @@ class DigitialSignageViewSet(ModelViewSet):
             if group==None:
                 data={
                     'status': False,
-                    'message': 'No content available for this user',
+                    'message': 'No content available for this user 1',
                 }
                 return Response(data)
             content_schedule = ContentSchedule.objects.filter(device_group=group).first()
             if not content_schedule:
                 
-                return Response({'status': False, 'message': 'No scheduled content available for this user'})
+                return Response({'status': False, 'message': 'No scheduled content available for this user 2'})
             
             current_time = timezone.now()
             schedule_data = json.loads(content_schedule.schedule_data)
