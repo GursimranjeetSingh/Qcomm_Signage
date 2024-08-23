@@ -2107,8 +2107,13 @@ class ColorCodeSerializer(serializers.ModelSerializer):
         fields='__all__'
 
 
-class EmergencyPopupSerializer(serializers.ModelSerializer):
+class EmergencyPopupListSerializer(serializers.ModelSerializer):
     color_code=ColorCodeSerializer()
+    class Meta:
+        model = EmergencyPopup
+        fields='__all__'
+
+class EmergencyPopupSerializer(serializers.ModelSerializer):
     class Meta:
         model = EmergencyPopup
         fields='__all__'
@@ -2131,9 +2136,13 @@ class EmergencyPopupSerializerWithSkin(serializers.ModelSerializer):
         fields='__all__'
 
 
+class EmergencyTickerListSerializer(serializers.ModelSerializer):
+    color_code=ColorCodeSerializer()
+    class Meta:
+        model = EmergencyTicker
+        fields='__all__'
 
 class EmergencyTickerSerializer(serializers.ModelSerializer):
-    color_code=ColorCodeSerializer()
     class Meta:
         model = EmergencyTicker
         fields='__all__'
