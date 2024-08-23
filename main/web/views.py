@@ -12066,11 +12066,11 @@ class EmergencyAlertsViewSet(ModelViewSet):
                 if alert_type=='EmergencyPopupAlert':
                     alert=EmergencyPopup.objects.get(id=alert_id)
                     
-                    serializer=EmergencyPopupSerializerWithSkin(alert,context={'request': request})
+                    serializer=EmergencyPopupSerializer(alert,context={'request': request})
                 elif alert_type=='EmergencyTickerAlert':
                     alert=EmergencyTicker.objects.get(id=alert_id)
         
-                    serializer=EmergencyTickerSerializerWithSkin(alert,context={'request': request})
+                    serializer=EmergencyTickerSerializer(alert,context={'request': request})
                 
                 data={
                     'status': True,
