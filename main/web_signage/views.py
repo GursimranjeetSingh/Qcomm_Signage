@@ -2391,7 +2391,7 @@ class DeviceGroupViewSet(ModelViewSet):
             }
             return Response(data)
         
-    def process_schedule_data(device_group, schedule_list):
+    def process_schedule_data(self, device_group, schedule_list): 
         schedule_list = json.loads(schedule_list)
         for schedule in schedule_list:
             # Extract necessary data from schedule
