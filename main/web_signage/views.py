@@ -2425,7 +2425,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 # Create a new entry
                 ScheduleContentActivity.objects.create(
                     device_group=device_group,
-                    group_name=device_group.name,
+                    # group_name=device_group.name,
                     template_id=template_id,
                     template_name=template_name,
                     start_date=start_date,
