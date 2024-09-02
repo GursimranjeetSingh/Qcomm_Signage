@@ -1037,8 +1037,8 @@ class DigitialSignageViewSet(ModelViewSet):
             for schedule in schedule_data:
                 date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ")
                 date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ")
-                # date_start = pytz.utc.localize(date_start)
-                # date_end = pytz.utc.localize(date_end)
+                date_start = pytz.utc.localize(date_start)
+                date_end = pytz.utc.localize(date_end)
                 if date_start <= current_time <= date_end:
                     selected_template_id = schedule['template']
                     break
