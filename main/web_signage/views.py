@@ -1612,7 +1612,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 }
                 log_warning(data)
                 return Response(data)
-            exists=DigitialSignageUsers.objects.filter(groups__id=id).exists()
+            exists=DigitialSignageUsers.objects.filter(group__id=id).exists()
             if exists:
                 data={
                     'status': False,
