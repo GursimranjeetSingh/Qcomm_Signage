@@ -2418,7 +2418,7 @@ class DeviceGroupViewSet(ModelViewSet):
 
             if existing_entry:
                 # Update the existing entry
-                existing_entry.group_name = device_group.name
+                # existing_entry.group_name = device_group.name
                 existing_entry.template_name = template_name
                 existing_entry.save()
             else:

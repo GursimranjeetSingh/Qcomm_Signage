@@ -1057,7 +1057,7 @@ class ScreensInactivityPeriod(models.Model):
 
 class ScheduleContentActivity(models.Model):
     device_group = models.ForeignKey(DeviceGroup, on_delete=models.DO_NOTHING)
-    group_name=models.CharField(max_length=200)
+    # group_name=models.CharField(max_length=200)
     template_id=models.ForeignKey(ContentPlaylist, on_delete=models.DO_NOTHING)
     template_name=models.CharField(max_length=200)
     start_date=models.DateTimeField(blank=True, null=True, default=None)
