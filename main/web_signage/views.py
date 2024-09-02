@@ -1044,7 +1044,14 @@ class DigitialSignageViewSet(ModelViewSet):
                     break
 
             if selected_template_id is None:
-                return Response({'status': False, 'message': 'No content available for the current time'})
+                return Response({
+                    'status': False,
+                    'message': 'No content available for the current time',
+                    'dateStart': date_start.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+                    'dateEnd': date_end.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+                    'currentTime': current_time.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+                    'templateId': selected_template_id 
+                    })
             
             content=ContentPlaylist.objects.filter(id=selected_template_id).first()
 
