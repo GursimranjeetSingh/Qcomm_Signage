@@ -1035,8 +1035,10 @@ class DigitialSignageViewSet(ModelViewSet):
 
             selected_template_id = None
             for schedule in schedule_data:
-                date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
-                date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
+                # date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
+                # date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
+                date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ")
+                date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ")
                 if date_start <= current_time <= date_end:
                     selected_template_id = schedule['template']
                     break
