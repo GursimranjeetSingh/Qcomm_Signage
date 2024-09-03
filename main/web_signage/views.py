@@ -1035,10 +1035,8 @@ class DigitialSignageViewSet(ModelViewSet):
 
             selected_template_id = None
             for schedule in schedule_data:
-                # date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
-                # date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
-                date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ")
-                date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ")
+                date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
+                date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
                 if date_start <= current_time <= date_end:
                     selected_template_id = schedule['template']
                     break
@@ -2345,10 +2343,12 @@ class DeviceGroupViewSet(ModelViewSet):
     def set_schedule_content(self, request, *args, **kwargs):
         try:
             pk=kwargs['pk']
+            schedule_data=request.data.get('schedule_data', '[]')
             content=ContentSchedule.objects.filter(device_group__id=int(pk)).first()
             if content==None:
                 data={
                     'device_group': int(pk),
+                    'schedule_data':schedule_data
                 }
                 serializer=ContentScheduleSerializer(data=data, context={'request': request})
                 if serializer.is_valid():
