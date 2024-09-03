@@ -1030,15 +1030,13 @@ class DigitialSignageViewSet(ModelViewSet):
                 
                 return Response({'status': False, 'message': 'No scheduled content available for this user 2'})
             
-            current_time = timezone.now()
+            current_time = datetime.now(pytz.utc)
             schedule_data = json.loads(content_schedule.schedule_data)
 
             selected_template_id = None
             for schedule in schedule_data:
-                date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ")
-                date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ")
-                # date_start = pytz.utc.localize(date_start)
-                # date_end = pytz.utc.localize(date_end)
+                date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
+                date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
                 if date_start <= current_time <= date_end:
                     selected_template_id = schedule['template']
                     break
