@@ -15062,3 +15062,65 @@ class MainLogsViewSet(ViewSet):
                 'token': token_refresh(request)
             }
             return Response(data)
+        
+
+class CustomAlertsViewSet(ViewSet):
+    queryset = CustomAlert.objects.all()
+    serializer_class = CustomAlertSerializer
+
+    def list(self, request, *args, **kwargs):
+        try:
+            queryset = self.get_queryset()
+            serializer = self.get_serializer(queryset, many=True)
+            data = {
+                'status': True,
+                'data': serializer.data,
+                'token': self.token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False, 'message': 'Error listing alerts'})
+
+
+    def create(self, request, *args, **kwargs):
+        try:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            data = {
+                'status': True,
+                'data': serializer.data,
+                'token': self.token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False, 'message': 'Error creating alert'})
+
+  
+    def update(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            serializer = self.get_serializer(instance, data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            data = {
+                'status': True,
+                'data': serializer.data,
+                'token': self.token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False, 'message': 'Error updating alert'})
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            instance.delete()
+            data = {
+                'status': True,
+                'data': None,
+                'token': self.token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False, 'message': 'Error deleting alert'})

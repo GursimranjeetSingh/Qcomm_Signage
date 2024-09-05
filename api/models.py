@@ -1063,3 +1063,9 @@ class ScheduleContentActivity(models.Model):
     start_date=models.DateTimeField(blank=True, null=True, default=None)
     end_date=models.DateTimeField(blank=True, null=True, default=None)
 
+
+
+class CustomAlert(models.Model):
+    name= models.CharField(max_length=200, blank=True, null=True, default=None)
+    html= models.TextField(blank=True, null=True, default=None)
+    

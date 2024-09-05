@@ -2536,3 +2536,10 @@ class ClientEventDetailsSerializer(serializers.ModelSerializer):
     class Meta:
         model = ClientEventDetails
         fields = '__all__'
+
+
+
+class CustomAlertSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CustomAlert
+        fields = '__all__'
