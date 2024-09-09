@@ -15070,7 +15070,7 @@ class CustomAlertsViewSet(ViewSet):
 
     def list(self, request, *args, **kwargs):
         try:
-            queryset = self.get_queryset()
+            queryset = self.get_queryset()                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
             serializer = self.serializer_class(queryset, many=True)
             data = {
                 'status': True,
@@ -15079,7 +15079,10 @@ class CustomAlertsViewSet(ViewSet):
             }
             return Response(data)
         except Exception as e:
-            return Response({'status': False, 'message': 'Error listing alerts'})
+            return Response({'status': False, 
+                             'message': 'Error listing alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
 
 
     def create(self, request):
@@ -15115,7 +15118,10 @@ class CustomAlertsViewSet(ViewSet):
             }
             return Response(data)
         except Exception as e:
-            return Response({'status': False, 'message': 'Error updating alert'})
+            return Response({'status': False, 
+                             'message': 'Error updating alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
 
     def destroy(self, request, *args, **kwargs):
         try:
@@ -15128,4 +15134,7 @@ class CustomAlertsViewSet(ViewSet):
             }
             return Response(data)
         except Exception as e:
-            return Response({'status': False, 'message': 'Error deleting alert'})
+            return Response({'status': False, 
+                             'message': 'Error deleting alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
