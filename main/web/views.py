@@ -15104,6 +15104,27 @@ class CustomAlertsViewSet(ViewSet):
                   'error': str(e),
                 })
 
+    def retrieve(self, request, *args, **kwargs):
+        try:
+            instance=self.get_object()
+            serializer=CustomAlertSerializer(instance)
+            data={
+                'status': True,
+                'message': 'Alert Fetched Successfully',
+                'token' : token_refresh(request),
+                'data': serializer.data
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e),
+                'token' : token_refresh(request),
+            }
+            return Response(data)
+
   
     def update(self, request, *args, **kwargs):
         try:
