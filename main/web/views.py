@@ -15071,7 +15071,7 @@ class CustomAlertsViewSet(ViewSet):
     def list(self, request, *args, **kwargs):
         try:
             queryset = self.get_queryset()
-            serializer = self.get_serializer(queryset, many=True)
+            serializer = self.serializer_class(queryset, many=True)
             data = {
                 'status': True,
                 'data': serializer.data,
@@ -15084,7 +15084,7 @@ class CustomAlertsViewSet(ViewSet):
 
     def create(self, request):
         try:
-            serializer = self.get_serializer(data=request.data)
+            serializer=self.serializer_class(data=request.data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
             data = {
@@ -15105,7 +15105,7 @@ class CustomAlertsViewSet(ViewSet):
     def update(self, request, *args, **kwargs):
         try:
             instance = self.get_object()
-            serializer = self.get_serializer(instance, data=request.data)
+            serializer = self.serializer_classr(instance, data=request.data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
             data = {
