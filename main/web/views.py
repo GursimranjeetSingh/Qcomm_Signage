@@ -15075,7 +15075,7 @@ class CustomAlertsViewSet(ViewSet):
             data = {
                 'status': True,
                 'data': serializer.data,
-                'token': self.token_refresh(request)
+                'token': token_refresh(request)
             }
             return Response(data)
         except Exception as e:
@@ -15090,7 +15090,7 @@ class CustomAlertsViewSet(ViewSet):
             data = {
                 'status': True,
                 'data': serializer.data,
-                'token': self.token_refresh(request)
+                'token':token_refresh(request)
             }
             return Response(data)
         except Exception as e:
@@ -15106,7 +15106,7 @@ class CustomAlertsViewSet(ViewSet):
             data = {
                 'status': True,
                 'data': serializer.data,
-                'token': self.token_refresh(request)
+                'token':token_refresh(request)
             }
             return Response(data)
         except Exception as e:
@@ -15119,7 +15119,7 @@ class CustomAlertsViewSet(ViewSet):
             data = {
                 'status': True,
                 'data': None,
-                'token': self.token_refresh(request)
+                'token':token_refresh(request)
             }
             return Response(data)
         except Exception as e:
