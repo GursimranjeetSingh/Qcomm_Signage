@@ -15064,7 +15064,7 @@ class MainLogsViewSet(ViewSet):
             return Response(data)
         
 
-class CustomAlertsViewSet(ViewSet):
+class CustomAlertsViewSet(ModelViewSet):
     queryset = CustomAlert.objects.all()
     serializer_class = CustomAlertSerializer
 
