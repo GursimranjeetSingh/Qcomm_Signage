@@ -15082,7 +15082,7 @@ class CustomAlertsViewSet(ViewSet):
             return Response({'status': False, 'message': 'Error listing alerts'})
 
 
-    def create(self, request, *args, **kwargs):
+    def create(self, request):
         try:
             serializer = self.get_serializer(data=request.data)
             serializer.is_valid(raise_exception=True)
@@ -15094,7 +15094,12 @@ class CustomAlertsViewSet(ViewSet):
             }
             return Response(data)
         except Exception as e:
-            return Response({'status': False, 'message': 'Error creating alert'})
+            return Response(
+                {'status': False,
+                  'message': 'Error creating alert',
+                  'line_number': sys.exc_info()[-1].tb_lineno,
+                  'error': str(e),
+                })
 
   
     def update(self, request, *args, **kwargs):
