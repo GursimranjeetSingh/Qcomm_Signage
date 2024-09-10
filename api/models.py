@@ -1068,4 +1068,6 @@ class ScheduleContentActivity(models.Model):
 class CustomAlert(models.Model):
     name= models.CharField(max_length=200, blank=True, null=True, default=None)
     html= models.TextField(blank=True, null=True, default=None)
+
+    created_date = models.DateTimeField(auto_now_add=True)
     

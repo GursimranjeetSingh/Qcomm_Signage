@@ -2547,4 +2547,4 @@ class CustomAlertSerializer(serializers.ModelSerializer):
 class CustomAlertSerializerList(serializers.ModelSerializer):
     class Meta:
         model = CustomAlert  # Replace with your actual model
-        fields = ['id', 'name']  # Only include 'id' and 'name'
+        fields = ['id', 'name','created_date']  # Only include 'id' and 'name'
