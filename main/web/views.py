@@ -15129,7 +15129,7 @@ class CustomAlertsViewSet(ModelViewSet):
     def update(self, request, *args, **kwargs):
         try:
             instance = self.get_object()
-            serializer = self.serializer_classr(instance, data=request.data)
+            serializer = self.serializer_class(instance, data=request.data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
             data = {
