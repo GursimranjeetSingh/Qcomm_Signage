@@ -15079,8 +15079,6 @@ class CustomAlertsViewSet(ModelViewSet):
                 queryset=queryset.filter(name__icontains=search)
             page = self.paginate_queryset(queryset)
             serializer = CustomAlertSerializerList(page, many=True)
-            # queryset = CustomAlert.objects.all()                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
-            # serializer = CustomAlertSerializerList(queryset, many=True)
             data={
                 'status': True,
                 'count': len(queryset),
@@ -15093,6 +15091,24 @@ class CustomAlertsViewSet(ModelViewSet):
                              'message': 'Error listing alerts',
                             'line_number': sys.exc_info()[-1].tb_lineno,
                             'error': str(e),})
+
+    @action(detail=False, methods=['get'])
+    def get_alerts_list(self, request, *args, **kwargs):
+        try:
+            queryset=CustomAlert.objects.all()
+            serializer = CustomAlertSerializerList(queryset, many=True)
+            data={
+                'status': True,
+                'data': serializer.data,
+                'token': token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False, 
+                             'message': 'Error listing alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
+
 
 
     def create(self, request):
