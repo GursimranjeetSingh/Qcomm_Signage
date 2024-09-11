@@ -1070,4 +1070,8 @@ class CustomAlert(models.Model):
     html= models.TextField(blank=True, null=True, default=None)
 
     created_date = models.DateTimeField(auto_now_add=True)
+
+
+    class Meta:
+        ordering = ['-created_date']
     
