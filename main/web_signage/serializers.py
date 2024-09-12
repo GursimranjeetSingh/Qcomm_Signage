@@ -231,3 +231,10 @@ class ScreensInactivityPeriodSerializer(serializers.ModelSerializer):
     class Meta:
         model = ScreensInactivityPeriod
         fields = '__all__'
+
+
+
+class ScreenContentHistorySerializer(serializers.ModelSerializer):
+    class Meta:
+        models=ScreenContentHistory
+        fields='__all__'

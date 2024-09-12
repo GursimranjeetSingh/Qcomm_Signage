@@ -1054,3 +1054,12 @@ class ScreensInactivityPeriod(models.Model):
     screen_code = models.CharField(max_length=200)
     
     created_date = models.DateTimeField(auto_now_add=True)
+
+class ScreenContentHistory(models.Model):
+    user = models.ForeignKey(DigitialSignageUsers, on_delete=models.CASCADE)
+    screen_name = models.CharField(max_length=200)
+    screen_code = models.CharField(max_length=200)
+    content_name = models.CharField(max_length=200)
+
+    content_start_time = models.DateTimeField(auto_now_add=True)
+    content_end_time = models.DateTimeField(auto_now=True)
