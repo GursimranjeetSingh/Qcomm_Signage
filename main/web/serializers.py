@@ -2536,3 +2536,15 @@ class ClientEventDetailsSerializer(serializers.ModelSerializer):
     class Meta:
         model = ClientEventDetails
         fields = '__all__'
+
+
+
+class CustomAlertSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CustomAlert
+        fields = '__all__'
+
+class CustomAlertSerializerList(serializers.ModelSerializer):
+    class Meta:
+        model = CustomAlert  # Replace with your actual model
+        fields = ['id', 'name','created_date']  # Only include 'id' and 'name'

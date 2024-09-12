@@ -1042,7 +1042,7 @@ class ContentPlaylist(models.Model):
 
 class ContentSchedule(models.Model):
     # device_group=models.ForeignKey(DeviceGroup, on_delete=models.DO_NOTHING, blank=True, null=True,unique=True)
-    device_group=models.OneToOneField(DeviceGroup, on_delete=models.DO_NOTHING, blank=True, null=True)
+    device_group=models.OneToOneField(DeviceGroup, on_delete=models.CASCADE, blank=True, null=True)
     schedule_data=models.TextField(blank=True, null=True, default='[]')
 
 
@@ -1063,3 +1063,23 @@ class ScreenContentHistory(models.Model):
 
     content_start_time = models.DateTimeField(auto_now_add=True)
     content_end_time = models.DateTimeField(auto_now=True)
+class ScheduleContentActivity(models.Model):
+    device_group = models.ForeignKey(DeviceGroup, on_delete=models.CASCADE)
+    # group_name=models.CharField(max_length=200)
+    template_id=models.ForeignKey(ContentPlaylist, on_delete=models.DO_NOTHING)
+    template_name=models.CharField(max_length=200)
+    start_date=models.DateTimeField(blank=True, null=True, default=None)
+    end_date=models.DateTimeField(blank=True, null=True, default=None)
+
+
+
+class CustomAlert(models.Model):
+    name= models.CharField(max_length=200, blank=True, null=True, default=None)
+    html= models.TextField(blank=True, null=True, default=None)
+
+    created_date = models.DateTimeField(auto_now_add=True)
+
+
+    class Meta:
+        ordering = ['-created_date']
+    

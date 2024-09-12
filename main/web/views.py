@@ -15062,3 +15062,126 @@ class MainLogsViewSet(ViewSet):
                 'token': token_refresh(request)
             }
             return Response(data)
+        
+
+class CustomAlertsViewSet(ModelViewSet):
+    queryset = CustomAlert.objects.all()
+    serializer_class = CustomAlertSerializer
+
+    def list(self, request, *args, **kwargs):
+        try:
+            queryset=CustomAlert.objects.all()
+            search=request.query_params.get('search',None)
+            if search=='' or search==None or search=='None':
+                search=None
+            
+            if search:
+                queryset=queryset.filter(name__icontains=search)
+            page = self.paginate_queryset(queryset)
+            serializer = CustomAlertSerializerList(page, many=True)
+            data={
+                'status': True,
+                'count': len(queryset),
+                'data': serializer.data,
+                'token': token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False, 
+                             'message': 'Error listing alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
+
+    @action(detail=False, methods=['get'])
+    def get_alerts_list(self, request, *args, **kwargs):
+        try:
+            queryset=CustomAlert.objects.all()
+            serializer = CustomAlertSerializerList(queryset, many=True)
+            data={
+                'status': True,
+                'data': serializer.data,
+                'token': token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False, 
+                             'message': 'Error listing alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
+
+
+
+    def create(self, request):
+        try:
+            serializer=self.serializer_class(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            data = {
+                'status': True,
+                'data': serializer.data,
+                'token':token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response(
+                {'status': False,
+                  'message': 'Error creating alert',
+                  'line_number': sys.exc_info()[-1].tb_lineno,
+                  'error': str(e),
+                })
+
+    def retrieve(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()  
+            serializer = CustomAlertSerializer(instance)
+            data = {
+                'status': True,
+                'message': 'Alert Fetched Successfully',
+                'token': token_refresh(request),
+                'data': serializer.data
+            }
+            return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e),
+                'token': token_refresh(request),
+            }
+            return Response(data)
+
+  
+    def update(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            serializer = self.serializer_class(instance, data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            data = {
+                'status': True,
+                'data': serializer.data,
+                'token':token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False, 
+                             'message': 'Error updating alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            instance.delete()
+            data = {
+                'status': True,
+                'data': None,
+                'token':token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False, 
+                             'message': 'Error deleting alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})

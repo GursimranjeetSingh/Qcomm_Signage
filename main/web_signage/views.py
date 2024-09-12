@@ -732,29 +732,34 @@ class DigitialSignageViewSet(ModelViewSet):
             if group==None:
                 data={
                     'status': False,
-                    'message': 'No content available for this user',
+                    'message': 'No content available for this user 1',
                 }
                 return Response(data)
             content_schedule = ContentSchedule.objects.filter(device_group=group).first()
             if not content_schedule:
                 
-                return Response({'status': False, 'message': 'No scheduled content available for this user'})
+                return Response({'status': False, 'message': 'No scheduled content available for this user 2'})
             
-            current_time = timezone.now()
+            current_time = datetime.now(pytz.utc)
             schedule_data = json.loads(content_schedule.schedule_data)
 
             selected_template_id = None
             for schedule in schedule_data:
-                date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ")
-                date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ")
-                date_start = pytz.utc.localize(date_start)
-                date_end = pytz.utc.localize(date_end)
+                date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
+                date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
                 if date_start <= current_time <= date_end:
                     selected_template_id = schedule['template']
                     break
 
             if selected_template_id is None:
-                return Response({'status': False, 'message': 'No content available for the current time'})
+                return Response({
+                    'status': False,
+                    'message': 'No content available for the current time',
+                    'dateStart': date_start.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+                    'dateEnd': date_end.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+                    'currentTime': current_time.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+                    'templateId': selected_template_id 
+                    })
             
             content=ContentPlaylist.objects.filter(id=selected_template_id).first()
 
@@ -1357,7 +1362,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 }
                 log_warning(data)
                 return Response(data)
-            exists=DigitialSignageUsers.objects.filter(groups__id=id).exists()
+            exists=DigitialSignageUsers.objects.filter(group__id=id).exists()
             if exists:
                 data={
                     'status': False,
@@ -2086,15 +2091,16 @@ class DeviceGroupViewSet(ModelViewSet):
             return Response(data)
 
 
-
     @action(detail=True, methods=['post'])
     def set_schedule_content(self, request, *args, **kwargs):
         try:
             pk=kwargs['pk']
+            schedule_data=request.data.get('schedule_data', '[]')
             content=ContentSchedule.objects.filter(device_group__id=int(pk)).first()
             if content==None:
                 data={
                     'device_group': int(pk),
+                    'schedule_data':schedule_data
                 }
                 serializer=ContentScheduleSerializer(data=data, context={'request': request})
                 if serializer.is_valid():
@@ -2116,6 +2122,7 @@ class DeviceGroupViewSet(ModelViewSet):
                     return Response(data)
             else:
                 schedule_data=request.data.get('schedule_data', '[]')
+                self.process_schedule_data(int(pk), schedule_data)
                 content=ContentSchedule.objects.get(device_group__id=int(pk))
                 content.schedule_data=schedule_data
                 content.save()
@@ -2135,6 +2142,49 @@ class DeviceGroupViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+        
+    def process_schedule_data(self, device_group, schedule_list):
+        schedule_list = json.loads(schedule_list)
+        for schedule in schedule_list:
+            # Extract necessary data from schedule
+            template_name = schedule.get('label', '')
+            start_date_str = schedule.get('dateStart')
+            end_date_str = schedule.get('dateEnd')
+            template_id = schedule.get('template', '')
+
+            # Continue if essential fields are missing
+            if not (template_name and start_date_str and end_date_str and template_id):
+                continue
+
+            # Correctly parse the start_date and end_date using strptime with the format
+            start_date = datetime.strptime(start_date_str, "%Y-%m-%dT%H:%M:%S.%fZ")  # Example format
+            end_date = datetime.strptime(end_date_str, "%Y-%m-%dT%H:%M:%S.%fZ")  # Example format
+
+            # Check if an entry for this device group, template, and time period already exists
+            existing_entry = ScheduleContentActivity.objects.filter(
+                device_group=device_group,
+                template_id=template_id,
+                start_date=start_date,
+                end_date=end_date
+            ).first()
+
+            if existing_entry:
+                # Update the existing entry
+                # existing_entry.group_name = device_group.name
+                existing_entry.template_name = template_name
+                existing_entry.save()
+            else:
+                # Create a new entry
+                ScheduleContentActivity.objects.create(
+                    device_group=DeviceGroup.objects.get(id=device_group),
+                    # group_name=device_group.name,
+                    template_id=ContentPlaylist.objects.get(id=template_id),
+                    template_name=template_name,
+                    start_date=start_date,
+                    end_date=end_date
+                )
+
+        
         
 
     @action(detail=True, methods=['get'])
