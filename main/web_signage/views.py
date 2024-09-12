@@ -1796,7 +1796,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 return Response(data)
             qudarant_id=request.data.get('qudarant_id', '1')
             qudarant_id=int(qudarant_id)
-            orientation=DeviceGroup.objects.filter(grid__id=int(grid_id)).first().orientation
+            orientation=ContentPlaylist.objects.filter(grid__id=int(grid_id)).first().orientation
             for item in request.data:
                 data[item]=request.data[item]
 
@@ -1878,7 +1878,7 @@ class DeviceGroupViewSet(ModelViewSet):
                             "youtube_video_link": "",
                             "rss_feed_link": "",
                             "marquee_content_type": "ticker",
-                            "group_name": DeviceGroup.objects.filter(grid=grid).first().name
+                            "group_name": ContentPlaylist.objects.filter(grid=grid).first().name
                         }
             if qudarant_id==1:
                 grid_content=grid.content_1
@@ -1911,7 +1911,7 @@ class DeviceGroupViewSet(ModelViewSet):
 
 
             content['media']=media
-            content['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+            content['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
 
 
@@ -2005,7 +2005,7 @@ class DeviceGroupViewSet(ModelViewSet):
             content_2=grid.content_2
             content_3=grid.content_3
             content_4=grid.content_4
-            group_name=DeviceGroup.objects.filter(grid=grid).first().name
+            group_name=ContentPlaylist.objects.filter(grid=grid).first().name
             default_data={
                             "id": 0,
                             "media": [],
@@ -2031,7 +2031,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_1['media']=media
-                content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+                content_1['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
             if content_2==None:
                 content_2=default_data
@@ -2042,7 +2042,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_2['media']=media
-                content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+                content_2['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
             if content_3==None:
                 content_3=default_data
@@ -2053,7 +2053,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_3['media']=media
-                content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+                content_3['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
             if content_4==None:
                 content_4=default_data
@@ -2064,7 +2064,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_4['media']=media
-                content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+                content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
             data={
                 'status': True,
