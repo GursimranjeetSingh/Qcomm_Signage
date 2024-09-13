@@ -1047,7 +1047,7 @@ class ContentSchedule(models.Model):
 
 
 class ScreensInactivityPeriod(models.Model):
-    user = models.ForeignKey(DigitialSignageUsers, on_delete=models.DO_NOTHING)
+    user = models.ForeignKey(DigitialSignageUsers, on_delete=models.CASCADE)
     inactivity_start = models.DateTimeField(null=True,blank=True)
     inactivity_end = models.DateTimeField(null=True,blank=True)
     screen_name = models.CharField(max_length=200)
@@ -1064,7 +1064,7 @@ class ScreenContentHistory(models.Model):
     content_start_time = models.DateTimeField(auto_now_add=True)
     content_end_time = models.DateTimeField(auto_now=True)
 
-    
+
 class ScheduleContentActivity(models.Model):
     device_group = models.ForeignKey(DeviceGroup, on_delete=models.CASCADE)
     # group_name=models.CharField(max_length=200)
