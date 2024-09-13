@@ -998,7 +998,7 @@ class DigitialSignageUsers(models.Model):
     reload=models.BooleanField(default=False)
 
 
-    group = models.ForeignKey(DeviceGroup, related_name='users', blank=True, null=True, on_delete=models.DO_NOTHING)
+    group = models.ForeignKey(DeviceGroup, related_name='users', blank=True, null=True, on_delete=models.CASCADE)
 
     # groups=models.ManyToManyField(DeviceGroup, related_name='users',blank=True)
 
@@ -1063,6 +1063,8 @@ class ScreenContentHistory(models.Model):
 
     content_start_time = models.DateTimeField(auto_now_add=True)
     content_end_time = models.DateTimeField(auto_now=True)
+
+    
 class ScheduleContentActivity(models.Model):
     device_group = models.ForeignKey(DeviceGroup, on_delete=models.CASCADE)
     # group_name=models.CharField(max_length=200)
