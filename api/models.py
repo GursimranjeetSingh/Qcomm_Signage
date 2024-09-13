@@ -998,7 +998,7 @@ class DigitialSignageUsers(models.Model):
     reload=models.BooleanField(default=False)
 
 
-    group = models.ForeignKey(DeviceGroup, related_name='users', blank=True, null=True, on_delete=models.CASCADE)
+    group = models.ForeignKey(DeviceGroup, related_name='users', blank=True, null=True, on_delete=models.SET_NULL)
 
     # groups=models.ManyToManyField(DeviceGroup, related_name='users',blank=True)
 
@@ -1065,13 +1065,13 @@ class ScreenContentHistory(models.Model):
     content_end_time = models.DateTimeField(auto_now=True)
 
 
-class ScheduleContentActivity(models.Model):
-    device_group = models.ForeignKey(DeviceGroup, on_delete=models.CASCADE)
-    # group_name=models.CharField(max_length=200)
-    template_id=models.ForeignKey(ContentPlaylist, on_delete=models.CASCADE)
-    template_name=models.CharField(max_length=200)
-    start_date=models.DateTimeField(blank=True, null=True, default=None)
-    end_date=models.DateTimeField(blank=True, null=True, default=None)
+# class ScheduleContentActivity(models.Model):
+#     device_group = models.ForeignKey(DeviceGroup, on_delete=models.CASCADE)
+#     # group_name=models.CharField(max_length=200)
+#     template_id=models.ForeignKey(ContentPlaylist, on_delete=models.CASCADE)
+#     template_name=models.CharField(max_length=200)
+#     start_date=models.DateTimeField(blank=True, null=True, default=None)
+#     end_date=models.DateTimeField(blank=True, null=True, default=None)
 
 
 

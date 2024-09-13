@@ -2122,7 +2122,7 @@ class DeviceGroupViewSet(ModelViewSet):
                     return Response(data)
             else:
                 schedule_data=request.data.get('schedule_data', '[]')
-                self.process_schedule_data(int(pk), schedule_data)
+                # self.process_schedule_data(int(pk), schedule_data)
                 content=ContentSchedule.objects.get(device_group__id=int(pk))
                 content.schedule_data=schedule_data
                 content.save()
@@ -2143,46 +2143,7 @@ class DeviceGroupViewSet(ModelViewSet):
             }
             return Response(data)
         
-    def process_schedule_data(self, device_group, schedule_list):
-        schedule_list = json.loads(schedule_list)
-        for schedule in schedule_list:
-            # Extract necessary data from schedule
-            template_name = schedule.get('label', '')
-            start_date_str = schedule.get('dateStart')
-            end_date_str = schedule.get('dateEnd')
-            template_id = schedule.get('template', '')
 
-            # Continue if essential fields are missing
-            if not (template_name and start_date_str and end_date_str and template_id):
-                continue
-
-            # Correctly parse the start_date and end_date using strptime with the format
-            start_date = datetime.strptime(start_date_str, "%Y-%m-%dT%H:%M:%S.%fZ")  # Example format
-            end_date = datetime.strptime(end_date_str, "%Y-%m-%dT%H:%M:%S.%fZ")  # Example format
-
-            # Check if an entry for this device group, template, and time period already exists
-            existing_entry = ScheduleContentActivity.objects.filter(
-                device_group=device_group,
-                template_id=template_id,
-                start_date=start_date,
-                end_date=end_date
-            ).first()
-
-            if existing_entry:
-                # Update the existing entry
-                # existing_entry.group_name = device_group.name
-                existing_entry.template_name = template_name
-                existing_entry.save()
-            else:
-                # Create a new entry
-                ScheduleContentActivity.objects.create(
-                    device_group=DeviceGroup.objects.get(id=device_group),
-                    # group_name=device_group.name,
-                    template_id=ContentPlaylist.objects.get(id=template_id),
-                    template_name=template_name,
-                    start_date=start_date,
-                    end_date=end_date
-                )
 
         
         
