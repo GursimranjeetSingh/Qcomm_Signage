@@ -255,20 +255,45 @@ def get_embedded_link(youtube_url):
 
 from datetime import timedelta
 
+# def track_inactivity(user):
+#     # for user in DigitialSignageUsers.objects.all():
+#         if user.last_active and user.second_last_active:
+#             group = user.group
+#             if group:
+#                 time_diff = user.last_active - user.second_last_active
+#                 if time_diff.total_seconds() > group.refresh_time_seconds:
+#                     # Save the inactivity period to the InactivityPeriod model
+#                     ScreensInactivityPeriod.objects.create(
+#                         user=user,
+#                         inactivity_start=user.second_last_active,
+#                         inactivity_end=user.last_active,
+#                         screen_name=user.name,        
+#                         screen_code=user.unique_code   
+#                     )
+
+
 def track_inactivity(user):
-    # for user in DigitialSignageUsers.objects.all():
-        if user.last_active and user.second_last_active:
-            group = user.group
-            if group:
-                time_diff = user.last_active - user.second_last_active
-                if time_diff.total_seconds() > group.refresh_time_seconds:
-                    # Save the inactivity period to the InactivityPeriod model
+    if user.last_active and user.second_last_active:
+        group = user.group
+        if group:
+            time_diff = user.last_active - user.second_last_active
+            # Check if the time difference exceeds the refresh time
+            if time_diff.total_seconds() > group.refresh_time_seconds:
+                # Check if there is already an inactivity period for this time range
+                existing_period = ScreensInactivityPeriod.objects.filter(
+                    user=user,
+                    inactivity_start=user.second_last_active,
+                    inactivity_end=user.last_active
+                ).exists()
+                
+                # Only create a new record if there isn't already one for the same period
+                if not existing_period:
                     ScreensInactivityPeriod.objects.create(
                         user=user,
                         inactivity_start=user.second_last_active,
                         inactivity_end=user.last_active,
-                        screen_name=user.name,        
-                        screen_code=user.unique_code   
+                        screen_name=user.name,
+                        screen_code=user.unique_code
                     )
 
 
