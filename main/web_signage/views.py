@@ -2844,13 +2844,13 @@ class ScreenReporting(ViewSet):
             start_date_str = request.query_params.get("start_date", 'undefined')
             end_date_str = request.query_params.get("end_date", 'undefined')
             screen_id = request.query_params.get("screen_id", None)
-            
+
             if start_date_str == 'undefined' or end_date_str == 'undefined':
                 return Response(
                     {'message': 'start_date and end_date are required',
                      'status': False,
                      })
-            
+
             try:
                 start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
                 end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
@@ -2866,36 +2866,54 @@ class ScreenReporting(ViewSet):
                 content_end_time__lte=end_date
             )
 
-            if not screen_content_history.exists():
-                return Response({'message': 'No content found for the given criteria',
-                                 'status': False,
-                                 })
+            # Filter inactivity periods
+            inactivity_periods = ScreensInactivityPeriod.objects.filter(
+                user=screen_id,
+                inactivity_start__gte=start_date,
+                inactivity_end__lte=end_date
+            )
 
             # Prepare data for the report
             screen_data = {
-                'screen_name': screen_content_history[0].screen_name,
-                'screen_code': screen_content_history[0].screen_code,
+                'screen_name': screen_content_history[0].screen_name if screen_content_history else 'N/A',
+                'screen_code': screen_content_history[0].screen_code if screen_content_history else 'N/A',
                 'start_date': start_date.strftime('%Y-%m-%d'),
                 'end_date': end_date.strftime('%Y-%m-%d'),
-                'content_history': [
-                    {
-                        'content_name': entry.content_name,
-                        'content_start_time': entry.content_start_time.strftime('%Y-%m-%d %H:%M:%S'),
-                        'content_end_time': entry.content_end_time.strftime('%Y-%m-%d %H:%M:%S')
-                    }
-                    for entry in screen_content_history
-                ]
+                'activity_history': []  # To store the combined activity and inactivity periods
             }
+
+            # Gather content history (active periods)
+            for entry in screen_content_history:
+                screen_data['activity_history'].append({
+                    'status': 'Active',  # Indicating active period
+                    'start_time': entry.content_start_time,
+                    'end_time': entry.content_end_time,
+                    'description': entry.content_name
+                })
+
+            # Gather inactivity periods
+            for entry in inactivity_periods:
+                screen_data['activity_history'].append({
+                    'status': 'Inactive',  # Indicating inactive period
+                    'start_time': entry.inactivity_start,
+                    'end_time': entry.inactivity_end,
+                    'description': 'Screen Inactive'
+                })
+
+            # Combine and sort all periods by start time
+            screen_data['activity_history'] = sorted(
+                screen_data['activity_history'], key=lambda x: x['start_time']
+            )
 
             # Generate PDF report
             path = os.path.join(settings.MEDIA_ROOT, 'screen_report_pdf')
             if not os.path.exists(path):
                 os.makedirs(path)
-            
+
             filename = f'screen_report_{screen_id}.pdf'
             full_path = os.path.join(path, filename)
             generate_screen_report(screen_data, full_path)
-            
+
             base_url = request.build_absolute_uri('/')
             url = base_url + 'media/screen_report_pdf/' + filename
 
