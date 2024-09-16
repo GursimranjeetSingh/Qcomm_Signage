@@ -2903,7 +2903,7 @@ class ScreenReporting(ViewSet):
                 'status': True,
                 'message': 'Success',
                 'token': token_refresh(request),
-                'data': url,
+                'url': url,
             }
             return Response(data)
 
