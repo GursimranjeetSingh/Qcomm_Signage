@@ -262,6 +262,9 @@ def track_inactivity(user):
             if group:
                 time_diff = user.last_active - user.second_last_active
                 if time_diff.total_seconds() > group.refresh_time_seconds:
+                    print('Time Diff',time_diff.total_seconds(),'seconds')
+                    print('Refresh Time',group.refresh_time_seconds,'seconds')
+                    print('------------------------------------------------')
                     # Save the inactivity period to the InactivityPeriod model
                     ScreensInactivityPeriod.objects.create(
                         user=user,
