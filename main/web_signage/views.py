@@ -34,7 +34,7 @@ from background_task.models import Task
 import pytz
 from logging import getLogger
 
-
+from utility.generate_survey_report_pdf import generate_screen_report
 
 logger = getLogger(__name__)
 
@@ -2836,3 +2836,54 @@ class WidgetViewSet(ViewSet):
             return Response(data)
         
 
+
+class ScreenReporting(ViewSet):
+    def list(self, request):
+        try:
+            # Get query parameters
+            start_date_str = request.query_params.get("start_date", 'undefined')
+            end_date_str = request.query_params.get("end_date", 'undefined')
+            screen_id = request.query_params.get("screen_id", None) 
+            if start_date_str == 'undefined' or end_date_str == 'undefined':
+                return Response(
+                    {'error': 'start_date and end_date are required',
+                    'status': False,
+                    })
+            try:
+                start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+                end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
+            except ValueError:
+                return Response({'error': 'Invalid date format, should be YYYY-MM-DD',
+                                'status': False,
+                                })
+
+           
+            screen_content_history = ScreenContentHistory.objects.filter(user=screen_id,content_start_time__gte=start_date, content_end_time__lte=end_date)
+            data = []
+            path = os.path.join(settings.MEDIA_ROOT, 'screen_report_pdf')
+            if not os.path.exists(path):
+                os.makedirs(path)
+            filename = 'screen_report_' + str(screen_id) + '.pdf'
+            full_path = os.path.join(path, filename)
+            generate_screen_report(data, full_path)
+
+            base_url = request.build_absolute_uri('/')[:-1]
+            url = base_url + '/media/screen_report_pdf/' + filename
+
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': url
+            }
+            return Response(data)
+
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
