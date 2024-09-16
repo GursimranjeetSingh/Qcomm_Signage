@@ -2904,7 +2904,6 @@ class ScreenReporting(ViewSet):
                 'message': 'Success',
                 'token': token_refresh(request),
                 'data': url,
-                'report_result': report_result
             }
             return Response(data)
 
