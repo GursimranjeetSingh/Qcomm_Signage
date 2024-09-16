@@ -2860,8 +2860,11 @@ class ScreenReporting(ViewSet):
            
             screen_content_history = ScreenContentHistory.objects.filter(user=screen_id,content_start_time__gte=start_date, content_end_time__lte=end_date)
             screen_data = ScreenContentHistorySerializer(screen_content_history, many=True)  
-            screen_data['start_date']=start_date
-            screen_data['end_date']=end_date
+            screen_data = {
+                    'start_date': start_date,
+                    'end_date': end_date,
+                    'content_history': screen_data.data  # Use the serialized data
+                }
             path = os.path.join(settings.MEDIA_ROOT, 'screen_report_pdf')
             if not os.path.exists(path):
                 os.makedirs(path)

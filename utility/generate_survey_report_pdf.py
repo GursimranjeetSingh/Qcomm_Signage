@@ -801,16 +801,18 @@ def generate_screen_report(data, output_path):
         styles['Normal'].fontSize = 10
 
         # Add screen details
-        screen_title = 'Screen Name:' +data['screen_name']
+        screen_title = f'Screen Name: {data.get("screen_name", "Unknown")}'
         story.append(Paragraph(screen_title, styles['Heading3']))
         story.append(Spacer(1, 2))
 
-        screen_code = 'Screen Code:' +data['screen_code']
+        screen_code = f'Screen Code: {data.get("screen_code", "N/A")}'
         story.append(Paragraph(screen_code, styles['Heading3']))
         story.append(Spacer(1, 2))
 
         # Add report date range
-        date_range = 'Report Date Range: '+data['']+data['']
+        start_date = data.get('start_date', 'N/A')
+        end_date = data.get('end_date', 'N/A')
+        date_range = f'Report Date Range: {start_date} to {end_date}'
         story.append(Paragraph(date_range, styles['Heading3']))
         story.append(Spacer(1, 5))
 
@@ -820,9 +822,9 @@ def generate_screen_report(data, output_path):
         ]
         for content in data['content_history']:
             content_data.append([
-                content['content_name'],
-                content['content_start_time'],
-                content['content_end_time']
+                content.get('content_name', 'N/A'),
+                content.get('content_start_time', 'N/A'),
+                content.get('content_end_time', 'N/A')
             ])
 
         content_width = letter[0] - 2 * inch  # Adjust width of the table
@@ -863,6 +865,3 @@ def generate_screen_report(data, output_path):
             'line_number': sys.exc_info()[-1].tb_lineno,
             'error': str(e)
         }
-
-
-
