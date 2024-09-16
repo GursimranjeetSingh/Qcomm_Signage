@@ -2886,8 +2886,8 @@ class ScreenReporting(ViewSet):
             for entry in screen_content_history:
                 screen_data['activity_history'].append({
                     'status': 'Active',  # Indicating active period
-                    'start_time': entry.content_start_time,
-                    'end_time': entry.content_end_time,
+                    'start_time': entry.content_start_time.strftime('%Y-%m-%d %H:%M:%S'),  # Format to YYYY-MM-DD HH:MM:SS
+                    'end_time': entry.content_end_time.strftime('%Y-%m-%d %H:%M:%S'), 
                     'description': entry.content_name
                 })
 
@@ -2895,8 +2895,8 @@ class ScreenReporting(ViewSet):
             for entry in inactivity_periods:
                 screen_data['activity_history'].append({
                     'status': 'Inactive',  # Indicating inactive period
-                    'start_time': entry.inactivity_start,
-                    'end_time': entry.inactivity_end,
+                    'start_time': entry.inactivity_start.strftime('%Y-%m-%d %H:%M:%S'),  # Format to YYYY-MM-DD HH:MM:SS
+                    'end_time': entry.inactivity_end.strftime('%Y-%m-%d %H:%M:%S'),      # Format to YYYY-MM-DD HH:MM:SS
                     'description': 'Screen Inactive'
                 })
 
