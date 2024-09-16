@@ -2859,13 +2859,13 @@ class ScreenReporting(ViewSet):
 
            
             screen_content_history = ScreenContentHistory.objects.filter(user=screen_id,content_start_time__gte=start_date, content_end_time__lte=end_date)
-            data = []
+            screen_data = ScreenContentHistorySerializer(screen_content_history, many=True)  
             path = os.path.join(settings.MEDIA_ROOT, 'screen_report_pdf')
             if not os.path.exists(path):
                 os.makedirs(path)
             filename = 'screen_report_' + str(screen_id) + '.pdf'
             full_path = os.path.join(path, filename)
-            a=generate_screen_report(screen_content_history, full_path)
+            a=generate_screen_report(screen_data, full_path)
 
             base_url = request.build_absolute_uri('/')[:-1]
             url = base_url + '/media/screen_report_pdf/' + filename
