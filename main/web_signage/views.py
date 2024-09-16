@@ -2847,7 +2847,7 @@ class ScreenReporting(ViewSet):
             
             if start_date_str == 'undefined' or end_date_str == 'undefined':
                 return Response(
-                    {'error': 'start_date and end_date are required',
+                    {'message': 'start_date and end_date are required',
                      'status': False,
                      })
             
@@ -2855,7 +2855,7 @@ class ScreenReporting(ViewSet):
                 start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
                 end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
             except ValueError:
-                return Response({'error': 'Invalid date format, should be YYYY-MM-DD',
+                return Response({'message': 'Invalid date format, should be YYYY-MM-DD',
                                  'status': False,
                                  })
 
@@ -2867,7 +2867,7 @@ class ScreenReporting(ViewSet):
             )
 
             if not screen_content_history.exists():
-                return Response({'error': 'No content found for the given criteria',
+                return Response({'message': 'No content found for the given criteria',
                                  'status': False,
                                  })
 
