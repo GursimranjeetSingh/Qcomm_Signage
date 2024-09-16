@@ -13,4 +13,6 @@ router.register(r'video_stream',VideoStreamViewSet,'video_stream')
 router.register(r'playlist',PlaylistViewPage,'playlist')
 router.register(r'weather',WeatherWidgetViewSet,'weather')
 router.register(r'widget',WidgetViewSet,'widget')
+
+router.register(r'screen_reporting',ScreenReporting,'screen_reporting')
 # router.register(r'screeninactivity',ScreensInactivityPeriodViewSet,'screeninactivity')

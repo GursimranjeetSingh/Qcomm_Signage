@@ -34,7 +34,7 @@ from background_task.models import Task
 import pytz
 from logging import getLogger
 
-
+from utility.generate_survey_report_pdf import generate_screen_report
 
 logger = getLogger(__name__)
 
@@ -2122,7 +2122,7 @@ class DeviceGroupViewSet(ModelViewSet):
                     return Response(data)
             else:
                 schedule_data=request.data.get('schedule_data', '[]')
-                self.process_schedule_data(int(pk), schedule_data)
+                # self.process_schedule_data(int(pk), schedule_data)
                 content=ContentSchedule.objects.get(device_group__id=int(pk))
                 content.schedule_data=schedule_data
                 content.save()
@@ -2143,46 +2143,7 @@ class DeviceGroupViewSet(ModelViewSet):
             }
             return Response(data)
         
-    def process_schedule_data(self, device_group, schedule_list):
-        schedule_list = json.loads(schedule_list)
-        for schedule in schedule_list:
-            # Extract necessary data from schedule
-            template_name = schedule.get('label', '')
-            start_date_str = schedule.get('dateStart')
-            end_date_str = schedule.get('dateEnd')
-            template_id = schedule.get('template', '')
 
-            # Continue if essential fields are missing
-            if not (template_name and start_date_str and end_date_str and template_id):
-                continue
-
-            # Correctly parse the start_date and end_date using strptime with the format
-            start_date = datetime.strptime(start_date_str, "%Y-%m-%dT%H:%M:%S.%fZ")  # Example format
-            end_date = datetime.strptime(end_date_str, "%Y-%m-%dT%H:%M:%S.%fZ")  # Example format
-
-            # Check if an entry for this device group, template, and time period already exists
-            existing_entry = ScheduleContentActivity.objects.filter(
-                device_group=device_group,
-                template_id=template_id,
-                start_date=start_date,
-                end_date=end_date
-            ).first()
-
-            if existing_entry:
-                # Update the existing entry
-                # existing_entry.group_name = device_group.name
-                existing_entry.template_name = template_name
-                existing_entry.save()
-            else:
-                # Create a new entry
-                ScheduleContentActivity.objects.create(
-                    device_group=DeviceGroup.objects.get(id=device_group),
-                    # group_name=device_group.name,
-                    template_id=ContentPlaylist.objects.get(id=template_id),
-                    template_name=template_name,
-                    start_date=start_date,
-                    end_date=end_date
-                )
 
         
         
@@ -2875,3 +2836,102 @@ class WidgetViewSet(ViewSet):
             return Response(data)
         
 
+
+class ScreenReporting(ViewSet):
+    def list(self, request):
+        try:
+            # Get query parameters
+            start_date_str = request.query_params.get("start_date", 'undefined')
+            end_date_str = request.query_params.get("end_date", 'undefined')
+            screen_id = request.query_params.get("screen_id", None)
+
+            if start_date_str == 'undefined' or end_date_str == 'undefined':
+                return Response(
+                    {'message': 'start_date and end_date are required',
+                     'status': False,
+                     })
+
+            try:
+                start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+                end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
+            except ValueError:
+                return Response({'message': 'Invalid date format, should be YYYY-MM-DD',
+                                 'status': False,
+                                 })
+
+            # Filter ScreenContentHistory based on the given criteria
+            screen_content_history = ScreenContentHistory.objects.filter(
+                user=screen_id,
+                content_start_time__gte=start_date,
+                content_end_time__lte=end_date
+            )
+
+            # Filter inactivity periods
+            inactivity_periods = ScreensInactivityPeriod.objects.filter(
+                user=screen_id,
+                inactivity_start__gte=start_date,
+                inactivity_end__lte=end_date
+            )
+
+            # Prepare data for the report
+            screen_data = {
+                'screen_name': screen_content_history[0].screen_name if screen_content_history else 'N/A',
+                'screen_code': screen_content_history[0].screen_code if screen_content_history else 'N/A',
+                'start_date': start_date.strftime('%Y-%m-%d'),
+                'end_date': end_date.strftime('%Y-%m-%d'),
+                'activity_history': []  # To store the combined activity and inactivity periods
+            }
+
+            # Gather content history (active periods)
+            for entry in screen_content_history:
+                screen_data['activity_history'].append({
+                    'status': 'Active',  # Indicating active period
+                    'start_time': entry.content_start_time.strftime('%Y-%m-%d %H:%M:%S'),  # Format to YYYY-MM-DD HH:MM:SS
+                    'end_time': entry.content_end_time.strftime('%Y-%m-%d %H:%M:%S'), 
+                    'description': entry.content_name
+                })
+
+            # Gather inactivity periods
+            for entry in inactivity_periods:
+                screen_data['activity_history'].append({
+                    'status': 'Inactive',  # Indicating inactive period
+                    'start_time': entry.inactivity_start.strftime('%Y-%m-%d %H:%M:%S'),  # Format to YYYY-MM-DD HH:MM:SS
+                    'end_time': entry.inactivity_end.strftime('%Y-%m-%d %H:%M:%S'),      # Format to YYYY-MM-DD HH:MM:SS
+                    'description': 'Screen Inactive'
+                })
+
+            # Combine and sort all periods by start time
+            screen_data['activity_history'] = sorted(
+                screen_data['activity_history'], key=lambda x: x['start_time']
+            )
+
+            # Generate PDF report
+            path = os.path.join(settings.MEDIA_ROOT, 'screen_report_pdf')
+            if not os.path.exists(path):
+                os.makedirs(path)
+
+            filename = f'screen_report_{screen_id}.pdf'
+            full_path = os.path.join(path, filename)
+            response=generate_screen_report(screen_data, full_path)
+
+            base_url = request.build_absolute_uri('/')
+            url = base_url + 'media/screen_report_pdf/' + filename
+
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'url': url,
+                'response':response
+            }
+            return Response(data)
+
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
