@@ -818,13 +818,13 @@ def generate_screen_report(data, output_path):
 
         # Prepare the table with content details
         content_data = [
-            ['Content Name', 'Content Start Date', 'Content End Date']
+            ['Content Name', 'Content Start Time(UTC)', 'Content End Time(UTC)']
         ]
-        for content in data.get('content_history', []):
+        for content in data.get('activity_history', []):
             content_data.append([
-                content.get('content_name', 'N/A'),
-                content.get('content_start_time', 'N/A'),
-                content.get('content_end_time', 'N/A')
+                content.get('description', 'N/A'),
+                content.get('start_time', 'N/A'),
+                content.get('end_time', 'N/A')
             ])
 
         content_width = letter[0] - 2 * inch  # Adjust width of the table
