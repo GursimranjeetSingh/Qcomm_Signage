@@ -801,12 +801,16 @@ def generate_screen_report(data, output_path):
         styles['Normal'].fontSize = 10
 
         # Add screen details
-        screen_title = f"Screen Name: {data['screen_name']} | Screen Code: {data['screen_code']}"
+        screen_title = 'Screen Name:' +data['screen_name']
         story.append(Paragraph(screen_title, styles['Heading3']))
         story.append(Spacer(1, 2))
 
+        screen_code = 'Screen Code:' +data['screen_code']
+        story.append(Paragraph(screen_code, styles['Heading3']))
+        story.append(Spacer(1, 2))
+
         # Add report date range
-        date_range = f"Report Date Range: {data['start_date']} to {data['end_date']}"
+        date_range = 'Report Date Range: '+data['']+data['']
         story.append(Paragraph(date_range, styles['Heading3']))
         story.append(Spacer(1, 5))
 
