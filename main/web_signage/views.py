@@ -2894,7 +2894,7 @@ class ScreenReporting(ViewSet):
             
             filename = f'screen_report_{screen_id}.pdf'
             full_path = os.path.join(path, filename)
-            report_result = generate_screen_report(screen_data, full_path)
+            generate_screen_report(screen_data, full_path)
             
             base_url = request.build_absolute_uri('/')
             url = base_url + 'media/screen_report_pdf/' + filename
