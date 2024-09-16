@@ -820,7 +820,7 @@ def generate_screen_report(data, output_path):
         content_data = [
             ['Content Name', 'Content Start Date', 'Content End Date']
         ]
-        for content in data['content_history']:
+        for content in data.get('content_history', []):
             content_data.append([
                 content.get('content_name', 'N/A'),
                 content.get('content_start_time', 'N/A'),
@@ -854,7 +854,8 @@ def generate_screen_report(data, output_path):
 
         return {
             'status': True,
-            'message': f'Report generated successfully: {output_path}'
+            'message': f'Report generated successfully: {output_path}',
+            'data':data
         }
 
     except Exception as e:

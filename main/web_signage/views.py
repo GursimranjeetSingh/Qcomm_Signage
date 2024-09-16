@@ -2843,44 +2843,68 @@ class ScreenReporting(ViewSet):
             # Get query parameters
             start_date_str = request.query_params.get("start_date", 'undefined')
             end_date_str = request.query_params.get("end_date", 'undefined')
-            screen_id = request.query_params.get("screen_id", None) 
+            screen_id = request.query_params.get("screen_id", None)
+            
             if start_date_str == 'undefined' or end_date_str == 'undefined':
                 return Response(
                     {'error': 'start_date and end_date are required',
-                    'status': False,
-                    })
+                     'status': False,
+                     })
+            
             try:
                 start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
                 end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
             except ValueError:
                 return Response({'error': 'Invalid date format, should be YYYY-MM-DD',
-                                'status': False,
-                                })
+                                 'status': False,
+                                 })
 
-           
-            screen_content_history = ScreenContentHistory.objects.filter(user=screen_id,content_start_time__gte=start_date, content_end_time__lte=end_date)
-            screen_data = ScreenContentHistorySerializer(screen_content_history, many=True)  
+            # Filter ScreenContentHistory based on the given criteria
+            screen_content_history = ScreenContentHistory.objects.filter(
+                user=screen_id,
+                content_start_time__gte=start_date,
+                content_end_time__lte=end_date
+            )
+
+            if not screen_content_history.exists():
+                return Response({'error': 'No content found for the given criteria',
+                                 'status': False,
+                                 })
+
+            # Prepare data for the report
             screen_data = {
-                    'start_date': start_date,
-                    'end_date': end_date,
-                    'content_history': screen_data.data  # Use the serialized data
-                }
+                'screen_name': screen_content_history[0].screen_name,
+                'screen_code': screen_content_history[0].screen_code,
+                'start_date': start_date.strftime('%Y-%m-%d'),
+                'end_date': end_date.strftime('%Y-%m-%d'),
+                'content_history': [
+                    {
+                        'content_name': entry.content_name,
+                        'content_start_time': entry.content_start_time.strftime('%Y-%m-%d %H:%M:%S'),
+                        'content_end_time': entry.content_end_time.strftime('%Y-%m-%d %H:%M:%S')
+                    }
+                    for entry in screen_content_history
+                ]
+            }
+
+            # Generate PDF report
             path = os.path.join(settings.MEDIA_ROOT, 'screen_report_pdf')
             if not os.path.exists(path):
                 os.makedirs(path)
-            filename = 'screen_report_' + str(screen_id) + '.pdf'
+            
+            filename = f'screen_report_{screen_id}.pdf'
             full_path = os.path.join(path, filename)
-            a=generate_screen_report(screen_data, full_path)
-
-            base_url = request.build_absolute_uri('/')[:-1]
-            url = base_url + '/media/screen_report_pdf/' + filename
+            report_result = generate_screen_report(screen_data, full_path)
+            
+            base_url = request.build_absolute_uri('/')
+            url = base_url + 'media/screen_report_pdf/' + filename
 
             data = {
                 'status': True,
                 'message': 'Success',
                 'token': token_refresh(request),
                 'data': url,
-                'a':a
+                'report_result': report_result
             }
             return Response(data)
 
