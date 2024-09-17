@@ -717,15 +717,10 @@ class DigitialSignageViewSet(ModelViewSet):
                 }
                 return Response(data)
             user=DigitialSignageUsers.objects.get(unique_code=unique_code)
-            # user.last_active=timezone.now()
-            if user.last_active is None and user.second_last_active is None:
-                user.last_active = timezone.now()
-            else:
-                user.second_last_active = user.last_active
-                user.last_active = timezone.now()
+            track_inactivity(user)
+            user.last_active=timezone.now()
             reload=user.reload
             user.save()
-            track_inactivity(user)
             
             # group=user.groups.order_by('-grid__last_updated').first()
             group=user.group
@@ -752,6 +747,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     break
 
             if selected_template_id is None:
+                record_history(user,None)
                 return Response({
                     'status': False,
                     'message': 'No content available for the current time',

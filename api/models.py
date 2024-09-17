@@ -994,7 +994,6 @@ class DigitialSignageUsers(models.Model):
     name=models.CharField(max_length=200, default='',unique=True)
     unique_code=models.CharField(max_length=200, default='',unique=True)
     last_active=models.DateTimeField(null=True,blank=True)
-    second_last_active=models.DateTimeField(null=True,blank=True)
     reload=models.BooleanField(default=False)
 
 

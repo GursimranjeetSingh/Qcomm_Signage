@@ -273,28 +273,26 @@ from datetime import timedelta
 
 
 def track_inactivity(user):
-    # for user in DigitialSignageUsers.objects.all():
-        if user.last_active and user.second_last_active:
-            group = user.group
-            if group:
-                time_diff = user.last_active - user.second_last_active
-                if time_diff.total_seconds() > group.refresh_time_seconds:
-                    print('Time Diff',time_diff.total_seconds(),'seconds')
-                    print('Refresh Time',group.refresh_time_seconds,'seconds')
-                    print('------------------------------------------------')
-                    # Save the inactivity period to the InactivityPeriod model
-                    ScreensInactivityPeriod.objects.create(
-                        user=user,
-                        inactivity_start=user.second_last_active,
-                        inactivity_end=user.last_active,
-                        screen_name=user.name,
-                        screen_code=user.unique_code
-                    )
+    last_active=user.last_active
+    current_time=timezone.now()
+    if last_active:
+        time_diff=current_time-last_active
+        if time_diff.total_seconds()>300:
+            ScreensInactivityPeriod.objects.create(
+                user=user,
+                inactivity_start=last_active,
+                inactivity_end=current_time,
+                screen_name=user.name,
+                screen_code=user.unique_code
+            )
 
 
 def record_history(user,content):
 
     history=ScreenContentHistory.objects.filter(user=user).last()
+    if content==None:
+        content='None'
+
     if history and history.content_name==content.name:
         history.content_name=content.name
         history.save()
