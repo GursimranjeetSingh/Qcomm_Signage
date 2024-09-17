@@ -278,7 +278,7 @@ def track_inactivity(user):
             group = user.group
             if group:
                 time_diff = user.last_active - user.second_last_active
-                if time_diff.total_seconds() > group.refresh_time_seconds:
+                if time_diff.total_seconds() > (group.refresh_time_seconds)*2:
                     print('Time Diff',time_diff.total_seconds(),'seconds')
                     print('Refresh Time',group.refresh_time_seconds,'seconds')
                     print('------------------------------------------------')
