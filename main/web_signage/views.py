@@ -3056,3 +3056,27 @@ class ScreenReporting(ViewSet):
                 'error': str(e)
             }
             return Response(data)
+
+
+
+
+    @action(detail=False, methods=['get'])
+    def clear_history(self, request):
+        try:
+            ScreenContentHistory.objects.all().delete()
+            ScreensInactivityPeriod.objects.all().delete()
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+            }
+            return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
