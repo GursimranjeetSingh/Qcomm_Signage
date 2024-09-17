@@ -10,6 +10,8 @@ import random
 import smtplib
 import re
 
+#import timezone
+from django.utils import timezone
 
 def generate_otp():
     #generate random 6 digits otp
