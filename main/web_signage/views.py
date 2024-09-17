@@ -717,15 +717,10 @@ class DigitialSignageViewSet(ModelViewSet):
                 }
                 return Response(data)
             user=DigitialSignageUsers.objects.get(unique_code=unique_code)
-            # user.last_active=timezone.now()
-            if user.last_active is None and user.second_last_active is None:
-                user.last_active = timezone.now()
-            else:
-                user.second_last_active = user.last_active
-                user.last_active = timezone.now()
+            track_inactivity(user)
+            user.last_active=timezone.now()
             reload=user.reload
             user.save()
-            track_inactivity(user)
             
             # group=user.groups.order_by('-grid__last_updated').first()
             group=user.group
@@ -752,6 +747,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     break
 
             if selected_template_id is None:
+                record_history(user,None)
                 return Response({
                     'status': False,
                     'message': 'No content available for the current time',
@@ -2910,14 +2906,16 @@ class ScreenReporting(ViewSet):
     def combine_and_sort_activities(self,adjusted_content, inactivity_period):
         combined_list = []
 
+        date_format = '%Y-%m-%d %H:%M:%S'
+
         # Add adjusted content to the combined list
         for content in adjusted_content:
             combined_list.append({
                 'event': 'Screen On',
                 'screen_name': content['screen_name'],
                 'screen_code': content['screen_code'],
-                'start_time': content['start_time'],
-                'end_time': content['end_time'],
+                'start_time': content['start_time'].strftime(date_format),
+                'end_time': content['end_time'].strftime(date_format),
                 'details': content['details']
             })
 
@@ -2927,8 +2925,8 @@ class ScreenReporting(ViewSet):
                 'event': 'Screen Off',
                 'screen_name': inactivity['screen_name'],
                 'screen_code': inactivity['screen_code'],
-                'start_time': inactivity['inactivity_start'],
-                'end_time': inactivity['inactivity_end'],
+                'start_time': inactivity['inactivity_start'].strftime(date_format),
+                'end_time': inactivity['inactivity_end'].strftime(date_format),
                 'details': 'Screen Off'
             })
 
