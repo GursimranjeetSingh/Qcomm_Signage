@@ -2841,7 +2841,7 @@ class ScreenReporting(ViewSet):
 
 
 
-    def get_screen_activity_and_inactivity(user, start_date, end_date):
+    def get_screen_activity_and_inactivity(self,user, start_date, end_date):
         start_date = datetime.strptime(start_date, '%Y-%m-%d %H:%M:%S')
         end_date = datetime.strptime(end_date, '%Y-%m-%d %H:%M:%S')
 
@@ -2859,7 +2859,7 @@ class ScreenReporting(ViewSet):
 
         return content_history, inactivity_period
     
-    def adjust_content_based_on_inactivity(content_history, inactivity_period):
+    def adjust_content_based_on_inactivity(self,content_history, inactivity_period):
         adjusted_content = []
 
         for content in content_history:
@@ -2907,7 +2907,7 @@ class ScreenReporting(ViewSet):
     
 
 
-    def combine_and_sort_activities(adjusted_content, inactivity_period):
+    def combine_and_sort_activities(self,adjusted_content, inactivity_period):
         combined_list = []
 
         # Add adjusted content to the combined list
