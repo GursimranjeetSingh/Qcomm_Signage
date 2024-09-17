@@ -753,7 +753,6 @@ def generate_rsvp_report(data, output_path):
 
 def generate_screen_report(data, output_path):
     try:
-        return data
         # Define logo path
         logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm white.png')
         if not os.path.isfile(logo_path):
@@ -802,34 +801,35 @@ def generate_screen_report(data, output_path):
         styles['Normal'].fontSize = 10
 
         # Add screen details
-        screen_title = 'Screen Name: ' + data['name']
+        screen_title = 'Screen Name: ' + data['content_list'][0]['screen_name']  # Extract screen name from first item
         story.append(Paragraph(screen_title, styles['Heading3']))
         story.append(Spacer(1, 2))
 
-        screen_code = f'Screen Code: {data.get("screen_code", "N/A")}'
+        screen_code = f'Screen Code: {data["content_list"][0].get("screen_code", "N/A")}'
         story.append(Paragraph(screen_code, styles['Heading3']))
         story.append(Spacer(1, 2))
 
         # Add report date range
-        start_date = data.get('start_date', 'N/A')
-        end_date = data.get('end_date', 'N/A')
+        start_date = data.get('main_start_time', 'N/A')
+        end_date = data.get('main_end_time', 'N/A')
         date_range = f'Report Date Range: {start_date} to {end_date}'
         story.append(Paragraph(date_range, styles['Heading3']))
         story.append(Spacer(1, 5))
 
         # Prepare the table with content details
         content_data = [
-            ['Content Name', 'Content Start Time(UTC)', 'Content End Time(UTC)']
+            ['Event', 'Start Time (UTC)', 'End Time (UTC)', 'Details']
         ]
-        for content in data.get('activity_history', []):
+        for content in data.get('content_list', []):
             content_data.append([
-                content.get('description', 'N/A'),
+                content.get('event', 'N/A'),
                 content.get('start_time', 'N/A'),
-                content.get('end_time', 'N/A')
+                content.get('end_time', 'N/A'),
+                content.get('details', 'N/A')
             ])
 
         content_width = letter[0] - 2 * inch  # Adjust width of the table
-        content_table = Table(content_data, colWidths=[content_width / 3.0] * 3)
+        content_table = Table(content_data, colWidths=[content_width / 4.0] * 4)
 
         # Set table styles
         content_table.setStyle(TableStyle([
@@ -856,7 +856,7 @@ def generate_screen_report(data, output_path):
         return {
             'status': True,
             'message': f'Report generated successfully: {output_path}',
-            'data':data
+            'data': data
         }
 
     except Exception as e:
