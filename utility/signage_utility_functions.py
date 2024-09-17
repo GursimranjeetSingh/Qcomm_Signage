@@ -292,9 +292,11 @@ def track_inactivity(user):
 def record_history(user,content):
 
     history=ScreenContentHistory.objects.filter(user=user).last()
-    content_name=content.name
+    
     if content==None:
         content_name='None'
+    else:
+        content_name=content.name
 
     if history and history.content_name==content_name:
         history.content_name=content_name
