@@ -2970,7 +2970,7 @@ class ScreenReporting(ViewSet):
                      })
             
 
-            return Response(self.get_combined_activity(screen_id, start_date_str, end_date_str))
+            content_list=self.get_combined_activity(screen_id, start_date_str, end_date_str)
 
             try:
                 start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
@@ -2980,51 +2980,11 @@ class ScreenReporting(ViewSet):
                                  'status': False,
                                  })
 
-            # Filter ScreenContentHistory based on the given criteria
-            screen_content_history = ScreenContentHistory.objects.filter(
-                user=screen_id,
-                content_start_time__gte=start_date,
-                content_end_time__lte=end_date
-            )
-
-            # Filter inactivity periods
-            inactivity_periods = ScreensInactivityPeriod.objects.filter(
-                user=screen_id,
-                inactivity_start__gte=start_date,
-                inactivity_end__lte=end_date
-            )
-
-            # Prepare data for the report
-            screen_data = {
-                'screen_name': screen_content_history[0].screen_name if screen_content_history else 'N/A',
-                'screen_code': screen_content_history[0].screen_code if screen_content_history else 'N/A',
-                'start_date': start_date.strftime('%Y-%m-%d'),
-                'end_date': end_date.strftime('%Y-%m-%d'),
-                'activity_history': []  # To store the combined activity and inactivity periods
+            screen_data= {
+                'main_start_time':start_date,
+                'main_end_time':end_date,
+                'content_list':content_list
             }
-
-            # Gather content history (active periods)
-            for entry in screen_content_history:
-                screen_data['activity_history'].append({
-                    'status': 'Active',  # Indicating active period
-                    'start_time': entry.content_start_time.strftime('%Y-%m-%d %H:%M:%S'),  # Format to YYYY-MM-DD HH:MM:SS
-                    'end_time': entry.content_end_time.strftime('%Y-%m-%d %H:%M:%S'), 
-                    'description': entry.content_name
-                })
-
-            # Gather inactivity periods
-            for entry in inactivity_periods:
-                screen_data['activity_history'].append({
-                    'status': 'Inactive',  # Indicating inactive period
-                    'start_time': entry.inactivity_start.strftime('%Y-%m-%d %H:%M:%S'),  # Format to YYYY-MM-DD HH:MM:SS
-                    'end_time': entry.inactivity_end.strftime('%Y-%m-%d %H:%M:%S'),      # Format to YYYY-MM-DD HH:MM:SS
-                    'description': 'Screen Inactive'
-                })
-
-            # Combine and sort all periods by start time
-            screen_data['activity_history'] = sorted(
-                screen_data['activity_history'], key=lambda x: x['start_time']
-            )
 
             # Generate PDF report
             path = os.path.join(settings.MEDIA_ROOT, 'screen_report_pdf')

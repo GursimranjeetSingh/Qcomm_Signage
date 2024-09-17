@@ -801,7 +801,7 @@ def generate_screen_report(data, output_path):
         styles['Normal'].fontSize = 10
 
         # Add screen details
-        screen_title = f'Screen Name: {data.get("screen_name", "Unknown")}'
+        screen_title = 'Screen Name: ' + data['name']
         story.append(Paragraph(screen_title, styles['Heading3']))
         story.append(Spacer(1, 2))
 
