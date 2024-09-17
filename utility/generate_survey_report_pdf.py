@@ -818,7 +818,7 @@ def generate_screen_report(data, output_path):
 
         # Prepare the table with content details
         content_data = [
-            ['Event', 'Start Time (UTC)', 'End Time (UTC)', 'Details']
+            ['Event', 'Start Time (UTC)', 'End Time (UTC)', 'Content']
         ]
         for content in data.get('content_list', []):
             content_data.append([

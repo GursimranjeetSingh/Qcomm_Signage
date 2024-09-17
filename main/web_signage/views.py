@@ -2913,7 +2913,7 @@ class ScreenReporting(ViewSet):
         # Add adjusted content to the combined list
         for content in adjusted_content:
             combined_list.append({
-                'event': 'Content Playing',
+                'event': 'Screen On',
                 'screen_name': content['screen_name'],
                 'screen_code': content['screen_code'],
                 'start_time': content['start_time'],
@@ -2929,7 +2929,7 @@ class ScreenReporting(ViewSet):
                 'screen_code': inactivity['screen_code'],
                 'start_time': inactivity['inactivity_start'],
                 'end_time': inactivity['inactivity_end'],
-                'details': 'Inactivity Period'
+                'details': 'Screen Off'
             })
 
         # Sort combined list by start_time
