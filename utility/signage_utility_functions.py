@@ -273,51 +273,31 @@ from datetime import timedelta
 
 
 def track_inactivity(user):
-    """
-    Tracks the inactivity period of a user and saves it to the InactivityPeriod model.
-    
-    Args:
-        user (DigitialSignageUsers): The user object to track the inactivity for.
-    """
-    # Iterate over all users and check if the last active time and second last active time are present
-    # If present, calculate the time difference and check if it is greater than the refresh time set for the user's group
-    # If it is, save the inactivity period to the InactivityPeriod model
-    if user.last_active and user.second_last_active:
-        group = user.group
-        if group:
-            time_diff = user.last_active - user.second_last_active
-            if time_diff.total_seconds() > group.refresh_time_seconds:
-                # Print the time difference and refresh time for debugging purposes
-                print('Time Diff',time_diff.total_seconds(),'seconds')
-                print('Refresh Time',group.refresh_time_seconds,'seconds')
-                print('------------------------------------------------')
-                # Save the inactivity period to the InactivityPeriod model
-                ScreensInactivityPeriod.objects.create(
-                    user=user,
-                    inactivity_start=user.second_last_active,
-                    inactivity_end=user.last_active,
-                    screen_name=user.name,
-                    screen_code=user.unique_code
-                )
+    # for user in DigitialSignageUsers.objects.all():
+        if user.last_active and user.second_last_active:
+            group = user.group
+            if group:
+                time_diff = user.last_active - user.second_last_active
+                if time_diff.total_seconds() > group.refresh_time_seconds:
+                    print('Time Diff',time_diff.total_seconds(),'seconds')
+                    print('Refresh Time',group.refresh_time_seconds,'seconds')
+                    print('------------------------------------------------')
+                    # Save the inactivity period to the InactivityPeriod model
+                    ScreensInactivityPeriod.objects.create(
+                        user=user,
+                        inactivity_start=user.second_last_active,
+                        inactivity_end=user.last_active,
+                        screen_name=user.name,
+                        screen_code=user.unique_code
+                    )
 
 
-def record_history(user, content):
-    """
-    Records the history of content displayed on a user's screen.
+def record_history(user,content):
 
-    Args:
-        user (DigitialSignageUsers): The user object to record the history for.
-        content (Content): The content object to record the history for.
-    """
-
-    # Get the last history entry for the user
-    history = ScreenContentHistory.objects.filter(user=user).last()
-
-    # If the history entry exists and the content name is the same, update the history entry
-    if history and history.content_name == content.name:
-        history.content_name = content.name
+    history=ScreenContentHistory.objects.filter(user=user).last()
+    if history and history.content_name==content.name:
+        history.content_name=content.name
         history.save()
-    # If the history entry does not exist or the content name is different, create a new history entry
     else:
         ScreenContentHistory.objects.create(
             user=user,
