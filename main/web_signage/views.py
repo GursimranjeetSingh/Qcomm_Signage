@@ -2838,6 +2838,124 @@ class WidgetViewSet(ViewSet):
 
 
 class ScreenReporting(ViewSet):
+
+
+
+    def get_screen_activity_and_inactivity(user, start_date, end_date):
+        start_date = datetime.strptime(start_date, '%Y-%m-%d %H:%M:%S')
+        end_date = datetime.strptime(end_date, '%Y-%m-%d %H:%M:%S')
+
+        # Fetch content play history within the date range
+        content_history = ScreenContentHistory.objects.filter(
+            Q(content_start_time__gte=start_date) & Q(content_end_time__lte=end_date),
+            user=user
+        ).values('screen_name', 'screen_code', 'content_name', 'content_start_time', 'content_end_time')
+
+        # Fetch inactivity periods within the date range
+        inactivity_period = ScreensInactivityPeriod.objects.filter(
+            Q(inactivity_start__gte=start_date) & Q(inactivity_end__lte=end_date),
+            user=user
+        ).values('screen_name', 'screen_code', 'inactivity_start', 'inactivity_end')
+
+        return content_history, inactivity_period
+    
+    def adjust_content_based_on_inactivity(content_history, inactivity_period):
+        adjusted_content = []
+
+        for content in content_history:
+            content_start = content['content_start_time']
+            content_end = content['content_end_time']
+            adjusted_times = []
+
+            # Initially, assume the content plays for the full time
+            current_start = content_start
+
+            # Check for inactivity periods that overlap with this content period
+            for inactivity in inactivity_period:
+                inactivity_start = inactivity['inactivity_start']
+                inactivity_end = inactivity['inactivity_end']
+
+                # Case 1: If inactivity occurs during content playtime
+                if content_start <= inactivity_start <= content_end:
+                    # Add the content period before the screen went off
+                    if current_start < inactivity_start:
+                        adjusted_times.append({
+                            'screen_name': content['screen_name'],
+                            'screen_code': content['screen_code'],
+                            'start_time': current_start,
+                            'end_time': inactivity_start,
+                            'details': content['content_name']
+                        })
+
+                    # Set the new start time to after inactivity ends
+                    current_start = inactivity_end
+
+            # Case 2: If there was still remaining content after the last inactivity
+            if current_start < content_end:
+                adjusted_times.append({
+                    'screen_name': content['screen_name'],
+                    'screen_code': content['screen_code'],
+                    'start_time': current_start,
+                    'end_time': content_end,
+                    'details': content['content_name']
+                })
+
+            adjusted_content.extend(adjusted_times)
+
+        return adjusted_content
+
+    
+
+
+    def combine_and_sort_activities(adjusted_content, inactivity_period):
+        combined_list = []
+
+        # Add adjusted content to the combined list
+        for content in adjusted_content:
+            combined_list.append({
+                'event': 'Content Playing',
+                'screen_name': content['screen_name'],
+                'screen_code': content['screen_code'],
+                'start_time': content['start_time'],
+                'end_time': content['end_time'],
+                'details': content['details']
+            })
+
+        # Add inactivity period entries to the combined list
+        for inactivity in inactivity_period:
+            combined_list.append({
+                'event': 'Screen Off',
+                'screen_name': inactivity['screen_name'],
+                'screen_code': inactivity['screen_code'],
+                'start_time': inactivity['inactivity_start'],
+                'end_time': inactivity['inactivity_end'],
+                'details': 'Inactivity Period'
+            })
+
+        # Sort combined list by start_time
+        combined_list.sort(key=lambda x: x['start_time'])
+        
+        return combined_list
+    
+
+    def get_combined_activity(self, user, start_date, end_date):
+        # Get the content history and inactivity periods
+        content_history, inactivity_period = self.get_screen_activity_and_inactivity(user, start_date, end_date)
+        
+        # Adjust content based on inactivity periods
+        adjusted_content = self.adjust_content_based_on_inactivity(content_history, inactivity_period)
+        
+        # Combine and sort the adjusted content and inactivity periods
+        combined_list = self.combine_and_sort_activities(adjusted_content, inactivity_period)
+        
+        return combined_list
+
+
+
+
+
+
+
     def list(self, request):
         try:
             # Get query parameters
@@ -2850,6 +2968,9 @@ class ScreenReporting(ViewSet):
                     {'message': 'start_date and end_date are required',
                      'status': False,
                      })
+            
+
+            return Response(self.get_combined_activity(screen_id, start_date_str, end_date_str))
 
             try:
                 start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
