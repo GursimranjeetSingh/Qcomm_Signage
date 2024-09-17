@@ -753,6 +753,7 @@ def generate_rsvp_report(data, output_path):
 
 def generate_screen_report(data, output_path):
     try:
+        return data
         # Define logo path
         logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm white.png')
         if not os.path.isfile(logo_path):
