@@ -14795,19 +14795,14 @@ class DashboardstatsViewSet(ModelViewSet):
             user_stats = self.get_user_stats()
             client_screen_stats = self.get_client_and_screen_stats(start_date, end_date)
             users_list = self.users_list(request)
-            screen=DigitialSignageUsers.objects.all()
-            screen_name=screen.name
-            latitude=screen.latitude
-            longitude=screen.longitude
+            screens = DigitialSignageUsers.objects.all().values('name','latitude','longitude')
 
             data.update({
                 'client_version_list': client_version_list,
                 'user_stats': user_stats,
                 'client_screen_stats': client_screen_stats,
                 'users_list': users_list,
-                'screen_name':screen_name,
-                'latitude':latitude,
-                'longitude':longitude
+                'screens':screens,
             })
 
             return Response(data)
