@@ -1045,6 +1045,7 @@ class ContentPlaylist(models.Model):
 
 
 class ApprovedContentPlaylist(models.Model):
+    content_playlist=models.ForeignKey(ContentPlaylist, on_delete=models.DO_NOTHING, blank=True, null=True)
     name=models.CharField(max_length=200, default='',unique=True)
     grid=models.ForeignKey(Grid, on_delete=models.DO_NOTHING, blank=True, null=True)
     orientation=models.CharField(max_length=100, default='portrait')

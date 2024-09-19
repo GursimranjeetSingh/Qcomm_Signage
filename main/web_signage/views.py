@@ -2350,25 +2350,43 @@ class PlaylistViewPage(ModelViewSet):
                 return Response({
                     "status": False,
                     "message": "This playlist is already approved."
-                    })
+                })
 
             # Mark the content as approved
             content_playlist.approved = True
             content_playlist.save()
 
-            # Create a copy in ApprovedContentPlaylist
-            ApprovedContentPlaylist.objects.create(
-                name=content_playlist.name,
-                grid=content_playlist.grid,
-                orientation=content_playlist.orientation,
-                widget=content_playlist.widget,
-                city=content_playlist.city,
-                widget_position=content_playlist.widget_position
-            )
+            # Check if an entry already exists in ApprovedContentPlaylist
+            existing_approved_playlist = ApprovedContentPlaylist.objects.filter(content_playlist=content_playlist).first()
+
+            if existing_approved_playlist:
+                # Update the existing entry
+                existing_approved_playlist.name = content_playlist.name
+                existing_approved_playlist.grid = content_playlist.grid
+                existing_approved_playlist.orientation = content_playlist.orientation
+                existing_approved_playlist.widget = content_playlist.widget
+                existing_approved_playlist.city = content_playlist.city
+                existing_approved_playlist.widget_position = content_playlist.widget_position
+                existing_approved_playlist.save()
+
+                message = 'Playlist Approved and Updated in ApprovedContentPlaylist'
+            else:
+                # Create a new entry
+                ApprovedContentPlaylist.objects.create(
+                    content_playlist=content_playlist,
+                    name=content_playlist.name,
+                    grid=content_playlist.grid,
+                    orientation=content_playlist.orientation,
+                    widget=content_playlist.widget,
+                    city=content_playlist.city,
+                    widget_position=content_playlist.widget_position
+                )
+
+                message = 'Playlist Approved and Created in ApprovedContentPlaylist'
 
             response_data = {
                 'status': True,
-                'message': 'Playlist Approved',
+                'message': message,
                 'token': token_refresh(request)
             }
             return Response(response_data)
@@ -2381,9 +2399,6 @@ class PlaylistViewPage(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
-
-
-
 
     #will delete this later
     @action(detail=False, methods=['get'])
