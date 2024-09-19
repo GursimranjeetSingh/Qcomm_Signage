@@ -757,7 +757,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     'templateId': selected_template_id 
                     })
             
-            content=ContentPlaylist.objects.filter(id=selected_template_id).first()
+            content=ApprovedContentPlaylist.objects.filter(id=selected_template_id).first()
 
             #record history of that
             record_history(user,content)
@@ -2340,6 +2340,47 @@ class PlaylistViewPage(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+        
+
+    @action(detail=True, methods=['post'])
+    def approve_playlist(self, request, pk=None):
+        try:
+            content_playlist = self.get_object()  # Get the ContentPlaylist by id
+            if content_playlist.approved:
+                return Response({
+                    "status": False,
+                    "message": "This playlist is already approved."
+                    })
+
+            # Mark the content as approved
+            content_playlist.approved = True
+            content_playlist.save()
+
+            # Create a copy in ApprovedContentPlaylist
+            ApprovedContentPlaylist.objects.create(
+                name=content_playlist.name,
+                grid=content_playlist.grid,
+                orientation=content_playlist.orientation,
+                widget=content_playlist.widget,
+                city=content_playlist.city,
+                widget_position=content_playlist.widget_position
+            )
+
+            response_data = {
+                'status': True,
+                'message': 'Playlist Approved',
+                'token': token_refresh(request)
+            }
+            return Response(response_data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'token': token_refresh(request),
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
 
 
 
@@ -2348,8 +2389,8 @@ class PlaylistViewPage(ModelViewSet):
     @action(detail=False, methods=['get'])
     def get_template_list(self, request, *args, **kwargs):
         try:
-            queryset = ContentPlaylist.objects.all()
-            serializers = ContentPlaylistListSerializer(queryset, many=True)
+            queryset = ApprovedContentPlaylist.objects.all()
+            serializers = ApprovedContentPlaylistSerializer(queryset, many=True)
             data = {
                 'status': True,
                 'message': 'Success',
