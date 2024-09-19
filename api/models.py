@@ -1001,8 +1001,8 @@ class DigitialSignageUsers(models.Model):
 
     # groups=models.ManyToManyField(DeviceGroup, related_name='users',blank=True)
 
-    # latitude=models.CharField(max_length=200, default='',unique=True)
-    # longitude=models.CharField(max_length=200, default='',unique=True)
+    latitude=models.CharField(max_length=200, default='',unique=True)
+    longitude=models.CharField(max_length=200, default='',unique=True)
 
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
