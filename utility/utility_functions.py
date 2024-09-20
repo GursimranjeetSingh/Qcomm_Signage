@@ -22,6 +22,9 @@ import os
 from django.conf import settings
 from django.utils.dateparse import parse_datetime
 
+
+from alerts.settings import EMAIL_PASSWORD,API_PASSWORD
+
 class Local_OU_tree_Serializer (serializers.ModelSerializer):
     text=serializers.CharField(source='name')
     value=serializers.CharField(source='name')
@@ -898,7 +901,8 @@ def send_otp_email(email,otp):
 
     FROM = 'support@2binnovations.com'
     user='support@2binnovations.com'
-    pwd='Q@1~3eT51427'
+    # pwd='Q@1~3eT51427'
+    pwd=API_PASSWORD
     server='smtp.office365.com'
     port=587
     smtp_use_ssl=False

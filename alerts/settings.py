@@ -15,10 +15,12 @@ from pathlib import Path
 from django.utils import timezone
 import json
 import logging.config
+
+from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 #from pylogger.pylogger import logger
-
+load_dotenv()
 
 config_path = Path(__file__).resolve().parent / 'mysql_config.json'
 
@@ -134,6 +136,9 @@ import os
 #         'CONN_MAX_AGE': 600
 #     }
 # }
+
+API_PASSWORD = os.getenv('API_PWD')
+EMAIL_PASSWORD = os.getenv('EMAIL_PWD')
 
 
 # Access the values
