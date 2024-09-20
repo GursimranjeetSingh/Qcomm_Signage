@@ -192,7 +192,7 @@ def resolve_html_image_click_issue(html,href_count=3):
             continue
         double_qoute_index=find_nth(item, '"' , 2)
         url=item[1:double_qoute_index]
-        print(url)
+        # print(url)
         item=item[double_qoute_index:]
         if href_count==2 or href_count==1: 
             # new_html=new_html+'style="cursor:pointer; text-decoration: underline;" onclick="url_connect(\\\''+url+'\\\')'+item

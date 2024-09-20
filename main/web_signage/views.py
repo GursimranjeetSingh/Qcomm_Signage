@@ -59,7 +59,7 @@ def log_error(data,request):
             'message': 'Error logged successfully'
         }
     except Exception as e:
-        print(f'Error logging the message: {e}')
+        # print(f'Error logging the message: {e}')
         return {
             'status': False,
             'message': 'Failed to log the error',
@@ -564,7 +564,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 else:
                     data[item]=request.data[item]
 
-            print(data)
+            # print(data)
             count = DigitialSignageUsers.objects.all().count()
             if count >= majors:
                 data = {
@@ -1894,7 +1894,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 }
                 return Response(data)
 
-            print(grid_content)
+            # print(grid_content)
             content=GridContentSerializer(grid_content, context={'request': request}).data
             media=content['media']
             media=json.loads(media)
@@ -2183,7 +2183,7 @@ class VideoStreamViewSet(ViewSet):
             video_id = request.GET.get('id')
             video = ScrollerMedia.objects.get(id=int(video_id))
             video_link = video.media_file.path
-            print(video_link)
+            # print(video_link)
             def file_iterator(video_path, chunk_size=8192):
                 with open(video_path, 'rb') as f:
                     while True:
@@ -2594,7 +2594,7 @@ class PlaylistViewPage(ModelViewSet):
                 }
                 return Response(data)
 
-            print(grid_content)
+            # print(grid_content)
             content=GridContentSerializer(grid_content, context={'request': request}).data
             media=content['media']
             media=json.loads(media)
@@ -2784,7 +2784,7 @@ class WeatherWidgetViewSet(ViewSet):
 
             base_url = "http://api.openweathermap.org/data/2.5/weather?"
             complete_url = f"{base_url}q={city}&appid={self.API_KEY}&units=metric"
-            print(complete_url)
+            # print(complete_url)
 
             response = requests.get(complete_url)
             weather_data = response.json()

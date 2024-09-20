@@ -56,20 +56,15 @@ logger = getLogger(__name__)
 
 
 
-try:
-    data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logo.png')), 2)
-    logo_data = data
-    data = data.split(' ')
-    majors = int(data[0])
-    major = int(data[1])
-    date = data[2].split('-')
-    laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
-except Exception as e:
-    print(f"An error occurred: {e}")
-    print(f"data: {data}")
-    print(f"majors: {majors}")
-    print(f"major: {major}")
-    print(f"date: {date}")
+
+data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logo.png')), 2)
+logo_data = data
+data = data.split(' ')
+majors = int(data[0])
+major = int(data[1])
+date = data[2].split('-')
+laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
+
 
 
 
@@ -81,7 +76,7 @@ def log_error(data,request):
         json_data = json.dumps(data)
         logger.error(json_data)
     except Exception as e:
-        print(f'Error logging the message: {e}')
+        # print(f'Error logging the message: {e}')
         return {
             'status': False,
             'message': 'Failed to log the error',
@@ -14861,7 +14856,7 @@ class DashboardstatsViewSet(ModelViewSet):
             return client_version_list
         except Exception as e:
             error_message = f"Error fetching client version list: {str(e)}"
-            print(error_message)  # or use logging
+            # print(error_message)  # or use logging
             return []
 
     def get_user_stats(self):
@@ -14894,7 +14889,7 @@ class DashboardstatsViewSet(ModelViewSet):
             return user_stats
         except Exception as e:
             error_message = f"Error fetching user stats: {str(e)}"
-            print(error_message)  # or use logging
+            # print(error_message)  # or use logging
             return {}
 
     def get_client_and_screen_stats(self, start_date, end_date):
@@ -14942,7 +14937,7 @@ class DashboardstatsViewSet(ModelViewSet):
 
         except Exception as e:
             error_message = f"Error fetching client and screen stats: {str(e)}"
-            print(error_message)
+            # print(error_message)
             return [error_message]
 
 

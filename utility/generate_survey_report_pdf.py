@@ -732,7 +732,7 @@ def generate_rsvp_report(data, output_path):
 
         # Build the PDF
         pdf.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
-        print(f'Report generated successfully: {output_path}')
+        # print(f'Report generated successfully: {output_path}')
 
         data={
             'status':True,
@@ -741,7 +741,7 @@ def generate_rsvp_report(data, output_path):
         return data
 
     except Exception as e:
-        print(f'Error generating report: {e}')
+        # print(f'Error generating report: {e}')
         data={
             'status':False,
             'message': 'Some Error Occurred',
@@ -851,7 +851,7 @@ def generate_screen_report(data, output_path):
 
         # Build the PDF
         pdf.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
-        print(f'Scheduling report generated successfully: {output_path}')
+        # print(f'Scheduling report generated successfully: {output_path}')
 
         return {
             'status': True,
@@ -860,7 +860,7 @@ def generate_screen_report(data, output_path):
         }
 
     except Exception as e:
-        print(f'Error generating report: {e}')
+        # print(f'Error generating report: {e}')
         return {
             'status': False,
             'message': 'Some error occurred',
