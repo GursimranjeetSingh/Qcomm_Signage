@@ -10,7 +10,6 @@ import random
 import smtplib
 import re
 
-from alerts.settings import EMAIL_PASSWORD,API_PASSWORD
 
 #import timezone
 from django.utils import timezone
@@ -29,8 +28,7 @@ def send_otp_email(email,otp):
 
     FROM = 'support@2binnovations.com'
     user='support@2binnovations.com'
-    # pwd='Q@1~3eT51427'
-    pwd=API_PASSWORD
+    pwd=os.getenv('EMAIL_PASSWORD','')
     server='smtp.office365.com'
     port=587
     smtp_use_ssl=False
