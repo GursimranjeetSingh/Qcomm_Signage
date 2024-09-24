@@ -23,7 +23,7 @@ from django.conf import settings
 from django.utils.dateparse import parse_datetime
 
 
-from alerts.settings import EMAIL_PASSWORD,API_PASSWORD
+# from alerts.settings import EMAIL_PASSWORD,API_PASSWORD
 
 class Local_OU_tree_Serializer (serializers.ModelSerializer):
     text=serializers.CharField(source='name')
