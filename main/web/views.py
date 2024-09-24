@@ -1017,7 +1017,8 @@ class LoginViewSet(ViewSet):
             data={
                 'status':False,
                 'message':'Something went wrong',
-                'error':str(e)
+                'error':str(e),
+                'line_number':sys.exc_info()[-1].tb_lineno,
             }
             return Response(data)
         
