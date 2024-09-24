@@ -1022,7 +1022,7 @@ class ScrollerMedia(models.Model):
 
 
 class ClientEventDetails(models.Model):
-    alert_id=models.ForeignKey(AlertsDataBase, on_delete=models.DO_NOTHING, blank=True, null=True)
+    alert_id=models.ForeignKey(AlertsDataBase, on_delete=models.CASCADE, blank=True, null=True)
     logon_name=models.CharField(max_length=200, default='')
     event_name=models.CharField(max_length=200, default='')
 
