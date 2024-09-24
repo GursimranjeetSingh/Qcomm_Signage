@@ -1245,7 +1245,8 @@ class LoginViewSet(ViewSet):
             data={
                 'success':False,
                 'message':'Login Failed. Please try again later.',
-                'error':str(e)
+                'error':str(e),
+                'line_number':sys.exc_info()[-1].tb_lineno,
 
             }
             return Response(data)
