@@ -35,7 +35,7 @@ with open(config_path) as config_file:
 SECRET_KEY = 'django-insecure-2g-ppm$#khysuc867_7!4+1s1ram-1@+7!u_p78yy3x9_vc5xf'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['*']
 
@@ -137,9 +137,6 @@ import os
 #     }
 # }
 
-API_PASSWORD = os.getenv('API_PWD')
-EMAIL_PASSWORD = os.getenv('EMAIL_PWD')
-
 
 # Access the values
 DB_NAME = mysql_config.get('NAME')
@@ -229,7 +226,7 @@ SIMPLE_JWT = {
     'BLACKLIST_AFTER_ROTATION': True,
     'UPDATE_LAST_LOGIN': False,
 
-    'ALGORITHM': 'HS256',
+    'ALGORITHM': 'HS512',
     'SIGNING_KEY': SECRET_KEY,
     'VERIFYING_KEY': None,
     'AUDIENCE': None,

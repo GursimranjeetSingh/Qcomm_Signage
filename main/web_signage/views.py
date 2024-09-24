@@ -778,7 +778,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 type='weather_widget'
                 city = group.city
                 weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
-                response = requests.get(weather_api_url)
+                response = requests.get(weather_api_url,timeout=5)
                 weather_data = response.json()
 
                 # Extracting specific fields from weather data
@@ -2650,7 +2650,7 @@ class PlaylistViewPage(ModelViewSet):
             # Check if the city exists using OpenWeather API (only if it's a weather widget)
             if widget == 'weather_widget':
                 weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
-                response = requests.get(weather_api_url)
+                response = requests.get(weather_api_url, timeout=5)
                 if response.status_code != 200:
                     data = {
                         "status": False,
@@ -2774,7 +2774,6 @@ class PlaylistViewPage(ModelViewSet):
 
 class WeatherWidgetViewSet(ViewSet):
     permission_classes = [IsAuthenticated]
-    API_KEY = '54e936161b7776efef5c73399f516d01'
 
     def list(self, request):
         try:
@@ -2783,10 +2782,10 @@ class WeatherWidgetViewSet(ViewSet):
                 return Response({'error': 'City Name is Missing.'})
 
             base_url = "http://api.openweathermap.org/data/2.5/weather?"
-            complete_url = f"{base_url}q={city}&appid={self.API_KEY}&units=metric"
+            complete_url = f"{base_url}q={city}&appid=54e936161b7776efef5c73399f516d01&units=metric"
             # print(complete_url)
 
-            response = requests.get(complete_url)
+            response = requests.get(complete_url,timeout=5)
             weather_data = response.json()
             # print(weather_data)
 
@@ -2846,7 +2845,7 @@ class WidgetViewSet(ViewSet):
             # Check if the city exists using OpenWeather API (only if it's a weather widget)
             if widget == 'weather_widget':
                 weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
-                response = requests.get(weather_api_url)
+                response = requests.get(weather_api_url,timeout=5)
                 if response.status_code != 200:
                     data = {
                         "status": False,

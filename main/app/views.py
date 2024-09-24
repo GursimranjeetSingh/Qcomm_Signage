@@ -88,13 +88,13 @@ class LoginViewSet(ViewSet):
             }
             return Response(data)
         except Exception as e:
-            logger.error(e)
             data={
                 'status':False,
                 'message':'Something went wrong.',
                 'error': str(e),
                 'line_no': sys.exc_info()[-1].tb_lineno
             }
+            logger.error(data)
             return Response(data)
         
 
@@ -116,8 +116,13 @@ class LogoutViewSet(ViewSet):
             }
             return Response(data)
         except Exception as e:
-            logger.error(e)
-            return Response({'status':False,'message':'Something went wrong.'})
+            data={
+                'status':False,
+                'error': str(e),
+                'message':'Something went wrong.'
+            }
+            logger.error(data)
+            return Response(data)
         
 
 

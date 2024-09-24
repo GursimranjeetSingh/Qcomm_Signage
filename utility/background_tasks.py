@@ -166,7 +166,7 @@ def send_notifications(local_users,id,title):
         "type": "service_account",
         "project_id": "pushnotification-90c7d",
         "private_key_id": "333b70227503ec17818595bcee8335ad7d0bd92f",
-        "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDdUuDdDXy9b7Ho\nHz3L3tgYS62ikgnR9gHOZajmAdUse3X/JS2h6iSiZkWoDYnQJnKdnKf8WRwUdmwS\nIDJE6sdr4XOXZB8qGcMGcPQ+4PzHtiOaAIMESN/26afo2uu+FLnzsfFBQz4S/qIC\nuHpJMNhCNmbA39xA+jZDmYoRGuq7vuDA8Qg+JSt0zpkv6gZWIVkeuOyjJY6GBCqh\nLLRkbpkIGtOxcBiOvWSGXixjnJm7jqDmbmm+SroUvFn1eZi/LzOc75fKn4vlXnPW\nm+6hFydD3z/F/ogyG26sXXNZdzKRgDwqgUnCIuWyp2HIsLvaN4nSskqAMj4pWNJ+\nfFlnaCCzAgMBAAECggEAaTdhVzV2O8jB1wwjIKyMJuCzZznuGTbOnQSPSulMIp1+\n9xEBpJvfVqUwMDhfb+kXS/6RjdH/G2tA7U0JGOJUc+D2Rt5+QlGE+abxNoNXKMpa\nGnhr0LmkX4mtHXIV6IOJ82SAwPnqpLUQ6CIzYGAsLy4Vo1PJLcrFyVVQ4djeBupQ\nrjTGYnMIPN+4M44Ob22aovn+R7msgEFZb7kV0kjCam7AJPaeRPuwOTM6TSCPjREL\nfG5Kt2XKAfDngwLOMQVXvkIi3+j/+WBoOFh1eeWINC3KaExRmfE23B+6yf102dXC\nDRmAISwtbZat69jrQKgLU6LcYMYdQvTtnqN+7cbOYQKBgQD+znO7XqM1EUeStYR7\nu9q65f+nZuDyTm2ZQnJLroohz80IqTP+k7MCk+gi+XipJ7JxitWA0DlvGxDILH5N\nCE5hM/GhVQCOBjGZ+AazUFn49S5SAIHrfqiOaUkXQpF8+g4BYgBkbelsAXV9nl7o\ntqVZl+W11Cmemm6KDuxkpnocpwKBgQDeXEajSVPLmM4TGt3zAirtXDb50yCWFoqw\nYzXPuG9SjBJqE8f9ObOaqwNV5JQsrX3JbO+34PMToTOX7o/xVPi+InG+Tlif6zOK\n8y9UVzBlFReM/oVwDJfpDzHAavf+Kt2S4DRF5xqf97GEb62hGkaHbZflIhIrugS8\nbS/Ov8PhFQKBgQDeG8ooDtOHQ5u3F8D3NoXwmuIh4vy8Wn8QtCn7LJa96GxaW1u2\nUrscyR71ta5nDPJwJMv88ATQg7A6PQaPUWk5M9Uxg23rXxzHkLsOfUEgUWBiHI0j\nYRG+qaoLu3wki7e/ntSmtmRdQFxQ9sbWZbd2hIC44cqxtP4cG+wVxEP3SwKBgAEf\ngC/U7/poRCouiY5vpV3biF+MpG59oKexaJUq/kzxbipg/TKXNwQB9xtY8zKika8R\nwMgx96hSuRr8VnfGkRcMv3xRkvsDyhfakJOheRoZmCvbITtmpOHFdN/e6m+7MbFL\nNphfyW+jZZ8gnUTiCBcpA4phuKvF3b5B4urtZwTdAoGBAKd0Aznb5jQ4IhRgwO8Y\nskZC+HCk3tQYTafJW9vOJDT8NEWclP7nPeplSIU3wVxXX7f0nLi9oREzTybEN1ft\nhYgPm1eN0t5DCs3jf3I8ATzLdOvN0ZvjrdPGJzPJ7UxFrL1wkVDQDzlmPsBUcLQz\nTa+V29uz/6yUE22XyrTiRw8s\n-----END PRIVATE KEY-----\n",
+        "private_key": os.getenv('FIREBASE_PRIVATE_KEY').replace('\\n', '\n'),
         "client_email": "firebase-adminsdk-a1h8z@pushnotification-90c7d.iam.gserviceaccount.com",
         "client_id": "104484705331656787502",
         "auth_uri": "https://accounts.google.com/o/oauth2/auth",
@@ -2675,7 +2675,7 @@ def send_message(phone=None, message=None):
                 'to':item,
                 'text':message
                 }
-            requests.get(url = URL, params = PARAMS)
+            requests.get(url = URL, params = PARAMS, timeout=5)
     except:
         pass
     
@@ -3066,12 +3066,6 @@ def run_sync(id):
                 )
                 temp.save()
 
-
-        # print('Updating Organizations Tree')
-        # update_organizations_tree()
-
-        # response=call_update_alerts_users_list_api()
-        # print('Updating Users Alerts List response: '+str(response))
             
         
         #seconds counter ends
@@ -3258,9 +3252,6 @@ def convert_seconds_to_readable(seconds):
     return readable_time
 
 
-def call_update_alerts_users_list_api():
-    res=requests.post(server_url+'update_alert_for_user_api/')
-    return res.text
     
 
 # def delete_alert_from_alerts_for_users_boolean_list(alert_id):

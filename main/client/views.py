@@ -1251,16 +1251,16 @@ class ClientUpdate(ViewSet):
 
 
 
-class ChangeTokenViewSet(ViewSet):
-    def create(self, request, *args, **kwargs):
-        user=User.objects.get(username='Admin')
-        token=AccessToken.for_user(user)
-        token.set_exp(lifetime=timedelta(seconds=1))
-        return Response({'token': str(token)})
+# class ChangeTokenViewSet(ViewSet):
+#     def create(self, request, *args, **kwargs):
+#         user=User.objects.get(username='Admin')
+#         token=AccessToken.for_user(user)
+#         token.set_exp(lifetime=timedelta(seconds=1))
+#         return Response({'token': str(token)})
     
-    def list(self, request, *args, **kwargs):
-        token=request.GET.get('token')
-        return Response(validate_token(token))
+#     def list(self, request, *args, **kwargs):
+#         token=request.GET.get('token')
+#         return Response(validate_token(token))
 
 
 

@@ -861,7 +861,7 @@ def send_otp_email(email,otp):
 
     FROM = 'gursimranjeets@2be.ae'
     user='gursimranjeets@2be.ae'
-    pwd='C$M=3XHS'
+    pwd=os.getenv('ILAIT_EMAIL_PASSWORD','')
     server='smtp.ilait.se'
     port=587
     smtp_use_ssl=False
@@ -901,8 +901,7 @@ def send_otp_email(email,otp):
 
     FROM = 'support@2binnovations.com'
     user='support@2binnovations.com'
-    # pwd='Q@1~3eT51427'
-    pwd=API_PASSWORD
+    pwd=os.getenv('EMAIL_PASSWORD','')
     server='smtp.office365.com'
     port=587
     smtp_use_ssl=False
