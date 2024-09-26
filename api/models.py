@@ -952,6 +952,10 @@ class GridContent(models.Model):
     ticker_font_size=models.IntegerField(default=10, blank=True, null=True)
     ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
     youtube_video_link=models.CharField(max_length=500, default='', blank=True, null=True)
+
+
+    canva_iframe_link=models.CharField(max_length=500, default='', blank=True, null=True)
+    
     rss_feed_link=models.CharField(max_length=500, default='', blank=True, null=True)
     marquee_content_type=models.CharField(max_length=100, default='ticker', blank=True, null=True)
     template=models.BooleanField(default=False,null=True,blank=True)
@@ -1037,7 +1041,7 @@ class ContentPlaylist(models.Model):
     widget=models.CharField(max_length=50, default='no_widget')  #clock_widget,weather_widget
     city=models.CharField(max_length=50,default='',blank=True, null=True)
     widget_position=models.CharField(max_length=50,default='right')
-    approved=models.BooleanField(default=False,blank=True, null=True)
+    approved=models.BooleanField(default=True,blank=True, null=True)
 
 
     created_date = models.DateTimeField(auto_now_add=True)
