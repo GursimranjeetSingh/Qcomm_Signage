@@ -565,6 +565,24 @@ class DigitialSignageViewSet(ModelViewSet):
                     data[item]=request.data[item]
 
             # print(data)
+            # Check if the same name or unique code already exists
+            if DigitialSignageUsers.objects.filter(name=data.get('name')).exists():
+                data = {
+                    'status': False,
+                    'message': f"User with the name '{data.get('name')}' already exists.",
+                    'token': token_refresh(request),
+                }
+                log_warning(data)
+                return Response(data)
+
+            if DigitialSignageUsers.objects.filter(unique_code=data.get('unique_code')).exists():
+                data = {
+                    'status': False,
+                    'message': f"User with the unique code '{data.get('unique_code')}' already exists.",
+                    'token': token_refresh(request),
+                }
+                log_warning(data)
+                return Response(data)
             count = DigitialSignageUsers.objects.all().count()
             if count >= majors:
                 data = {

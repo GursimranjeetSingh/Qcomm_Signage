@@ -246,6 +246,9 @@ class LogoutViewSet(ViewSet):
                 'message':'Something went wrong.'
             }
             return Response(data)
+
+
+            
 data_list=[{
   "name": "Urgent Message",
   "header_bar_height": 10,
