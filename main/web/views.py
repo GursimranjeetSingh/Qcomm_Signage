@@ -3841,6 +3841,7 @@ class SkinsViewSet(ModelViewSet):
             #uncomment for new server if database if empty
             # check_for_empty_skins()
             skin_type=request.query_params.get('skin_type',"All")
+            pagination=request.query_params.get('pagination',"false")
             queryset=AlertSkins.objects.all()
             if skin_type!='All':
                 queryset=queryset.filter(skin_type=skin_type)
@@ -3895,7 +3896,8 @@ class SkinsViewSet(ModelViewSet):
                             id_list.append(skin.get('id',0))
                     queryset=queryset.filter(id__in=id_list)
             count=queryset.count()
-            queryset=self.paginate_queryset(queryset)
+            if pagination == "true":
+                queryset=self.paginate_queryset(queryset)
             serializer=AlertSkinsSerializerWithUser(queryset,many=True,context={'request': request}).data
             # for skin in serializer:
             #     for key,value in skin.items():
