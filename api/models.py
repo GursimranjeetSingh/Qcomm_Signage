@@ -953,7 +953,7 @@ class GridContent(models.Model):
     ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
     youtube_video_link=models.CharField(max_length=500, default='', blank=True, null=True)
 
-    # iframe_source=models.CharField(max_length=100, default='youtube', blank=True, null=True)
+    iframe_source=models.CharField(max_length=100, default='youtube', blank=True, null=True)
     canva_iframe_link=models.CharField(max_length=500, default='', blank=True, null=True)
     
     rss_feed_link=models.CharField(max_length=500, default='', blank=True, null=True)
