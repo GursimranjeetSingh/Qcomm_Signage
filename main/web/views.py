@@ -93,7 +93,7 @@ if os.path.exists(major_image_path):
 # Check if the date image exists and process it
 if os.path.exists(date_image_path):
     date_data = iimage(str(date_image_path))
-    date_parts = date_data.split('-')
+    date_parts = date_data[0].split('-')
     laksjd = datetime(int(date_parts[2]), int(date_parts[1]), int(date_parts[0]))  # Process date data if the path exists
     print(f"Date: {laksjd}")
 
