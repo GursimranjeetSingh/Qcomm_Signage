@@ -15,13 +15,46 @@ from datetime import datetime, timedelta
 
 
 
-data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logo.png')), 2)
-logo_data = data
-data = data.split(' ')
-majors = int(data[0])
-major = int(data[1])
-date = data[2].split('-')
-laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
+# data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logo.png')), 2)
+# logo_data = data
+# data = data.split(' ')
+# majors = int(data[0])
+# major = int(data[1])
+# date = data[2].split('-')
+# laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
+
+
+
+
+# Paths to the three different images
+majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'majors_image.png')
+major_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'major_image.png')
+date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'date_image.png')
+
+# Initialize variables
+majors = None
+major = None
+date = None
+
+# Check if the majors image exists and process it
+if os.path.exists(majors_image_path):
+    majors_data = iimage(str(majors_image_path))
+    majors = int(majors_data.split(' ')[0])  # Process majors data if the path exists
+    print(f"Majors: {majors}")
+
+# Check if the major image exists and process it
+if os.path.exists(major_image_path):
+    major_data = iimage(str(major_image_path))
+    major = int(major_data.split(' ')[0])  # Process major data if the path exists
+    print(f"Major: {major}")
+
+# Check if the date image exists and process it
+if os.path.exists(date_image_path):
+    date_data = iimage(str(date_image_path))
+    date_parts = date_data.split('-')
+    laksjd = datetime(int(date_parts[2]), int(date_parts[1]), int(date_parts[0]))  # Process date data if the path exists
+    print(f"Date: {laksjd}")
+
 
 
 from logging import getLogger
