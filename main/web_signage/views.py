@@ -2398,7 +2398,7 @@ class PlaylistViewPage(ModelViewSet):
             playlist_id = instance.id
 
             # Check if the playlist ID is used in any ContentSchedule
-            schedules = ContentSchedule.objects.filter(schedule_data__icontains=str(playlist_id))
+            schedules = ContentSchedule.objects.filter(schedule_data__icontains=f'"{playlist_id}"')
 
             if schedules.exists():
                 schedule_info = []
