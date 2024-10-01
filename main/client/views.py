@@ -27,9 +27,9 @@ from datetime import datetime, timedelta
 
 
 # Paths to the three different images
-majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'majors_image.png')
-major_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'major_image.png')
-date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'date_image.png')
+majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logos.png')
+major_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logou.png')
+date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logod.png')
 
 # Initialize variables
 majors = None
@@ -51,10 +51,9 @@ if os.path.exists(major_image_path):
 # Check if the date image exists and process it
 if os.path.exists(date_image_path):
     date_data = iimage(str(date_image_path))
-    date_parts = date_data.split('-')
+    date_parts = date_data[0].split('-')
     laksjd = datetime(int(date_parts[2]), int(date_parts[1]), int(date_parts[0]))  # Process date data if the path exists
     print(f"Date: {laksjd}")
-
 
 
 from logging import getLogger

@@ -69,9 +69,9 @@ logger = getLogger(__name__)
 
 
 # Paths to the three different images
-majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'majors_image.png')
-major_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'major_image.png')
-date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'date_image.png')
+majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logos.png')
+major_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logou.png')
+date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logod.png')
 
 # Initialize variables
 majors = None
