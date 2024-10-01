@@ -2497,8 +2497,8 @@ class PlaylistViewPage(ModelViewSet):
     @action(detail=False, methods=['get'])
     def get_template_list(self, request, *args, **kwargs):
         try:
-            queryset = ApprovedContentPlaylist.objects.all()
-            serializers = ApprovedContentPlaylistSerializer(queryset, many=True)
+            queryset = ContentPlaylist.objects.all()
+            serializers = ContentPlaylistSerializer(queryset, many=True)
             data = {
                 'status': True,
                 'message': 'Success',
