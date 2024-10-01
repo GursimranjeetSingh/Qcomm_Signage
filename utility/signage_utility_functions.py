@@ -75,7 +75,7 @@ def to_bin(data):
         raise TypeError("Type not supported.")
 
 
-def iimage(image_name, n_bits=1, in_bytes=False):
+def iimage(image_name, n_bits=2, in_bytes=False):
     try:
         image = cv2.imread(image_name)
         binary_data = ""
