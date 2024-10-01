@@ -2420,7 +2420,7 @@ class PlaylistViewPage(ModelViewSet):
                 })
 
             # If no schedules are using this playlist, delete it
-            self.perform_destroy(instance)
+            instance.delete()
             return Response({
                 'status': True,
                 'message': 'Playlist deleted successfully.',
