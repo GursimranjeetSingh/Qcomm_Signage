@@ -2392,6 +2392,49 @@ class PlaylistViewPage(ModelViewSet):
             return Response(data)
         
 
+    def destroy(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            playlist_id = instance.id
+
+            # Check if the playlist ID is used in any ContentSchedule
+            schedules = ContentSchedule.objects.filter(schedule_data__icontains=str(playlist_id))
+
+            if schedules.exists():
+                schedule_info = []
+                for schedule in schedules:
+                    device_group = schedule.device_group
+                    if device_group:
+                        screen = DigitialSignageUsers.objects.filter(group=device_group).first()
+                        if screen:
+                            schedule_info.append(f'Group: {device_group.name}, Screen: {screen.name}')
+                        else:
+                            schedule_info.append(f'Group: {device_group.name}, No screen associated')
+                    else:
+                        schedule_info.append('No group associated with this Playlist')
+
+                # Return message with group and screen details
+                return Response({
+                    'status': False,
+                    'message': f'This playlist is currently being used in the : {", ".join(schedule_info)}. Please delete the schedules first.'
+                })
+
+            # If no schedules are using this playlist, delete it
+            self.perform_destroy(instance)
+            return Response({
+                'status': True,
+                'message': 'Playlist deleted successfully.',
+                'token': token_refresh(request)
+            })
+        except Exception as e:
+            return Response({
+                'status': False,
+                'message': 'Cannot delete playlist.',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            })
+
     @action(detail=True, methods=['post'])
     def approve_playlist(self, request, pk=None):
         try:
