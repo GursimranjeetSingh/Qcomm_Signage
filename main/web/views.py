@@ -10276,7 +10276,15 @@ class PoliciesViewSet(ModelViewSet):
 
     @action(detail=False, methods=['get'])
     def empty_access_control_list(self, request):
-        return Response(negative_data)
+        if major is not None and laksjd is not None:
+            filtered_data = [item for item in negative_data if item['type'] == 'qcomm']
+        elif majors is not None and laksjd is not None:
+            filtered_data = [item for item in negative_data if item['type'] == 'signage']
+        else:
+            filtered_data = negative_data  
+
+        return Response(filtered_data)
+        # return Response(negative_data)
 
 
 
