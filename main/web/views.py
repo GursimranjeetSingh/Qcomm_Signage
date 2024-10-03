@@ -10178,38 +10178,60 @@ class PoliciesViewSet(ModelViewSet):
             log_error(data,request)
             return Response(data)
 
+
     def destroy(self, request, *args, **kwargs):
         try:
-            instance=self.get_object()
-            if instance.name=='Default':
-                data={
+            instance = self.get_object()
+
+            # Check if the policy is 'Default'
+            if instance.name == 'Default':
+                data = {
                     'status': False,
                     'message': 'Cannot Delete Default Policy',
-                    'token' : token_refresh(request),
+                    'token': token_refresh(request),
                 }
                 log_warning(data)
                 return Response(data)
+
+            # Check if the policy is being used by any publisher
+            if Publishers.objects.filter(policy=instance).exists():
+                publishers_using_policy = Publishers.objects.filter(policy=instance)
+                publisher_names = ', '.join([str(pub.user.username) for pub in publishers_using_policy if pub.user])
+
+                data = {
+                    'status': False,
+                    'message': f'This policy is used by the following publishers: {publisher_names}',
+                    'token': token_refresh(request),
+                }
+                log_warning(data)
+                return Response(data)
+
+            # If the policy is not being used, proceed with deletion
             instance.delete()
+
             try:
-                logger.info(get_ip_from_request(request)+"A policy is deleted with name "+ instance.name+' by user '+str(request.user.username))
-            except:
+                logger.info(get_ip_from_request(request) + "A policy is deleted with name " + instance.name + ' by user ' + str(request.user.username))
+            except Exception as log_error:
                 pass
-            data={
+            
+            data = {
                 'status': True,
-                'token' : token_refresh(request),
+                'token': token_refresh(request),
                 'message': 'Success'
             }
             return Response(data)
+
         except Exception as e:
-            data={
+            data = {
                 'status': False,
-                'message': 'Some Error Occured',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data,request)
+            log_error(data, request)
             return Response(data)
+
 
     @action(methods=['get'], detail=False)
     def dashboard_list(self,request):
