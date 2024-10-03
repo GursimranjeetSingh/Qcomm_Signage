@@ -1166,7 +1166,13 @@ class LoginViewSet(ViewSet):
 
             if policy['role']=='administrator':
                 show_info=True
-                policy['access_control_list']=json.dumps(positive_data_modified)
+                if major is not None and laksjd is not None and majors is None :
+                    filtered_data = [item for item in positive_data_modified if item['type'] == 'qcomm']
+                elif majors is not None and laksjd is not None and major is None:
+                    filtered_data = [item for item in positive_data_modified if item['type'] == 'signage']
+                else:
+                    filtered_data = positive_data_modified  
+                policy['access_control_list']=json.dumps(filtered_data)
             
             alert_skin_choice=policy['alert_skin_choice']
             alert_skin_id_list=policy['alert_skin_id_list']
