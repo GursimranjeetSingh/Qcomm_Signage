@@ -806,7 +806,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     'templateId': selected_template_id 
                     })
             
-            content=ApprovedContentPlaylist.objects.filter(id=selected_template_id).first()
+            content=ContentPlaylist.objects.filter(id=selected_template_id).first()
 
             #record history of that
             record_history(user,content)
