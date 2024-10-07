@@ -94,9 +94,9 @@ if os.path.exists(date_image_path):
     date_parts = date_data.split('-')
     laksjd = datetime(int(date_parts[2]), int(date_parts[1]), int(date_parts[0]))  # Process date data if the path exists
 
-# print(majors)
-# print(major)
-# print(laksjd)
+print(majors)
+print(major)
+print(laksjd)
 
 
 
@@ -170,8 +170,14 @@ def token_refresh(request):
         current_server_ip_sessions=settings['current_server_ip_sessions']
 
 
-        diffrence=laksjd-datetime.now()
-        diffrence=diffrence.days
+        # diffrence=laksjd-datetime.now()
+        # diffrence=diffrence.days
+
+        if laksjd is not None:
+            difference = laksjd - datetime.now()  # Calculate the difference
+            difference_days = difference.days  # Get the difference in day
+        else:
+            difference_days = 0  
 
         working=True
         # int(available_count)>major or
