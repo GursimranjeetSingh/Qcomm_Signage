@@ -174,10 +174,10 @@ def token_refresh(request):
         # diffrence=diffrence.days
 
         if laksjd is not None:
-            difference = laksjd - datetime.now()  # Calculate the difference
-            difference_days = difference.days  # Get the difference in day
+            diffrence = laksjd - datetime.now()  # Calculate the difference
+            diffrence = diffrence.days  # Get the difference in day
         else:
-            difference_days = 0  
+            diffrence = 0  
 
         working=True
         # int(available_count)>major or
