@@ -76,7 +76,7 @@ date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logod.png')
 # Initialize variables
 majors = 0
 major = 0
-laksjd = 0  
+laksjd = None   
 
 # Check if the majors image exists and process it
 if os.path.exists(majors_image_path):
@@ -1166,9 +1166,9 @@ class LoginViewSet(ViewSet):
 
             if policy['role'] == 'administrator':
                 show_info = True
-                if major != 0 and laksjd != 0 and majors == 0:
+                if major != 0 and laksjd != None and majors == 0:
                     filtered_data = [item for item in positive_data_modified if item['type'] == 'qcomm']
-                elif majors != 0 and laksjd != 0 and major == 0:
+                elif majors != 0 and laksjd != None and major == 0:
                     filtered_data = [item for item in positive_data_modified if item['type'] == 'signage']
                 else:
                     filtered_data = positive_data_modified
@@ -10307,9 +10307,9 @@ class PoliciesViewSet(ModelViewSet):
 
     @action(detail=False, methods=['get'])
     def empty_access_control_list(self, request):
-        if major != 0 and laksjd != 0 and majors == 0:
+        if major != 0 and laksjd != None and majors == 0:
             filtered_data = [item for item in negative_data if item['type'] == 'qcomm']
-        elif majors != 0 and laksjd != 0 and major == 0:
+        elif majors != 0 and laksjd != None and major == 0:
             filtered_data = [item for item in negative_data if item['type'] == 'signage']
         else:
             filtered_data = negative_data
