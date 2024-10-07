@@ -1172,8 +1172,8 @@ class LoginViewSet(ViewSet):
                     filtered_data = [item for item in positive_data_modified if item['type'] == 'signage']
                 else:
                     filtered_data = positive_data_modified
-                
                 policy['access_control_list'] = json.dumps(filtered_data)
+
 
             alert_skin_choice=policy['alert_skin_choice']
             alert_skin_id_list=policy['alert_skin_id_list']
@@ -10307,13 +10307,12 @@ class PoliciesViewSet(ModelViewSet):
 
     @action(detail=False, methods=['get'])
     def empty_access_control_list(self, request):
-        if major != 0 and laksjd != None and majors == 0:
+        if major != 0 and laksjd is not None and majors == 0:
             filtered_data = [item for item in negative_data if item['type'] == 'qcomm']
-        elif majors != 0 and laksjd != None and major == 0:
+        elif majors != 0 and laksjd is not None and major == 0:
             filtered_data = [item for item in negative_data if item['type'] == 'signage']
         else:
             filtered_data = negative_data
-        
         return Response(filtered_data)
      
 
