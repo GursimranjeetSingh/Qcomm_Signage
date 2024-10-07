@@ -74,9 +74,9 @@ major_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logou.png')
 date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logod.png')
 
 # Initialize variables
-majors = None
-major = None
-laksjd = None
+majors = 0
+major = 0
+laksjd = 0  
 
 # Check if the majors image exists and process it
 if os.path.exists(majors_image_path):
@@ -1164,16 +1164,17 @@ class LoginViewSet(ViewSet):
             publisher.last_login_time=timezone.localtime(timezone.now())
             publisher.save()
 
-            if policy['role']=='administrator':
-                show_info=True
-                if major is not None and laksjd is not None and majors is None :
+            if policy['role'] == 'administrator':
+                show_info = True
+                if major != 0 and laksjd != 0 and majors == 0:
                     filtered_data = [item for item in positive_data_modified if item['type'] == 'qcomm']
-                elif majors is not None and laksjd is not None and major is None:
+                elif majors != 0 and laksjd != 0 and major == 0:
                     filtered_data = [item for item in positive_data_modified if item['type'] == 'signage']
                 else:
-                    filtered_data = positive_data_modified  
-                policy['access_control_list']=json.dumps(filtered_data)
-            
+                    filtered_data = positive_data_modified
+                
+                policy['access_control_list'] = json.dumps(filtered_data)
+
             alert_skin_choice=policy['alert_skin_choice']
             alert_skin_id_list=policy['alert_skin_id_list']
 
@@ -10306,15 +10307,15 @@ class PoliciesViewSet(ModelViewSet):
 
     @action(detail=False, methods=['get'])
     def empty_access_control_list(self, request):
-        if major is not None and laksjd is not None and majors is None :
+        if major != 0 and laksjd != 0 and majors == 0:
             filtered_data = [item for item in negative_data if item['type'] == 'qcomm']
-        elif majors is not None and laksjd is not None and major is None:
+        elif majors != 0 and laksjd != 0 and major == 0:
             filtered_data = [item for item in negative_data if item['type'] == 'signage']
         else:
-            filtered_data = negative_data  
-
+            filtered_data = negative_data
+        
         return Response(filtered_data)
-        # return Response(negative_data)
+     
 
 
 
@@ -13561,19 +13562,20 @@ class Info(ViewSet):
                 screen_limit_crossed = True
 
             data = {
-                'clients_count': c_count,
-                'logo_data': logo_data,
-                'available_clients_count': available_client_count,
-                'total_clients_count': total_client_count,
-                'screens_count': s_count,
-                'available_screens_count': available_screen_count,
-                'total_screens_count': total_screen_count,
                 'difference': difference,
                 'working': working,
                 'show_popup': show_popup,
                 'user_limit_crossed': user_limit_crossed,
                 'screen_limit_crossed': screen_limit_crossed
             }
+            if major is not None and laksjd is not None and majors is None :
+                data['clients_count']=c_count
+                data['available_clients_count']=available_client_count
+                data['total_clients_count']=total_client_count
+            if majors is not None and laksjd is not None and major is None:
+                data['screens_count']=s_count
+                data['available_screens_count']=available_screen_count
+                data['total_screens_count']=total_screen_count
             return Response(data)
         except Exception as e:
             data = {

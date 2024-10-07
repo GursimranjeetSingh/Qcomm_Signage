@@ -30,9 +30,9 @@ major_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logou.png')
 date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logod.png')
 
 # Initialize variables
-majors = None
-major = None
-laksjd = None
+majors = 0
+major = 0
+laksjd = 0  
 
 # Check if the majors image exists and process it
 if os.path.exists(majors_image_path):
