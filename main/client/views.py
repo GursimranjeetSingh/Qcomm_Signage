@@ -34,7 +34,7 @@ date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logod.png')
 # Initialize variables
 majors = 0
 major = 0
-laksjd = None  
+laksjd = datetime.now()
 
 # Check if the majors image exists and process it
 if os.path.exists(majors_image_path):

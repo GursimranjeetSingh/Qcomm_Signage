@@ -76,7 +76,7 @@ date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logod.png')
 # Initialize variables
 majors = 0
 major = 0
-laksjd = None   
+laksjd = datetime.now()
 
 # Check if the majors image exists and process it
 if os.path.exists(majors_image_path):
@@ -170,14 +170,8 @@ def token_refresh(request):
         current_server_ip_sessions=settings['current_server_ip_sessions']
 
 
-        # diffrence=laksjd-datetime.now()
-        # diffrence=diffrence.days
-
-        if laksjd is not None:
-            diffrence = laksjd - datetime.now()  # Calculate the difference
-            diffrence = diffrence.days  # Get the difference in day
-        else:
-            diffrence = 0  
+        diffrence=laksjd-datetime.now()
+        diffrence=diffrence.days 
 
         working=True
         # int(available_count)>major or
@@ -1172,9 +1166,9 @@ class LoginViewSet(ViewSet):
 
             if policy['role'] == 'administrator':
                 show_info = True
-                if major != 0 and laksjd != None and majors == 0:
+                if major != 0 and majors == 0:
                     filtered_data = [item for item in positive_data_modified if item['type'] == 'qcomm']
-                elif majors != 0 and laksjd != None and major == 0:
+                elif majors != 0 and major == 0:
                     filtered_data = [item for item in positive_data_modified if item['type'] == 'signage']
                 else:
                     filtered_data = positive_data_modified
@@ -10313,9 +10307,9 @@ class PoliciesViewSet(ModelViewSet):
 
     @action(detail=False, methods=['get'])
     def empty_access_control_list(self, request):
-        if major != 0 and laksjd is not None and majors == 0:
+        if major != 0 and majors == 0:
             filtered_data = [item for item in negative_data if item['type'] == 'qcomm']
-        elif majors != 0 and laksjd is not None and major == 0:
+        elif majors != 0 and major == 0:
             filtered_data = [item for item in negative_data if item['type'] == 'signage']
         else:
             filtered_data = negative_data
@@ -13573,11 +13567,11 @@ class Info(ViewSet):
                 'user_limit_crossed': user_limit_crossed,
                 'screen_limit_crossed': screen_limit_crossed
             }
-            if major is not None and laksjd is not None and majors is None :
+            if major != 0 and majors ==0 :
                 data['clients_count']=c_count
                 data['available_clients_count']=available_client_count
                 data['total_clients_count']=total_client_count
-            if majors is not None and laksjd is not None and major is None:
+            if majors != 0 and major == 0:
                 data['screens_count']=s_count
                 data['available_screens_count']=available_screen_count
                 data['total_screens_count']=total_screen_count
