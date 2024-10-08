@@ -94,9 +94,9 @@ if os.path.exists(date_image_path):
     date_parts = date_data.split('-')
     laksjd = datetime(int(date_parts[2]), int(date_parts[1]), int(date_parts[0]))  # Process date data if the path exists
 
-print(majors)
-print(major)
-print(laksjd)
+# print(majors)
+# print(major)
+# print(laksjd)
 
 
 

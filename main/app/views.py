@@ -1149,8 +1149,8 @@ class StatisticDashboard(ViewSet):
                 if alert.get('important', False):
                     important_count += 1
 
-            alert_bar_count = AlertsDataBase.objects.filter(alert_type='PopupAlert', eligible_users_list__icontains=unique_identifier).count()
-            alert_box_count = AlertsDataBase.objects.filter(alert_type='TickerAlert', eligible_users_list__icontains=unique_identifier).count()
+            alert_box_count = AlertsDataBase.objects.filter(alert_type='PopupAlert', eligible_users_list__icontains=unique_identifier).count()
+            alert_bar_count = AlertsDataBase.objects.filter(alert_type='TickerAlert', eligible_users_list__icontains=unique_identifier).count()
             opinion_alert_count = AlertsDataBase.objects.filter(alert_type='RsvpAlert', eligible_users_list__icontains=unique_identifier).count()
             feedback_alert_count = AlertsDataBase.objects.filter(alert_type='SurveyAlert', eligible_users_list__icontains=unique_identifier).count()
 
