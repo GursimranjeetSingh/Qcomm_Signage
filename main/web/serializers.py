@@ -2540,7 +2540,7 @@ class ClientEventDetailsSerializer(serializers.ModelSerializer):
 
 
 class CustomAlertSerializer(serializers.ModelSerializer):
-    html=serializers.SerializerMethodField(read_only=True)
+    # html=serializers.SerializerMethodField(read_only=True)
 
     def get_html(self,obj):
         html=obj.html
@@ -2556,8 +2556,8 @@ class CustomAlertSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CustomAlert
-        # fields = '__all__'
-        fields = ['id', 'name','html']
+        fields = '__all__'
+        # fields = ['id', 'name','html']
 
 class CustomAlertSerializerList(serializers.ModelSerializer):
     class Meta:
