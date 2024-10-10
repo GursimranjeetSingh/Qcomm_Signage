@@ -2540,7 +2540,7 @@ class ClientEventDetailsSerializer(serializers.ModelSerializer):
 
 
 class CustomAlertSerializer(serializers.ModelSerializer):
-    html=serializers.SerializerMethodField()
+    html=serializers.SerializerMethodField(read_only=True)
 
     def get_html(self,obj):
         html=obj.html
