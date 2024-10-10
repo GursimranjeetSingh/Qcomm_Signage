@@ -15191,7 +15191,7 @@ class CustomAlertsViewSet(ModelViewSet):
             serializer.save()
             data = {
                 'status': True,
-                'data': serializer.data,
+                # 'data': serializer.data,
                 'token':token_refresh(request)
             }
             return Response(data)
