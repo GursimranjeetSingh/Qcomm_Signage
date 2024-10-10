@@ -1,4 +1,4 @@
-
+import base64
 import sys
 import json
 from rest_framework import serializers
@@ -2540,9 +2540,24 @@ class ClientEventDetailsSerializer(serializers.ModelSerializer):
 
 
 class CustomAlertSerializer(serializers.ModelSerializer):
+    html=serializers.SerializerMethodField()
+
+    def get_html(self,obj):
+        html=obj.html
+        unescaped_html=html.encode('utf-8').decode('unicode_escape')
+        string_bytes = unescaped_html.encode('utf-8')
+
+        # Encode the bytes to Base64
+        base64_bytes = base64.b64encode(string_bytes)
+
+        # Convert the Base64 bytes back to a string
+        base64_string = base64_bytes.decode('utf-8')
+        return base64_string
+
     class Meta:
         model = CustomAlert
-        fields = '__all__'
+        # fields = '__all__'
+        fields = ['id', 'name','html']
 
 class CustomAlertSerializerList(serializers.ModelSerializer):
     class Meta:
