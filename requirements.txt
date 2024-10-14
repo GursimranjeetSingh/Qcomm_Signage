@@ -37,3 +37,4 @@ drf-api-logger
 openpyxl
 reportlab
 matplotlib
+python-dotenv
