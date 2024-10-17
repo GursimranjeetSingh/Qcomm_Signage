@@ -9480,7 +9480,7 @@ class ImageDatabaseViewSet(ModelViewSet):
             else:
                 data={
                     'status': False,
-                    'message': str(serializer.errors.values()),
+                    'message':'Image Upload Failed',
                     'token' : token_refresh(request),
                     'error': serializer.errors
                 }
