@@ -3117,7 +3117,10 @@ class ScreenReporting(ViewSet):
 
             content_list=self.get_combined_activity(screen_id, start_date_str, end_date_str)
 
-            return Response (content_list)
+            if content_list == []:
+                return Response({'message': 'No activity found',
+                                 'status': False,
+                                 })
             try:
                 start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
                 end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
