@@ -2985,6 +2985,7 @@ class ScreenReporting(ViewSet):
     def get_screen_activity_and_inactivity(self,user, start_date, end_date):
         start_date = datetime.strptime(start_date, '%Y-%m-%d')
         end_date = datetime.strptime(end_date, '%Y-%m-%d')
+        end_date=end_date+timedelta(days=1)
 
         # Fetch content play history within the date range
         content_history = ScreenContentHistory.objects.filter(
@@ -3104,6 +3105,7 @@ class ScreenReporting(ViewSet):
             # Get query parameters
             start_date_str = request.query_params.get("start_date", 'undefined')
             end_date_str = request.query_params.get("end_date", 'undefined')
+
             screen_id = request.query_params.get("screen_id", None)
 
             if start_date_str == 'undefined' or end_date_str == 'undefined':
