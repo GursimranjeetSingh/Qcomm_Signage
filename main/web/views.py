@@ -1701,6 +1701,7 @@ class PopupAlertViewSet(ModelViewSet):
             TickerAlert.objects.all().exclude(draft=True).delete()
             RsvpAlert.objects.all().exclude(draft=True).delete()
             VideoAlert.objects.all().exclude(draft=True).delete()
+            Survey.objects.all().exclude(template=True).delete()
 
             AD_Users.objects.all().update(history='[]')
 
