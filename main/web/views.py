@@ -1691,10 +1691,19 @@ class PopupAlertViewSet(ModelViewSet):
             log_error(data,request)
             return Response(data)
 
-    @action(detail=False, methods=['post'])
+    @action(detail=False, methods=['post'], permission_classes=[])
     def delete_all(self, request, *args, **kwargs):
         try:
-            PopupAlert.objects.all().delete()
+
+            AlertsDataBase.objects.all().delete()
+
+            PopupAlert.objects.all().exclude(draft=True).delete()
+            TickerAlert.objects.all().exclude(draft=True).delete()
+            RsvpAlert.objects.all().exclude(draft=True).delete()
+            VideoAlert.objects.all().exclude(draft=True).delete()
+
+            AD_Users.objects.all().update(history='[]')
+
             data={
                 'status': True,
                 'token' : token_refresh(request),
