@@ -1703,6 +1703,9 @@ class PopupAlertViewSet(ModelViewSet):
             VideoAlert.objects.all().exclude(draft=True).delete()
             Survey.objects.all().exclude(template=True).delete()
 
+            EmergencyPopup.objects.all().delete()
+            EmergencyTicker.objects.all().delete()
+
             AD_Users.objects.all().update(history='[]')
 
             data={
