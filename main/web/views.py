@@ -5568,7 +5568,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     'message': 'No survey answers available.',
                     'token': token_refresh(request)
                 })
-
+   
             try:
                 survey_answers_dict = json.loads(survey_answers_data)
             except json.JSONDecodeError:
@@ -5577,24 +5577,39 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     'message': 'Failed to parse survey answers JSON.',
                     'token': token_refresh(request)
                 })
-            answers_list = survey_answers_dict.get(question_id, [])
-            if not answers_list:
+
+            # Step 5: Initialize list to store user and answer data
+            user_answers_list = []
+
+            # Step 6: Iterate through each user and their answers
+            for user, answers in survey_answers_dict.items():
+                # Filter answers for the specified question_id
+                answer=answers[int(question_id)].get('answer_text')
+                user_answers_list.append({
+                            'user': user.split('-')[1],
+                            'answer_text':answer
+                        })
+
+            # Step 7: Check if any answers were found for the question_id
+            if not user_answers_list:
                 return Response({
                     'status': False,
                     'message': f'No answers found for question ID {question_id}.',
                     'token': token_refresh(request)
                 })
-            extracted_answers = [answer.get('answer_text') for answer in answers_list]
+
+            # Step 8: Prepare response data
             data = {
                 'status': True,
                 'message': 'Answers retrieved successfully.',
                 'token': token_refresh(request),
                 'question_id': question_id,
-                'answers': extracted_answers
+                'answers': user_answers_list
             }
             return Response(data)
 
         except Exception as e:
+            # Exception handling with detailed error information
             data = {
                 'status': False,
                 'message': 'An error occurred while retrieving answers.',
