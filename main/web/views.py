@@ -5787,6 +5787,8 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         data_to_add['question_text']=question['question']
                         data_to_add['image']=question['UrlQuestion']
                         data_to_add['question_id']=question_id
+                        data_to_add['type']=question['choice']
+                        
                         options_list=[]
                         option_counter=0
                         for option in question['rowAns']:
@@ -5818,6 +5820,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         data_to_add['question_text']=question['question']
                         data_to_add['image']=question['UrlQuestion']
                         data_to_add['question_id']=question_id
+                        data_to_add['type']=question['choice']
                         options_list=[]
                         option_counter=0
                         for option in question['rowAns']:
@@ -5849,6 +5852,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         data_to_add['question_text']=question['question']
                         data_to_add['image']=question['UrlQuestion']
                         data_to_add['question_id']=question_id
+                        data_to_add['type']=question['choice']
                         data_to_add['options']=[{
                             'option_text' : 'Custom Answers',
                             'option_image' : '',
@@ -5862,6 +5866,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         data_to_add['question_text']=question['question']
                         data_to_add['image']=question['UrlQuestion']
                         data_to_add['question_id']=question_id
+                        data_to_add['type']=question['choice']
                         options_list=[]
                         option_counter=0
                         for option in question['rowAns']:
@@ -5893,6 +5898,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         data_to_add['question_text']=question['question']
                         data_to_add['image']=question['UrlQuestion']
                         data_to_add['question_id']=question_id
+                        data_to_add['type']=question['choice']
                         options_list=[]
                         for user_answers in answers_list:
                             answers=answers_list[user_answers]
