@@ -5561,7 +5561,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     'message': 'No such question.',
                     'token': token_refresh(request)
                 })
-            survey_answers_data = AlertsDataBase.objects.filter(id=int(instance)).survey_answers
+            survey_answers_data = instance.survey_answers
             if not survey_answers_data:
                 return Response({
                     'status': False,
