@@ -5549,6 +5549,62 @@ class AlertsDatabaseViewSet(ModelViewSet):
             }
             return Response(data)
 
+
+    @action(detail=True, methods=['get'])
+    def feedback_ans_list(self, request, pk=None):
+        try:
+            instance = self.get_object()
+            question_id = request.query_params.get('question_id', None)
+            if not question_id:
+                return Response({
+                    'status': False,
+                    'message': 'No such question.',
+                    'token': token_refresh(request)
+                })
+            survey_answers_data = AlertsDataBase.objects.filter(id=int(instance)).survey_answers
+            if not survey_answers_data:
+                return Response({
+                    'status': False,
+                    'message': 'No survey answers available.',
+                    'token': token_refresh(request)
+                })
+
+            try:
+                survey_answers_dict = json.loads(survey_answers_data)
+            except json.JSONDecodeError:
+                return Response({
+                    'status': False,
+                    'message': 'Failed to parse survey answers JSON.',
+                    'token': token_refresh(request)
+                })
+            answers_list = survey_answers_dict.get(question_id, [])
+            if not answers_list:
+                return Response({
+                    'status': False,
+                    'message': f'No answers found for question ID {question_id}.',
+                    'token': token_refresh(request)
+                })
+            extracted_answers = [answer.get('answer_text') for answer in answers_list]
+            data = {
+                'status': True,
+                'message': 'Answers retrieved successfully.',
+                'token': token_refresh(request),
+                'question_id': question_id,
+                'answers': extracted_answers
+            }
+            return Response(data)
+
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'An error occurred while retrieving answers.',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+
     @action(detail=True, methods=['get'])
     def alert_stats(self, request, pk=None):
         try:
