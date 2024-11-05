@@ -165,8 +165,8 @@ def send_notifications(local_users,id,title):
     creds={
         "type": "service_account",
         "project_id": "pushnotification-90c7d",
-        "private_key_id": "333b70227503ec17818595bcee8335ad7d0bd92f",
-        "private_key": os.getenv('FIREBASE_PRIVATE_KEY').replace('\\n', '\n'),
+        "private_key_id": "6fca1923a87ddfb2daab1a2fca7151c7ab312587",
+        "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC9XEGa8mgd3EUI\neEx3Qy2ZDFi7i+Y+pEdq1X5Oki2GF7iEw9q3z/cZs/DvCAxIIcRHPQpB7FjpDCfw\nWq6OlCvmArxTuJHpw7MTtiVb6NCX8UqnuUHn3KoqOeNhKXEol+4K1hK+YkEHDEPv\nEQFktYXK6Z6CuKYl0qJLAkSjVE0g7XzTRXy8WbNDOcB2nQHuFq4VfyszqLwfGJje\nndoCKFrpj9s4VQeKCq2yjX90f28FWFIjoZW9btFM2tHvevIXXgUfslQxobbdOfhb\ndJLM8QOnP7KF3LHEd59l+FvoFLwhKUPgRGi7CYfTTqRDxebUjmM5tgEhnrl9tN3B\n488d152zAgMBAAECggEAAWtOFeZdhQ/FYq1ddq1bC6EYjyXwGVBrippEApG84/A3\nPU4nIaaI2w6gA81DI6KWe9QyHfwH+eMnRM62godgwYNhZvKPVrmqlL9njfCePkKc\nL8qcewDf3kYlypt1Z3ulWJEcfdnIU/sHDU/K0LboOZ+WRQjePJKqDbbcIynlaWrq\n6Epa5BO1jDLx83PyPzzh0svqG/mpBtPPqXU/xk9REgCARDgACvQ0KjaN5RKOMhVj\nilqra26rQuF6xcN33znWUvc4dFYSpah9ATEpJYmUEoJo79xPdkwIg7Cu6gHkB1BF\ngzkT3Bj8qXNLJkzckiXvuLCLZ0/QxpVqBC9UUWtnsQKBgQDDl8PetHUUWdxNy7ZJ\nV3rO8VoAsYIQIZWtr4QXHiJMoNDmKU7TRoNDnnHzWUNkbbIjVxKxZNWDR+SbVDi0\nl2Ve5LcrY7kdR47BeN5j9pPlGQPRR9akFiJmPQKKQvChXaDbg1AJGKt4bB5jTB0Z\nU/IyqLQsIdea9cnbw9R2TUH9owKBgQD317tgehKCSwIoiROHEIEVmearkJq5+4LW\nXn1zjKx4ccwbr/BDk5Rh9M7JXn8M88WmuVZ1cwwhV+HOaXHcMYHf7TYCugBpFCo3\nqOgu/qPcDklfUgxQQLU5TdzrmyqDmAd/0gFykSkb8dpgRyNEVSwcbynqngYjy6m3\nwWts7N/AsQKBgQCrLUtSwQQmR26y9zIVheYI7tkh+jgl/f6M/yrPQKQsBCJPDJ/b\n7745k5WOr/R3FDnvC+lkLyddubGs70yhYE5reieEZcZAhbu+PxYCzm4o9neM1R5Y\nhLaeW465ilQmJVb+RjHphBmtTpJZvOdKn1k8VME6TnPvPmTnXL+4uWyjmQKBgF2W\nFchBcDnI7yC1Wi1XOxcYDTVdnj96TJZ8Ca0XQo0ck3ElB3nNAWvX0DnTt/ABIPJq\n683fyoXQtJCH2pnGC/+tiAaRi9Qh7CsmWb5dIyzWLDiVN9caCBSCZViGOBCG2NYY\nS7miPL6znb1bP2LvMn/uLgrM7w6XOhgMLm9sJrWRAoGAD/Hd1EMPFjt7ks3hNNW8\nmY5BL+innQstNMMVKsGYpMgqrUsoOCuQFq7QgSkbgYFiqR6vyKBs3zqodCd3uOHb\nvCjkTeXWn3QexZGr5CiWywZJLcTDbkIMJ/BfKGtCL7nigxIM26b1gvxWUw4LRLVE\nbSvh8+q8i1PmYvbnhFFC15U=\n-----END PRIVATE KEY-----\n",
         "client_email": "firebase-adminsdk-a1h8z@pushnotification-90c7d.iam.gserviceaccount.com",
         "client_id": "104484705331656787502",
         "auth_uri": "https://accounts.google.com/o/oauth2/auth",
@@ -175,6 +175,7 @@ def send_notifications(local_users,id,title):
         "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-a1h8z%40pushnotification-90c7d.iam.gserviceaccount.com",
         "universe_domain": "googleapis.com"
         }
+
 
     cred = credentials.Certificate(creds)
     # # firebase_admin.initialize_app(cred)
@@ -749,7 +750,7 @@ def create_alert(data,dummy_alert_id,username):
         serializer.save()
         if update_alerts_for_users_boolean_list:
             add_alertid_to_alerts_for_users_boolean_list(serializer.data['id'],eligible_users_list,data_to_create.get('broadcast',False))
-            # send_notifications(local_users,serializer.data['id'],data_to_create['name'])
+            send_notifications(local_users,serializer.data['id'],data_to_create['name'])
 
 
         
