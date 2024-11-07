@@ -8394,6 +8394,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         options_list.append(option_data)
 
                     data_to_add['options']=options_list
+                    data_to_add['type']=question['choice']
                     questions_data.append(data_to_add)
                 elif question['choice']=='multiple-choice':
                     data_to_add={}
@@ -8414,9 +8415,38 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         options_list.append(option_data)
 
                     data_to_add['options']=options_list
+                    data_to_add['type']=question['choice']
                     questions_data.append(data_to_add)
+
+                elif question['choice']=='free-answer':
+                    data_to_add={}
+                    data_to_add['question_text']=question['question']
+                    data_to_add['type']=question['choice']
+                    response=[]
+                    # response_format={
+                    #     'user':'abc',
+                    #     'response':'answer'
+                    # }
+                    for user,user_answers in answers_list.items():
+                        answer_of_current_question=user_answers[question_id]
+                        answer_to_add={
+                            'user':user,
+                            'answer':answer_of_current_question['answer_text'],
+                        }
+                        response.append(answer_to_add)
+                    data_to_add['response']=response
+                    questions_data.append(data_to_add)
+
+
+
+
+
+                    
+
+                
             
             stats_data['questions']=questions_data
+            return Response(stats_data)
             
             path=os.path.join(settings.MEDIA_ROOT,'survey_report_pdf')
             #create folder if not exists
