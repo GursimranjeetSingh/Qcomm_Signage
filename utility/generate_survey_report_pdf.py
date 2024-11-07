@@ -298,7 +298,7 @@ def generate_report(data, output_path,survey_type):
                 response_data = [['User', 'Answer']]
                 for response in question['response']:
                     # Split answer text to avoid stretching
-                    answer_text = split_text(response['answer'], 80)
+                    answer_text = split_text(response['answer'], 20)
                     response_data.append([response['user'], answer_text])
 
                 response_table = Table(response_data,colWidths=[content_width / 2.0] * 2)
