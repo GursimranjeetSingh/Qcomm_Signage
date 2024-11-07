@@ -172,19 +172,35 @@ def generate_report(data, output_path,survey_type):
                 story.append(question_box)
 
                 # Add the table for the options
-                option_data = [['Option', 'Correct', 'Selected Count']]
-                for option in question['options']:
-                    option_text = split_text(option['option_text'], 20)  # Split text to avoid stretching
-                    option_data.append([option_text, option['correct'], option['selected_count']])
-                option_table = Table(option_data)
-                option_table.setStyle(TableStyle([
-                    ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
-                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                    ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                    ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-                    ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
-                ]))
+                if survey_type == 'quiz':
+                    option_data = [['Option', 'Correct', 'Selected Count']]
+                    for option in question['options']:
+                        option_text = split_text(option['option_text'], 20)  # Split text to avoid stretching
+                        option_data.append([option_text, option['correct'], option['selected_count']])
+                    option_table = Table(option_data)
+                    option_table.setStyle(TableStyle([
+                        ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
+                        ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                        ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+                        ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                    ]))
+                    
+                else:
+                    option_data = [['Option','Selected Count']]
+                    for option in question['options']:
+                        option_text = split_text(option['option_text'], 20)  # Split text to avoid stretching
+                        option_data.append([option_text, option['selected_count']])
+                    option_table = Table(option_data)
+                    option_table.setStyle(TableStyle([
+                        ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
+                        ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                        ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+                        ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                    ]))
 
                 # Create the shaded rectangle with chart and table
                 content_width = letter[0] - 2*inch
