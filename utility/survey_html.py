@@ -271,21 +271,21 @@ def generate_survey_html(data,skin,uri):
                     {
                         if (selected_answers[i].checked)
                         {
-                            selected_answers_text.push(selected_answers[i].value);
+                            selected_answers_text.push((selected_answers[i].value).split('-')[0]);
                         }
                     }
                     for(var i=0; i<selected_answers.length; i++)
                     {
                         if (selected_answers[i].checked)
                         {
-                            selected_answers_value.push((selected_answers[i].value).split('-')[0]);
+                            selected_answers_value.push((selected_answers[i].value).split('-')[1]);
                         }
                     }
                     data={
                         question_text: question_text,
                         type:"multiple-choice",
-                        answer_text: selected_answer.split('-')[0],
-                        answer_value: selected_answer.split('-')[1],
+                        answer_text: selected_answers_text,
+                        answer_value: selected_answers_value,
                     }
                     user_response.push(data);
                     console.log(user_response);
