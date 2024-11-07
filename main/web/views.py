@@ -8393,7 +8393,6 @@ class AlertsDatabaseViewSet(ModelViewSet):
                                 selected_count+=1
                             
                         option_data['selected_count']=selected_count
-                        option_data['response']=response
                         options_list.append(option_data)
 
                     for user,user_answers in answers_list.items():
@@ -8407,6 +8406,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
 
                     data_to_add['options']=options_list
                     data_to_add['type']=question['choice']
+                    data_to_add['response']=response
                     questions_data.append(data_to_add)
 
 
