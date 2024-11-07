@@ -233,7 +233,7 @@ def generate_report(data, output_path,survey_type):
                     answer_text = split_text(response['answer'], 80)
                     response_data.append([response['user'], answer_text])
 
-                response_table = Table(response_data, colWidths=[1.5 * inch, 4.5 * inch])
+                response_table = Table(response_data,colWidths=[content_width / 2.0] * 2)
                 response_table.setStyle(TableStyle([
                     ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Header background color
                     ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
@@ -267,7 +267,7 @@ def generate_report(data, output_path,survey_type):
                     answer_text = split_text(response['answer'], 80)
                     response_data.append([response['user'], answer_text])
 
-                response_table = Table(response_data, colWidths=[1.5 * inch, 4.5 * inch])
+                response_table = Table(response_data,colWidths=[content_width / 2.0] * 2)
                 response_table.setStyle(TableStyle([
                     ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Header background color
                     ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
