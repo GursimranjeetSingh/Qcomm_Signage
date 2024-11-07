@@ -139,77 +139,112 @@ def generate_report(data, output_path):
         # Add the charts and tables for the questions
         for count, question in enumerate(data['questions']):
             # Create a chart for the question
-            plt.figure(figsize=(8, 6))
-            plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%', textprops={'fontsize': 20}, colors=random_colors)
-            plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='medium')
-            plt.axis('equal')
-            plt.tight_layout()
+            if question['type'] in ['single-choice', 'multiple-choice']:
+                plt.figure(figsize=(8, 6))
+                plt.pie([option['selected_count'] for option in question['options']], autopct='%1.1f%%', textprops={'fontsize': 20}, colors=random_colors)
+                plt.legend([option['option_text'] for option in question['options']], loc='center left', bbox_to_anchor=(1, 0.5), fontsize='medium')
+                plt.axis('equal')
+                plt.tight_layout()
 
-            # Save chart to a BytesIO buffer
-            image_buffer = io.BytesIO()
-            plt.savefig(image_buffer, format='png')
-            image_buffer.seek(0)
-            plt.close()
+                # Save chart to a BytesIO buffer
+                image_buffer = io.BytesIO()
+                plt.savefig(image_buffer, format='png')
+                image_buffer.seek(0)
+                plt.close()
 
-            # Add the question box
-            ques = "Question " + str(count + 1) + ": " + question['question_text']
-            question_paragraph = Paragraph(ques, styles['Heading3'])
-            question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
-            question_box.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, -1), '#f2f0f5'),  # Color for the question box
-                ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-                ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-                ('TOPPADDING', (0, 0), (-1, -1), 6),
-                ('LEFTPADDING', (0, 0), (-1, -1), 6),
-                ('RIGHTPADDING', (0, 0), (-1, -1), 6),
-                ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
-            ]))
-            story.append(question_box)
+                # Add the question box
+                ques = "Question " + str(count + 1) + ": " + question['question_text']
+                question_paragraph = Paragraph(ques, styles['Heading3'])
+                question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
+                question_box.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, -1), '#f2f0f5'),  # Color for the question box
+                    ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+                    ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+                    ('TOPPADDING', (0, 0), (-1, -1), 6),
+                    ('LEFTPADDING', (0, 0), (-1, -1), 6),
+                    ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+                    ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                ]))
+                story.append(question_box)
 
-            # Add the table for the options
-            option_data = [['Option', 'Correct', 'Selected Count']]
-            for option in question['options']:
-                option_text = split_text(option['option_text'], 20)  # Split text to avoid stretching
-                option_data.append([option_text, option['correct'], option['selected_count']])
-            option_table = Table(option_data)
-            option_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-                ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
-            ]))
+                # Add the table for the options
+                option_data = [['Option', 'Correct', 'Selected Count']]
+                for option in question['options']:
+                    option_text = split_text(option['option_text'], 20)  # Split text to avoid stretching
+                    option_data.append([option_text, option['correct'], option['selected_count']])
+                option_table = Table(option_data)
+                option_table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
+                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                    ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                    ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+                    ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                ]))
 
-            # Create the shaded rectangle with chart and table
-            content_width = letter[0] - 2*inch
-            content_height = 2.5*inch  # Maintain height for rectangle
+                # Create the shaded rectangle with chart and table
+                content_width = letter[0] - 2*inch
+                content_height = 2.5*inch  # Maintain height for rectangle
 
-            shaded_rectangle = Table(
-                [
-                [Image(image_buffer, 8*25, 6*25), option_table]
-            ], colWidths=[content_width / 2] * 2)
+                shaded_rectangle = Table(
+                    [
+                    [Image(image_buffer, 8*25, 6*25), option_table]
+                ], colWidths=[content_width / 2] * 2)
 
-            shaded_rectangle.setStyle(TableStyle([
-                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
-                ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
-            ]))
+                shaded_rectangle.setStyle(TableStyle([
+                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                    ('VALIGN', (0, 0), (-1, -1), 'CENTER'),  # Center content vertically
+                    ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                ]))
 
-            for row in range(1, len(option_data)):
-                if row % 2 == 1:
-                    bg_color = None
-                else:
-                    bg_color = '#f4f5f7'
-                option_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
+                for row in range(1, len(option_data)):
+                    if row % 2 == 1:
+                        bg_color = None
+                    else:
+                        bg_color = '#f4f5f7'
+                    option_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
 
-            # Add shaded rectangle
-            story.append(shaded_rectangle)
-            story.append(Spacer(1, 10))  # Add space between rectangles
+                # Add shaded rectangle
+                story.append(shaded_rectangle)
+                story.append(Spacer(1, 10))  # Add space between rectangles
+
+            elif question['type'] == 'free-answer':
+                # Display the question
+                ques = "Question " + str(count + 1) + ": " + question['question_text']
+                question_paragraph = Paragraph(ques, styles['Heading3'])
+                story.append(question_paragraph)
+                story.append(Spacer(1, 10))
+
+                # Create a table to display each user's response
+                response_data = [['User', 'Answer']]
+                for response in question['response']:
+                    # Split answer text to avoid stretching
+                    answer_text = split_text(response['answer'], 80)
+                    response_data.append([response['user'], answer_text])
+
+                response_table = Table(response_data, colWidths=[1.5 * inch, 4.5 * inch])
+                response_table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Header background color
+                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                    ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+                    ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                    ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                ]))
+
+                # Alternate row colors
+                for row in range(1, len(response_data)):
+                    if row % 2 == 1:
+                        bg_color = None
+                    else:
+                        bg_color = '#f4f5f7'
+                    response_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
+
+                story.append(response_table)
+                story.append(Spacer(1, 10))  # Add space between questions
 
         # Build the PDF
         pdf.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
