@@ -210,6 +210,31 @@ def generate_report(data, output_path):
 
                 # Add shaded rectangle
                 story.append(shaded_rectangle)
+
+                response_data = [['User', 'Answer']]
+                for response in question['response']:
+                    # Split answer text to avoid stretching
+                    answer_text = split_text(response['answer'], 80)
+                    response_data.append([response['user'], answer_text])
+
+                response_table = Table(response_data, colWidths=[1.5 * inch, 4.5 * inch])
+                response_table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Header background color
+                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                    ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+                    ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                    ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                ]))
+
+                # Alternate row colors
+                for row in range(1, len(response_data)):
+                    if row % 2 == 1:
+                        bg_color = None
+                    else:
+                        bg_color = '#f4f5f7'
+                    response_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
+                
+                story.append(response_table)
                 story.append(Spacer(1, 10))  # Add space between rectangles
 
             elif question['type'] == 'free-answer':
