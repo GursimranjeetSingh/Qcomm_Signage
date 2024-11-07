@@ -8458,7 +8458,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     for user,user_answers in answers_list.items():
                         answer_of_current_question=user_answers[question_id]
                         answer_to_add={
-                            'user':user,
+                            'user':user.split('-')[1],
                             'answer':answer_of_current_question['answer_text'],
                         }
                         response.append(answer_to_add)
