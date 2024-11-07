@@ -226,6 +226,27 @@ def generate_report(data, output_path,survey_type):
 
                 # Add shaded rectangle
                 story.append(shaded_rectangle)
+                story.append(Spacer(1, 10))
+
+
+                                # Add the question box
+                ques = "Question " + str(count + 1) + ": Report" 
+                question_paragraph = Paragraph(ques, styles['Heading3'])
+                question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
+                question_box.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, -1), '#f2f0f5'),  # Color for the question box
+                    ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+                    ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+                    ('TOPPADDING', (0, 0), (-1, -1), 6),
+                    ('LEFTPADDING', (0, 0), (-1, -1), 6),
+                    ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+                    ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                ]))
+                story.append(question_box)
 
                 response_data = [['User', 'Answer']]
                 for response in question['response']:
