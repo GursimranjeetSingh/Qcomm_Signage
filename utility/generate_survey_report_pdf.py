@@ -272,7 +272,7 @@ def generate_report(data, output_path,survey_type):
                     response_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
                 
                 story.append(response_table)
-                story.append(Spacer(1, 50))  # Add space between rectangles
+                story.append(Spacer(1, 30))  # Add space between rectangles
 
             elif question['type'] == 'free-answer':
                 # Display the question
