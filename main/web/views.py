@@ -8460,6 +8460,9 @@ class AlertsDatabaseViewSet(ModelViewSet):
 
             stats_data['questions']=questions_data
             
+
+            return Response(questions_data)
+        
             path=os.path.join(settings.MEDIA_ROOT,'survey_report_pdf')
             #create folder if not exists
             if not os.path.exists(path):
