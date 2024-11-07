@@ -8391,15 +8391,19 @@ class AlertsDatabaseViewSet(ModelViewSet):
                             answer_of_current_question=user_answers[question_id]
                             if str(answer_of_current_question['answer_text'])==str(option_id):
                                 selected_count+=1
-                            answer_to_add={
-                                'user':user,
-                                'answer':answer_of_current_question['answer_text'],
-                            }
-                            response.append(answer_to_add)
                             
                         option_data['selected_count']=selected_count
                         option_data['response']=response
                         options_list.append(option_data)
+
+                    for user,user_answers in answers_list.items():
+                        for answer in user_answers:
+                            if answer['question_text']==question['question']:
+                                answer_to_add={
+                                'user':user,
+                                'answer':answer_of_current_question['answer_text'],
+                                }
+                                response.append(answer_to_add)
 
                     data_to_add['options']=options_list
                     data_to_add['type']=question['choice']
@@ -8423,15 +8427,19 @@ class AlertsDatabaseViewSet(ModelViewSet):
                             for item in answer_of_current_question['answer_text']:
                                 if item==str(option_id):
                                     selected_count+=1
-                            answer_to_add={
-                                'user':user,
-                                'answer':','.join(answer_of_current_question['answer_text']),
-                            }
-                            response.append(answer_to_add)
                             
                         option_data['selected_count']=selected_count
                         options_list.append(option_data)
-                        
+
+                    for user,user_answers in answers_list.items():
+                        for answer in user_answers:
+                            if answer['question_text']==question['question']:
+                                answer_to_add={
+                                'user':user,
+                                'answer':','.join(answer_of_current_question['answer_text']),
+                                }
+                                response.append(answer_to_add)
+
 
                     data_to_add['options']=options_list
                     data_to_add['type']=question['choice']
