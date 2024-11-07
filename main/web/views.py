@@ -8380,42 +8380,61 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     data_to_add={}
                     data_to_add['question_text']=question['question']
                     options_list=[]
+                    response=[]
                     # for option in enumerate(question['rowAns']):
                     for option_id,option in enumerate(question['rowAns']):
                         selected_count=0
                         option_data={}
                         option_data['option_text']=option['answer1']
                         option_data['correct']=option['selectedVal']
-                        for user_answers in answers_list.values():
+                        for user,user_answers in answers_list.items():
                             answer_of_current_question=user_answers[question_id]
                             if str(answer_of_current_question['answer_text'])==str(option_id):
                                 selected_count+=1
+
+                        answer_to_add={
+                            'user':user,
+                            'answer':answer_of_current_question['answer_text'],
+                        }
+                        response.append(answer_to_add)
                         option_data['selected_count']=selected_count
+                        option_data['response']=response
                         options_list.append(option_data)
 
                     data_to_add['options']=options_list
                     data_to_add['type']=question['choice']
                     questions_data.append(data_to_add)
+
+
                 elif question['choice']=='multiple-choice':
                     data_to_add={}
                     data_to_add['question_text']=question['question']
                     options_list=[]
+                    response=[]
                     # for option in enumerate(question['rowAns']):
                     for option_id,option in enumerate(question['rowAns']):
                         selected_count=0
                         option_data={}
                         option_data['option_text']=option['answer1']
                         option_data['correct']=option['selectedVal']
-                        for user_answers in answers_list.values():
+
+                        for user,user_answers in answers_list.items():
                             answer_of_current_question=user_answers[question_id]
                             for item in answer_of_current_question['answer_text']:
                                 if item==str(option_id):
                                     selected_count+=1
+                            
                         option_data['selected_count']=selected_count
                         options_list.append(option_data)
+                        answer_to_add={
+                            'user':user,
+                            'answer':','.join(answer_of_current_question['answer_text']),
+                        }
+                        response.append(answer_to_add)
 
                     data_to_add['options']=options_list
                     data_to_add['type']=question['choice']
+                    data_to_add['response']=response
                     questions_data.append(data_to_add)
 
                 elif question['choice']=='free-answer':
@@ -8439,12 +8458,6 @@ class AlertsDatabaseViewSet(ModelViewSet):
 
 
 
-
-
-                    
-
-                
-            
             stats_data['questions']=questions_data
             
             path=os.path.join(settings.MEDIA_ROOT,'survey_report_pdf')
