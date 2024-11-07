@@ -116,7 +116,7 @@ def generate_report(data, output_path,survey_type):
         story.append(question_table)
         story.append(Spacer(1, 10))  # Reduced space
 
-        random_colors = random.sample(color_list, 2)
+        random_colors = random.sample(color_list, 10)
 
         # Function to split text into lines
         def split_text(text, length):
