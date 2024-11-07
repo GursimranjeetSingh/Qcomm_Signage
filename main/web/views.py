@@ -8376,7 +8376,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             question_list=json.loads(instance.survey_alert.questions)
             questions_data=[]
             for question_id,question in enumerate(question_list):
-                if question['choice']=='single-choice' or question['choice']=='multiple-choice':
+                if question['choice']=='single-choice':
                     data_to_add={}
                     data_to_add['question_text']=question['question']
                     options_list=[]
@@ -8390,6 +8390,26 @@ class AlertsDatabaseViewSet(ModelViewSet):
                             answer_of_current_question=user_answers[question_id]
                             if str(answer_of_current_question['answer_text'])==str(option_id):
                                 selected_count+=1
+                        option_data['selected_count']=selected_count
+                        options_list.append(option_data)
+
+                    data_to_add['options']=options_list
+                    questions_data.append(data_to_add)
+                elif question['choice']=='multiple-choice':
+                    data_to_add={}
+                    data_to_add['question_text']=question['question']
+                    options_list=[]
+                    # for option in enumerate(question['rowAns']):
+                    for option_id,option in enumerate(question['rowAns']):
+                        selected_count=0
+                        option_data={}
+                        option_data['option_text']=option['answer1']
+                        option_data['correct']=option['selectedVal']
+                        for user_answers in answers_list.values():
+                            answer_of_current_question=user_answers[question_id]
+                            for item in answer_of_current_question['answer_text']:
+                                if item==str(option_id):
+                                    selected_count+=1
                         option_data['selected_count']=selected_count
                         options_list.append(option_data)
 
