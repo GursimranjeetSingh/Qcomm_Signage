@@ -19,7 +19,7 @@ color_list = [
     '#352ba5','#004096','#13a6a6','#007680','#67e9e9','#14c8c8','#4896ff','#006af9','#887dfd','#5348ce'
 ]
 
-def generate_report(data, output_path):
+def generate_report(data, output_path,survey_type):
     try:
         # Define logo path
         logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm white.png')
