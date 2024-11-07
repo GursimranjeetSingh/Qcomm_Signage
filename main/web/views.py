@@ -8400,8 +8400,8 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         for answer in user_answers:
                             if answer['question_text']==question['question']:
                                 answer_to_add={
-                                'user':user,
-                                'answer':answer_of_current_question['answer_text'],
+                                'user':user.split('-')[1],
+                                'answer':answer_of_current_question['answer_value'],
                                 }
                                 response.append(answer_to_add)
 
@@ -8435,8 +8435,8 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         for answer in user_answers:
                             if answer['question_text']==question['question']:
                                 answer_to_add={
-                                'user':user,
-                                'answer':','.join(answer_of_current_question['answer_text']),
+                                'user':user.split('-')[1],
+                                'answer':','.join(answer_of_current_question['answer_value']),
                                 }
                                 response.append(answer_to_add)
 

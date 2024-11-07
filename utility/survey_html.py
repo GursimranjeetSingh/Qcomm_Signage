@@ -252,7 +252,8 @@ def generate_survey_html(data,skin,uri):
                     data={
                         question_text: question_text,
                         type:"single-choice",
-                        answer_text: selected_answer,
+                        answer_text: selected_answer.split('-')[0],
+                        answer_value: selected_answer.split('-')[1],
                     }
                     user_response.push(data);
                     console.log(user_response);
@@ -265,6 +266,7 @@ def generate_survey_html(data,skin,uri):
                 {
                     var selected_answers = document.querySelectorAll('.answer_checkbox');
                     var selected_answers_text = [];
+                    var selected_answers_value = [];
                     for(var i=0; i<selected_answers.length; i++)
                     {
                         if (selected_answers[i].checked)
@@ -272,10 +274,18 @@ def generate_survey_html(data,skin,uri):
                             selected_answers_text.push(selected_answers[i].value);
                         }
                     }
+                    for(var i=0; i<selected_answers.length; i++)
+                    {
+                        if (selected_answers[i].checked)
+                        {
+                            selected_answers_value.push((selected_answers[i].value).split('-')[0]);
+                        }
+                    }
                     data={
                         question_text: question_text,
                         type:"multiple-choice",
                         answer_text: selected_answers_text,
+                        answer_value: selected_answers_value
                     }
                     user_response.push(data);
                     console.log(user_response);
@@ -437,7 +447,7 @@ def generate_survey_html(data,skin,uri):
                             answer_text = first_answer.answer1;
                             answer_id = j.toString();
                             image_url = first_answer.Url;
-                            html_string += `<div style="display:flex; margin:2px;  align-items:center;"><input type="radio" name="answer_radio_buttons" value="${answer_id}"></input> `;
+                            html_string += `<div style="display:flex; margin:2px;  align-items:center;"><input type="radio" name="answer_radio_buttons" value="${answer_id}-${answer_text}"></input> `;
                             if (image_url!='')
                             {
                                 html_string += `<div style="display:flex; gap:5px; align-items:center; font-size:0.9rem;">
@@ -474,7 +484,7 @@ def generate_survey_html(data,skin,uri):
                             answer_id = j.toString();
                             image_url = first_answer.Url;
                             
-                            html_string += `<div style="display:flex; margin:2px;  align-items:center;"><input type="checkbox" class="answer_checkbox" value="${answer_id}"></input>`;
+                            html_string += `<div style="display:flex; margin:2px;  align-items:center;"><input type="checkbox" class="answer_checkbox" value="${answer_id}-${answer_text}"></input>`;
                             if (image_url!='')
                             {
                                 html_string += `<div style="display:flex; gap:5px; align-items:center;">
@@ -543,7 +553,7 @@ def generate_survey_html(data,skin,uri):
                                 exit_answers.push(answer_id);
                             }
                             
-                            html_string += `<div style="display:flex; margin:2px;  align-items:center;"><input type="radio" name="answer_radio_buttons" value="${answer_id}"></input> `;
+                            html_string += `<div style="display:flex; margin:2px;  align-items:center;"><input type="radio" name="answer_radio_buttons" value="${answer_id}-${answer_text}"></input> `;
                             if (image_url!='')
                             {
                                 html_string += `<div style="display:flex; gap:5px; align-items:center;">
