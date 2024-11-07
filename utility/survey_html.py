@@ -284,8 +284,8 @@ def generate_survey_html(data,skin,uri):
                     data={
                         question_text: question_text,
                         type:"multiple-choice",
-                        answer_text: selected_answers_text,
-                        answer_value: selected_answers_value
+                        answer_text: selected_answer.split('-')[0],
+                        answer_value: selected_answer.split('-')[1],
                     }
                     user_response.push(data);
                     console.log(user_response);
