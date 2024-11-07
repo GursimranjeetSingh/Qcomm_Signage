@@ -230,7 +230,7 @@ def generate_report(data, output_path,survey_type):
 
 
                                 # Add the question box
-                ques = "Question " + str(count + 1) + ": Report" 
+                ques = "Responses"
                 question_paragraph = Paragraph(ques, styles['Heading3'])
                 question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
                 question_box.setStyle(TableStyle([
