@@ -234,8 +234,8 @@ def generate_report(data, output_path,survey_type):
                 question_paragraph = Paragraph(ques, styles['Heading3'])
                 question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
                 question_box.setStyle(TableStyle([
-                    ('BACKGROUND', (0, 0), (-1, -1), '#f2f0f5'),  # Color for the question box
-                    ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+                    ('BACKGROUND', (0, 0), (-1, -1), '#264653'),  # Color for the question box
+                    ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
                     ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
