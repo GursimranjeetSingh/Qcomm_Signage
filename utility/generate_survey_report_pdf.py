@@ -232,6 +232,9 @@ def generate_report(data, output_path,survey_type):
                                 # Add the question box
                 ques = "Responses"
                 question_paragraph = Paragraph(ques, styles['Heading3'])
+                #white color
+                question_paragraph.setStyle('color', colors.white)
+
                 question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
                 question_box.setStyle(TableStyle([
                     ('BACKGROUND', (0, 0), (-1, -1), '#264653'),  # Color for the question box
