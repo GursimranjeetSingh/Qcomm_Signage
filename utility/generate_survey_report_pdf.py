@@ -287,10 +287,13 @@ def generate_report(data, output_path,survey_type):
             elif question['type'] == 'free-answer':
                 # Display the question
                 ques = "Question " + str(count + 1) + ": " + question['question_text']
-                question_paragraph = Paragraph(ques, styles['Heading3'])
+                paragraph_styles=getSampleStyleSheet()
+                heading_style = paragraph_styles['Heading3']
+                heading_style.textColor=colors.white
+                question_paragraph = Paragraph(ques, heading_style)
                 question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
                 question_box.setStyle(TableStyle([
-                    ('BACKGROUND', (0, 0), (-1, -1), '#f2f0f5'),  # Color for the question box
+                    ('BACKGROUND', (0, 0), (-1, -1), '#264653'),  # Color for the question box
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
