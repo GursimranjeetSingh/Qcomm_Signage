@@ -153,13 +153,11 @@ def generate_report(data, output_path,survey_type):
                 plt.close()
 
 
-                paragraph_styles=getSampleStyleSheet()
-                heading_style = paragraph_styles['Heading3']
-                heading_style.textColor=colors.white
+                
 
                 # Add the question box
                 ques = "Question " + str(count + 1) + ": " + question['question_text']
-                question_paragraph = Paragraph(ques, heading_style)
+                question_paragraph = Paragraph(ques, styles['Heading3'])
                 question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
                 question_box.setStyle(TableStyle([
                     ('BACKGROUND', (0, 0), (-1, -1), '#f2f0f5'),  # Color for the question box
@@ -236,7 +234,10 @@ def generate_report(data, output_path,survey_type):
 
                                 # Add the question box
                 ques = "Responses"
-                question_paragraph = Paragraph(ques, styles['Heading3'])
+                paragraph_styles=getSampleStyleSheet()
+                heading_style = paragraph_styles['Heading3']
+                heading_style.textColor=colors.white
+                question_paragraph = Paragraph(ques, heading_style)
 
                 question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
                 question_box.setStyle(TableStyle([
