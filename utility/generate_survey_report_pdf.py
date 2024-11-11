@@ -426,7 +426,7 @@ data={
 
 
 
-def generate_alert_report(data, output_path, survey_type):
+def generate_alert_report(data, output_path):
     try:
         # Define logo path
         logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm white.png')
