@@ -13,116 +13,120 @@ from reportlab.lib.units import inch
 from reportlab.lib.colors import HexColor
 import random
 import sys
-import openpyxl
-from openpyxl.drawing.image import Image as ExcelImage
-from datetime import datetime
-import random
+# Import necessary styles
 
-from openpyxl.styles import Font, PatternFill, Border, Side  # Import necessary styles
+import os
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Border, Side
+from datetime import datetime
+
+def create_summary_sheet(wb, data):
+    sheet = wb.active
+    sheet.title = "Summary"
+    
+    title_font = Font(size=14, bold=True, color="FFFFFF")
+    header_fill = PatternFill(start_color="264653", end_color="264653", fill_type="solid")
+    alt_fill = PatternFill(start_color="f4f5f7", end_color="f4f5f7", fill_type="solid")
+    grid_fill = PatternFill(start_color="f2f0f5", end_color="f2f0f5", fill_type="solid")
+    thin_border = Border(left=Side(style='thin'), right=Side(style='thin'),
+                         top=Side(style='thin'), bottom=Side(style='thin'))
+
+    # Add summary information
+    sheet['A1'] = "Feedback Alert Report"
+    sheet['A1'].font = title_font
+    sheet['A1'].fill = header_fill
+
+    sheet['A3'] = 'Alert Name'
+    sheet['B3'] = data['name']
+    sheet['A4'] = 'Sent Date'
+    sheet['B4'] = datetime.strptime(data['created_date'], '%Y-%m-%d %H:%M:%S').strftime('%Y-%m-%d %H:%M:%S')
+
+    # Insert alert stats in summary sheet
+    sheet['A6'] = 'Feedback Alert Stats'
+    sheet['A6'].font = Font(bold=True)
+    alert_stats = [
+        ['Recipients', data['total_recipients']],
+        ['Recipients who voted', data['voted']],
+        ['Recipients who did not vote', data['displayed_but_not_voted']]
+    ]
+    row_start = 7
+    for i, (stat, count) in enumerate(alert_stats):
+        sheet[f'A{row_start + i}'] = stat
+        sheet[f'B{row_start + i}'] = count
+        sheet[f'A{row_start + i}'].fill = grid_fill
+        sheet[f'B{row_start + i}'].fill = alt_fill
+
+def create_question_sheet(wb, question, survey_type):
+    # Create a new sheet for each question
+    sheet = wb.create_sheet(f"Question {question['question_number']}")
+
+    title_font = Font(size=14, bold=True, color="FFFFFF")
+    header_fill = PatternFill(start_color="264653", end_color="264653", fill_type="solid")
+    grid_fill = PatternFill(start_color="f2f0f5", end_color="f2f0f5", fill_type="solid")
+    alt_fill = PatternFill(start_color="f4f5f7", end_color="f4f5f7", fill_type="solid")
+    thin_border = Border(left=Side(style='thin'), right=Side(style='thin'),
+                         top=Side(style='thin'), bottom=Side(style='thin'))
+
+    # Insert the question title
+    sheet['A1'] = f"Question: {question['question_text']}"
+    sheet['A1'].font = title_font
+    sheet['A1'].fill = header_fill
+
+    # Handle multiple-choice or single-choice
+    if question['type'] in ['single-choice', 'multiple-choice']:
+        options_header = ['Option', 'Selected Count']
+        if survey_type == 'quiz':
+            options_header.insert(1, 'Correct')
+        
+        for col, header in enumerate(options_header, 1):
+            cell = sheet.cell(row=3, column=col, value=header)
+            cell.font = Font(bold=True)
+            cell.fill = grid_fill
+
+        for row, option in enumerate(question['options'], 4):
+            sheet.cell(row=row, column=1, value=option['option_text'])
+            sheet.cell(row=row, column=len(options_header), value=option['selected_count'])
+            if survey_type == 'quiz':
+                sheet.cell(row=row, column=2, value=option['correct'])
+
+            for col in range(1, len(options_header) + 1):
+                cell = sheet.cell(row=row, column=col)
+                cell.fill = alt_fill if row % 2 == 0 else None  # Use None for no fill
+                cell.border = thin_border
+    # Handle free-answer questions
+    elif question['type'] == 'free-answer':
+        sheet['A3'] = "Responses"
+        sheet['A3'].font = Font(bold=True)
+        sheet['A3'].fill = grid_fill
+
+        response_header = ['User', 'Answer']
+        for col, header in enumerate(response_header, 1):
+            cell = sheet.cell(row=4, column=col, value=header)
+            cell.font = Font(bold=True)
+            cell.fill = grid_fill
+
+        for row, response in enumerate(question['response'], 5):
+            sheet.cell(row=row, column=1, value=response['user'])
+            sheet.cell(row=row, column=2, value=response['answer'])
+
+            for col in range(1, 3):
+                cell = sheet.cell(row=row, column=col)
+                cell.fill = alt_fill if row % 2 == 0 else None  # Use None for no fill
+                cell.border = thin_border
 
 def generate_excel_report(data, output_path, survey_type):
     try:
-        # Check if logo exists
-        logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm white.png')
-        if not os.path.isfile(logo_path):
-            raise FileNotFoundError(f"Logo file not found at {logo_path}")
-        
-        # Initialize workbook and set main sheet name
-        wb = openpyxl.Workbook()
-        main_sheet = wb.active
-        main_sheet.title = "Summary"
+        # Initialize workbook
+        wb = Workbook()
 
-        # Set general styles
-        title_font = Font(size=14, bold=True, color="FFFFFF")
-        header_fill = PatternFill(start_color="264653", end_color="264653", fill_type="solid")
-        alt_fill = PatternFill(start_color="f4f5f7", end_color="f4f5f7", fill_type="solid")
-        grid_fill = PatternFill(start_color="f2f0f5", end_color="f2f0f5", fill_type="solid")
+        # Create summary sheet
+        create_summary_sheet(wb, data)
 
-        thin_border = Border(left=Side(style='thin'), right=Side(style='thin'), 
-                             top=Side(style='thin'), bottom=Side(style='thin'))
+        # Create sheets for each question
+        for question in data['questions']:
+            create_question_sheet(wb, question, survey_type)
 
-        # Add summary information
-        main_sheet['A1'] = "Feedback Alert Report"
-        main_sheet['A1'].font = title_font
-        main_sheet['A1'].fill = header_fill
-
-        main_sheet['A3'] = 'Alert Name'
-        main_sheet['B3'] = data['name']
-        main_sheet['A4'] = 'Sent Date'
-        main_sheet['B4'] = datetime.strptime(data['created_date'], '%Y-%m-%d %H:%M:%S').strftime('%Y-%m-%d %H:%M:%S')
-
-        # Insert alert stats in summary sheet
-        main_sheet['A6'] = 'Feedback Alert Stats'
-        main_sheet['A6'].font = Font(bold=True)
-        alert_stats = [
-            ['Recipients', data['total_recipients']],
-            ['Recipients who voted', data['voted']],
-            ['Recipients who did not vote', data['displayed_but_not_voted']]
-        ]
-        row_start = 7
-        for i, (stat, count) in enumerate(alert_stats):
-            main_sheet[f'A{row_start + i}'] = stat
-            main_sheet[f'B{row_start + i}'] = count
-            main_sheet[f'A{row_start + i}'].fill = grid_fill
-            main_sheet[f'B{row_start + i}'].fill = alt_fill
-
-        # Insert each question in a separate sheet
-        for count, question in enumerate(data['questions']):
-            sheet = wb.create_sheet(f"Question {count + 1}")
-
-            # Insert the question title
-            sheet['A1'] = f"Question {count + 1}: {question['question_text']}"
-            sheet['A1'].font = title_font
-            sheet['A1'].fill = header_fill
-
-            # If it's a multiple/single-choice question
-            if question['type'] in ['single-choice', 'multiple-choice']:
-                options_header = ['Option', 'Selected Count']
-                if survey_type == 'quiz':
-                    options_header.insert(1, 'Correct')
-                for col, header in enumerate(options_header, 1):
-                    cell = sheet.cell(row=3, column=col, value=header)
-                    cell.font = Font(bold=True)
-                    cell.fill = grid_fill
-
-                # Populate option data with alternating row colors
-                for row, option in enumerate(question['options'], 4):
-                    sheet.cell(row=row, column=1, value=option['option_text'])
-                    sheet.cell(row=row, column=len(options_header), value=option['selected_count'])
-                    if survey_type == 'quiz':
-                        sheet.cell(row=row, column=2, value=option['correct'])
-
-                    # Apply alternate coloring
-                    for col in range(1, len(options_header) + 1):
-                        cell = sheet.cell(row=row, column=col)
-                        cell.fill = alt_fill if row % 2 == 0 else None  # Use None instead of NoFill
-                        cell.border = thin_border
-
-            # For free-answer type questions
-            elif question['type'] == 'free-answer':
-                sheet['A3'] = "Responses"
-                sheet['A3'].font = Font(bold=True)
-                sheet['A3'].fill = grid_fill
-
-                # Headers for responses
-                response_header = ['User', 'Answer']
-                for col, header in enumerate(response_header, 1):
-                    cell = sheet.cell(row=4, column=col, value=header)
-                    cell.font = Font(bold=True)
-                    cell.fill = grid_fill
-
-                # Populate response data
-                for row, response in enumerate(question['response'], 5):
-                    sheet.cell(row=row, column=1, value=response['user'])
-                    sheet.cell(row=row, column=2, value=response['answer'])
-
-                    # Apply alternate coloring
-                    for col in range(1, 3):
-                        cell = sheet.cell(row=row, column=col)
-                        cell.fill = alt_fill if row % 2 == 0 else None  # Use None instead of NoFill
-                        cell.border = thin_border
-
-        # Save workbook
+        # Save workbook to file
         wb.save(output_path)
 
     except Exception as e:
