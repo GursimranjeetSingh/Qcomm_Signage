@@ -14,7 +14,7 @@ from reportlab.lib.colors import HexColor
 import random
 import sys
 import openpyxl
-from openpyxl.styles import PatternFill, Font, Alignment, Border, Side,NoFill  
+from openpyxl.styles import PatternFill, Font, Alignment, Border, Side 
 from openpyxl.drawing.image import Image as ExcelImage
 from datetime import datetime
 import random
@@ -94,7 +94,7 @@ def generate_excel_report(data, output_path, survey_type):
                     # Apply alternate coloring
                     for col in range(1, len(options_header) + 1):
                         cell = sheet.cell(row=row, column=col)
-                        cell.fill = alt_fill if row % 2 == 0 else NoFill  # Correct usage of NoFill
+                        cell.fill = alt_fill if row % 2 == 0 else None  # Use None instead of NoFill
                         cell.border = thin_border
 
             # For free-answer type questions
@@ -118,7 +118,7 @@ def generate_excel_report(data, output_path, survey_type):
                     # Apply alternate coloring
                     for col in range(1, 3):
                         cell = sheet.cell(row=row, column=col)
-                        cell.fill = alt_fill if row % 2 == 0 else NoFill  # Correct usage of NoFill
+                        cell.fill = alt_fill if row % 2 == 0 else None  # Use None instead of NoFill
                         cell.border = thin_border
 
         # Save workbook
