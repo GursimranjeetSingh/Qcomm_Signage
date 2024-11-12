@@ -14,10 +14,11 @@ from reportlab.lib.colors import HexColor
 import random
 import sys
 import openpyxl
-from openpyxl.styles import PatternFill, Font, Alignment, Border, Side 
 from openpyxl.drawing.image import Image as ExcelImage
 from datetime import datetime
 import random
+
+from openpyxl.styles import Font, PatternFill, Border, Side  # Import necessary styles
 
 def generate_excel_report(data, output_path, survey_type):
     try:
