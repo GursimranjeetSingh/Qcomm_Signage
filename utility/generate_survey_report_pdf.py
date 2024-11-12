@@ -20,6 +20,10 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Border, Side
 from datetime import datetime
 
+import re
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Border, Side
+
 def create_summary_sheet(wb, data):
     sheet = wb.active
     sheet.title = "Summary"
@@ -57,8 +61,11 @@ def create_summary_sheet(wb, data):
         sheet[f'B{row_start + i}'].fill = alt_fill
 
 def create_question_sheet(wb, question, survey_type):
+    # Sanitize the question text to avoid invalid characters in sheet names
+    sanitized_question_text = re.sub(r'[\/:*?"<>|]', '_', question['question_text'])
+
     # Create a new sheet for each question
-    sheet = wb.create_sheet(f"Question {question['question_text']}")
+    sheet = wb.create_sheet(f"Question {sanitized_question_text}")
 
     title_font = Font(size=14, bold=True, color="FFFFFF")
     header_fill = PatternFill(start_color="264653", end_color="264653", fill_type="solid")
@@ -135,7 +142,6 @@ def generate_excel_report(data, output_path, survey_type):
             "line": str(e.__traceback__.tb_lineno)
         }
         raise Exception(data)
-
 
 
 
