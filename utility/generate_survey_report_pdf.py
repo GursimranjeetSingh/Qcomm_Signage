@@ -18,6 +18,7 @@ from openpyxl.styles import PatternFill, Font, Alignment, Border, Side
 from openpyxl.drawing.image import Image as ExcelImage
 from datetime import datetime
 import random
+from openpyxl.styles.fills import NoFill  
 
 def generate_excel_report(data, output_path, survey_type):
     try:
