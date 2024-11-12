@@ -8477,7 +8477,9 @@ class AlertsDatabaseViewSet(ModelViewSet):
             datetime_str=datetime_str.strftime('%Y-%m-%d_%H-%M')
             filename=datetime_str+'_survey_report_'+str(pk)+'.pdf'
             full_path=os.path.join(path,filename)
-            generate_report(stats_data,full_path,instance.survey_alert.type)
+
+            generate_excel_report(stats_data,full_path,instance.survey_alert.type)
+            # generate_report(stats_data,full_path,instance.survey_alert.type)
 
             base_url=request.build_absolute_uri('/')[:-1]
             url=base_url+'/media/survey_report_pdf/'+filename
