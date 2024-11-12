@@ -58,7 +58,7 @@ def create_summary_sheet(wb, data):
 
 def create_question_sheet(wb, question, survey_type):
     # Create a new sheet for each question
-    sheet = wb.create_sheet(f"Question {question['question_number']}")
+    sheet = wb.create_sheet(f"Question {question['question_text']}")
 
     title_font = Font(size=14, bold=True, color="FFFFFF")
     header_fill = PatternFill(start_color="264653", end_color="264653", fill_type="solid")
