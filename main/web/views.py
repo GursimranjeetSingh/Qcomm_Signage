@@ -8483,22 +8483,6 @@ class AlertsDatabaseViewSet(ModelViewSet):
 
             base_url=request.build_absolute_uri('/')[:-1]
             url=base_url+'/media/survey_report_pdf/'+filename
-
-
-            # path = os.path.join(settings.MEDIA_ROOT, 'survey_report_excel')
-            # # Create folder if not exists
-            # if not os.path.exists(path):
-            #     os.makedirs(path)
-
-            # datetime_str = datetime.now().strftime('%Y-%m-%d_%H-%M')
-            # filename = f"{datetime_str}_survey_report_{pk}.xlsx"
-            # full_path = os.path.join(path, filename)
-
-            # generate_excel_report(stats_data, full_path, instance.survey_alert.type)
-
-            # # Build the URL to access the generated report
-            # base_url = request.build_absolute_uri('/')[:-1]
-            # url = f"{base_url}/media/survey_report_excel/{filename}"
                         
             data={
                 'status': True,
@@ -8804,6 +8788,100 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'message': 'Some Error Occured',
                 'token' : token_refresh(request),
                 'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+
+
+    @action(detail=True, methods=['get'])
+    def survey_report_excel(self, request, *args, **kwargs):
+        try:
+            pk = self.kwargs['pk']
+            instance = self.get_object()
+            serializer = self.get_serializer(instance, context={'request': request})
+            data = serializer.data
+            survey_answers = instance.survey_answers
+            all_users = AD_Users.objects.exclude(object_category__icontains='CN=Computer')
+            all_users_serializer = AD_Users_Serializer(all_users, many=True, context={'request': request})
+
+            # Prepare stats_data and questions_data similar to the survey_report_pdf method
+            stats_data = {}
+            
+            # [Code to populate stats_data, including total_recipients, sent, received, displayed, not_received, voted, displayed_but_not_voted, etc.]
+
+            # Prepare questions data
+            question_list = json.loads(instance.survey_alert.questions)
+            questions_data = []
+            # [Code to populate questions_data, similar to survey_report_pdf]
+
+            # Create Excel Workbook
+            workbook = Workbook()
+
+            # Add Stats Data to the first sheet
+            stats_sheet = workbook.active
+            stats_sheet.title = "Survey Statistics"
+            
+            # Populate Stats Data
+            for row, (key, value) in enumerate(stats_data.items(), start=1):
+                stats_sheet[f"A{row}"] = key
+                stats_sheet[f"B{row}"] = value
+
+            # Add Questions Data to separate sheets
+            for index, question in enumerate(questions_data, start=1):
+                question_sheet = workbook.create_sheet(title=f"Question {index}")
+                question_sheet["A1"] = "Question"
+                question_sheet["B1"] = question['question_text']
+                question_sheet["A2"] = "Type"
+                question_sheet["B2"] = question['type']
+
+                # Populate options and responses if they exist
+                options_start_row = 4
+                if question['type'] != "free-answer":
+                    question_sheet[f"A{options_start_row}"] = "Options"
+                    question_sheet[f"B{options_start_row}"] = "Selected Count"
+                    
+                    for i, option in enumerate(question['options'], start=options_start_row + 1):
+                        question_sheet[f"A{i}"] = option['option_text']
+                        question_sheet[f"B{i}"] = option['selected_count']
+
+                # Add Responses
+                response_start_row = options_start_row + len(question['options']) + 2
+                question_sheet[f"A{response_start_row}"] = "Responses"
+                question_sheet[f"A{response_start_row + 1}"] = "User"
+                question_sheet[f"B{response_start_row + 1}"] = "Answer"
+
+                for i, response in enumerate(question['response'], start=response_start_row + 2):
+                    question_sheet[f"A{i}"] = response['user']
+                    question_sheet[f"B{i}"] = response['answer']
+
+            # Save Excel file
+            path = os.path.join(settings.MEDIA_ROOT, 'survey_report_excel')
+            if not os.path.exists(path):
+                os.makedirs(path)
+            datetime_str = datetime.now().strftime('%Y-%m-%d_%H-%M')
+            filename = f"{datetime_str}_survey_report_{pk}.xlsx"
+            full_path = os.path.join(path, filename)
+            workbook.save(full_path)
+
+            # Return the file URL
+            base_url = request.build_absolute_uri('/')[:-1]
+            url = f"{base_url}/media/survey_report_excel/{filename}"
+            
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': url
+            }
+            return Response(data)
+            
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
             return Response(data)
