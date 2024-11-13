@@ -8805,61 +8805,70 @@ class AlertsDatabaseViewSet(ModelViewSet):
             instance = self.get_object()
             serializer = self.get_serializer(instance, context={'request': request})
             data = serializer.data
-            survey_answers = instance.survey_answers
-            all_users = AD_Users.objects.exclude(object_category__icontains='CN=Computer')
-            all_users_serializer = AD_Users_Serializer(all_users, many=True, context={'request': request})
-
-            # Initialize stats_data dictionary
-            stats_data = {}
-
-            # Populate stats_data
-            # [Populating stats_data code similar to your provided logic]
-
-            # Prepare questions_data
-            questions_data = []
-            # [Code to populate questions_data from survey questions and answers]
-
-            # Create Excel Workbook
-            workbook = Workbook()
-
-            # Add Stats Data to the first sheet
-            stats_sheet = workbook.active
-            stats_sheet.title = "Survey Statistics"
             
-            # Populate Stats Data in the Excel sheet
-            for row, (key, value) in enumerate(stats_data.items(), start=1):
-                stats_sheet[f"A{row}"] = key
-                stats_sheet[f"B{row}"] = value
+            # Preparing data for stats_data
+            # Your code for stats_data preparation here...
+            # Assuming stats_data is prepared as in your example
 
-            # Add Questions Data to separate sheets
-            for index, question in enumerate(questions_data, start=1):
-                question_sheet = workbook.create_sheet(title=f"Question {index}")
-                question_sheet["A1"] = "Question"
-                question_sheet["B1"] = question['question_text']
-                question_sheet["A2"] = "Type"
-                question_sheet["B2"] = question['type']
+            # Create an Excel workbook and add a worksheet
+            workbook = Workbook()
+            sheet = workbook.active
+            sheet.title = "Survey Report"
 
-                # Populate options and responses if they exist
-                options_start_row = 4
-                if question['type'] != "free-answer":
-                    question_sheet[f"A{options_start_row}"] = "Options"
-                    question_sheet[f"B{options_start_row}"] = "Selected Count"
-                    
-                    for i, option in enumerate(question['options'], start=options_start_row + 1):
-                        question_sheet[f"A{i}"] = option['option_text']
-                        question_sheet[f"B{i}"] = option['selected_count']
+            # Write basic stats to the sheet
+            sheet["A1"] = "Survey Report Summary"
+            sheet["A2"] = "Name"
+            sheet["B2"] = stats_data["name"]
+            sheet["A3"] = "ID"
+            sheet["B3"] = stats_data["id"]
+            sheet["A4"] = "Created Date"
+            sheet["B4"] = stats_data["created_date"]
+            
+            # Write stats_data summary
+            summary_start_row = 6
+            sheet[f"A{summary_start_row}"] = "Total Recipients"
+            sheet[f"B{summary_start_row}"] = stats_data["total_recipients"]
+            sheet[f"A{summary_start_row + 1}"] = "Sent"
+            sheet[f"B{summary_start_row + 1}"] = stats_data["sent"]
+            sheet[f"A{summary_start_row + 2}"] = "Received"
+            sheet[f"B{summary_start_row + 2}"] = stats_data["recieved"]
+            sheet[f"A{summary_start_row + 3}"] = "Displayed"
+            sheet[f"B{summary_start_row + 3}"] = stats_data["displayed"]
+            sheet[f"A{summary_start_row + 4}"] = "Not Received"
+            sheet[f"B{summary_start_row + 4}"] = stats_data["not_recieved"]
+            sheet[f"A{summary_start_row + 5}"] = "Voted"
+            sheet[f"B{summary_start_row + 5}"] = stats_data["voted"]
+            sheet[f"A{summary_start_row + 6}"] = "Displayed but Not Voted"
+            sheet[f"B{summary_start_row + 6}"] = stats_data["displayed_but_not_voted"]
+            sheet[f"A{summary_start_row + 7}"] = "Total Questions"
+            sheet[f"B{summary_start_row + 7}"] = stats_data["total_question"]
 
-                # Add Responses
-                response_start_row = options_start_row + len(question['options']) + 2
-                question_sheet[f"A{response_start_row}"] = "Responses"
-                question_sheet[f"A{response_start_row + 1}"] = "User"
-                question_sheet[f"B{response_start_row + 1}"] = "Answer"
+            # Write questions and responses
+            question_start_row = summary_start_row + 10
+            for question in stats_data["questions"]:
+                sheet[f"A{question_start_row}"] = "Question"
+                sheet[f"B{question_start_row}"] = question["question_text"]
+                question_start_row += 1
 
-                for i, response in enumerate(question['response'], start=response_start_row + 2):
-                    question_sheet[f"A{i}"] = response['user']
-                    question_sheet[f"B{i}"] = response['answer']
+                # Write options if it's single or multiple choice
+                if "options" in question:
+                    sheet[f"A{question_start_row}"] = "Options"
+                    for option in question["options"]:
+                        sheet[f"A{question_start_row}"] = option["option_text"]
+                        sheet[f"B{question_start_row}"] = "Correct" if option["correct"] else "Incorrect"
+                        sheet[f"C{question_start_row}"] = f"Selected Count: {option['selected_count']}"
+                        question_start_row += 1
 
-            # Save Excel file
+                # Write individual responses
+                sheet[f"A{question_start_row}"] = "Responses"
+                for response in question["response"]:
+                    sheet[f"A{question_start_row}"] = response["user"]
+                    sheet[f"B{question_start_row}"] = response["answer"]
+                    question_start_row += 1
+
+                question_start_row += 2  # Add a gap after each question
+
+            # Save the Excel file to the media directory
             path = os.path.join(settings.MEDIA_ROOT, 'survey_report_excel')
             if not os.path.exists(path):
                 os.makedirs(path)
@@ -8868,32 +8877,28 @@ class AlertsDatabaseViewSet(ModelViewSet):
             full_path = os.path.join(path, filename)
             workbook.save(full_path)
 
-            # Return the file URL and data for debugging
+            # Construct the file URL for download
             base_url = request.build_absolute_uri('/')[:-1]
             url = f"{base_url}/media/survey_report_excel/{filename}"
             
-            response_data = {
+            data = {
                 'status': True,
                 'message': 'Success',
                 'token': token_refresh(request),
-                'data': {
-                    'url': url,
-                    'stats_data': stats_data,  # Include stats_data for debugging
-                    'questions_data': questions_data  # Include questions_data for debugging
-                }
+                'data': url,
+                'stats_data': stats_data  # Include stats_data in the response for debugging
             }
-            return Response(response_data)
-
+            return Response(data)
+            
         except Exception as e:
-            error_data = {
+            data = {
                 'status': False,
                 'message': 'Some Error Occurred',
                 'token': token_refresh(request),
                 'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            return Response(error_data)
-
+            return Response(data)
 
     @action(detail=True, methods=['get'])
     def survey_csv_excel(self,request,*args,**kwargs):
