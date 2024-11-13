@@ -8491,7 +8491,8 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'status': True,
                 'message': 'Success',
                 'token' : token_refresh(request),
-                'data': url
+                'data': url,
+                'stats_data':stats_data,
             }
             return Response(data)
             
