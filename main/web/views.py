@@ -8801,110 +8801,199 @@ class AlertsDatabaseViewSet(ModelViewSet):
     @action(detail=True, methods=['get'])
     def survey_report_excel(self, request, *args, **kwargs):
         try:
-            pk = self.kwargs['pk']
-            instance = self.get_object()
-            serializer = self.get_serializer(instance, context={'request': request})
-            data = serializer.data
-            survey_answers = instance.survey_answers
-            all_users = AD_Users.objects.exclude(object_category__icontains='CN=Computer')
-            all_users_serializer = AD_Users_Serializer(all_users, many=True, context={'request': request})
+            pk=self.kwargs['pk']
+            instance=self.get_object()
+            serializer=self.get_serializer(instance,context={'request': request})
+            data=serializer.data
+            survey_answers=instance.survey_answers
+            all_users=AD_Users.objects.exclude(object_category__icontains='CN=Computer')
+            all_users_serializer=AD_Users_Serializer(all_users,many=True,context={'request': request})
 
-            stats_data = {}
+            stats_data={}
 
-            # Total recipients
+
+            #total recipients
             if data['broadcast']:
-                stats_data['total_recipients'] = len(all_users)
+                stats_data['total_recipients']=len(all_users)
             else:
-                stats_data['total_recipients'] = len(data['eligible_users_list'].split(','))
+                stats_data['total_recipients']=len(data['eligible_users_list'].split(','))
+            
 
-            # Sent users
-            sent_users_list = data['sent_users_list'].split(',')
-            sent_users_list = [user for user in sent_users_list if user]
-            stats_data['sent'] = len(sent_users_list)
+            #sent users
+            sent_users_list=data['sent_users_list'].split(',')
+            try:
+                sent_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['sent']=len(sent_users_list)
 
-            # Received users
-            received_users_list = data['recieved_users_list'].split(',')
-            received_users_list = [user for user in received_users_list if user]
-            stats_data['received'] = len(received_users_list)
+            #recieved users
+            recieved_users_list=data['recieved_users_list'].split(',')
+            try:
+                recieved_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['recieved']=len(recieved_users_list)
 
-            # Displayed users
-            displayed_users_list = data['displayed_users_list'].split(',')
-            displayed_users_list = [user for user in displayed_users_list if user]
-            stats_data['displayed'] = len(displayed_users_list)
+            #displayed users
+            displayed_users_list=data['displayed_users_list'].split(',')
+            try:
+                displayed_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['displayed']=len(displayed_users_list)
 
-            # Not received
-            not_received_users_list = []
+            #not recieved
             if data['broadcast']:
-                not_received_users_list = [
-                    item['username'] for item in all_users_serializer.data
-                    if f"-{item['username']}-" not in data['displayed_users_list']
-                ]
+                not_recieved_users_list=[]
+                for item in all_users_serializer.data:
+                    if '-'+item['username']+'-' not in data['displayed_users_list']:
+                        not_recieved_users_list.append(item['username'])
+                stats_data['not_recieved']=len(not_recieved_users_list)
             else:
-                not_received_users_list = [
-                    user for user in data['eligible_users_list'].split(',')
-                    if user not in data['displayed_users_list']
-                ]
-            stats_data['not_received'] = len(not_received_users_list)
+                not_recieved_users_list=[]
+                for item in data['eligible_users_list'].split(','):
+                    if item not in data['displayed_users_list']:
+                        not_recieved_users_list.append(item)
+                stats_data['not_recieved']=len(not_recieved_users_list)
 
-            # Voted
-            survey_answers = json.loads(data['survey_answers']) if data['survey_answers'] else {}
-            stats_data['voted'] = len(survey_answers)
+            
+            #voted
+            if data['survey_answers']=='':
+                survey_answers={}
+            else:
+                survey_answers=json.loads(data['survey_answers'])
 
-            if len(survey_answers) == 0:
-                return Response({
+            stats_data['voted']=len(survey_answers)
+
+            if len(survey_answers)==0:
+                data={
                     'status': False,
                     'message': 'No one has voted yet',
-                    'token': token_refresh(request)
-                })
-
-            # Displayed but not voted
-            stats_data['displayed_but_not_voted'] = sum(
-                1 for user in displayed_users_list if user not in survey_answers
-            )
-
-            # Total questions
-            stats_data['total_question'] = sum(
-                1 for question in json.loads(instance.survey_alert.questions)
-                if question['choice'] not in ('Submitted', 'intermediary-step')
-            )
-
-            stats_data['name'] = data['name']
-            stats_data['id'] = pk
-            stats_data['created_date'] = data['created_date']
-
-            # Question data preparation
-            questions_data = []
-            question_list = json.loads(instance.survey_alert.questions)
-            answers_list = json.loads(data['survey_answers']) if data['survey_answers'] else {}
-
-            # Process each question type
-            for question_id, question in enumerate(question_list):
-                data_to_add = {
-                    'question_text': question['question'],
-                    'type': question['choice'],
-                    'options': [],
-                    'response': []
+                    'token' : token_refresh(request)
                 }
-                if question['choice'] in ('single-choice', 'multiple-choice'):
-                    for option_id, option in enumerate(question['rowAns']):
-                        selected_count = sum(
-                            1 for user_answers in answers_list.values()
-                            if str(user_answers[question_id]['answer_text']) == str(option_id)
-                        )
-                        data_to_add['options'].append({
-                            'option_text': option['answer1'],
-                            'correct': option['selectedVal'],
-                            'selected_count': selected_count
-                        })
-                elif question['choice'] == 'free-answer':
-                    data_to_add['response'] = [
-                        {'user': user.split('-')[1], 'answer': user_answers[question_id]['answer_text']}
-                        for user, user_answers in answers_list.items()
-                    ]
-                questions_data.append(data_to_add)
+                return Response(data)
 
-            stats_data['questions'] = questions_data
+            #not voted
+            stats_data['displayed_but_not_voted']=0
+            for item in displayed_users_list:
+                if item not in survey_answers:
+                    stats_data['displayed_but_not_voted']+=1
+            
+            #total_question
+            stats_data['total_question']=0
+            for question in json.loads(instance.survey_alert.questions):
+                if not question['choice']=='Submitted' and not question['choice']=='intermediary-step':
+                    stats_data['total_question']+=1
 
+            
+            stats_data['name']=data['name']
+            stats_data['id']=pk
+            stats_data['created_date']=data['created_date']
+
+
+            if data['survey_answers']=='':
+                answers_list={}
+            else:
+                answers_list=json.loads(data['survey_answers'])
+
+            
+            #questions
+            question_list=json.loads(instance.survey_alert.questions)
+            questions_data=[]
+            for question_id,question in enumerate(question_list):
+                if question['choice']=='single-choice':
+                    data_to_add={}
+                    data_to_add['question_text']=question['question']
+                    options_list=[]
+                    response=[]
+                    # for option in enumerate(question['rowAns']):
+                    for option_id,option in enumerate(question['rowAns']):
+                        selected_count=0
+                        option_data={}
+                        option_data['option_text']=option['answer1']
+                        option_data['correct']=option['selectedVal']
+                        for user,user_answers in answers_list.items():
+                            answer_of_current_question=user_answers[question_id]
+                            if str(answer_of_current_question['answer_text'])==str(option_id):
+                                selected_count+=1
+                            
+                        option_data['selected_count']=selected_count
+                        options_list.append(option_data)
+
+                    for user,user_answers in answers_list.items():
+                        for answer in user_answers:
+                            if answer['question_text']==question['question']:
+                                answer_to_add={
+                                'user':user.split('-')[1],
+                                'answer':answer_of_current_question['answer_value'],
+                                }
+                                response.append(answer_to_add)
+
+                    data_to_add['options']=options_list
+                    data_to_add['type']=question['choice']
+                    data_to_add['response']=response
+                    questions_data.append(data_to_add)
+
+
+                elif question['choice']=='multiple-choice':
+                    data_to_add={}
+                    data_to_add['question_text']=question['question']
+                    options_list=[]
+                    response=[]
+                    # for option in enumerate(question['rowAns']):
+                    for option_id,option in enumerate(question['rowAns']):
+                        selected_count=0
+                        option_data={}
+                        option_data['option_text']=option['answer1']
+                        option_data['correct']=option['selectedVal']
+
+                        for user,user_answers in answers_list.items():
+                            answer_of_current_question=user_answers[question_id]
+                            for item in answer_of_current_question['answer_text']:
+                                if item==str(option_id):
+                                    selected_count+=1
+                            
+                        option_data['selected_count']=selected_count
+                        options_list.append(option_data)
+
+                    for user,user_answers in answers_list.items():
+                        for answer in user_answers:
+                            if answer['question_text']==question['question']:
+                                answer_to_add={
+                                'user':user.split('-')[1],
+                                'answer':','.join(answer_of_current_question['answer_value']),
+                                }
+                                response.append(answer_to_add)
+
+
+                    data_to_add['options']=options_list
+                    data_to_add['type']=question['choice']
+                    data_to_add['response']=response
+                    questions_data.append(data_to_add)
+
+                elif question['choice']=='free-answer':
+                    data_to_add={}
+                    data_to_add['question_text']=question['question']
+                    data_to_add['type']=question['choice']
+                    response=[]
+                    # response_format={
+                    #     'user':'abc',
+                    #     'response':'answer'
+                    # }
+                    for user,user_answers in answers_list.items():
+                        answer_of_current_question=user_answers[question_id]
+                        answer_to_add={
+                            'user':user.split('-')[1],
+                            'answer':answer_of_current_question['answer_text'],
+                        }
+                        response.append(answer_to_add)
+                    data_to_add['response']=response
+                    questions_data.append(data_to_add)
+
+
+
+            stats_data['questions']=questions_data
             # Create Excel report
             path = os.path.join(settings.MEDIA_ROOT, 'survey_report_excel')
             os.makedirs(path, exist_ok=True)
