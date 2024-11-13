@@ -8867,7 +8867,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             full_path = os.path.join(path, filename)
             workbook.save(full_path)
 
-            # Return the file URL
+            # Return the file URL and data for debugging
             base_url = request.build_absolute_uri('/')[:-1]
             url = f"{base_url}/media/survey_report_excel/{filename}"
             
@@ -8875,7 +8875,9 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'status': True,
                 'message': 'Success',
                 'token': token_refresh(request),
-                'data': url
+                'data': url,
+                'stats_data': stats_data,  # Include stats_data for debugging
+                'questions_data': questions_data  # Include questions_data for debugging
             }
             return Response(data)
             
@@ -8888,6 +8890,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+
 
 
     @action(detail=True, methods=['get'])
