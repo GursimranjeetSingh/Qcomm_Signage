@@ -8808,15 +8808,15 @@ class AlertsDatabaseViewSet(ModelViewSet):
             all_users = AD_Users.objects.exclude(object_category__icontains='CN=Computer')
             all_users_serializer = AD_Users_Serializer(all_users, many=True, context={'request': request})
 
-            # Prepare stats_data and questions_data similar to the survey_report_pdf method
+            # Initialize stats_data dictionary
             stats_data = {}
-            
-            # [Code to populate stats_data, including total_recipients, sent, received, displayed, not_received, voted, displayed_but_not_voted, etc.]
 
-            # Prepare questions data
-            question_list = json.loads(instance.survey_alert.questions)
+            # Populate stats_data
+            # [Populating stats_data code similar to your provided logic]
+
+            # Prepare questions_data
             questions_data = []
-            # [Code to populate questions_data, similar to survey_report_pdf]
+            # [Code to populate questions_data from survey questions and answers]
 
             # Create Excel Workbook
             workbook = Workbook()
@@ -8825,7 +8825,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             stats_sheet = workbook.active
             stats_sheet.title = "Survey Statistics"
             
-            # Populate Stats Data
+            # Populate Stats Data in the Excel sheet
             for row, (key, value) in enumerate(stats_data.items(), start=1):
                 stats_sheet[f"A{row}"] = key
                 stats_sheet[f"B{row}"] = value
@@ -8871,26 +8871,27 @@ class AlertsDatabaseViewSet(ModelViewSet):
             base_url = request.build_absolute_uri('/')[:-1]
             url = f"{base_url}/media/survey_report_excel/{filename}"
             
-            data = {
+            response_data = {
                 'status': True,
                 'message': 'Success',
                 'token': token_refresh(request),
-                'data': url,
-                'stats_data': stats_data,  # Include stats_data for debugging
-                'questions_data': questions_data  # Include questions_data for debugging
+                'data': {
+                    'url': url,
+                    'stats_data': stats_data,  # Include stats_data for debugging
+                    'questions_data': questions_data  # Include questions_data for debugging
+                }
             }
-            return Response(data)
-            
+            return Response(response_data)
+
         except Exception as e:
-            data = {
+            error_data = {
                 'status': False,
                 'message': 'Some Error Occurred',
                 'token': token_refresh(request),
                 'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            return Response(data)
-
+            return Response(error_data)
 
 
     @action(detail=True, methods=['get'])
