@@ -8805,100 +8805,143 @@ class AlertsDatabaseViewSet(ModelViewSet):
             instance = self.get_object()
             serializer = self.get_serializer(instance, context={'request': request})
             data = serializer.data
-            
-            # Preparing data for stats_data
-            # Your code for stats_data preparation here...
-            # Assuming stats_data is prepared as in your example
+            survey_answers = instance.survey_answers
+            all_users = AD_Users.objects.exclude(object_category__icontains='CN=Computer')
+            all_users_serializer = AD_Users_Serializer(all_users, many=True, context={'request': request})
 
-            # Create an Excel workbook and add a worksheet
-            workbook = Workbook()
-            sheet = workbook.active
-            sheet.title = "Survey Report"
+            stats_data = {}
 
-            # Write basic stats to the sheet
-            sheet["A1"] = "Survey Report Summary"
-            sheet["A2"] = "Name"
-            sheet["B2"] = stats_data["name"]
-            sheet["A3"] = "ID"
-            sheet["B3"] = stats_data["id"]
-            sheet["A4"] = "Created Date"
-            sheet["B4"] = stats_data["created_date"]
-            
-            # Write stats_data summary
-            summary_start_row = 6
-            sheet[f"A{summary_start_row}"] = "Total Recipients"
-            sheet[f"B{summary_start_row}"] = stats_data["total_recipients"]
-            sheet[f"A{summary_start_row + 1}"] = "Sent"
-            sheet[f"B{summary_start_row + 1}"] = stats_data["sent"]
-            sheet[f"A{summary_start_row + 2}"] = "Received"
-            sheet[f"B{summary_start_row + 2}"] = stats_data["recieved"]
-            sheet[f"A{summary_start_row + 3}"] = "Displayed"
-            sheet[f"B{summary_start_row + 3}"] = stats_data["displayed"]
-            sheet[f"A{summary_start_row + 4}"] = "Not Received"
-            sheet[f"B{summary_start_row + 4}"] = stats_data["not_recieved"]
-            sheet[f"A{summary_start_row + 5}"] = "Voted"
-            sheet[f"B{summary_start_row + 5}"] = stats_data["voted"]
-            sheet[f"A{summary_start_row + 6}"] = "Displayed but Not Voted"
-            sheet[f"B{summary_start_row + 6}"] = stats_data["displayed_but_not_voted"]
-            sheet[f"A{summary_start_row + 7}"] = "Total Questions"
-            sheet[f"B{summary_start_row + 7}"] = stats_data["total_question"]
+            # Total recipients
+            if data['broadcast']:
+                stats_data['total_recipients'] = len(all_users)
+            else:
+                stats_data['total_recipients'] = len(data['eligible_users_list'].split(','))
 
-            # Write questions and responses
-            question_start_row = summary_start_row + 10
-            for question in stats_data["questions"]:
-                sheet[f"A{question_start_row}"] = "Question"
-                sheet[f"B{question_start_row}"] = question["question_text"]
-                question_start_row += 1
+            # Sent users
+            sent_users_list = data['sent_users_list'].split(',')
+            sent_users_list = [user for user in sent_users_list if user]
+            stats_data['sent'] = len(sent_users_list)
 
-                # Write options if it's single or multiple choice
-                if "options" in question:
-                    sheet[f"A{question_start_row}"] = "Options"
-                    for option in question["options"]:
-                        sheet[f"A{question_start_row}"] = option["option_text"]
-                        sheet[f"B{question_start_row}"] = "Correct" if option["correct"] else "Incorrect"
-                        sheet[f"C{question_start_row}"] = f"Selected Count: {option['selected_count']}"
-                        question_start_row += 1
+            # Received users
+            received_users_list = data['recieved_users_list'].split(',')
+            received_users_list = [user for user in received_users_list if user]
+            stats_data['received'] = len(received_users_list)
 
-                # Write individual responses
-                sheet[f"A{question_start_row}"] = "Responses"
-                for response in question["response"]:
-                    sheet[f"A{question_start_row}"] = response["user"]
-                    sheet[f"B{question_start_row}"] = response["answer"]
-                    question_start_row += 1
+            # Displayed users
+            displayed_users_list = data['displayed_users_list'].split(',')
+            displayed_users_list = [user for user in displayed_users_list if user]
+            stats_data['displayed'] = len(displayed_users_list)
 
-                question_start_row += 2  # Add a gap after each question
+            # Not received
+            not_received_users_list = []
+            if data['broadcast']:
+                not_received_users_list = [
+                    item['username'] for item in all_users_serializer.data
+                    if f"-{item['username']}-" not in data['displayed_users_list']
+                ]
+            else:
+                not_received_users_list = [
+                    user for user in data['eligible_users_list'].split(',')
+                    if user not in data['displayed_users_list']
+                ]
+            stats_data['not_received'] = len(not_received_users_list)
 
-            # Save the Excel file to the media directory
+            # Voted
+            survey_answers = json.loads(data['survey_answers']) if data['survey_answers'] else {}
+            stats_data['voted'] = len(survey_answers)
+
+            if len(survey_answers) == 0:
+                return Response({
+                    'status': False,
+                    'message': 'No one has voted yet',
+                    'token': token_refresh(request)
+                })
+
+            # Displayed but not voted
+            stats_data['displayed_but_not_voted'] = sum(
+                1 for user in displayed_users_list if user not in survey_answers
+            )
+
+            # Total questions
+            stats_data['total_question'] = sum(
+                1 for question in json.loads(instance.survey_alert.questions)
+                if question['choice'] not in ('Submitted', 'intermediary-step')
+            )
+
+            stats_data['name'] = data['name']
+            stats_data['id'] = pk
+            stats_data['created_date'] = data['created_date']
+
+            # Question data preparation
+            questions_data = []
+            question_list = json.loads(instance.survey_alert.questions)
+            answers_list = json.loads(data['survey_answers']) if data['survey_answers'] else {}
+
+            # Process each question type
+            for question_id, question in enumerate(question_list):
+                data_to_add = {
+                    'question_text': question['question'],
+                    'type': question['choice'],
+                    'options': [],
+                    'response': []
+                }
+                if question['choice'] in ('single-choice', 'multiple-choice'):
+                    for option_id, option in enumerate(question['rowAns']):
+                        selected_count = sum(
+                            1 for user_answers in answers_list.values()
+                            if str(user_answers[question_id]['answer_text']) == str(option_id)
+                        )
+                        data_to_add['options'].append({
+                            'option_text': option['answer1'],
+                            'correct': option['selectedVal'],
+                            'selected_count': selected_count
+                        })
+                elif question['choice'] == 'free-answer':
+                    data_to_add['response'] = [
+                        {'user': user.split('-')[1], 'answer': user_answers[question_id]['answer_text']}
+                        for user, user_answers in answers_list.items()
+                    ]
+                questions_data.append(data_to_add)
+
+            stats_data['questions'] = questions_data
+
+            # Create Excel report
             path = os.path.join(settings.MEDIA_ROOT, 'survey_report_excel')
-            if not os.path.exists(path):
-                os.makedirs(path)
+            os.makedirs(path, exist_ok=True)
             datetime_str = datetime.now().strftime('%Y-%m-%d_%H-%M')
             filename = f"{datetime_str}_survey_report_{pk}.xlsx"
             full_path = os.path.join(path, filename)
-            workbook.save(full_path)
 
-            # Construct the file URL for download
+            # Convert stats_data to DataFrame and save to Excel
+            with pd.ExcelWriter(full_path) as writer:
+                pd.DataFrame([stats_data]).to_excel(writer, sheet_name='Summary', index=False)
+                for idx, question in enumerate(questions_data):
+                    pd.DataFrame(question['options']).to_excel(
+                        writer, sheet_name=f"Question_{idx + 1}_Options", index=False
+                    )
+                    pd.DataFrame(question['response']).to_excel(
+                        writer, sheet_name=f"Question_{idx + 1}_Responses", index=False
+                    )
+
             base_url = request.build_absolute_uri('/')[:-1]
             url = f"{base_url}/media/survey_report_excel/{filename}"
-            
-            data = {
+
+            return Response({
                 'status': True,
                 'message': 'Success',
                 'token': token_refresh(request),
                 'data': url,
-                'stats_data': stats_data  # Include stats_data in the response for debugging
-            }
-            return Response(data)
-            
+                'stats_data': stats_data,
+            })
+
         except Exception as e:
-            data = {
+            return Response({
                 'status': False,
                 'message': 'Some Error Occurred',
                 'token': token_refresh(request),
                 'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
-            }
-            return Response(data)
+            })
 
     @action(detail=True, methods=['get'])
     def survey_csv_excel(self,request,*args,**kwargs):
