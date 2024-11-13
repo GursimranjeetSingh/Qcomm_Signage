@@ -8469,36 +8469,36 @@ class AlertsDatabaseViewSet(ModelViewSet):
 
             stats_data['questions']=questions_data
             
-            # path=os.path.join(settings.MEDIA_ROOT,'survey_report_pdf')
-            # #create folder if not exists
-            # if not os.path.exists(path):
-            #     os.makedirs(path)
-            # datetime_str=datetime.now()
-            # datetime_str=datetime_str.strftime('%Y-%m-%d_%H-%M')
-            # filename=datetime_str+'_survey_report_'+str(pk)+'.pdf'
-            # full_path=os.path.join(path,filename)
-
-            # generate_excel_report(stats_data,full_path,instance.survey_alert.type)
-            # # generate_report(stats_data,full_path,instance.survey_alert.type)
-
-            # base_url=request.build_absolute_uri('/')[:-1]
-            # url=base_url+'/media/survey_report_pdf/'+filename
-
-
-            path = os.path.join(settings.MEDIA_ROOT, 'survey_report_excel')
-            # Create folder if not exists
+            path=os.path.join(settings.MEDIA_ROOT,'survey_report_pdf')
+            #create folder if not exists
             if not os.path.exists(path):
                 os.makedirs(path)
+            datetime_str=datetime.now()
+            datetime_str=datetime_str.strftime('%Y-%m-%d_%H-%M')
+            filename=datetime_str+'_survey_report_'+str(pk)+'.pdf'
+            full_path=os.path.join(path,filename)
 
-            datetime_str = datetime.now().strftime('%Y-%m-%d_%H-%M')
-            filename = f"{datetime_str}_survey_report_{pk}.xlsx"
-            full_path = os.path.join(path, filename)
+            generate_excel_report(stats_data,full_path,instance.survey_alert.type)
+            # generate_report(stats_data,full_path,instance.survey_alert.type)
 
-            generate_excel_report(stats_data, full_path, instance.survey_alert.type)
+            base_url=request.build_absolute_uri('/')[:-1]
+            url=base_url+'/media/survey_report_pdf/'+filename
 
-            # Build the URL to access the generated report
-            base_url = request.build_absolute_uri('/')[:-1]
-            url = f"{base_url}/media/survey_report_excel/{filename}"
+
+            # path = os.path.join(settings.MEDIA_ROOT, 'survey_report_excel')
+            # # Create folder if not exists
+            # if not os.path.exists(path):
+            #     os.makedirs(path)
+
+            # datetime_str = datetime.now().strftime('%Y-%m-%d_%H-%M')
+            # filename = f"{datetime_str}_survey_report_{pk}.xlsx"
+            # full_path = os.path.join(path, filename)
+
+            # generate_excel_report(stats_data, full_path, instance.survey_alert.type)
+
+            # # Build the URL to access the generated report
+            # base_url = request.build_absolute_uri('/')[:-1]
+            # url = f"{base_url}/media/survey_report_excel/{filename}"
                         
             data={
                 'status': True,
