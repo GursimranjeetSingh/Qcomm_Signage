@@ -35,7 +35,7 @@ import jwt
 import clicksend_client
 from clicksend_client import VoiceMessage
 from utility.utility_functions import *
-from utility.generate_survey_report_pdf import generate_report,generate_alert_report,generate_rsvp_report,generate_excel_report
+from utility.generate_survey_report_pdf import generate_report,generate_alert_report,generate_rsvp_report,generate_survey_report_excel
 import ast
 from rest_framework.pagination import PageNumberPagination
 
@@ -9004,12 +9004,26 @@ class AlertsDatabaseViewSet(ModelViewSet):
 
 
             stats_data['questions']=questions_data
+            path = os.path.join(settings.MEDIA_ROOT, 'survey_report_excel')
+            if not os.path.exists(path):
+                os.makedirs(path)
+            datetime_str = datetime.now().strftime('%Y-%m-%d_%H-%M')
+            filename = f"{datetime_str}_survey_report_{pk}.xlsx"
+            excel_file_path = os.path.join(path, filename)
+
+            # Pass the stats_data and the full path to the generate_survey_report_excel function
+            generate_survey_report_excel(stats_data, excel_file_path)
+
+
+            base_url=request.build_absolute_uri('/')[:-1]
+            url=base_url+'/media/survey_report_excel/'+filename
 
             return Response({
                 'status': True,
                 'message': 'Success',
                 'token': token_refresh(request),
                 'data': stats_data,
+                'url':url
             })
 
         except Exception as e:
@@ -9021,117 +9035,8 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'error': str(e)
             })
 
-    @action(detail=True, methods=['get'])
-    def survey_report_excel_test(self, request, *args, **kwargs):
-        try:
-            pk = self.kwargs['pk']
-            instance = self.get_object()
-            serializer = self.get_serializer(instance, context={'request': request})
-            data = serializer.data
-            survey_answers = instance.survey_answers
-            all_users = AD_Users.objects.exclude(object_category__icontains='CN=Computer')
-            all_users_serializer = AD_Users_Serializer(all_users, many=True, context={'request': request})
 
-            stats_data = {}
-            
-            # The previous stats data calculation logic goes here ...
 
-            # Create an Excel workbook and sheet
-            workbook = openpyxl.Workbook()
-            sheet = workbook.active
-            sheet.title = "Survey Report"
-
-            # Define headers
-            headers = [
-                "ID", "Name", "Created Date", "Total Recipients", "Sent", "Received",
-                "Displayed", "Not Received", "Voted", "Displayed but Not Voted",
-                "Total Questions"
-            ]
-
-            # Write general stats data to Excel
-            for idx, header in enumerate(headers, start=1):
-                cell = sheet.cell(row=1, column=idx, value=header)
-                cell.font = Font(bold=True)
-                cell.alignment = Alignment(horizontal='center', vertical='center')
-            
-            # Fill in general stats data
-            general_data = [
-                stats_data['id'], stats_data['name'], stats_data['created_date'],
-                stats_data['total_recipients'], stats_data['sent'], stats_data['recieved'],
-                stats_data['displayed'], stats_data['not_recieved'], stats_data['voted'],
-                stats_data['displayed_but_not_voted'], stats_data['total_question']
-            ]
-            for idx, value in enumerate(general_data, start=1):
-                sheet.cell(row=2, column=idx, value=value)
-
-            # Add a header for question-specific data
-            question_start_row = 4
-            sheet.cell(row=question_start_row, column=1, value="Question Details").font = Font(bold=True, size=14)
-            sheet.merge_cells(start_row=question_start_row, start_column=1, end_row=question_start_row, end_column=6)
-
-            # Iterate over each question and add details
-            row = question_start_row + 2
-            for question in stats_data['questions']:
-                sheet.cell(row=row, column=1, value="Question: " + question['question_text']).font = Font(bold=True)
-                row += 1
-                sheet.cell(row=row, column=1, value="Type: " + question['type']).font = Font(italic=True)
-                row += 1
-
-                # Write options and selected counts for multiple/single-choice questions
-                if question['type'] in ["single-choice", "multiple-choice"]:
-                    sheet.cell(row=row, column=1, value="Options").font = Font(bold=True)
-                    sheet.cell(row=row, column=2, value="Correct").font = Font(bold=True)
-                    sheet.cell(row=row, column=3, value="Selected Count").font = Font(bold=True)
-                    row += 1
-                    for option in question['options']:
-                        sheet.cell(row=row, column=1, value=option['option_text'])
-                        sheet.cell(row=row, column=2, value="Yes" if option['correct'] else "No")
-                        sheet.cell(row=row, column=3, value=option['selected_count'])
-                        row += 1
-
-                # Write responses for each user
-                sheet.cell(row=row, column=1, value="Responses").font = Font(bold=True)
-                row += 1
-                for response in question['response']:
-                    sheet.cell(row=row, column=1, value="User: " + response['user'])
-                    sheet.cell(row=row, column=2, value="Answer: " + response['answer'])
-                    row += 1
-                row += 1
-
-            # Adjust column width
-            for col in sheet.columns:
-                max_length = 0
-                column = col[0].column_letter  # Get the column name
-                for cell in col:
-                    try:
-                        if len(str(cell.value)) > max_length:
-                            max_length = len(str(cell.value))
-                    except:
-                        pass
-                adjusted_width = (max_length + 2)
-                sheet.column_dimensions[column].width = adjusted_width
-
-            # Save the workbook to an in-memory buffer
-            buffer = BytesIO()
-            workbook.save(buffer)
-            buffer.seek(0)
-
-            # Return as an Excel file response
-            response = HttpResponse(
-                buffer,
-                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            )
-            response['Content-Disposition'] = f'attachment; filename=survey_report_{pk}.xlsx'
-            return response
-
-        except Exception as e:
-            return Response({
-                'status': False,
-                'message': 'Some Error Occurred',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            })
 
 
     @action(detail=True, methods=['get'])

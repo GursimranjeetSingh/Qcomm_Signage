@@ -24,124 +24,83 @@ import re
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Border, Side
 
-def create_summary_sheet(wb, data):
-    sheet = wb.active
-    sheet.title = "Summary"
+import logging
+
+# Create a logger
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
+# Create a file handler
+file_handler = logging.FileHandler('feedback_alert_report.log')
+file_handler.setLevel(logging.INFO)
+
+# Create a console handler
+console_handler = logging.StreamHandler()
+console_handler.setLevel(logging.INFO)
+
+# Create a formatter and set it for the handlers
+formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+file_handler.setFormatter(formatter)
+console_handler.setFormatter(formatter)
+
+# Add the handlers to the logger
+logger.addHandler(file_handler)
+logger.addHandler(console_handler)
+
+
+
+
+
+def generate_survey_report_excel(stats_data,excel_file_path):
+    # Create a workbook and add sheets
+    wb = Workbook()
     
-    title_font = Font(size=14, bold=True, color="FFFFFF")
-    header_fill = PatternFill(start_color="264653", end_color="264653", fill_type="solid")
-    alt_fill = PatternFill(start_color="f4f5f7", end_color="f4f5f7", fill_type="solid")
-    grid_fill = PatternFill(start_color="f2f0f5", end_color="f2f0f5", fill_type="solid")
-    thin_border = Border(left=Side(style='thin'), right=Side(style='thin'),
-                         top=Side(style='thin'), bottom=Side(style='thin'))
+    # Create the first sheet for the summary data
+    summary_sheet = wb.active
+    summary_sheet.title = "Summary"
+    
+    # Populate the summary data in the first sheet
+    row_num = 1
+    for key, value in stats_data.items():
+        if key != "questions":  # Exclude questions data for the summary
+            summary_sheet.cell(row=row_num, column=1, value=key)
+            summary_sheet.cell(row=row_num, column=2, value=value)
+            row_num += 1
 
-    # Add summary information
-    sheet['A1'] = "Feedback Alert Report"
-    sheet['A1'].font = title_font
-    sheet['A1'].fill = header_fill
-
-    sheet['A3'] = 'Alert Name'
-    sheet['B3'] = data['name']
-    sheet['A4'] = 'Sent Date'
-    sheet['B4'] = datetime.strptime(data['created_date'], '%Y-%m-%d %H:%M:%S').strftime('%Y-%m-%d %H:%M:%S')
-
-    # Insert alert stats in summary sheet
-    sheet['A6'] = 'Feedback Alert Stats'
-    sheet['A6'].font = Font(bold=True)
-    alert_stats = [
-        ['Recipients', data['total_recipients']],
-        ['Recipients who voted', data['voted']],
-        ['Recipients who did not vote', data['displayed_but_not_voted']]
-    ]
-    row_start = 7
-    for i, (stat, count) in enumerate(alert_stats):
-        sheet[f'A{row_start + i}'] = stat
-        sheet[f'B{row_start + i}'] = count
-        sheet[f'A{row_start + i}'].fill = grid_fill
-        sheet[f'B{row_start + i}'].fill = alt_fill
-
-def create_question_sheet(wb, question, survey_type):
-    # Sanitize the question text to avoid invalid characters in sheet names
-    sanitized_question_text = re.sub(r'[\/:*?"<>|]', '_', question['question_text'])
-
-    # Create a new sheet for each question
-    sheet = wb.create_sheet(f"Question {sanitized_question_text}")
-
-    title_font = Font(size=14, bold=True, color="FFFFFF")
-    header_fill = PatternFill(start_color="264653", end_color="264653", fill_type="solid")
-    grid_fill = PatternFill(start_color="f2f0f5", end_color="f2f0f5", fill_type="solid")
-    alt_fill = PatternFill(start_color="f4f5f7", end_color="f4f5f7", fill_type="solid")
-    thin_border = Border(left=Side(style='thin'), right=Side(style='thin'),
-                         top=Side(style='thin'), bottom=Side(style='thin'))
-
-    # Insert the question title
-    sheet['A1'] = f"Question: {question['question_text']}"
-    sheet['A1'].font = title_font
-    sheet['A1'].fill = header_fill
-
-    # Handle multiple-choice or single-choice
-    if question['type'] in ['single-choice', 'multiple-choice']:
-        options_header = ['Option', 'Selected Count']
-        if survey_type == 'quiz':
-            options_header.insert(1, 'Correct')
+    # Loop through each question and create a new sheet for each question
+    for i, question in enumerate(stats_data['questions'], start=1):
+        # Create a new sheet for each question
+        question_sheet = wb.create_sheet(title=f"Question {i}")
         
-        for col, header in enumerate(options_header, 1):
-            cell = sheet.cell(row=3, column=col, value=header)
-            cell.font = Font(bold=True)
-            cell.fill = grid_fill
+        # Add question text
+        question_sheet.cell(row=1, column=1, value="Question")
+        question_sheet.cell(row=1, column=2, value=question['question_text'])
+        
+        # Handle question options if available
+        if 'options' in question:
+            question_sheet.cell(row=3, column=1, value="Options")
+            question_sheet.cell(row=3, column=2, value="Selected Count")
+            question_sheet.cell(row=3, column=3, value="Correct Answer")
 
-        for row, option in enumerate(question['options'], 4):
-            sheet.cell(row=row, column=1, value=option['option_text'])
-            sheet.cell(row=row, column=len(options_header), value=option['selected_count'])
-            if survey_type == 'quiz':
-                sheet.cell(row=row, column=2, value=option['correct'])
+            # Add each option with selected count and correct indicator
+            for row, option in enumerate(question['options'], start=4):
+                question_sheet.cell(row=row, column=1, value=option['option_text'])
+                question_sheet.cell(row=row, column=2, value=option['selected_count'])
+                question_sheet.cell(row=row, column=3, value="Yes" if option['correct'] else "No")
 
-            for col in range(1, len(options_header) + 1):
-                cell = sheet.cell(row=row, column=col)
-                cell.fill = alt_fill if row % 2 == 0 else None  # Use None for no fill
-                cell.border = thin_border
-    # Handle free-answer questions
-    elif question['type'] == 'free-answer':
-        sheet['A3'] = "Responses"
-        sheet['A3'].font = Font(bold=True)
-        sheet['A3'].fill = grid_fill
-
-        response_header = ['User', 'Answer']
-        for col, header in enumerate(response_header, 1):
-            cell = sheet.cell(row=4, column=col, value=header)
-            cell.font = Font(bold=True)
-            cell.fill = grid_fill
-
-        for row, response in enumerate(question['response'], 5):
-            sheet.cell(row=row, column=1, value=response['user'])
-            sheet.cell(row=row, column=2, value=response['answer'])
-
-            for col in range(1, 3):
-                cell = sheet.cell(row=row, column=col)
-                cell.fill = alt_fill if row % 2 == 0 else None  # Use None for no fill
-                cell.border = thin_border
-
-def generate_excel_report(data, output_path, survey_type):
-    try:
-        # Initialize workbook
-        wb = Workbook()
-
-        # Create summary sheet
-        create_summary_sheet(wb, data)
-
-        # Create sheets for each question
-        for question in data['questions']:
-            create_question_sheet(wb, question, survey_type)
-
-        # Save workbook to file
-        wb.save(output_path)
-
-    except Exception as e:
-        data = {
-            "error": str(e),
-            "line": str(e.__traceback__.tb_lineno)
-        }
-        raise Exception(data)
+        # Handle responses if available
+        if 'response' in question:
+            row_offset = 4 + len(question.get('options', [])) + 2  # Start responses after options
+            question_sheet.cell(row=row_offset, column=1, value="Responses")
+            question_sheet.cell(row=row_offset + 1, column=1, value="User")
+            question_sheet.cell(row=row_offset + 1, column=2, value="Answer")
+            
+            # Add each user response
+            for row, response in enumerate(question['response'], start=row_offset + 2):
+                question_sheet.cell(row=row, column=1, value=response['user'])
+                question_sheet.cell(row=row, column=2, value=response['answer'])
+    wb.save(excel_file_path)
+    
 
 
 
