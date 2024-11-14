@@ -49,12 +49,16 @@ logger.addHandler(console_handler)
 
 
 
-
-
-def generate_survey_report_excel(stats_data,excel_file_path):
+def generate_survey_report_excel(stats_data, excel_file_path):
     # Create a workbook and add sheets
     wb = Workbook()
     
+    # Define border style for differentiation
+    thin_border = Border(left=Side(style='thin'), 
+                         right=Side(style='thin'), 
+                         top=Side(style='thin'), 
+                         bottom=Side(style='thin'))
+
     # Create the first sheet for the summary data
     summary_sheet = wb.active
     summary_sheet.title = "Summary"
@@ -65,6 +69,9 @@ def generate_survey_report_excel(stats_data,excel_file_path):
         if key != "questions":  # Exclude questions data for the summary
             summary_sheet.cell(row=row_num, column=1, value=key)
             summary_sheet.cell(row=row_num, column=2, value=value)
+            # Apply border to each cell in the summary
+            summary_sheet.cell(row=row_num, column=1).border = thin_border
+            summary_sheet.cell(row=row_num, column=2).border = thin_border
             row_num += 1
 
     # Loop through each question and create a new sheet for each question
@@ -72,21 +79,32 @@ def generate_survey_report_excel(stats_data,excel_file_path):
         # Create a new sheet for each question
         question_sheet = wb.create_sheet(title=f"Question {i}")
         
-        # Add question text
+        # Add question text with border
         question_sheet.cell(row=1, column=1, value="Question")
         question_sheet.cell(row=1, column=2, value=question['question_text'])
-        
+        question_sheet.cell(row=1, column=1).border = thin_border
+        question_sheet.cell(row=1, column=2).border = thin_border
+
         # Handle question options if available
         if 'options' in question:
+            # Add headers with border
             question_sheet.cell(row=3, column=1, value="Options")
             question_sheet.cell(row=3, column=2, value="Selected Count")
             question_sheet.cell(row=3, column=3, value="Correct Answer")
+            question_sheet.cell(row=3, column=1).border = thin_border
+            question_sheet.cell(row=3, column=2).border = thin_border
+            question_sheet.cell(row=3, column=3).border = thin_border
 
             # Add each option with selected count and correct indicator
             for row, option in enumerate(question['options'], start=4):
                 question_sheet.cell(row=row, column=1, value=option['option_text'])
                 question_sheet.cell(row=row, column=2, value=option['selected_count'])
                 question_sheet.cell(row=row, column=3, value="Yes" if option['correct'] else "No")
+                
+                # Apply border to each option row
+                question_sheet.cell(row=row, column=1).border = thin_border
+                question_sheet.cell(row=row, column=2).border = thin_border
+                question_sheet.cell(row=row, column=3).border = thin_border
 
         # Handle responses if available
         if 'response' in question:
@@ -95,11 +113,23 @@ def generate_survey_report_excel(stats_data,excel_file_path):
             question_sheet.cell(row=row_offset + 1, column=1, value="User")
             question_sheet.cell(row=row_offset + 1, column=2, value="Answer")
             
-            # Add each user response
+            # Apply borders to the headers for responses
+            question_sheet.cell(row=row_offset, column=1).border = thin_border
+            question_sheet.cell(row=row_offset + 1, column=1).border = thin_border
+            question_sheet.cell(row=row_offset + 1, column=2).border = thin_border
+            
+            # Add each user response with borders
             for row, response in enumerate(question['response'], start=row_offset + 2):
                 question_sheet.cell(row=row, column=1, value=response['user'])
                 question_sheet.cell(row=row, column=2, value=response['answer'])
+                
+                # Apply border to each response row
+                question_sheet.cell(row=row, column=1).border = thin_border
+                question_sheet.cell(row=row, column=2).border = thin_border
+
+    # Save the workbook
     wb.save(excel_file_path)
+
     
 
 
