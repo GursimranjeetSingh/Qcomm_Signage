@@ -9022,8 +9022,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'status': True,
                 'message': 'Success',
                 'token': token_refresh(request),
-                'data': stats_data,
-                'url':url
+                'data': url,
             })
 
         except Exception as e:
