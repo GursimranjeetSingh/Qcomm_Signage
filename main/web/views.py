@@ -9012,7 +9012,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             excel_file_path = os.path.join(path, filename)
 
             # Pass the stats_data and the full path to the generate_survey_report_excel function
-            generate_survey_report_excel(stats_data, excel_file_path)
+            generate_survey_report_excel(stats_data, excel_file_path,instance.survey_alert.type)
 
 
             base_url=request.build_absolute_uri('/')[:-1]
