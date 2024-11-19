@@ -58,6 +58,9 @@ def generate_survey_report_excel(stats_data, excel_file_path):
                          right=Side(style='thin'), 
                          top=Side(style='thin'), 
                          bottom=Side(style='thin'))
+    
+    # Define bold font style
+    bold_font = Font(bold=True)
 
     # Create the first sheet for the summary data
     summary_sheet = wb.active
@@ -69,9 +72,11 @@ def generate_survey_report_excel(stats_data, excel_file_path):
         if key != "questions":  # Exclude questions data for the summary
             summary_sheet.cell(row=row_num, column=1, value=key)
             summary_sheet.cell(row=row_num, column=2, value=value)
-            # Apply border to each cell in the summary
+            # Apply border and bold font to each cell in the summary
             summary_sheet.cell(row=row_num, column=1).border = thin_border
             summary_sheet.cell(row=row_num, column=2).border = thin_border
+            summary_sheet.cell(row=row_num, column=1).font = bold_font
+            summary_sheet.cell(row=row_num, column=2).font = bold_font
             row_num += 1
 
     # Loop through each question and create a new sheet for each question
@@ -79,21 +84,26 @@ def generate_survey_report_excel(stats_data, excel_file_path):
         # Create a new sheet for each question
         question_sheet = wb.create_sheet(title=f"Question {i}")
         
-        # Add question text with border
+        # Add question text with border and bold font
         question_sheet.cell(row=1, column=1, value="Question")
         question_sheet.cell(row=1, column=2, value=question['question_text'])
         question_sheet.cell(row=1, column=1).border = thin_border
         question_sheet.cell(row=1, column=2).border = thin_border
+        question_sheet.cell(row=1, column=1).font = bold_font
+        question_sheet.cell(row=1, column=2).font = bold_font
 
         # Handle question options if available
         if 'options' in question:
-            # Add headers with border
+            # Add headers with border and bold font
             question_sheet.cell(row=3, column=1, value="Options")
             question_sheet.cell(row=3, column=2, value="Selected Count")
             question_sheet.cell(row=3, column=3, value="Correct Answer")
             question_sheet.cell(row=3, column=1).border = thin_border
             question_sheet.cell(row=3, column=2).border = thin_border
             question_sheet.cell(row=3, column=3).border = thin_border
+            question_sheet.cell(row=3, column=1).font = bold_font
+            question_sheet.cell(row=3, column=2).font = bold_font
+            question_sheet.cell(row=3, column=3).font = bold_font
 
             # Add each option with selected count and correct indicator
             for row, option in enumerate(question['options'], start=4):
@@ -110,13 +120,16 @@ def generate_survey_report_excel(stats_data, excel_file_path):
         if 'response' in question:
             row_offset = 4 + len(question.get('options', [])) + 2  # Start responses after options
             question_sheet.cell(row=row_offset, column=1, value="Responses")
+            question_sheet.cell(row=row_offset, column=1).font = bold_font
             question_sheet.cell(row=row_offset + 1, column=1, value="User")
             question_sheet.cell(row=row_offset + 1, column=2, value="Answer")
             
-            # Apply borders to the headers for responses
+            # Apply borders and bold font to the headers for responses
             question_sheet.cell(row=row_offset, column=1).border = thin_border
             question_sheet.cell(row=row_offset + 1, column=1).border = thin_border
             question_sheet.cell(row=row_offset + 1, column=2).border = thin_border
+            question_sheet.cell(row=row_offset + 1, column=1).font = bold_font
+            question_sheet.cell(row=row_offset + 1, column=2).font = bold_font
             
             # Add each user response with borders
             for row, response in enumerate(question['response'], start=row_offset + 2):
@@ -129,7 +142,6 @@ def generate_survey_report_excel(stats_data, excel_file_path):
 
     # Save the workbook
     wb.save(excel_file_path)
-
     
 
 
