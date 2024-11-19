@@ -66,17 +66,31 @@ def generate_survey_report_excel(stats_data, excel_file_path):
     summary_sheet = wb.active
     summary_sheet.title = "Summary"
     
+    # Rename the summary fields for proper display
+    field_mapping = {
+        "total_recipients": "Total Recipients",
+        "sent": "Sent",
+        "recieved": "Received",
+        "displayed": "Displayed",
+        "not_recieved": "Not Received",
+        "voted": "Voted",
+        "displayed_but_not_voted": "Displayed But Not Voted",
+        "total_question": "Total Questions",
+        "name": "Survey Name",
+        "id": "Survey ID",
+        "created_date": "Created Date"
+    }
+    
     # Populate the summary data in the first sheet
     row_num = 1
     for key, value in stats_data.items():
         if key != "questions":  # Exclude questions data for the summary
-            summary_sheet.cell(row=row_num, column=1, value=key)
+            field_name = field_mapping.get(key, key)  # Map to proper display name
+            summary_sheet.cell(row=row_num, column=1, value=field_name)
             summary_sheet.cell(row=row_num, column=2, value=value)
-            # Apply border and bold font to each cell in the summary
+            # Apply border to each cell in the summary
             summary_sheet.cell(row=row_num, column=1).border = thin_border
             summary_sheet.cell(row=row_num, column=2).border = thin_border
-            summary_sheet.cell(row=row_num, column=1).font = bold_font
-            summary_sheet.cell(row=row_num, column=2).font = bold_font
             row_num += 1
 
     # Loop through each question and create a new sheet for each question
