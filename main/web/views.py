@@ -9004,11 +9004,11 @@ class AlertsDatabaseViewSet(ModelViewSet):
 
 
             stats_data['questions']=questions_data
-            path = os.path.join(settings.MEDIA_ROOT, 'survey_report_excel')
+            path = os.path.join(settings.MEDIA_ROOT, 'feedback_report_excel')
             if not os.path.exists(path):
                 os.makedirs(path)
             datetime_str = datetime.now().strftime('%Y-%m-%d_%H-%M')
-            filename = f"{datetime_str}_survey_report_{pk}.xlsx"
+            filename = f"{datetime_str}_feedback_report_{pk}.xlsx"
             excel_file_path = os.path.join(path, filename)
 
             # Pass the stats_data and the full path to the generate_survey_report_excel function
