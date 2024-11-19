@@ -76,14 +76,16 @@ def generate_survey_report_excel(stats_data, excel_file_path, survey_type):
         "voted": "Voted",
         "displayed_but_not_voted": "Displayed But Not Voted",
         "total_question": "Total Questions",
-        "name": "Survey Name",
-        "id": "Survey ID",
+        "name": "Name",
         "created_date": "Created Date"
     }
     
     # Populate the summary data in the first sheet
     row_num = 1
     for key, value in stats_data.items():
+        # Skip Survey ID field
+        if key == "id":
+            continue
         if key != "questions":  # Exclude questions data for the summary
             field_name = field_mapping.get(key, key)  # Map to proper display name
             summary_sheet.cell(row=row_num, column=1, value=field_name)
@@ -162,7 +164,6 @@ def generate_survey_report_excel(stats_data, excel_file_path, survey_type):
     # Save the workbook
     wb.save(excel_file_path)
 
-    
 
 
 
