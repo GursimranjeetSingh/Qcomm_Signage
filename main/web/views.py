@@ -9016,7 +9016,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
 
 
             base_url=request.build_absolute_uri('/')[:-1]
-            url=base_url+'/media/survey_report_excel/'+filename
+            url=base_url+'/media/feedback_report_excel/'+filename
 
             return Response({
                 'status': True,
