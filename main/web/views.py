@@ -8921,7 +8921,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 question_1_users.append(answe_to_add)
             
             data_to_send['question_1_users'] = question_1_users
-            data_to_send['question_2']=instance.rsvp_alert.question_2
+            data_to_send['question_2']=instance.rsvp_alert.question_2_selected
             
 
             question_2_users=[]
