@@ -869,47 +869,86 @@ def generate_rsvp_report(data, output_path):
 
 
 
-def generate_rsvp_report_excel(stats_data, excel_file_path):
-    # Create a workbook and the main sheet
+def generate_excel_report(data_to_send, excel_file_path):
     wb = Workbook()
-    summary_sheet = wb.active
-    summary_sheet.title = "Summary"
-
-    # Define styles
     bold_font = Font(bold=True)
     thin_border = Border(left=Side(style='thin'), right=Side(style='thin'),
                          top=Side(style='thin'), bottom=Side(style='thin'))
 
-    # Define summary fields and headers
-    summary_fields = {
-        "total_recipients": "Recipients",
-        "sent": "Sent",
-        "received": "Received",
-        "displayed": "Displayed",
-        "not_received": "Not Received",
-        "voted": "Voted",
-        "displayed_but_not_voted": "Displayed But Not Voted",
-        "option_1": "Option 1",
-        "option_2": "Option 2",
-        "option_1_count": "Option 1 Count",
-        "option_2_count": "Option 2 Count",
-        "name": "Name",
-        "created_date": "Created Date",
-        "id": "Report ID",
-        "type": "Alert Type",
-    }
+    # Add the first sheet for the summary
+    summary_sheet = wb.active
+    summary_sheet.title = "Summary"
 
-    # Populate the sheet with the data
+    # Summary fields for the first sheet
+    summary_fields = [
+        ("Total Recipients", "total_recipients"),
+        ("Sent", "sent"),
+        ("Received", "received"),
+        ("Displayed", "displayed"),
+        ("Not Received", "not_received"),
+        ("Voted", "voted"),
+        ("Displayed But Not Voted", "displayed_but_not_voted"),
+    ]
+
+    # Populate the summary sheet
     row = 1
-    for key, label in summary_fields.items():
-        if key in stats_data:
-            summary_sheet.cell(row=row, column=1, value=label).font = bold_font
-            summary_sheet.cell(row=row, column=2, value=stats_data[key])
-            summary_sheet.cell(row=row, column=1).border = thin_border
-            summary_sheet.cell(row=row, column=2).border = thin_border
+    for label, key in summary_fields:
+        summary_sheet.cell(row=row, column=1, value=label).font = bold_font
+        summary_sheet.cell(row=row, column=2, value=data_to_send.get(key, ""))
+        summary_sheet.cell(row=row, column=1).border = thin_border
+        summary_sheet.cell(row=row, column=2).border = thin_border
+        summary_sheet.cell(row=row, column=1).alignment = center_alignment
+        summary_sheet.cell(row=row, column=2).alignment = center_alignment
+        row += 1
+
+    # Add the second sheet for Question 1
+    question_1_sheet = wb.create_sheet(title="Question 1")
+    question_1_users = data_to_send.get("question_1_users", [])
+
+    # Populate Question 1 sheet
+    question_1_sheet.cell(row=1, column=1, value="Question").font = bold_font
+    question_1_sheet.cell(row=1, column=2, value=data_to_send.get("question_1_text", ""))
+    question_1_sheet.cell(row=2, column=1, value="Option 1").font = bold_font
+    question_1_sheet.cell(row=2, column=2, value=data_to_send.get("option_1", ""))
+    question_1_sheet.cell(row=3, column=1, value="Option 1 Count").font = bold_font
+    question_1_sheet.cell(row=3, column=2, value=data_to_send.get("option_1_count", 0))
+    question_1_sheet.cell(row=4, column=1, value="Option 2").font = bold_font
+    question_1_sheet.cell(row=4, column=2, value=data_to_send.get("option_2", ""))
+    question_1_sheet.cell(row=5, column=1, value="Option 2 Count").font = bold_font
+    question_1_sheet.cell(row=5, column=2, value=data_to_send.get("option_2_count", 0))
+
+    # Add Question 1 users
+    question_1_sheet.cell(row=7, column=1, value="User").font = bold_font
+    question_1_sheet.cell(row=7, column=2, value="Selected Answer").font = bold_font
+
+    row = 8
+    for user_data in question_1_users:
+        question_1_sheet.cell(row=row, column=1, value=user_data.get("user", "")).border = thin_border
+        question_1_sheet.cell(row=row, column=2, value=user_data.get("selected_answer", "")).border = thin_border
+        row += 1
+
+    # Add the third sheet for Question 2 (if applicable)
+    if data_to_send.get("question_2_selected"):
+        question_2_sheet = wb.create_sheet(title="Question 2")
+        question_2_users = data_to_send.get("question_2_users", [])
+
+        # Populate Question 2 sheet
+        question_2_sheet.cell(row=1, column=1, value="Question").font = bold_font
+        question_2_sheet.cell(row=1, column=2, value=data_to_send.get("question_2_text", ""))
+        question_2_sheet.cell(row=2, column=1, value="Option 1").font = bold_font
+        question_2_sheet.cell(row=2, column=2, value="Not Applicable")
+
+        # Add Question 2 users
+        question_2_sheet.cell(row=4, column=1, value="User").font = bold_font
+        question_2_sheet.cell(row=4, column=2, value="Selected Answer").font = bold_font
+
+        row = 5
+        for user_data in question_2_users:
+            question_2_sheet.cell(row=row, column=1, value=user_data.get("user", "")).border = thin_border
+            question_2_sheet.cell(row=row, column=2, value=user_data.get("selected_answer", "")).border = thin_border
             row += 1
 
-    # Save workbook
+    # Save the Excel file
     wb.save(excel_file_path)
 
 
