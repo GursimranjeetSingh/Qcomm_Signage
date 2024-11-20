@@ -8922,6 +8922,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             
             data_to_send['question_1_users'] = question_1_users
             data_to_send['question_2_selected']=instance.rsvp_alert.question_2_selected
+            data_to_send['question_1_text']=instance.rsvp_alert.question_2
             
 
             question_2_users=[]
