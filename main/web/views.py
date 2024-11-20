@@ -8910,6 +8910,33 @@ class AlertsDatabaseViewSet(ModelViewSet):
             data_to_send['option_1_count'] = option_1_count
             data_to_send['option_2_count'] = option_2_count
 
+
+
+            question_1_users=[]
+            for user,answer in json.loads(data['rsvp_answers']).items():
+                answe_to_add={
+                    'user':user.split('-')[1],
+                    'selected_answer': answer['option_value']
+                }
+                question_1_users.append(answe_to_add)
+            
+            data_to_send['question_1_users'] = question_1_users
+            data_to_send['question_2']=instance.rsvp_alert.question_2
+            
+
+            question_2_users=[]
+            if instance.rsvp_alert.question_2_selected:
+                for user,answer in json.loads(data['rsvp_answers']).items():
+                    answe_to_add={
+                        'user':user.split('-')[1],
+                        'selected_answer': answer['second_answer']
+                    }
+                    question_2_users.append(answe_to_add)
+
+            data_to_send['question_2_users'] = question_2_users
+
+
+
             # Adding name, id, and created date
             data_to_send['name'] = data['name']
             data_to_send['id'] = pk
