@@ -868,6 +868,53 @@ def generate_rsvp_report(data, output_path):
         return data
 
 
+
+def generate_rsvp_report_excel(stats_data, excel_file_path):
+    # Create a workbook and the main sheet
+    wb = Workbook()
+    summary_sheet = wb.active
+    summary_sheet.title = "Summary"
+
+    # Define styles
+    bold_font = Font(bold=True)
+    thin_border = Border(left=Side(style='thin'), right=Side(style='thin'),
+                         top=Side(style='thin'), bottom=Side(style='thin'))
+
+    # Define summary fields and headers
+    summary_fields = {
+        "total_recipients": "Recipients",
+        "sent": "Sent",
+        "received": "Received",
+        "displayed": "Displayed",
+        "not_received": "Not Received",
+        "voted": "Voted",
+        "displayed_but_not_voted": "Displayed But Not Voted",
+        "option_1": "Option 1",
+        "option_2": "Option 2",
+        "option_1_count": "Option 1 Count",
+        "option_2_count": "Option 2 Count",
+        "name": "Name",
+        "created_date": "Created Date",
+        "id": "Report ID",
+        "type": "Alert Type",
+    }
+
+    # Populate the sheet with the data
+    row = 1
+    for key, label in summary_fields.items():
+        if key in stats_data:
+            summary_sheet.cell(row=row, column=1, value=label).font = bold_font
+            summary_sheet.cell(row=row, column=2, value=stats_data[key])
+            summary_sheet.cell(row=row, column=1).border = thin_border
+            summary_sheet.cell(row=row, column=2).border = thin_border
+            row += 1
+
+    # Save workbook
+    wb.save(excel_file_path)
+
+
+
+
 def generate_screen_report(data, output_path):
     try:
         # Define logo path
