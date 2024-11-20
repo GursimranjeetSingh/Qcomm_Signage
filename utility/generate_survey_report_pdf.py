@@ -869,7 +869,7 @@ def generate_rsvp_report(data, output_path):
 
 
 
-def generate_excel_report(data_to_send, excel_file_path):
+def generate_rsvp_report_excel(data_to_send, excel_file_path):
     wb = Workbook()
     bold_font = Font(bold=True)
     thin_border = Border(left=Side(style='thin'), right=Side(style='thin'),
@@ -897,8 +897,8 @@ def generate_excel_report(data_to_send, excel_file_path):
         summary_sheet.cell(row=row, column=2, value=data_to_send.get(key, ""))
         summary_sheet.cell(row=row, column=1).border = thin_border
         summary_sheet.cell(row=row, column=2).border = thin_border
-        summary_sheet.cell(row=row, column=1).alignment = center_alignment
-        summary_sheet.cell(row=row, column=2).alignment = center_alignment
+        summary_sheet.cell(row=row, column=1)
+        summary_sheet.cell(row=row, column=2)
         row += 1
 
     # Add the second sheet for Question 1
