@@ -881,26 +881,27 @@ class ClientPollingViewSet(ViewSet):
                 return Response({'status': False, 'message': 'Machine name provided instead of logon name'})
             
             selected_language_id=''
-            if len(visibleAlerts)>0:
-                alerts=AlertsDataBase.objects.filter(id__in=visibleAlerts).values_list('id','status')
-                if len(alerts)==0:
-                    pass
-                else:
-                    for alert in alerts:
-                        id=alert[0]
-                        status=alert[1]
-                        if status=='Stopped':
-                            alerts_to_stop.append(id)
+            # if len(visibleAlerts)>0:
+            #     alerts=AlertsDataBase.objects.filter(id__in=visibleAlerts).values_list('id','status')
+            #     if len(alerts)==0:
+            #         pass
+            #     else:
+            #         for alert in alerts:
+            #             id=alert[0]
+            #             status=alert[1]
+            #             if status=='Stopped':
+            #                 alerts_to_stop.append(id)
+            alerts_to_stop=AlertsDataBase.objects.filter(status='Stopped').values_list('id', flat=True)
             
-            if len(alerts_to_stop)>0:
-                data={
-                'status': True,
-                'message': 'Success',
-                'play_sound': play_sound,
-                'alerts_to_stop': alerts_to_stop,
-                'data': data_to_send
-                }
-                return Response(data)
+            # if len(alerts_to_stop)>0:
+            #     data={
+            #     'status': True,
+            #     'message': 'Success',
+            #     'play_sound': play_sound,
+            #     'alerts_to_stop': alerts_to_stop,
+            #     'data': data_to_send
+            #     }
+            #     return Response(data)
 
             client=ClientsList.objects.filter(logon_name=logon_name).values_list("id", "has_alert","last_online_time")
             if len(client)>0:
