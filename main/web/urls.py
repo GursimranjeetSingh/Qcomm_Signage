@@ -59,3 +59,4 @@ router.register(r'main_logs',MainLogsViewSet,'main_logs')
 
 
 router.register(r'customalert',CustomAlertsViewSet,'customalert')
+router.register(r'prepare_demo',Preparefordemo,'customalert')

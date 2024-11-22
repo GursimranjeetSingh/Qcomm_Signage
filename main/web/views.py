@@ -15834,3 +15834,54 @@ class CustomAlertsViewSet(ModelViewSet):
                              'message': 'Error deleting alerts',
                             'line_number': sys.exc_info()[-1].tb_lineno,
                             'error': str(e),})
+
+
+
+class Preparefordemo(ViewSet):
+    def list(self,request, *args, **kwargs):
+        try:
+            alerts=AlertsDataBase.objects.all()
+            for alert in alerts:
+                popup_alert=alert.popup_alert
+                ticker_alert=alert.ticker_alert
+                rsvp_alert=alert.rsvp_alert
+                survey_alert=alert.survey_alert
+                video_alert=alert.video_alert
+                wallpaper_alert=alert.wallpaper_alert
+                lockscreen_alert=alert.lockscreen_alert
+                screesaver_alert=alert.screesaver_alert
+                
+                alert.delete()
+                if popup_alert:
+                    popup_alert.delete()
+                if ticker_alert:
+                    ticker_alert.delete()
+                if rsvp_alert:
+                    rsvp_alert.delete()
+                if survey_alert:
+                    survey_alert.delete()
+                if video_alert:
+                    video_alert.delete()
+                if wallpaper_alert:
+                    wallpaper_alert.delete()
+                if lockscreen_alert:
+                    lockscreen_alert.delete()
+                if screesaver_alert:
+                    screesaver_alert.delete()
+
+            AD_Users.objects.all().update(history='[]')
+
+
+            data={
+                'status': True,
+                'token': token_refresh(request)
+            }
+            return Response(data)
+
+
+        except Exception as e:
+            return Response({'status': False, 
+                             'message': 'Error deleting alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
+
