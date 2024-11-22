@@ -105,7 +105,7 @@ class AlertSkins(models.Model):
 
 
     class Meta:
-            ordering = ['-created_at']
+            ordering = ['created_at']
 
 class Schedule(models.Model):
     enabled=models.BooleanField(default=False)
