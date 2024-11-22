@@ -15865,7 +15865,8 @@ class Preparefordemo(ViewSet):
                 alert.delete()
 
             for alert in objects_alerts:
-                alert.delete()
+                if alert:
+                    alert.delete()
                 
 
             AD_Users.objects.all().update(history='[]')
