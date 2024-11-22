@@ -15841,6 +15841,7 @@ class Preparefordemo(ViewSet):
     def list(self,request, *args, **kwargs):
         try:
             alerts=AlertsDataBase.objects.all()
+            objects_alerts=[]
             for alert in alerts:
                 popup_alert=alert.popup_alert
                 ticker_alert=alert.ticker_alert
@@ -15850,24 +15851,22 @@ class Preparefordemo(ViewSet):
                 wallpaper_alert=alert.wallpaper_alert
                 lockscreen_alert=alert.lockscreen_alert
                 screesaver_alert=alert.screesaver_alert
+
+                objects_alerts.append(popup_alert)
+                objects_alerts.append(ticker_alert)
+                objects_alerts.append(rsvp_alert)
+                objects_alerts.append(survey_alert)
+                objects_alerts.append(video_alert)
+                objects_alerts.append(wallpaper_alert)
+                objects_alerts.append(lockscreen_alert)
+                objects_alerts.append(screesaver_alert)
+                
                 
                 alert.delete()
-                if popup_alert:
-                    popup_alert.delete()
-                if ticker_alert:
-                    ticker_alert.delete()
-                if rsvp_alert:
-                    rsvp_alert.delete()
-                if survey_alert:
-                    survey_alert.delete()
-                if video_alert:
-                    video_alert.delete()
-                if wallpaper_alert:
-                    wallpaper_alert.delete()
-                if lockscreen_alert:
-                    lockscreen_alert.delete()
-                if screesaver_alert:
-                    screesaver_alert.delete()
+
+            for alert in objects_alerts:
+                alert.delete()
+                
 
             AD_Users.objects.all().update(history='[]')
 
