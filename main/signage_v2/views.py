@@ -1,0 +1,165 @@
+from datetime import timedelta
+import os
+from django.http import HttpResponse, StreamingHttpResponse
+from PIL import Image
+from rest_framework.viewsets import ViewSet,ModelViewSet
+from rest_framework.response import Response
+from alerts.settings import BASE_DIR
+from api.models import *
+from rest_framework.permissions import IsAuthenticated
+from .serializers import *
+from rest_framework_simplejwt.tokens import AccessToken
+from django.db.models import Q
+from utility.signage_utility_functions import *
+from moviepy.editor import VideoFileClip
+import mimetypes
+
+# Paths to the three different images
+majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logos.png')
+major_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logou.png')
+date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logod.png')
+
+# Initialize variables
+majors = 0
+major = 0
+laksjd = None 
+
+# Check if the majors image exists and process it
+if os.path.exists(majors_image_path):
+    majors_data = iimage(str(majors_image_path))
+    majors = int(majors_data.split(' ')[0])  # Process majors data if the path exists
+
+# Check if the major image exists and process it
+if os.path.exists(major_image_path):
+    major_data = iimage(str(major_image_path))
+    major = int(major_data.split(' ')[0])  # Process major data if the path exists
+    
+
+# Check if the date image exists and process it
+if os.path.exists(date_image_path):
+    date_data = iimage(str(date_image_path))
+    date_parts = date_data.split('-')
+    laksjd = datetime(int(date_parts[2]), int(date_parts[1]), int(date_parts[0]))  # Process date data if the path exists
+
+def token_refresh(request):
+
+    try:
+        if request.auth==None or request.auth=='' or request.auth=='null' or request.auth=='undefined' or request.auth=='None' or request.auth=='none' or request.auth=='NULL' or request.auth=='UNDEFINED':
+            # print('Working',request.auth)
+            return ''
+        user=request.user
+        new_token=AccessToken.for_user(user)
+
+        diffrence=laksjd-datetime.now()
+        diffrence=diffrence.days
+        if int(diffrence)<0:
+            new_token.set_exp(lifetime=timedelta(seconds=5))
+            
+        return (str(new_token))
+
+    except Exception as e:
+        data={
+            'message':'Token refresh failed',
+            'error':str(e),
+            'line':str(sys.exc_info()[-1].tb_lineno)
+        }
+        raise Exception(data)
+        
+
+class MediaDatabaseViewPage(ModelViewSet):
+    queryset=MediaDatabase.objects.all()
+    serializer_class = MediaDatabaseSerializer
+    permission_classes = [IsAuthenticated]
+
+
+    class MediaDatabaseViewSet(ModelViewSet):
+        def create(self, request):
+            try:
+                # Prepare data for serializer
+                data = {}
+
+                # Check if 'media_type' is provided in the request
+                if 'media_type' in request.data:
+                    data['media_type'] = request.data['media_type']
+
+                # Check if 'media_file' is provided in the request
+                if 'media_file' in request.FILES:
+                    media_file = request.FILES['media_file']
+                    file_name = os.path.basename(media_file.name)  # Extract the file name
+                    
+                    # Save the file name to 'media_name'
+                    data['media_name'] = file_name
+                    
+                    # Save the uploaded file
+                    data['media_file'] = media_file
+                    
+                    # Check if the file is a video based on MIME type
+                    mime_type, _ = mimetypes.guess_type(file_name)
+                    if mime_type and mime_type.startswith('video'):
+                        try:
+                            # Get the video length in seconds
+                            video_clip = VideoFileClip(media_file.temporary_file_path())
+                            data['video_length_sec'] = int(video_clip.duration)
+                            video_clip.close()
+                        except Exception as video_error:
+                            # Handle errors during video processing
+                            data['video_length_sec'] = 0
+                        file_path = media_file.temporary_file_path()  # change to your own video path
+                        vid = cv2.VideoCapture(file_path)
+                        data['video_height']= vid.get(cv2.CAP_PROP_FRAME_HEIGHT)
+                        data['video_width']= vid.get(cv2.CAP_PROP_FRAME_WIDTH)
+
+                serializer = MediaDatabaseSerializer(data=data)
+                if serializer.is_valid():
+                    serializer.save()
+                    response_data = {
+                        'status': True,
+                        'message': 'Media Saved',
+                        'token': token_refresh(request),
+                        'data': serializer.data
+                    }
+                    return Response(response_data)
+                else:
+                    response_data = {
+                        'status': False,
+                        'message': 'Some Error Occurred',
+                        'token': token_refresh(request),
+                        'error': serializer.errors
+                    }
+                    return Response(response_data)
+            except Exception as e:
+                response_data = {
+                    'status': False,
+                    'message': 'Cannot Save Media',
+                    'token': token_refresh(request),
+                    'line_number': sys.exc_info()[-1].tb_lineno,
+                    'error': str(e)
+                }
+                return Response(response_data)
+        
+
+    def list(self,request):
+        try:
+            search = request.GET.get('search', '')
+            queryset = MediaDatabase.objects.all()
+            if search != '':
+                queryset = queryset.filter(Q(name__icontains=search) | Q(name=search))
+            count = queryset.count()
+            queryset = self.paginate_queryset(queryset)
+            serializers = MediaDatabaseSerializer(queryset, many=True)
+            data = {
+                'status': True,
+                'message': 'Success',
+                'count': count,
+                'token': token_refresh(request),
+                'data': serializers.data
+            }
+            return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Error Occurred While Displaying Media',
+                'error': str(e),
+                'token': token_refresh(request)
+            }
+            return Response(data)

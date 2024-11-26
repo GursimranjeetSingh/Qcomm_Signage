@@ -1106,3 +1106,16 @@ class CustomAlert(models.Model):
     class Meta:
         ordering = ['-created_date']
     
+
+
+
+
+class MediaDatabase(models.Model):
+    media_type = models.CharField(max_length=200, blank=True, null=True, default=None)
+    media_name = models.CharField(max_length=200, blank=True, null=True, default=None)
+    media_file=models.FileField(upload_to='media_database',blank=True, null=True)
+    video_length_sec=models.IntegerField(default=0, blank=True, null=True)
+    video_height=models.IntegerField(default=0, blank=True, null=True)
+    video_width=models.IntegerField(default=0, blank=True, null=True)
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
