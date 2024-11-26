@@ -1054,7 +1054,7 @@ class LoginViewSet(ViewSet):
                     )
             else:
                 OTPModel.objects.filter(user=user.id).update(otp=otp,last_sent=timezone.now())
-            # send_otp_email(email,otp)
+            send_otp_email(email,otp)
             data={
                 'status':True,
                 'message':'OTP sent to your registered email.'
@@ -15834,3 +15834,54 @@ class CustomAlertsViewSet(ModelViewSet):
                              'message': 'Error deleting alerts',
                             'line_number': sys.exc_info()[-1].tb_lineno,
                             'error': str(e),})
+
+
+
+class Preparefordemo(ViewSet):
+    def list(self,request, *args, **kwargs):
+        try:
+            alerts=AlertsDataBase.objects.all()
+            objects_alerts=[]
+            for alert in alerts:
+                popup_alert=alert.popup_alert
+                ticker_alert=alert.ticker_alert
+                rsvp_alert=alert.rsvp_alert
+                survey_alert=alert.survey_alert
+                video_alert=alert.video_alert
+                wallpaper_alert=alert.wallpaper_alert
+                lockscreen_alert=alert.lockscreen_alert
+                screesaver_alert=alert.screesaver_alert
+
+                objects_alerts.append(popup_alert)
+                objects_alerts.append(ticker_alert)
+                objects_alerts.append(rsvp_alert)
+                objects_alerts.append(survey_alert)
+                objects_alerts.append(video_alert)
+                objects_alerts.append(wallpaper_alert)
+                objects_alerts.append(lockscreen_alert)
+                objects_alerts.append(screesaver_alert)
+                
+                
+                alert.delete()
+
+            for alert in objects_alerts:
+                if alert:
+                    alert.delete()
+                
+
+            AD_Users.objects.all().update(history='[]')
+
+
+            data={
+                'status': True,
+                'token': token_refresh(request)
+            }
+            return Response(data)
+
+
+        except Exception as e:
+            return Response({'status': False, 
+                             'message': 'Error deleting alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
+
