@@ -71,72 +71,70 @@ class MediaDatabaseViewPage(ModelViewSet):
     serializer_class = MediaDatabaseSerializer
     permission_classes = [IsAuthenticated]
 
+    def create(self, request):
+        try:
+            # Prepare data for serializer
+            data = {}
 
-    class MediaDatabaseViewSet(ModelViewSet):
-        def create(self, request):
-            try:
-                # Prepare data for serializer
-                data = {}
+            # Check if 'media_type' is provided in the request
+            if 'media_type' in request.data:
+                data['media_type'] = request.data['media_type']
 
-                # Check if 'media_type' is provided in the request
-                if 'media_type' in request.data:
-                    data['media_type'] = request.data['media_type']
+            # Check if 'media_file' is provided in the request
+            if 'media_file' in request.FILES:
+                media_file = request.FILES['media_file']
+                file_name = os.path.basename(media_file.name)  # Extract the file name
+                
+                # Save the file name to 'media_name'
+                data['media_name'] = file_name
+                
+                # Save the uploaded file
+                data['media_file'] = media_file
+                
+                # Check if the file is a video based on MIME type
+                mime_type, _ = mimetypes.guess_type(file_name)
+                if mime_type and mime_type.startswith('video'):
+                    try:
+                        # Get the video length in seconds
+                        video_clip = VideoFileClip(media_file.temporary_file_path())
+                        data['video_length_sec'] = int(video_clip.duration)
+                        video_clip.close()
+                    except Exception as video_error:
+                        # Handle errors during video processing
+                        data['video_length_sec'] = 0
+                    file_path = media_file.temporary_file_path()  # change to your own video path
+                    vid = cv2.VideoCapture(file_path)
+                    data['video_height']= vid.get(cv2.CAP_PROP_FRAME_HEIGHT)
+                    data['video_width']= vid.get(cv2.CAP_PROP_FRAME_WIDTH)
 
-                # Check if 'media_file' is provided in the request
-                if 'media_file' in request.FILES:
-                    media_file = request.FILES['media_file']
-                    file_name = os.path.basename(media_file.name)  # Extract the file name
-                    
-                    # Save the file name to 'media_name'
-                    data['media_name'] = file_name
-                    
-                    # Save the uploaded file
-                    data['media_file'] = media_file
-                    
-                    # Check if the file is a video based on MIME type
-                    mime_type, _ = mimetypes.guess_type(file_name)
-                    if mime_type and mime_type.startswith('video'):
-                        try:
-                            # Get the video length in seconds
-                            video_clip = VideoFileClip(media_file.temporary_file_path())
-                            data['video_length_sec'] = int(video_clip.duration)
-                            video_clip.close()
-                        except Exception as video_error:
-                            # Handle errors during video processing
-                            data['video_length_sec'] = 0
-                        file_path = media_file.temporary_file_path()  # change to your own video path
-                        vid = cv2.VideoCapture(file_path)
-                        data['video_height']= vid.get(cv2.CAP_PROP_FRAME_HEIGHT)
-                        data['video_width']= vid.get(cv2.CAP_PROP_FRAME_WIDTH)
-
-                serializer = MediaDatabaseSerializer(data=data)
-                if serializer.is_valid():
-                    serializer.save()
-                    response_data = {
-                        'status': True,
-                        'message': 'Media Saved',
-                        'token': token_refresh(request),
-                        'data': serializer.data
-                    }
-                    return Response(response_data)
-                else:
-                    response_data = {
-                        'status': False,
-                        'message': 'Some Error Occurred',
-                        'token': token_refresh(request),
-                        'error': serializer.errors
-                    }
-                    return Response(response_data)
-            except Exception as e:
+            serializer = MediaDatabaseSerializer(data=data)
+            if serializer.is_valid():
+                serializer.save()
                 response_data = {
-                    'status': False,
-                    'message': 'Cannot Save Media',
+                    'status': True,
+                    'message': 'Media Saved',
                     'token': token_refresh(request),
-                    'line_number': sys.exc_info()[-1].tb_lineno,
-                    'error': str(e)
+                    'data': serializer.data
                 }
                 return Response(response_data)
-        
+            else:
+                response_data = {
+                    'status': False,
+                    'message': 'Some Error Occurred',
+                    'token': token_refresh(request),
+                    'error': serializer.errors
+                }
+                return Response(response_data)
+        except Exception as e:
+            response_data = {
+                'status': False,
+                'message': 'Cannot Save Media',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(response_data)
+    
 
     def list(self,request):
         try:
