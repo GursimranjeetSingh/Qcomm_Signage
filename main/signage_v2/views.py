@@ -13,6 +13,7 @@ from django.db.models import Q
 from utility.signage_utility_functions import *
 from moviepy.editor import VideoFileClip
 import mimetypes
+from django.core.files.temp import NamedTemporaryFile
 
 # Paths to the three different images
 majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logos.png')
@@ -73,40 +74,46 @@ class MediaDatabaseViewPage(ModelViewSet):
 
     def create(self, request):
         try:
-            # Prepare data for serializer
             data = {}
-
+            
             # Check if 'media_type' is provided in the request
             if 'media_type' in request.data:
                 data['media_type'] = request.data['media_type']
-
+            
             # Check if 'media_file' is provided in the request
             if 'media_file' in request.FILES:
                 media_file = request.FILES['media_file']
-                file_name = os.path.basename(media_file.name)  # Extract the file name
+                file_name = os.path.basename(media_file.name)
                 
                 # Save the file name to 'media_name'
                 data['media_name'] = file_name
-                
-                # Save the uploaded file
                 data['media_file'] = media_file
                 
-                # Check if the file is a video based on MIME type
-                mime_type, _ = mimetypes.guess_type(file_name)
-                if mime_type and mime_type.startswith('video'):
-                    try:
-                        # Get the video length in seconds
-                        video_clip = VideoFileClip(media_file.temporary_file_path())
-                        data['video_length_sec'] = int(video_clip.duration)
-                        video_clip.close()
-                    except Exception as video_error:
-                        # Handle errors during video processing
-                        data['video_length_sec'] = 0
-                    file_path = media_file.temporary_file_path()  # change to your own video path
-                    vid = cv2.VideoCapture(file_path)
-                    data['video_height']= vid.get(cv2.CAP_PROP_FRAME_HEIGHT)
-                    data['video_width']= vid.get(cv2.CAP_PROP_FRAME_WIDTH)
-
+                # Save the file temporarily for processing
+                with NamedTemporaryFile(delete=True) as temp_file:
+                    for chunk in media_file.chunks():
+                        temp_file.write(chunk)
+                    temp_file.flush()
+                    
+                    # Check MIME type and process if it's a video
+                    mime_type, _ = mimetypes.guess_type(file_name)
+                    if mime_type and mime_type.startswith('video'):
+                        try:
+                            # Get the video length in seconds
+                            video_clip = VideoFileClip(temp_file.name)
+                            data['video_length_sec'] = int(video_clip.duration)
+                            video_clip.close()
+                            
+                            # Get video dimensions
+                            vid = cv2.VideoCapture(temp_file.name)
+                            data['video_height'] = int(vid.get(cv2.CAP_PROP_FRAME_HEIGHT))
+                            data['video_width'] = int(vid.get(cv2.CAP_PROP_FRAME_WIDTH))
+                            vid.release()
+                        except Exception as video_error:
+                            data['video_length_sec'] = 0
+                            data['video_height'] = 0
+                            data['video_width'] = 0
+            
             serializer = MediaDatabaseSerializer(data=data)
             if serializer.is_valid():
                 serializer.save()
@@ -181,3 +188,14 @@ class MediaDatabaseViewPage(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+        
+
+
+class AppsViewSet(ModelViewSet):
+    queryset = Apps.objects.all()
+    serializer_class = AppsSerializer
+
+    permission_classes = [IsAuthenticated]
+
+    def create(self,request,*args,**kwargs):
+        pass

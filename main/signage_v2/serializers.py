@@ -8,3 +8,9 @@ class MediaDatabaseSerializer(serializers.ModelSerializer):
         model = MediaDatabase
         fields='__all__'
 
+
+
+class AppsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Apps
+        fields='__all__'

@@ -11975,7 +11975,7 @@ class ColorCodeViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
-    
+
 
 
 
