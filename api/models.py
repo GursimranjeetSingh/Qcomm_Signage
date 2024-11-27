@@ -1119,3 +1119,27 @@ class MediaDatabase(models.Model):
     video_width=models.IntegerField(default=0, blank=True, null=True)
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
+
+
+class Rss(models.Model):
+    name=models.CharField(max_length=200, blank=True, null=True, default=None)
+    description=models.TextField(max_length=200, blank=True, null=True, default=None)
+    feed_url=models.TextField(max_length=200, blank=True, null=True, default=None)
+    no_of_posts=models.IntegerField(default=0, blank=True, null=True)
+    post_duration_sec=models.IntegerField(default=0, blank=True, null=True)
+    refresh_rate_sec=models.IntegerField(default=0, blank=True, null=True)
+    orientation=models.CharField(max_length=200, blank=True, null=True, default=None)
+    show_time=models.BooleanField(default=True,blank=True, null=True)
+    show_qr_code=models.BooleanField(default=True,blank=True, null=True)
+    show_progress_bar=models.BooleanField(default=True,blank=True, null=True)
+    show_image=models.BooleanField(default=True,blank=True, null=True)
+
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+
+
+class Apps(models.Model):
+    app_type=models.CharField(max_length=200, blank=True, null=True, default=None)
+    app_name=models.CharField(max_length=200, blank=True, null=True, default=None)
+    rss= models.ForeignKey(Rss, on_delete=models.CASCADE)

@@ -141,7 +141,7 @@ class MediaDatabaseViewPage(ModelViewSet):
             search = request.GET.get('search', '')
             queryset = MediaDatabase.objects.all()
             if search != '':
-                queryset = queryset.filter(Q(name__icontains=search) | Q(name=search))
+                queryset = queryset.filter(Q(media_name__icontains=search) | Q(media_name=search))
             count = queryset.count()
             queryset = self.paginate_queryset(queryset)
             serializers = MediaDatabaseSerializer(queryset, many=True,context={'request': request})
