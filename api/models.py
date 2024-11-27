@@ -1121,6 +1121,10 @@ class MediaDatabase(models.Model):
     updated_date = models.DateTimeField(auto_now=True)
 
 
+    class Meta:
+        ordering = ['-created_date']
+
+
 class Rss(models.Model):
     name=models.CharField(max_length=200, blank=True, null=True, default=None)
     description=models.TextField(max_length=200, blank=True, null=True, default=None)
