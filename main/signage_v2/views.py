@@ -256,7 +256,7 @@ class AppViewSet(ModelViewSet):
 
     permission_classes = [IsAuthenticated]
 
-    @action(detail=False, methods=['get'])
+    @action(detail=False, methods=['post'])
     def rss(self, request):        
         try:
             data = {}
