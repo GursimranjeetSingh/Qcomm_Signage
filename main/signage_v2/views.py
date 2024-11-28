@@ -161,7 +161,7 @@ class MediaDatabaseViewPage(ModelViewSet):
             queryset = MediaDatabase.objects.all()
             if search:
                 queryset = queryset.filter(Q(name__icontains=search))
-            if media_type:
+            if media_type!='all':
                 queryset = queryset.filter(media_type=media_type)
 
             # Pagination and serialization
