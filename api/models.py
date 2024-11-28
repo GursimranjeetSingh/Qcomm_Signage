@@ -1114,6 +1114,7 @@ class MediaDatabase(models.Model):
     media_type = models.CharField(max_length=200, blank=True, null=True, default=None)
     media_name = models.CharField(max_length=200, blank=True, null=True, default=None)
     media_file=models.FileField(upload_to='media_database',blank=True, null=True)
+    media_image_thumbnail=models.ImageField(upload_to='media_database_thumbnails', blank=True, null=True)
     video_length_sec=models.IntegerField(default=0, blank=True, null=True)
     video_height=models.IntegerField(default=0, blank=True, null=True)
     video_width=models.IntegerField(default=0, blank=True, null=True)

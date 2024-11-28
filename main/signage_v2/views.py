@@ -15,6 +15,8 @@ from moviepy.editor import VideoFileClip
 import mimetypes
 from django.core.files.temp import NamedTemporaryFile
 
+from rest_framework.decorators import action
+
 # Paths to the three different images
 majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logos.png')
 major_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logou.png')
@@ -141,33 +143,53 @@ class MediaDatabaseViewPage(ModelViewSet):
                 'error': str(e)
             }
             return Response(response_data)
-    
-
-    def list(self,request):
+        
+        
+    def list(self, request, *args, **kwargs):
         try:
-            search = request.GET.get('search', '')
+            # Get query parameters
+            search = request.query_params.get('search', None)
+            media_type = request.query_params.get('media_type', None)
+
+            # Normalize empty or invalid inputs
+            if search in ['', None, 'null', 'undefined']:
+                search = None
+            if media_type in ['', None, 'null', 'undefined']:
+                media_type = None
+
+            # Filter queryset
             queryset = MediaDatabase.objects.all()
-            if search != '':
-                queryset = queryset.filter(Q(media_name__icontains=search) | Q(media_name=search))
+            if search:
+                queryset = queryset.filter(Q(name__icontains=search))
+            if media_type:
+                queryset = queryset.filter(media_type=media_type)
+
+            # Pagination and serialization
             count = queryset.count()
             queryset = self.paginate_queryset(queryset)
-            serializers = MediaDatabaseSerializer(queryset, many=True,context={'request': request})
+            serializer = self.get_serializer(queryset, many=True, context={'request': request})
+
+            # Success response
             data = {
                 'status': True,
                 'message': 'Success',
-                'count': count,
                 'token': token_refresh(request),
-                'data': serializers.data
+                'count': count,
+                'data': serializer.data
             }
             return Response(data)
         except Exception as e:
+            # Exception handling response
             data = {
                 'status': False,
-                'message': 'Error Occurred While Displaying Media',
-                'error': str(e),
-                'token': token_refresh(request)
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
             }
             return Response(data)
+
+
         
     def destroy(self, request, *args, **kwargs):
         try:
@@ -228,11 +250,98 @@ class MediaDatabaseViewPage(ModelViewSet):
         
 
 
-class AppsViewSet(ModelViewSet):
+class AppViewSet(ModelViewSet):
     queryset = Apps.objects.all()
-    serializer_class = AppsSerializer
+    serializer_class =AppsSerializer
 
     permission_classes = [IsAuthenticated]
 
-    def create(self,request,*args,**kwargs):
-        pass
+    @action(detail=False, methods=['get'])
+    def rss(self, request):        
+        try:
+            data = {}
+            for item in request.data:
+                if request.data[item] in ['', None, 'null', 'undefined']:
+                    data[item] = None
+                else:
+                    data[item] = request.data[item]
+
+            serializer = RssSerializer(data=data)
+            if serializer.is_valid():
+                rss_instance = serializer.save()
+
+                # Create an entry in Apps model
+                Apps.objects.create(
+                    app_type="Rss",
+                    app_name=rss_instance.name,
+                    rss=rss_instance
+                )
+
+                # Success response
+                data = {
+                    'status': True,
+                    'message': 'Success',
+                    'token': token_refresh(request),
+                    'data': serializer.data
+                }
+                return Response(data)
+            else:
+                # Validation error response
+                data = {
+                    'status': False,
+                    'message': 'Some Error Occurred',
+                    'token': token_refresh(request),
+                    'error': serializer.errors
+                }
+                return Response(data)
+        except Exception as e:
+            # Exception handling response
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+
+
+    @action(detail=False, methods=['get'])
+    def basic_details(self, request):
+        """
+        Custom action to provide basic details of the RSS app.
+        """
+        basic_details = {
+            "app_name": "RSS",
+            "app_type": "RSS",
+            "app_description": "Display news from any RSS URL",
+            "app_category": "News"
+        }
+        return Response({"status": True, "data": basic_details})
+    
+
+    @action(detail=False, methods=['get'])
+    def apps_list(self, request):
+        try:
+            apps_list = Apps.objects.all()
+            serializer = AppsSerializer(apps_list, many=True)
+            data={
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': serializer.data
+            }
+            return Response(data)
+        except Exception as e:
+            # Handle any unexpected errors
+            return Response({
+                "status": False,
+                "message": "Some error occurred.",
+                "error": str(e),
+                "line_number": sys.exc_info()[-1].tb_lineno
+            })
+
+    
+
+

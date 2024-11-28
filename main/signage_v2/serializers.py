@@ -14,3 +14,9 @@ class AppsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Apps
         fields='__all__'
+
+
+class RssSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Rss
+        fields='__all__'
