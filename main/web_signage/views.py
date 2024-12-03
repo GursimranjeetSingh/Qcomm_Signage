@@ -1220,6 +1220,7 @@ class ScrollerMediaViewSet(ModelViewSet):
                 if grid_id and Grid.objects.filter(id=int(grid_id)).exists():
                     
                     grid = Grid.objects.get(id=int(grid_id))
+                    grid.updated_by = request.user
                     
                     # Update GridContent in the specified quadrant with ScrollerMedia ID
                     if quadrant_id == 1:
@@ -2638,6 +2639,7 @@ class PlaylistViewPage(ModelViewSet):
             instance=ContentPlaylist.objects.get(id=int(pk))
             
             grid=Grid.objects.create(type=int(type))
+            grid.updated_by = request.user
             grid.save()
             instance.grid=grid
             instance.save()
@@ -2936,6 +2938,7 @@ class PlaylistViewPage(ModelViewSet):
                     grid.unapproved_content_4=GridContent.objects.get(id=int(id))
 
                 grid.approved_status=False
+                grid.updated_by = request.user
                 grid.save()
 
             

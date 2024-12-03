@@ -981,6 +981,7 @@ class Grid(models.Model):
 
 
     last_updated=models.DateTimeField(auto_now=True,null=True,blank=True)
+    updated_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True, default=None)
 
 
 

@@ -204,6 +204,7 @@ class DeviceGroupsSerializer(serializers.ModelSerializer):
 
 class ContentPlaylistSerializer(serializers.ModelSerializer):
     grid=serializers.SerializerMethodField(read_only=True)
+    updated_by=serializers.CharField(read_only=True,source='updated_by.username')
 
     def get_grid(self,obj):
         if obj.grid==None:
@@ -212,6 +213,7 @@ class ContentPlaylistSerializer(serializers.ModelSerializer):
     class Meta:
         model = ContentPlaylist
         fields='__all__'
+        extra_fields=['updated_by']
 
 
 
