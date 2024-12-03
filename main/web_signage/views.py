@@ -2511,12 +2511,13 @@ class PlaylistViewPage(ModelViewSet):
     def unapproved_content_for_preview(self, request, *args, **kwargs):
         try:
             id=kwargs['pk']
-            grid=Grid.objects.get(id=int(id))
+            playlist=ContentPlaylist.objects.get(id=int(id))
+            grid=playlist.grid
             content_1=grid.unapproved_content_1
             content_2=grid.unapproved_content_2
             content_3=grid.unapproved_content_3
             content_4=grid.unapproved_content_4
-            group_name=ContentPlaylist.objects.filter(grid=grid).first().name
+            group_name=playlist.name
             default_data={
                             "id": 0,
                             "media": [],
