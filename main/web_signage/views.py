@@ -2477,10 +2477,32 @@ class PlaylistViewPage(ModelViewSet):
             queryset = ContentPlaylist.objects.get(id=pk)
             grid = queryset.grid
             if grid:
-                grid.content_1 = grid.unapproved_content_1
-                grid.content_2 = grid.unapproved_content_2
-                grid.content_3 = grid.unapproved_content_3
-                grid.content_4 = grid.unapproved_content_4
+                #make a copy of every unapproved content and save it in content
+                # grid.content_1 = grid.unapproved_content_1
+                # grid.content_2 = grid.unapproved_content_2
+                # grid.content_3 = grid.unapproved_content_3
+                # grid.content_4 = grid.unapproved_content_4
+
+                unapproved_content_1 = grid.unapproved_content_1
+                unapproved_content_2 = grid.unapproved_content_2
+                unapproved_content_3 = grid.unapproved_content_3
+                unapproved_content_4 = grid.unapproved_content_4
+
+                unapproved_content_1.id=None
+                unapproved_content_2.id=None
+                unapproved_content_3.id=None
+                unapproved_content_4.id=None
+
+                unapproved_content_1.save()
+                unapproved_content_2.save()
+                unapproved_content_3.save()
+                unapproved_content_4.save()
+
+                grid.content_1 = unapproved_content_1
+                grid.content_2 = unapproved_content_2
+                grid.content_3 = unapproved_content_3
+                grid.content_4 = unapproved_content_4
+
                 grid.approved_status = True
                 grid.save()
                 data = {
