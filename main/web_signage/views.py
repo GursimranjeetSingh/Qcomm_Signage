@@ -2468,6 +2468,45 @@ class PlaylistViewPage(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+        
+
+    @action(detail=True, methods=['get'])
+    def approve_playlist(self, request, pk=None):
+        try:
+            queryset = ContentPlaylist.objects.get(id=pk)
+            grid = queryset.grid
+            if grid:
+                grid.content_1 = grid.unapproved_content_1
+                grid.content_2 = grid.unapproved_content_2
+                grid.content_3 = grid.unapproved_content_3
+                grid.content_4 = grid.unapproved_content_4
+                grid.approved_status = True
+                grid.save()
+                data = {
+                    'status': True,
+                    'message': 'Playlist approved successfully.',
+                    'token': token_refresh(request)
+                }
+                return Response(data)
+            else:
+                data = {
+                    'status': False,
+                    'message': 'No grid associated with this playlist.',
+                    'token': token_refresh(request)
+                }
+                return Response(data)
+        
+        except Exception as e:
+            # Handle any other exceptions
+            data = {
+                'status': False,
+                'message': 'Error while approving the playlist.',
+                'token': token_refresh(request),
+                'error': str(e)
+            }
+            return Response(data)
+
+
 
 
 
