@@ -2451,6 +2451,7 @@ class PlaylistViewPage(ModelViewSet):
                 grid__unapproved_content_3=None,
                 grid__unapproved_content_4=None,
             )
+            queryset = queryset.filter(is_approved=False)
             serializers = ContentPlaylistSerializer(queryset, many=True)
             data = {
                 'status': True,
