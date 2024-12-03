@@ -2487,16 +2487,18 @@ class PlaylistViewPage(ModelViewSet):
                 unapproved_content_2 = grid.unapproved_content_2
                 unapproved_content_3 = grid.unapproved_content_3
                 unapproved_content_4 = grid.unapproved_content_4
-
-                unapproved_content_1.id=None
-                unapproved_content_2.id=None
-                unapproved_content_3.id=None
-                unapproved_content_4.id=None
-
-                unapproved_content_1.save()
-                unapproved_content_2.save()
-                unapproved_content_3.save()
-                unapproved_content_4.save()
+                if unapproved_content_1:
+                    unapproved_content_1.id=None
+                    unapproved_content_1.save()
+                if unapproved_content_2:
+                    unapproved_content_2.id=None
+                    unapproved_content_2.save()
+                if unapproved_content_3:
+                    unapproved_content_3.id=None
+                    unapproved_content_3.save()
+                if unapproved_content_4:
+                    unapproved_content_4.id=None
+                    unapproved_content_4.save()
 
                 grid.content_1 = unapproved_content_1
                 grid.content_2 = unapproved_content_2
