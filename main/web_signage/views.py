@@ -2470,7 +2470,7 @@ class PlaylistViewPage(ModelViewSet):
             return Response(data)
         
 
-    @action(detail=True, methods=['get'])
+    @action(detail=True, methods=['post'])
     def approve_playlist(self, request, pk=None):
         try:
             queryset = ContentPlaylist.objects.get(id=pk)
