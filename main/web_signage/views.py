@@ -2442,14 +2442,14 @@ class PlaylistViewPage(ModelViewSet):
         try:
             queryset = ContentPlaylist.objects.exclude(grid=None)
             queryset = queryset.exclude(
-                content_1=None,
-                content_2=None,
-                content_3=None,
-                content_4=None,
-                unapproved_content_1=None,
-                unapproved_content_2=None,
-                unapproved_content_3=None,
-                unapproved_content_4=None,
+                grid__content_1=None,
+                grid__content_2=None,
+                grid__content_3=None,
+                grid__content_4=None,
+                grid__unapproved_content_1=None,
+                grid__unapproved_content_2=None,
+                grid__unapproved_content_3=None,
+                grid__unapproved_content_4=None,
             )
             serializers = ContentPlaylistSerializer(queryset, many=True)
             data = {
