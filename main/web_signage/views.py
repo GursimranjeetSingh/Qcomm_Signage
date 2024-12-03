@@ -2793,14 +2793,15 @@ class PlaylistViewPage(ModelViewSet):
 
                 grid=Grid.objects.get(id=int(grid_id))
                 if qudarant_id==1:
-                    grid.content_1=GridContent.objects.get(id=int(id))
+                    grid.unapproved_content_1=GridContent.objects.get(id=int(id))
                 elif qudarant_id==2:
-                    grid.content_2=GridContent.objects.get(id=int(id))
+                    grid.unapproved_content_2=GridContent.objects.get(id=int(id))
                 elif qudarant_id==3:
-                    grid.content_3=GridContent.objects.get(id=int(id))
+                    grid.unapproved_content_3=GridContent.objects.get(id=int(id))
                 elif qudarant_id==4:
-                    grid.content_4=GridContent.objects.get(id=int(id))
+                    grid.unapproved_content_4=GridContent.objects.get(id=int(id))
 
+                grid.approved_status=False
                 grid.save()
 
             
