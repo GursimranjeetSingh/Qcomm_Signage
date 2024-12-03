@@ -971,6 +971,15 @@ class Grid(models.Model):
     content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_2')
     content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_3')
     content_4=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_4')
+
+    unapproved_content_1=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_1')
+    unapproved_content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_2')
+    unapproved_content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_3')
+    unapproved_content_4=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_4')
+
+    approved_status=models.BooleanField(default=False,null=True,blank=True)
+
+
     last_updated=models.DateTimeField(auto_now=True,null=True,blank=True)
 
 
@@ -1041,7 +1050,6 @@ class ContentPlaylist(models.Model):
     widget=models.CharField(max_length=50, default='no_widget')  #clock_widget,weather_widget
     city=models.CharField(max_length=50,default='',blank=True, null=True)
     widget_position=models.CharField(max_length=50,default='right')
-    approved=models.BooleanField(default=True,blank=True, null=True)
 
 
     created_date = models.DateTimeField(auto_now_add=True)

@@ -1223,29 +1223,32 @@ class ScrollerMediaViewSet(ModelViewSet):
                     
                     # Update GridContent in the specified quadrant with ScrollerMedia ID
                     if quadrant_id == 1:
-                        grid_content = grid.content_1
+                        grid_content = grid.unapproved_content_1
                     elif quadrant_id == 2:
-                        grid_content = grid.content_2
+                        grid_content = grid.unapproved_content_2
                     elif quadrant_id == 3:
-                        grid_content = grid.content_3
+                        grid_content = grid.unapproved_content_3
                     elif quadrant_id == 4:
-                        grid_content = grid.content_4
+                        grid_content = grid.unapproved_content_4
                     
                     if grid_content:
                         media_list = json.loads(grid_content.media)
                         media_list.append(scroller_media_id)
                         grid_content.media = json.dumps(media_list)
                         grid_content.save()
+                        grid.approved_status=False
+                        grid.save()
                     else:
                         grid_content = GridContent.objects.create(media=json.dumps([scroller_media_id]))
                         if quadrant_id == 1:
-                            grid.content_1 = grid_content
+                            grid.unapproved_content_1 = grid_content
                         elif quadrant_id == 2:
-                            grid.content_2 = grid_content
+                            grid.unapproved_content_2 = grid_content
                         elif quadrant_id == 3:
-                            grid.content_3 = grid_content
+                            grid.unapproved_content_3 = grid_content
                         elif quadrant_id == 4:
-                            grid.content_4 = grid_content
+                            grid.unapproved_content_4 = grid_content
+                        grid.approved_status=False
                         grid.save()
                     # grid_content=GridContentSerializer(grid_content, context={'request': request}).data
                 
@@ -2434,63 +2437,38 @@ class PlaylistViewPage(ModelViewSet):
                 'error': str(e)
             })
 
-    @action(detail=True, methods=['post'])
-    def approve_playlist(self, request, pk=None):
+    @action(detail=False, methods=['get'])
+    def unapproved_playlists(self, request, pk=None):
         try:
-            content_playlist = self.get_object()  # Get the ContentPlaylist by id
-            if content_playlist.approved:
-                return Response({
-                    "status": False,
-                    "message": "This playlist is already approved."
-                })
-
-            # Mark the content as approved
-            content_playlist.approved = True
-            content_playlist.save()
-
-            # Check if an entry already exists in ApprovedContentPlaylist
-            existing_approved_playlist = ApprovedContentPlaylist.objects.filter(content_playlist=content_playlist).first()
-
-            if existing_approved_playlist:
-                # Update the existing entry
-                existing_approved_playlist.name = content_playlist.name
-                existing_approved_playlist.grid = content_playlist.grid
-                existing_approved_playlist.orientation = content_playlist.orientation
-                existing_approved_playlist.widget = content_playlist.widget
-                existing_approved_playlist.city = content_playlist.city
-                existing_approved_playlist.widget_position = content_playlist.widget_position
-                existing_approved_playlist.save()
-
-                message = 'Playlist Approved and Updated in ApprovedContentPlaylist'
-            else:
-                # Create a new entry
-                ApprovedContentPlaylist.objects.create(
-                    content_playlist=content_playlist,
-                    name=content_playlist.name,
-                    grid=content_playlist.grid,
-                    orientation=content_playlist.orientation,
-                    widget=content_playlist.widget,
-                    city=content_playlist.city,
-                    widget_position=content_playlist.widget_position
-                )
-
-                message = 'Playlist Approved and Created in ApprovedContentPlaylist'
-
-            response_data = {
-                'status': True,
-                'message': message,
-                'token': token_refresh(request)
-            }
-            return Response(response_data)
-        except Exception as e:
+            queryset = ContentPlaylist.objects.exclude(grid=None)
+            queryset = queryset.exclude(
+                content_1=None,
+                content_2=None,
+                content_3=None,
+                content_4=None,
+                unapproved_content_1=None,
+                unapproved_content_2=None,
+                unapproved_content_3=None,
+                unapproved_content_4=None,
+            )
+            serializers = ContentPlaylistSerializer(queryset, many=True)
             data = {
-                'status': False,
+                'status': True,
+                'message': 'Success',
                 'token': token_refresh(request),
-                'message': 'Some Error Occurred',
-                'line_number': sys.exc_info()[-1].tb_lineno,
+                'data': serializers.data
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Error while getting unapproved playlists.',
+                'token': token_refresh(request),
                 'error': str(e)
             }
             return Response(data)
+
+
 
     #will delete this later
     @action(detail=False, methods=['get'])
