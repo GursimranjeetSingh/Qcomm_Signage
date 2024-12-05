@@ -84,7 +84,7 @@ class MediaDatabaseViewPage(ModelViewSet):
             
             # Check if 'media_file' is provided in the request
             if 'media_file' in request.FILES:
-                media_file = request.data['media_file']
+                media_file = request.FILES['media_file']
                 file_name = os.path.basename(media_file.name)
                 
                 # Save the file name to 'media_name'
@@ -115,24 +115,6 @@ class MediaDatabaseViewPage(ModelViewSet):
                             data['video_length_sec'] = 0
                             data['video_height'] = 0
                             data['video_width'] = 0
-                    if mime_type and mime_type.startswith('image'):
-                        try:
-                            with Image.open(temp_file.name) as image:
-                                image.thumbnail((400, 400))
-
-                                # Save thumbnail in memory
-                                thumbnail_name = f"{os.path.splitext(file_name)[0]}_thumbnail.jpg"
-                                thumbnail_path = os.path.join('media_database_thumbnails', thumbnail_name)
-
-                                # Save thumbnail to the defined path
-                                thumbnail_full_path = os.path.join(settings.MEDIA_ROOT, thumbnail_path)
-                                image.save(thumbnail_full_path, format='JPEG')
-
-                                # Assign thumbnail path to data
-                                data['media_image_thumbnail'] = thumbnail_path
-                        except Exception as image_error:
-                            print(f"Error processing image: {image_error}")
-
             
             serializer = MediaDatabaseSerializer(data=data)
             if serializer.is_valid():
@@ -185,7 +167,7 @@ class MediaDatabaseViewPage(ModelViewSet):
             # Pagination and serialization
             count = queryset.count()
             queryset = self.paginate_queryset(queryset)
-            serializer = MediaDatabaseSerializer(queryset, many=True, context={'request': request})
+            serializer = self.get_serializer(queryset, many=True, context={'request': request})
 
             # Success response
             data = {
