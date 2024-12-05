@@ -46,9 +46,19 @@ class DigitialSignageUsersSerializer(serializers.ModelSerializer):
 
 
 
-    
+class MediaDatabaseSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MediaDatabase
+        fields='__all__'
 
 class ScrollerMediaSerializer(serializers.ModelSerializer):
+    media=serializers.SerializerMethodField()
+    def get_media(self,obj):
+        if obj.media:
+            data=MediaDatabaseSerializer(obj.media,context=self.context).data
+        else:
+            data=None
+        return data
     class Meta:
         model = ScrollerMedia
         fields='__all__'
