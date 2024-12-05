@@ -149,20 +149,20 @@ class MediaDatabaseViewPage(ModelViewSet):
         try:
             # Get query parameters
             search = request.query_params.get('search', None)
-            media_type = request.query_params.get('media_type', None)
+            # media_type = request.query_params.get('media_type', None)
 
             # Normalize empty or invalid inputs
-            if search in ['', None, 'null', 'undefined']:
-                search = None
-            if media_type in ['', None, 'null', 'undefined']:
-                media_type = None
+            # if search in ['', None, 'null', 'undefined']:
+            #     search = None
+            # if media_type in ['', None, 'null', 'undefined']:
+            #     media_type = None
 
             # Filter queryset
             queryset = MediaDatabase.objects.all()
-            if search:
-                queryset = queryset.filter(Q(name__icontains=search))
-            if media_type!='all':
-                queryset = queryset.filter(media_type=media_type)
+            # if search:
+            #     queryset = queryset.filter(Q(name__icontains=search))
+            # if media_type!='all':
+            #     queryset = queryset.filter(media_type=media_type)
 
             # Pagination and serialization
             count = queryset.count()
