@@ -185,7 +185,7 @@ class MediaDatabaseViewPage(ModelViewSet):
             # Pagination and serialization
             count = queryset.count()
             queryset = self.paginate_queryset(queryset)
-            serializer = self.get_serializer(queryset, many=True)
+            serializer = MediaDatabaseSerializer(queryset, many=True, context={'request': request})
 
             # Success response
             data = {
