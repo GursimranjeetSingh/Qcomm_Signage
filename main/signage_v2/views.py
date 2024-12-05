@@ -119,6 +119,27 @@ class MediaDatabaseViewPage(ModelViewSet):
             serializer = MediaDatabaseSerializer(data=data)
             if serializer.is_valid():
                 serializer.save()
+                media_id = serializer.data['id']
+
+                if data['media_type'] == 'img':
+                    media = MediaDatabase.objects.get(id=media_id)
+                    photo_path = media.media_file.path
+                    
+                    # Open the image
+                    image = Image.open(photo_path)
+                    
+                    # Create thumbnail
+                    image.thumbnail((400, 400))
+                    
+                    # Save thumbnail with the same format as original
+                    thumbnail_path = photo_path[:-4] + '_thumbnail.' + image.format.lower()
+                    image.save(thumbnail_path)
+                    
+                    # Update media object with thumbnail path
+                    media_path = media.media_file.url
+                    media.media_image_thumbnail = media_path[6:-4] + '_thumbnail.' + image.format.lower()
+                    media.save()
+
                 response_data = {
                     'status': True,
                     'message': 'Media Saved',
