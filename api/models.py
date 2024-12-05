@@ -1022,11 +1022,26 @@ class DigitialSignageUsers(models.Model):
     updated_date = models.DateTimeField(auto_now=True)
 
 
+class MediaDatabase(models.Model):
+    media_type = models.CharField(max_length=200, blank=True, null=True, default=None)
+    media_name = models.CharField(max_length=200, blank=True, null=True, default=None)
+    media_file=models.FileField(upload_to='media_database',blank=True, null=True)
+    media_image_thumbnail=models.ImageField(upload_to='media_database_thumbnails', blank=True, null=True)
+    video_length_sec=models.IntegerField(default=0, blank=True, null=True)
+    video_height=models.IntegerField(default=0, blank=True, null=True)
+    video_width=models.IntegerField(default=0, blank=True, null=True)
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+
+    class Meta:
+        ordering = ['-created_date']
 
 class ScrollerMedia(models.Model):
     name=models.CharField(max_length=200, default='')
     media_file=models.FileField(upload_to='scroller_media/', blank=True, null=True)
     thumbnail=models.ImageField(upload_to='scroller_media/thumbnails/', blank=True, null=True)
+    media=models.ForeignKey(MediaDatabase, on_delete=models.DO_NOTHING, blank=True, null=True,default=None)
     type=models.CharField(max_length=100, default='img') #video or img
     hours=models.IntegerField(default=0, blank=True, null=True)
     minutes=models.IntegerField(default=0, blank=True, null=True)
@@ -1119,20 +1134,7 @@ class CustomAlert(models.Model):
 
 
 
-class MediaDatabase(models.Model):
-    media_type = models.CharField(max_length=200, blank=True, null=True, default=None)
-    media_name = models.CharField(max_length=200, blank=True, null=True, default=None)
-    media_file=models.FileField(upload_to='media_database',blank=True, null=True)
-    media_image_thumbnail=models.ImageField(upload_to='media_database_thumbnails', blank=True, null=True)
-    video_length_sec=models.IntegerField(default=0, blank=True, null=True)
-    video_height=models.IntegerField(default=0, blank=True, null=True)
-    video_width=models.IntegerField(default=0, blank=True, null=True)
-    created_date = models.DateTimeField(auto_now_add=True)
-    updated_date = models.DateTimeField(auto_now=True)
 
-
-    class Meta:
-        ordering = ['-created_date']
 
 
 class Rss(models.Model):
