@@ -84,7 +84,7 @@ class MediaDatabaseViewPage(ModelViewSet):
             
             # Check if 'media_file' is provided in the request
             if 'media_file' in request.FILES:
-                media_file = request.FILES['media_file']
+                media_file = request.data['media_file']
                 file_name = os.path.basename(media_file.name)
                 
                 # Save the file name to 'media_name'
