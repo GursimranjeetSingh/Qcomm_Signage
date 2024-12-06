@@ -1039,7 +1039,7 @@ class MediaDatabase(models.Model):
         ordering = ['-created_date']
 
 class ScrollerMedia(models.Model):
-    name=models.CharField(max_length=200, default='')
+    name=models.CharField(max_length=200, default='',blank=True, null=True)
     media_file=models.FileField(upload_to='scroller_media/', blank=True, null=True)
     thumbnail=models.ImageField(upload_to='scroller_media/thumbnails/', blank=True, null=True)
     media=models.ForeignKey(MediaDatabase, on_delete=models.DO_NOTHING, blank=True, null=True,default=None)
