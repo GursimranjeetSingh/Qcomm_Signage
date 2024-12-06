@@ -52,7 +52,7 @@ class MediaDatabaseSerializer(serializers.ModelSerializer):
         fields='__all__'
 
 class ScrollerMediaSerializer(serializers.ModelSerializer):
-    media=serializers.SerializerMethodField()
+    media=serializers.SerializerMethodField(read_only=True)
     thumbnail=serializers.SerializerMethodField(read_only=True)
     media_file=serializers.SerializerMethodField(read_only=True)
     def get_media(self,obj):
