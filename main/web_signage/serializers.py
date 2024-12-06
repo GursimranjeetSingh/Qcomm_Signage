@@ -51,6 +51,14 @@ class MediaDatabaseSerializer(serializers.ModelSerializer):
         model = MediaDatabase
         fields='__all__'
 
+
+class ScrollerMediaCreateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = ScrollerMedia
+        fields='__all__'
+
+
 class ScrollerMediaSerializer(serializers.ModelSerializer):
     media=serializers.SerializerMethodField(read_only=True)
     thumbnail=serializers.SerializerMethodField(read_only=True)
