@@ -1192,28 +1192,6 @@ class ScrollerMediaViewSet(ModelViewSet):
                 serializer.save()
                 scroller_media_id = serializer.data['id']
                 
-                if data['type'] == 'img':
-                    media = ScrollerMedia.objects.get(id=scroller_media_id)
-                    photo_path = media.media_file.path
-                    
-                    # Open the image
-                    image = Image.open(photo_path)
-                    
-                    # Create thumbnail
-                    image.thumbnail((400, 400))
-                    
-                    # Save thumbnail with the same format as original
-                    thumbnail_path = photo_path[:-4] + '_thumbnail.' + image.format.lower()
-                    image.save(thumbnail_path)
-                    
-                    # Update media object with thumbnail path
-                    media_path = media.media_file.url
-                    media.thumbnail = media_path[6:-4] + '_thumbnail.' + image.format.lower()
-                    media.save()
-                    
-                    # Serialize updated media object
-                    serializer = ScrollerMediaSerializer(media, context={'request': request})
-                    data = serializer.data
 
                 grid_id = request.data.get('grid_id', None)
                 quadrant_id = int(request.data.get('qudarant_id', '1'))
