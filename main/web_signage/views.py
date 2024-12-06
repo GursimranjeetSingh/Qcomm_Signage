@@ -1260,7 +1260,6 @@ class ScrollerMediaViewSet(ModelViewSet):
                     'status': False,
                     'message': 'Some Error Occured',
                     'token' : token_refresh(request),
-                    'line_number':sys.exc_info()[-1].tb_lineno,
                     'erorr': str(serializer.errors)
                 }
                 return Response(data)
