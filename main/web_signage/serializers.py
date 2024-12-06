@@ -53,12 +53,29 @@ class MediaDatabaseSerializer(serializers.ModelSerializer):
 
 class ScrollerMediaSerializer(serializers.ModelSerializer):
     media=serializers.SerializerMethodField()
+    thumbnail=serializers.SerializerMethodField(read_only=True)
+    media_file=serializers.SerializerMethodField(read_only=True)
     def get_media(self,obj):
         if obj.media:
             data=MediaDatabaseSerializer(obj.media,context=self.context).data
         else:
             data=None
         return data
+    
+    def get_thumbnail(self,obj):
+        if obj.media:
+            data=MediaDatabaseSerializer(obj.media,context=self.context).data['media_image_thumbnail']
+        else:
+            data=None
+        return data
+    
+    def get_media_file(self,obj):
+        if obj.media:
+            data=MediaDatabaseSerializer(obj.media,context=self.context).data['media_file']
+        else:
+            data=None
+        return data
+
     class Meta:
         model = ScrollerMedia
         fields='__all__'
