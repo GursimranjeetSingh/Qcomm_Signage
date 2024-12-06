@@ -1255,6 +1255,16 @@ class ScrollerMediaViewSet(ModelViewSet):
                 
                 # Return success response
 
+            else:
+                data={
+                    'status': False,
+                    'message': 'Some Error Occured',
+                    'token' : token_refresh(request),
+                    'line_number':sys.exc_info()[-1].tb_lineno,
+                    'erorr': str(serializer.errors)
+                }
+                return Response(data)
+
             scroller=ScrollerMedia.objects.get(id=scroller_media_id)
             scroller=ScrollerMediaSerializer(scroller, context={'request': request}).data
             response_data = {
