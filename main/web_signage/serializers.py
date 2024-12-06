@@ -63,6 +63,7 @@ class ScrollerMediaSerializer(serializers.ModelSerializer):
     media=serializers.SerializerMethodField(read_only=True)
     thumbnail=serializers.SerializerMethodField(read_only=True)
     media_file=serializers.SerializerMethodField(read_only=True)
+    total_seconds=serializers.SerializerMethodField(read_only=True)
     def get_media(self,obj):
         if obj.media:
             data=MediaDatabaseSerializer(obj.media,context=self.context).data
@@ -83,10 +84,19 @@ class ScrollerMediaSerializer(serializers.ModelSerializer):
         else:
             data=None
         return data
+    
+    def get_total_seconds(self,obj):
+        hours=obj.hours*3600
+        minutes=obj.minutes*60
+        seconds=obj.seconds
+
+        total_seconds=hours+minutes+seconds
+        return total_seconds
 
     class Meta:
         model = ScrollerMedia
         fields='__all__'
+        extra_fields=['total_seconds']
 
 
 
