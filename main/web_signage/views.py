@@ -1255,7 +1255,7 @@ class ScrollerMediaViewSet(ModelViewSet):
                 
                 # Return success response
 
-            scroller=ScrollerMediaSerializer.objects.get(id=scroller_media_id)
+            scroller=ScrollerMedia.objects.get(id=scroller_media_id)
             scroller=ScrollerMediaSerializer(scroller, context={'request': request}).data
             response_data = {
                 'status': True,
