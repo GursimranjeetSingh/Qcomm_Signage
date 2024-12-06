@@ -1258,7 +1258,7 @@ class ScrollerMediaViewSet(ModelViewSet):
                 'status': True,
                 'message': 'ScrollerMedia created and GridContent updated successfully',
                 'token': token_refresh(request),
-                'data': ScrollerMediaSerializer(serializer.instance, context={'request': request}).data
+                'data': serializer.data,  # Or any other data you want to return
                 # 'grid_content': grid_content
             }
             return Response(response_data)
