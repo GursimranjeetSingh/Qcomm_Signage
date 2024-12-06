@@ -1254,11 +1254,14 @@ class ScrollerMediaViewSet(ModelViewSet):
                     # grid_content=GridContentSerializer(grid_content, context={'request': request}).data
                 
                 # Return success response
+
+            scroller=ScrollerMediaSerializer.objects.get(id=scroller_media_id)
+            scroller=ScrollerMediaSerializer(scroller, context={'request': request}).data
             response_data = {
                 'status': True,
                 'message': 'ScrollerMedia created and GridContent updated successfully',
                 'token': token_refresh(request),
-                'data': ScrollerMediaSerializer(serializer.instance, context={'request': request}).data
+                'data': scroller,
                 # 'grid_content': grid_content
             }
             return Response(response_data)
