@@ -877,7 +877,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=content_1['media']
                 media=json.loads(media)
                 media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_1['media']=media
                 # content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
@@ -916,7 +916,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=content_2['media']
                 media=json.loads(media)
                 media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_2['media']=media
                 # content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
@@ -955,7 +955,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=content_3['media']
                 media=json.loads(media)
                 media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_3['media']=media
                 # content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
@@ -994,7 +994,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=content_4['media']
                 media=json.loads(media)
                 media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_4['media']=media
                 # content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
