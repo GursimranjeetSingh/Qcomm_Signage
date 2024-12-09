@@ -2504,7 +2504,7 @@ class PlaylistViewPage(ModelViewSet):
                     content_2=unapproved_content_2,
                     content_3=unapproved_content_3,
                     content_4=unapproved_content_4,
-                    approved_by=request.user,
+                    approved_by=request.user.username,
                 )
                 data = {
                     'status': True,
@@ -2573,6 +2573,105 @@ class PlaylistViewPage(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+    
+
+
+    @action(detail=True, methods=['get'])
+    def content_history_approval_for_preview(self, request, *args, **kwargs):
+        try:
+            id=kwargs['pk']
+            playlist=ContentApprovalHistory.objects.get(id=int(id))
+            content_1=playlist.content_1
+            content_2=playlist.content_2
+            content_3=playlist.content_3
+            content_4=playlist.content_4
+            group_name=playlist.playlist_name
+            default_data={
+                            "id": 0,
+                            "media": [],
+                            "ticker_text": "",
+                            "ticker_text_color": "",
+                            "ticker_visibility":"",
+                            "ticker_position":"top",
+                            "ticker_font_size":10,
+                            "ticker_background_color": "",
+                            "youtube_video_link": "",
+                            "rss_feed_link": "",
+                            "marquee_content_type": "ticker",
+                            "group_name": group_name
+                        }
+
+            
+            if content_1==None:
+                content_1=default_data
+            else:
+                content_1=GridContentSerializer(content_1, context={'request': request}).data
+                media=content_1['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                content_1['media']=media
+                content_1['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            if content_2==None:
+                content_2=default_data
+            else:
+                content_2=GridContentSerializer(content_2, context={'request': request}).data
+                media=content_2['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                content_2['media']=media
+                content_2['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            if content_3==None:
+                content_3=default_data
+            else:
+                content_3=GridContentSerializer(content_3, context={'request': request}).data
+                media=content_3['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                content_3['media']=media
+                content_3['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            if content_4==None:
+                content_4=default_data
+            else:
+                content_4=GridContentSerializer(content_4, context={'request': request}).data
+                media=content_4['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                content_4['media']=media
+                content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': {
+                    'content_1': content_1,
+                    'content_2': content_2,
+                    'content_3': content_3,
+                    'content_4': content_4
+                }
+            }
+            return Response(data)
+        
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Error in getting grid content.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+
+            return Response(data)
+        
+
+
     @action(detail=True, methods=['get'])
     def unapproved_content_for_preview(self, request, *args, **kwargs):
         try:
