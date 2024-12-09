@@ -1165,10 +1165,10 @@ class Apps(models.Model):
 class ContentApprovalHistory(models.Model):
     playlist_name=models.CharField(max_length=200,blank=True,null=True,default=None)
 
-    content_1=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_1')
-    content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_2')
-    content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_3')
-    content_4=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_4')
+    content_1=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_1')
+    content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_2')
+    content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_3')
+    content_4=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_4')
 
     approved_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)
 
