@@ -7,12 +7,9 @@ from .models import *
 
 
 
-
 admin.site.register(AlertSkins)
-
 admin.site.register(Schedule)
 admin.site.register(PopupAlert)
-
 admin.site.register(TickerAlert)
 admin.site.register(RsvpAlert)
 admin.site.register(VideoAlert)
@@ -24,34 +21,24 @@ admin.site.register(Local_Company_Branch)
 admin.site.register(Local_OU)
 admin.site.register(Local_Groups)
 admin.site.register(Local_Users)
-
 admin.site.register(ImportLocalUsers)
 admin.site.register(LocalImport)
 admin.site.register(WallpaperAlert)
-
 admin.site.register(LockscreenAlert)
-
 admin.site.register(ScreenSaverAlert)
-
 admin.site.register(Survey)
-
 admin.site.register(AlertsDataBase)
-
 admin.site.register(ImageDatabase)
-
 admin.site.register(VideoDatabase)
 admin.site.register(Policies)
 admin.site.register(Publishers)
-
 admin.site.register(Settings)
 admin.site.register(DefaultSettings)
 admin.site.register(AlertLanguages)
 admin.site.register(AdminProfile)
 admin.site.register(ColorCode)
 admin.site.register(EmergencyPopup)
-
 admin.site.register(EmergencyTicker)
-
 admin.site.register(DummyModel)
 admin.site.register(Subscriptions)
 admin.site.register(Templates)
@@ -64,9 +51,15 @@ admin.site.register(GridContent)
 admin.site.register(Grid)
 admin.site.register(DeviceGroup)
 admin.site.register(DigitialSignageUsers)
+admin.site.register(MediaDatabase)
 admin.site.register(ScrollerMedia)
-admin.site.register(ContentSchedule)
-admin.site.register(CustomAlert)
+admin.site.register(ClientEventDetails)
 admin.site.register(ContentPlaylist)
-admin.site.register(ScreenContentHistory)
+admin.site.register(ApprovedContentPlaylist)
+admin.site.register(ContentSchedule)
 admin.site.register(ScreensInactivityPeriod)
+admin.site.register(ScreenContentHistory)
+admin.site.register(CustomAlert)
+admin.site.register(Rss)
+admin.site.register(Apps)
+admin.site.register(ContentApprovalHistory)
