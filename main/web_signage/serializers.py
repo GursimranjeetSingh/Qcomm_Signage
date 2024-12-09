@@ -330,3 +330,9 @@ class ScreenContentHistorySerializer(serializers.ModelSerializer):
     class Meta:
         models=ScreenContentHistory
         fields='__all__'
+
+class ContentApprovalHistorySerializer(serializers.ModelSerializer):
+    
+    class Meta:
+        model = ContentApprovalHistory
+        fields='__all__'

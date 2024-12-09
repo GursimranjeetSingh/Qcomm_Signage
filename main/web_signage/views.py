@@ -2534,34 +2534,45 @@ class PlaylistViewPage(ModelViewSet):
     @action(detail=False, methods=['get'])
     def content_history_approval_list(self, request, *args, **kwargs):
         try:
-            search=request.GET.get('search',None)
-            if search=='' or search==None or search=='null' or search=='undefined':
-                search=None
-            
-            queryset = self.get_queryset()
+            # Extract the search parameter from the request
+            search = request.GET.get('search', None)
+            if search in ['', None, 'null', 'undefined']:
+                search = None
+
+            # Query the ContentApprovalHistory model
+            queryset = ContentApprovalHistory.objects.all()
             if search:
-                queryset=queryset.filter(name__icontains=search)
-            count=queryset.count()
-            queryset=self.paginate_queryset(queryset)
-            serializer = DigitialSignageUsersNamesSerializer(queryset, many=True)
-            data={
+                queryset = queryset.filter(playlist_name__icontains=search)
+
+            # Count total results
+            count = queryset.count()
+
+            # Paginate the queryset
+            page = self.paginate_queryset(queryset)
+            if page is not None:
+                serializer = ContentApprovalHistorySerializer(page, many=True)
+            else:
+                serializer = ContentApprovalHistorySerializer(queryset, many=True)
+
+            # Prepare the response data
+            data = {
                 'status': True,
                 'message': 'Success',
                 'count': count,
-                'token' : token_refresh(request),
+                'token': token_refresh(request),
                 'result': serializer.data
             }
             return Response(data)
         except Exception as e:
-            data={
+            # Handle any exceptions and return error response
+            data = {
                 'status': False,
-                'message': 'Some Error Occured',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
             return Response(data)
-        
     @action(detail=True, methods=['get'])
     def unapproved_content_for_preview(self, request, *args, **kwargs):
         try:
