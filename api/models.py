@@ -1172,5 +1172,9 @@ class ContentApprovalHistory(models.Model):
 
     approved_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)
 
+
+    grid_type=models.CharField(max_length=200, blank=True, null=True, default=None)
+    orientation=models.CharField(max_length=100, default='portrait')
+
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)

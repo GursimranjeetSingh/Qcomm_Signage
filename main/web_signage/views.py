@@ -2505,6 +2505,9 @@ class PlaylistViewPage(ModelViewSet):
                     content_3=unapproved_content_3,
                     content_4=unapproved_content_4,
                     approved_by=request.user,
+                    orientation=queryset.orientation,
+                    grid_type=queryset.grid.type,
+
                 )
                 data = {
                     'status': True,
