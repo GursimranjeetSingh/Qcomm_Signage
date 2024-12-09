@@ -2598,7 +2598,7 @@ class PlaylistViewPage(ModelViewSet):
                             "youtube_video_link": "",
                             "rss_feed_link": "",
                             "marquee_content_type": "ticker",
-                            "group_name": group_name
+                            # "group_name": group_name
                         }
 
             
@@ -2611,7 +2611,7 @@ class PlaylistViewPage(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_1['media']=media
-                content_1['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+                # content_1['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
             if content_2==None:
                 content_2=default_data
@@ -2622,7 +2622,7 @@ class PlaylistViewPage(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_2['media']=media
-                content_2['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+                # content_2['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
             if content_3==None:
                 content_3=default_data
@@ -2633,7 +2633,7 @@ class PlaylistViewPage(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_3['media']=media
-                content_3['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+                # content_3['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
             if content_4==None:
                 content_4=default_data
@@ -2644,7 +2644,7 @@ class PlaylistViewPage(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
                 content_4['media']=media
-                content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+                # content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
             data={
                 'status': True,
