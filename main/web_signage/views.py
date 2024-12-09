@@ -2529,6 +2529,38 @@ class PlaylistViewPage(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+
+
+    @action(detail=False, methods=['get'])
+    def content_history_approval_list(self, request, *args, **kwargs):
+        try:
+            search=request.GET.get('search',None)
+            if search=='' or search==None or search=='null' or search=='undefined':
+                search=None
+            
+            queryset = self.get_queryset()
+            if search:
+                queryset=queryset.filter(name__icontains=search)
+            count=queryset.count()
+            queryset=self.paginate_queryset(queryset)
+            serializer = DigitialSignageUsersNamesSerializer(queryset, many=True)
+            data={
+                'status': True,
+                'message': 'Success',
+                'count': count,
+                'token' : token_refresh(request),
+                'result': serializer.data
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
         
     @action(detail=True, methods=['get'])
     def unapproved_content_for_preview(self, request, *args, **kwargs):

@@ -100,32 +100,63 @@ class ScrollerMediaSerializer(serializers.ModelSerializer):
 
 
 
+# class ScrollerMediaListSerializer(serializers.ModelSerializer):
+
+#     audio=serializers.BooleanField(read_only=True,default=False)
+#     total_seconds=serializers.SerializerMethodField(read_only=True)
+#     # media_file=serializers.SerializerMethodField(read_only=True)
+
+#     def get_total_seconds(self,obj):
+#         hours=obj.hours*3600
+#         minutes=obj.minutes*60
+#         seconds=obj.seconds
+
+#         total_seconds=hours+minutes+seconds
+#         return total_seconds
+
+#     # def get_media_file(self,obj):
+#     #     # if video return custom url
+#     #     if (obj.media_file.url).endswith('.mp4'):
+#     #         path='/video_stream/?id='+str(obj.id)
+#     #         return path
+#     #     return obj.media_file.url
+
+#     class Meta:
+#         model = ScrollerMedia
+#         fields='__all__'
+#         extra_fields=['total_seconds','audio']
+
+
+
 class ScrollerMediaListSerializer(serializers.ModelSerializer):
-
-    audio=serializers.BooleanField(read_only=True,default=False)
-    total_seconds=serializers.SerializerMethodField(read_only=True)
-    # media_file=serializers.SerializerMethodField(read_only=True)
-
-    def get_total_seconds(self,obj):
-        hours=obj.hours*3600
-        minutes=obj.minutes*60
-        seconds=obj.seconds
-
-        total_seconds=hours+minutes+seconds
-        return total_seconds
-
-    # def get_media_file(self,obj):
-    #     # if video return custom url
-    #     if (obj.media_file.url).endswith('.mp4'):
-    #         path='/video_stream/?id='+str(obj.id)
-    #         return path
-    #     return obj.media_file.url
+    audio = serializers.BooleanField(read_only=True, default=False)
+    total_seconds = serializers.SerializerMethodField(read_only=True)
+    media = serializers.SerializerMethodField(read_only=True)
+    thumbnail = serializers.SerializerMethodField(read_only=True)
+    media_file = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = ScrollerMedia
-        fields='__all__'
-        extra_fields=['total_seconds','audio']
+        fields = '__all__'
+        extra_fields = ['total_seconds', 'audio']
 
+    def get_total_seconds(self, obj):
+        return obj.hours * 3600 + obj.minutes * 60 + obj.seconds
+
+    def get_media(self, obj):
+        if obj.media:
+            return MediaDatabaseSerializer(obj.media, context=self.context).data
+        return None
+
+    def get_thumbnail(self, obj):
+        if obj.media:
+            return MediaDatabaseSerializer(obj.media, context=self.context).data.get('media_image_thumbnail')
+        return None
+
+    def get_media_file(self, obj):
+        if obj.media:
+            return MediaDatabaseSerializer(obj.media, context=self.context).data.get('media_file')
+        return None
 
 
 # class DigitalSignageScrollerSerializer(serializers.ModelSerializer):
