@@ -2496,6 +2496,7 @@ class PlaylistViewPage(ModelViewSet):
                 grid.content_4 = unapproved_content_4
 
                 grid.approved_status = True
+                grid_type = grid.type
                 grid.save()
 
                 ContentApprovalHistory.objects.create(
@@ -2506,7 +2507,7 @@ class PlaylistViewPage(ModelViewSet):
                     content_4=unapproved_content_4,
                     approved_by=request.user,
                     orientation=queryset.orientation,
-                    grid_type=queryset.grid.type,
+                    grid_type=grid_type,
 
                 )
                 data = {
