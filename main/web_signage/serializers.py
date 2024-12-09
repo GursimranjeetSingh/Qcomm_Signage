@@ -332,6 +332,7 @@ class ScreenContentHistorySerializer(serializers.ModelSerializer):
         fields='__all__'
 
 class ContentApprovalHistorySerializer(serializers.ModelSerializer):
+    approved_by=serializers.CharField(read_only=True,source='approved_by.username')
     
     class Meta:
         model = ContentApprovalHistory

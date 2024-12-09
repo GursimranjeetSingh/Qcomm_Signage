@@ -2504,7 +2504,7 @@ class PlaylistViewPage(ModelViewSet):
                     content_2=unapproved_content_2,
                     content_3=unapproved_content_3,
                     content_4=unapproved_content_4,
-                    approved_by=request.user.username,
+                    approved_by=request.user,
                 )
                 data = {
                     'status': True,
