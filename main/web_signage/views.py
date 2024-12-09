@@ -2560,7 +2560,7 @@ class PlaylistViewPage(ModelViewSet):
                 'message': 'Success',
                 'count': count,
                 'token': token_refresh(request),
-                'result': serializer.data
+                'data': serializer.data
             }
             return Response(data)
         except Exception as e:
