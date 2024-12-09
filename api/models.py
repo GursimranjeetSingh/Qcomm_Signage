@@ -1160,3 +1160,17 @@ class Apps(models.Model):
     app_type=models.CharField(max_length=200, blank=True, null=True, default=None)
     app_name=models.CharField(max_length=200, blank=True, null=True, default=None)
     rss= models.ForeignKey(Rss, on_delete=models.CASCADE)
+
+
+class ContentApprovalHistory(models.Model):
+    playlist_name=models.CharField(max_length=200,blank=True,null=True,default=None)
+
+    content_1=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_1')
+    content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_2')
+    content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_3')
+    content_4=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_4')
+
+    approved_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)
+
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)

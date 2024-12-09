@@ -2497,6 +2497,15 @@ class PlaylistViewPage(ModelViewSet):
 
                 grid.approved_status = True
                 grid.save()
+
+                ContentApprovalHistory.objects.create(
+                    playlist_name=queryset.name,
+                    content_1=unapproved_content_1,
+                    content_2=unapproved_content_2,
+                    content_3=unapproved_content_3,
+                    content_4=unapproved_content_4,
+                    approved_by=request.user,
+                )
                 data = {
                     'status': True,
                     'message': 'Playlist approved successfully.',
