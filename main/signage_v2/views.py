@@ -228,7 +228,7 @@ class MediaDatabaseViewPage(ModelViewSet):
         except Exception as e:
             data={
                 'status': False,
-                'message': 'Some Error Occured',
+                'message': str(e),
                 'token' : token_refresh(request),
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
