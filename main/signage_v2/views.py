@@ -4,6 +4,7 @@ from django.http import HttpResponse, StreamingHttpResponse
 from PIL import Image
 from rest_framework.viewsets import ViewSet,ModelViewSet
 from rest_framework.response import Response
+from rest_framework import pagination
 from alerts.settings import BASE_DIR
 from api.models import *
 from rest_framework.permissions import IsAuthenticated
@@ -187,7 +188,9 @@ class MediaDatabaseViewPage(ModelViewSet):
 
             # Pagination and serialization
             count = queryset.count()
-            queryset = self.paginate_queryset(queryset)
+            paginator=pagination.PageNumberPagination()
+            paginator.page_size=12
+            queryset=paginator.paginate_queryset(queryset, request)
             serializer = self.get_serializer(queryset, many=True, context={'request': request})
 
             # Success response
