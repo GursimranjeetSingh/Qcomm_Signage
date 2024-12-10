@@ -2990,8 +2990,10 @@ class PlaylistViewPage(ModelViewSet):
             playlist=ContentPlaylist.objects.filter(grid=grid).first()
             playlist_name=playlist.name
             playlist_id=playlist.id
+            playlist_orientation=playlist.orientation
             content['group_name']=playlist_name
             content['playlist_id']=playlist_id
+            content['playlist_orientation']=playlist_orientation
 
 
 
