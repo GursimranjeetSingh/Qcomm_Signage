@@ -2842,7 +2842,7 @@ class PlaylistViewPage(ModelViewSet):
         try:
             id=kwargs['pk']
             grid=Grid.objects.get(id=int(id))
-            type=request.data.get('type','approved')
+            type=request.GET.get('type','approved')
             if type=='approved':
 
                 content_1=grid.content_1
