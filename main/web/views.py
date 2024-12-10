@@ -14141,7 +14141,8 @@ class Info(ViewSet):
                 'working': working,
                 'show_popup': show_popup,
                 'user_limit_crossed': user_limit_crossed,
-                'screen_limit_crossed': screen_limit_crossed
+                'screen_limit_crossed': screen_limit_crossed,
+                'logo_data':" "+datetime.strftime(laksjd, "%d-%m-%Y"),
             }
             if major != 0 and majors ==0 :
                 data['clients_count']=c_count
@@ -15799,7 +15800,7 @@ class CustomAlertsViewSet(ModelViewSet):
             media_instance = MediaDatabase.objects.create(
                 media_type='img',
                 media_name=file_name,
-                media_file=file_path"
+                media_file=file_path
             )
 
             # Prepare response data
