@@ -60,7 +60,7 @@ from io import BytesIO
 from rest_framework.response import Response
 from django.http import HttpResponse
 
-
+import imgkit
 
 logger = getLogger(__name__)
 
@@ -15762,22 +15762,65 @@ class CustomAlertsViewSet(ModelViewSet):
 
     def create(self, request):
         try:
-            serializer=self.serializer_class(data=request.data)
+            # Deserialize and validate request data
+            serializer = self.serializer_class(data=request.data)
             serializer.is_valid(raise_exception=True)
+
+            # Save serializer data
             serializer.save()
+
+            # Define imgkit options
+            options = {
+                'width': '205',
+                "--javascript-delay": 10000,
+                "--enable-javascript": None,
+            }
+
+            # Generate a unique filename based on the current timestamp
+            date_str = datetime.now().strftime('%Y%m%d%H%M%S')
+            file_name = f"image_{date_str}.jpg"
+            file_path = os.path.join(settings.MEDIA_ROOT, 'media_database', file_name)
+
+            # Ensure the directory exists
+            os.makedirs(os.path.dirname(file_path), exist_ok=True)
+
+            # Use HTML content from request.data
+            html_content = request.data['html']  # Access HTML directly
+            if not html_content:
+                return Response(
+                    {'status': False, 'message': 'HTML content is empty.'},
+                    status=400
+                )
+
+            # Generate the image using imgkit
+            imgkit.from_string(html_content, file_path, options=options)
+
+            # Save the image to the MediaDatabase model
+            media_instance = MediaDatabase.objects.create(
+                media_type='img',
+                media_name=file_name,
+                media_file=file_path"
+            )
+
+            # Prepare response data
             data = {
                 'status': True,
-                # 'data': serializer.data,
-                'token':token_refresh(request)
+                'message': 'Image created and saved successfully.',
+                'token': token_refresh(request),
             }
             return Response(data)
+
         except Exception as e:
+            # Handle exceptions and log the error
             return Response(
-                {'status': False,
-                  'message': 'Error creating alert',
-                  'line_number': sys.exc_info()[-1].tb_lineno,
-                  'error': str(e),
-                })
+                {
+                    'status': False,
+                    'message': 'Error creating image from HTML.',
+                    'line_number': sys.exc_info()[-1].tb_lineno,
+                    'error': str(e),
+                }
+            )
+        
 
     def retrieve(self, request, *args, **kwargs):
         try:
