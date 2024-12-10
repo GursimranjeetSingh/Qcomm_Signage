@@ -12328,6 +12328,34 @@ class EmergencyPopupViewSet(ModelViewSet):
 
 
 
+
+    @action(detail=True, methods=['get'])
+    def users_list_emergency_pop_up(self, request, *args, **kwargs):
+        pk=kwargs.get('pk')
+        try:
+            alert=EmergencyPopup.objects.get(id=pk)
+            eligible_users_list=alert.eligible_users_list
+            names = [user.split('-')[0] for user in eligible_users_list]
+            data={
+                'status': True,
+                'message': 'User Fetched Successfully',
+                'token' : token_refresh(request),
+                'data': names
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+    
+
+
+
 class EmergencyTickerViewSet(ModelViewSet):
     queryset = EmergencyTicker.objects.all()
     serializer_class = EmergencyTickerSerializer
