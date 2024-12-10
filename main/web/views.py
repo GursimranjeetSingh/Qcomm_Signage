@@ -15787,6 +15787,7 @@ class CustomAlertsViewSet(ModelViewSet):
 
             # Use HTML content from request.data
             html_content = request.data['html']  # Access HTML directly
+            html_content=json.loads(html_content)['html']
             if not html_content:
                 return Response(
                     {'status': False, 'message': 'HTML content is empty.'},
