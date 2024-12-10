@@ -2842,10 +2842,19 @@ class PlaylistViewPage(ModelViewSet):
         try:
             id=kwargs['pk']
             grid=Grid.objects.get(id=int(id))
-            content_1=grid.content_1
-            content_2=grid.content_2
-            content_3=grid.content_3
-            content_4=grid.content_4
+            type=request.data.get('type','approved')
+            if type=='approved':
+
+                content_1=grid.content_1
+                content_2=grid.content_2
+                content_3=grid.content_3
+                content_4=grid.content_4
+            else:
+                content_1=grid.unapproved_content_1
+                content_2=grid.unapproved_content_2
+                content_3=grid.unapproved_content_3
+                content_4=grid.unapproved_content_4
+                
             group_name=ContentPlaylist.objects.filter(grid=grid).first().name
             default_data={
                             "id": 0,
