@@ -2966,13 +2966,13 @@ class PlaylistViewPage(ModelViewSet):
                             "group_name": ContentPlaylist.objects.filter(grid=grid).first().name
                         }
             if qudarant_id==1:
-                grid_content=grid.content_1
+                grid_content=grid.unapproved_content_1
             elif qudarant_id==2:
-                grid_content=grid.content_2
+                grid_content=grid.unapproved_content_2
             elif qudarant_id==3:
-                grid_content=grid.content_3
+                grid_content=grid.unapproved_content_3
             elif qudarant_id==4:
-                grid_content=grid.content_4
+                grid_content=grid.unapproved_content_4
             
             if grid_content==None:
                 data={
