@@ -15793,11 +15793,12 @@ class CustomAlertsViewSet(ModelViewSet):
         try:
             # Deserialize and validate request data
             type=request.data.get('type','alert')
-            serializer = self.serializer_class(data=request.data)
-            serializer.is_valid(raise_exception=True)
+            if type=='alert':
+                serializer = self.serializer_class(data=request.data)
+                serializer.is_valid(raise_exception=True)
 
-            # Save serializer data
-            serializer.save()
+                # Save serializer data
+                serializer.save()
             if type=='gallery':
                 # Define imgkit options
                 options = {
