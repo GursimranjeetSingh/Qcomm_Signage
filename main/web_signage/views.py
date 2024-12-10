@@ -2589,6 +2589,7 @@ class PlaylistViewPage(ModelViewSet):
             content_2=playlist.content_2
             content_3=playlist.content_3
             content_4=playlist.content_4
+            grid_type=playlist.grid_type
             group_name=playlist.playlist_name
             default_data={
                             "id": 0,
@@ -2655,6 +2656,7 @@ class PlaylistViewPage(ModelViewSet):
                 'message': 'Success',
                 'token' : token_refresh(request),
                 'data': {
+                    'grid_type': grid_type,
                     'content_1': content_1,
                     'content_2': content_2,
                     'content_3': content_3,
