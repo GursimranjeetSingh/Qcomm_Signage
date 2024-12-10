@@ -15764,45 +15764,46 @@ class CustomAlertsViewSet(ModelViewSet):
     def create(self, request):
         try:
             # Deserialize and validate request data
+            type=request.data.get('type','alert')
             serializer = self.serializer_class(data=request.data)
             serializer.is_valid(raise_exception=True)
 
             # Save serializer data
             serializer.save()
+            if type=='gallery':
+                # Define imgkit options
+                options = {
+                    'width': '205',
+                    "--javascript-delay": 10000,
+                    "--enable-javascript": None,
+                }
 
-            # Define imgkit options
-            options = {
-                'width': '205',
-                "--javascript-delay": 10000,
-                "--enable-javascript": None,
-            }
+                # Generate a unique filename based on the current timestamp
+                date_str = datetime.now().strftime('%Y%m%d%H%M%S')
+                file_name = f"image_{date_str}.jpg"
+                file_path = os.path.join(settings.MEDIA_ROOT, 'media_database', file_name)
 
-            # Generate a unique filename based on the current timestamp
-            date_str = datetime.now().strftime('%Y%m%d%H%M%S')
-            file_name = f"image_{date_str}.jpg"
-            file_path = os.path.join(settings.MEDIA_ROOT, 'media_database', file_name)
+                # Ensure the directory exists
+                os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
-            # Ensure the directory exists
-            os.makedirs(os.path.dirname(file_path), exist_ok=True)
+                # Use HTML content from request.data
+                html_content = request.data['html']  # Access HTML directly
+                html_content=json.loads(html_content)['html']
+                if not html_content:
+                    return Response(
+                        {'status': False, 'message': 'HTML content is empty.'},
+                        status=400
+                    )
 
-            # Use HTML content from request.data
-            html_content = request.data['html']  # Access HTML directly
-            html_content=json.loads(html_content)['html']
-            if not html_content:
-                return Response(
-                    {'status': False, 'message': 'HTML content is empty.'},
-                    status=400
+                # Generate the image using imgkit
+                imgkit.from_string(html_content, file_path, options=options)
+
+                # Save the image to the MediaDatabase model
+                media_instance = MediaDatabase.objects.create(
+                    media_type='img',
+                    media_name=file_name,
+                    media_file='media_database/' + file_name
                 )
-
-            # Generate the image using imgkit
-            imgkit.from_string(html_content, file_path, options=options)
-
-            # Save the image to the MediaDatabase model
-            media_instance = MediaDatabase.objects.create(
-                media_type='img',
-                media_name=file_name,
-                media_file=file_path
-            )
 
             # Prepare response data
             data = {
