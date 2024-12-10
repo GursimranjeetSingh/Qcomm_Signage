@@ -12335,7 +12335,7 @@ class EmergencyPopupViewSet(ModelViewSet):
         try:
             alert=EmergencyPopup.objects.get(id=pk)
             eligible_users_list=alert.eligible_users_list
-            names = [user.split('-')[0] for user in eligible_users_list]
+            names = [user.split('-')[1] for user in eligible_users_list.split(',')]
             data={
                 'status': True,
                 'message': 'User Fetched Successfully',
