@@ -2987,7 +2987,11 @@ class PlaylistViewPage(ModelViewSet):
 
 
             content['media']=media
-            content['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+            playlist=ContentPlaylist.objects.filter(grid=grid).first()
+            playlist_name=playlist.name
+            playlist_id=playlist.id
+            content['group_name']=playlist_name
+            content['playlist_id']=playlist_id
 
 
 
