@@ -38,7 +38,7 @@ from utility.utility_functions import *
 from utility.generate_survey_report_pdf import generate_report,generate_alert_report,generate_rsvp_report,generate_survey_report_excel,generate_rsvp_report_excel
 import ast
 from rest_framework.pagination import PageNumberPagination
-
+from PIL import Image
 
 import ssl
 from background_task.models import Task
@@ -15810,7 +15810,10 @@ class CustomAlertsViewSet(ModelViewSet):
                 # Generate a unique filename based on the current timestamp
                 date_str = datetime.now().strftime('%Y%m%d%H%M%S')
                 file_name = f"image_{date_str}.jpg"
+                thumbnail_file_name = f"thumbnail_{date_str}.jpg"
                 file_path = os.path.join(settings.MEDIA_ROOT, 'media_database', file_name)
+                thumbnail_file_path = os.path.join(settings.MEDIA_ROOT, 'media_database', thumbnail_file_name)
+                
 
                 # Ensure the directory exists
                 os.makedirs(os.path.dirname(file_path), exist_ok=True)
@@ -15827,11 +15830,22 @@ class CustomAlertsViewSet(ModelViewSet):
                 # Generate the image using imgkit
                 imgkit.from_string(html_content, file_path, options=options)
 
+                #make thumbnail from this image
+                img = Image.open(file_path)
+                img.thumbnail((200, 200))
+                img.save(thumbnail_file_path)
+
+
+
+                media_image_thumbnail_path=file_path
+
                 # Save the image to the MediaDatabase model
                 media_instance = MediaDatabase.objects.create(
                     media_type='img',
                     media_name=file_name,
-                    media_file='media_database/' + file_name
+                    media_file='media_database/' + file_name,
+                    media_image_thumbnail='media_database/' + thumbnail_file_name
+
                 )
 
             # Prepare response data
