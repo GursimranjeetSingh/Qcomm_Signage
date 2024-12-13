@@ -1290,7 +1290,7 @@ class ScrollerMediaViewSet(ModelViewSet):
 
                 if grid_content:
                     media_list = json.loads(grid_content.media)
-                    media_list.remove(id)
+                    media_list.remove(int(id))
                     grid_content.media = json.dumps(media_list)
                     grid_content.save()
                     grid.approved_status=False
