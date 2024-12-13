@@ -2248,6 +2248,8 @@ class DeviceGroupViewSet(ModelViewSet):
                 
 
 
+
+    # set default playlist when no schedule is set
     @action(detail=True, methods=['post'])
     def set_default_playlist(self, request, *args, **kwargs):
         try:
