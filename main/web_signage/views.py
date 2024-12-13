@@ -1278,13 +1278,13 @@ class ScrollerMediaViewSet(ModelViewSet):
                 grid.updated_by=request.user
 
                 # Update GridContent in the specified quadrant with ScrollerMedia ID
-                if quadrant_id == 1:
+                if int(quadrant_id) == 1:
                     grid_content = grid.unapproved_content_1
-                elif quadrant_id == 2:
+                elif int(quadrant_id) == 2:
                     grid_content = grid.unapproved_content_2
-                elif quadrant_id == 3:
+                elif int(quadrant_id) == 3:
                     grid_content = grid.unapproved_content_3
-                elif quadrant_id == 4:
+                elif int(quadrant_id) == 4:
 
                     grid_content = grid.unapproved_content_4
 
