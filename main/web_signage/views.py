@@ -2291,7 +2291,10 @@ class DeviceGroupViewSet(ModelViewSet):
         try:
             group=self.get_object()
             playlist=group.default_playlist
-            playlist_id=playlist.id
+            if playlist:
+                playlist_id=playlist.id
+            else:
+                playlist_id=None
             data={
                 'status': True,
                 'message': 'Success',
