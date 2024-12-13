@@ -1265,9 +1265,38 @@ class ScrollerMediaViewSet(ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         try:
-            instance=self.get_object()
-            instance.media_file.delete()
-            instance.delete()
+            # instance=self.get_object()
+            # instance.media_file.delete()
+            # instance.delete()
+
+            id=self.kwargs['pk']
+            grid_id=request.GET.get('grid_id', None)
+            quadrant_id=request.GET.get('qudarant_id',None)
+
+            if grid_id and quadrant_id:
+                grid=Grid.objects.get(id=grid_id)
+                grid.updated_by=request.user
+
+                # Update GridContent in the specified quadrant with ScrollerMedia ID
+                if quadrant_id == 1:
+                    grid_content = grid.unapproved_content_1
+                elif quadrant_id == 2:
+                    grid_content = grid.unapproved_content_2
+                elif quadrant_id == 3:
+                    grid_content = grid.unapproved_content_3
+                elif quadrant_id == 4:
+
+                    grid_content = grid.unapproved_content_4
+
+                if grid_content:
+                    media_list = json.loads(grid_content.media)
+                    media_list.remove(id)
+                    grid_content.media = json.dumps(media_list)
+                    grid_content.save()
+                    grid.approved_status=False
+                    grid.save()
+                
+
             data={
                 'status': True,
                 'message': 'Success',
