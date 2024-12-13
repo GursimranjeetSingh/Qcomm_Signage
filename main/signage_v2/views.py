@@ -217,8 +217,11 @@ class MediaDatabaseViewPage(ModelViewSet):
         
     def destroy(self, request, *args, **kwargs):
         try:
+            ScrollerMedia.objects.filter(media_id=kwargs['pk']).delete()
             instance=self.get_object()
             instance.delete()
+
+
             data={
                 'status': True,
                 'token' : token_refresh(request),
