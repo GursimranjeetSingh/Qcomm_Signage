@@ -1000,6 +1000,8 @@ class DeviceGroup(models.Model):
     city=models.CharField(max_length=50,default='',blank=True, null=True)
     widget_position=models.CharField(max_length=50,default='right')
 
+    default_playlist=models.ForeignKey(ContentPlaylist, on_delete=models.DO_NOTHING, blank=True, null=True)
+
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
 
