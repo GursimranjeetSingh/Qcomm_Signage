@@ -2247,6 +2247,71 @@ class DeviceGroupViewSet(ModelViewSet):
 
                 
 
+
+    @action(detail=True, methods=['post'])
+    def set_default_playlist(self, request, *args, **kwargs):
+        try:
+            group=self.get_object()
+            playlist_id=request.data.get('playlist_id', None)
+            playlist=ContentPlaylist.objects.filter(id=int(playlist_id)).first()
+            if playlist==None:
+                data={
+                    'status': False,
+                    'message': 'Playlist not found.',
+                    'token' : token_refresh(request),
+                    'line_number':sys.exc_info()[-1].tb_lineno,
+                    'error': 'Playlist not found.'
+                }
+                return Response(data)
+            group.default_playlist=playlist
+            group.save()
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': ContentPlaylistSerializer(playlist).data
+            }
+            return Response(data)
+        
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Cannot add users in this group.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
+
+    @action(detail=True, methods=['get'])
+    def get_default_playlist(self, request, *args, **kwargs):
+        try:
+            group=self.get_object()
+            playlist=group.default_playlist
+            playlist_id=playlist.id
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': {
+                    'playlist_id': playlist_id,
+                    'playlist_lists': ContentPlaylist.objects.all().values('id', 'name')
+                }
+            }
+            return Response(data)
+        
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Cannot add users in this group.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+
 class VideoStreamViewSet(ViewSet):
     permission_classes = [IsAuthenticated]
     def list(self,request):
