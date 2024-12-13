@@ -985,6 +985,19 @@ class Grid(models.Model):
 
 
 
+class ContentPlaylist(models.Model):
+    name=models.CharField(max_length=200, default='',unique=True)
+    grid=models.ForeignKey(Grid, on_delete=models.DO_NOTHING, blank=True, null=True)
+    orientation=models.CharField(max_length=100, default='portrait')
+    widget=models.CharField(max_length=50, default='no_widget')  #clock_widget,weather_widget
+    city=models.CharField(max_length=50,default='',blank=True, null=True)
+    widget_position=models.CharField(max_length=50,default='right')
+
+
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+
 class DeviceGroup(models.Model):
     name=models.CharField(max_length=200, default='',unique=True)
     parent=models.ForeignKey('self', on_delete=models.DO_NOTHING, blank=True, null=True)
@@ -1062,17 +1075,7 @@ class ClientEventDetails(models.Model):
     updated_date = models.DateTimeField(auto_now=True)
 
 
-class ContentPlaylist(models.Model):
-    name=models.CharField(max_length=200, default='',unique=True)
-    grid=models.ForeignKey(Grid, on_delete=models.DO_NOTHING, blank=True, null=True)
-    orientation=models.CharField(max_length=100, default='portrait')
-    widget=models.CharField(max_length=50, default='no_widget')  #clock_widget,weather_widget
-    city=models.CharField(max_length=50,default='',blank=True, null=True)
-    widget_position=models.CharField(max_length=50,default='right')
 
-
-    created_date = models.DateTimeField(auto_now_add=True)
-    updated_date = models.DateTimeField(auto_now=True)
 
 
 class ApprovedContentPlaylist(models.Model):
