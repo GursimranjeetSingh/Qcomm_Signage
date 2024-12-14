@@ -594,6 +594,17 @@ class DigitialSignageViewSet(ModelViewSet):
                 else:
                     data[item]=request.data[item]
 
+            
+            user=request.user
+            if DigitialSignageUsers.objects.filter(created_by=user).count() >= 5:
+                data={
+                    'status': False,
+                    'message': 'You can not create more than 5 screens',
+                    'token': token_refresh(request),
+                }
+                return Response(data)
+
+
             # print(data)
             # Check if the same name or unique code already exists
             if DigitialSignageUsers.objects.filter(name=data.get('name')).exists():

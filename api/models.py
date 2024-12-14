@@ -1032,7 +1032,8 @@ class DigitialSignageUsers(models.Model):
 
     latitude=models.CharField(max_length=200, default='')
     longitude=models.CharField(max_length=200, default='')
-
+    
+    created_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True, default=None)
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
 
