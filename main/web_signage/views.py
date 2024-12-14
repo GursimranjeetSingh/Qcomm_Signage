@@ -1396,6 +1396,8 @@ class DeviceGroupViewSet(ModelViewSet):
             elif data['refresh_time_choice']=='hours' or data['refresh_time_choice']=='hour':
                 data['refresh_time_seconds']=int(data['refresh_time'])*60*60
 
+            data['created_by'] = request.user.id
+
             serializer = DeviceGroupUpdateSerializer(data=data,context={'request': request})
             if serializer.is_valid():
                 serializer.save()
@@ -2415,6 +2417,7 @@ class PlaylistViewPage(ModelViewSet):
             data={}
             for item in request.data:
                 data[item]=request.data[item]
+            data['created_by']=request.user.id
             serializer=ContentPlaylistSerializer(data=data, partial=True)
             if serializer.is_valid():
                 serializer.save()
@@ -2447,7 +2450,11 @@ class PlaylistViewPage(ModelViewSet):
     def list(self,request):
         try:
             search = request.GET.get('search', '')
+            publisher=Publishers.objects.filter(user=request.user).first()
+            role=publisher.policy.role
             queryset = ContentPlaylist.objects.all()
+            if role!='administrator':
+                queryset=queryset.filter(created_by=request.user)
             if search != '':
                 queryset = queryset.filter(Q(name__icontains=search) | Q(name=search))
             count = queryset.count()
