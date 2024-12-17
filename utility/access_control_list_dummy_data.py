@@ -423,7 +423,7 @@ negative_data=[
                 'send' : None,
                 'view': False,
                 'stop' : None,
-                'approve' : None,
+                'approve' : False,
                 'type':'signage',
             },
             {
