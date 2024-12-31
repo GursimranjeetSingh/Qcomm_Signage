@@ -3121,6 +3121,30 @@ class PlaylistViewPage(ModelViewSet):
                 content_4['media']=media
                 content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
+
+            
+            if type=='approved':
+                ticker_text=grid.ticker_text
+                ticker_text_color=grid.ticker_text
+                ticker_visibility=grid.ticker_text
+                ticker_position=grid.ticker_text
+                ticker_font_size=grid.ticker_text
+                ticker_background_color=grid.ticker_text
+                rss_feed_link=grid.ticker_text
+                marquee_content_type=grid.ticker_text
+            else:
+
+                ticker_text=grid.unapproved_ticker_text
+                ticker_text_color=grid.unapproved_ticker_text_color
+                ticker_visibility=grid.unapproved_ticker_visibility
+                ticker_position=grid.unapproved_ticker_position
+                ticker_font_size=grid.unapproved_ticker_font_size
+                ticker_background_color=grid.unapproved_ticker_background_color
+                rss_feed_link=grid.unapproved_rss_feed_link
+                marquee_content_type=grid.unapproved_marquee_content_type
+
+
+
             data={
                 'status': True,
                 'message': 'Success',
@@ -3130,14 +3154,14 @@ class PlaylistViewPage(ModelViewSet):
                     'content_2': content_2,
                     'content_3': content_3,
                     'content_4': content_4,
-                    'ticker_text':grid.ticker_text,
-                    'ticker_text_color':grid.ticker_text_color,
-                    'ticker_visibility':grid.ticker_visibility,
-                    'ticker_position':grid.ticker_position,
-                    'ticker_font_size':grid.ticker_font_size,
-                    'ticker_background_color':grid.ticker_background_color,
-                    'rss_feed_link':grid.rss_feed_link,
-                    'marquee_content_type':grid.marquee_content_type,
+                    'ticker_text':ticker_text,
+                    'ticker_text_color':ticker_text_color,
+                    'ticker_visibility':ticker_visibility,
+                    'ticker_position':ticker_position,
+                    'ticker_font_size':ticker_font_size,
+                    'ticker_background_color':ticker_background_color,
+                    'rss_feed_link':rss_feed_link,
+                    'marquee_content_type':marquee_content_type,
                 }
             }
             return Response(data)
