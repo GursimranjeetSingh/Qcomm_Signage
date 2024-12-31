@@ -1967,12 +1967,12 @@ class DeviceGroupViewSet(ModelViewSet):
             grid = Grid.objects.get(id=int(grid_id))
 
             # Update fields
-            grid.unapproved_ticker_text = data.get('unapproved_ticker_text')
-            grid.unapproved_ticker_text_color = data.get('unapproved_ticker_text_color')
-            grid.unapproved_ticker_visibility = data.get('unapproved_ticker_visibility')
-            grid.unapproved_ticker_position = data.get('unapproved_ticker_position')
-            grid.unapproved_ticker_font_size = data.get('unapproved_ticker_font_size')
-            grid.unapproved_ticker_background_color = data.get('unapproved_ticker_background_color')
+            grid.unapproved_ticker_text = data.get('ticker_text')
+            grid.unapproved_ticker_text_color = data.get('ticker_text_color')
+            grid.unapproved_ticker_visibility = data.get('ticker_visibility')
+            grid.unapproved_ticker_position = data.get('ticker_position')
+            grid.unapproved_ticker_font_size = data.get('ticker_font_size')
+            grid.unapproved_ticker_background_color = data.get('ticker_background_color')
             grid.save()
 
             # Success response
