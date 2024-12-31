@@ -977,6 +977,8 @@ class Grid(models.Model):
     ticker_position=models.CharField(max_length=100, default='bottom', blank=True, null=True)  #bottom or top
     ticker_font_size=models.IntegerField(default=10, blank=True, null=True)
     ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    rss_feed_link=models.CharField(max_length=500, default='', blank=True, null=True)
+    marquee_content_type=models.CharField(max_length=100, default='ticker', blank=True, null=True)
 
 
     unapproved_content_1=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_1')
@@ -989,6 +991,8 @@ class Grid(models.Model):
     unapproved_ticker_position=models.CharField(max_length=100, default='bottom', blank=True, null=True)  #bottom or top
     unapproved_ticker_font_size=models.IntegerField(default=10, blank=True, null=True)
     unapproved_ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    unapproved_rss_feed_link=models.CharField(max_length=500, default='', blank=True, null=True)
+    unapproved_marquee_content_type=models.CharField(max_length=100, default='ticker', blank=True, null=True)
 
 
     approved_status=models.BooleanField(default=False,null=True,blank=True)
