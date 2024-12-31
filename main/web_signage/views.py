@@ -1938,7 +1938,73 @@ class DeviceGroupViewSet(ModelViewSet):
             log_error(data,request)
 
             return Response(data)
+        
 
+    @action(detail=False, methods=['post'])
+    def save_ticker_content(self, request, *args, **kwargs):
+        try:
+            # Prepare data
+            data = {}
+            for item in request.data:
+                data[item] = request.data[item]
+
+            # Validate grid_id
+            grid_id = request.data.get('grid_id', None)
+            if grid_id in [None, '', 'null', 'undefined']:
+                grid_id = None
+
+            if grid_id is None:
+                response_data = {
+                    'status': False,
+                    'message': 'Please select a grid first.',
+                    'token': token_refresh(request),
+                    'error': 'Please select a grid first.'
+                }
+                log_warning(response_data)
+                return Response(response_data)
+
+            # Fetch grid
+            grid = Grid.objects.get(id=int(grid_id))
+
+            # Update fields
+            grid.unapproved_ticker_text = data.get('unapproved_ticker_text')
+            grid.unapproved_ticker_text_color = data.get('unapproved_ticker_text_color')
+            grid.unapproved_ticker_visibility = data.get('unapproved_ticker_visibility')
+            grid.unapproved_ticker_position = data.get('unapproved_ticker_position')
+            grid.unapproved_ticker_font_size = data.get('unapproved_ticker_font_size')
+            grid.unapproved_ticker_background_color = data.get('unapproved_ticker_background_color')
+            grid.save()
+
+            # Success response
+            response_data = {
+                'status': True,
+                'message': 'Ticker content saved successfully.',
+                'token': token_refresh(request),
+            }
+            logger.info(f"{get_ip_from_request(request)}: Ticker content saved for grid ID {grid_id} by {request.user.username}")
+            return Response(response_data)
+
+        except Grid.DoesNotExist:
+            error_data = {
+                'status': False,
+                'message': 'Grid not found.',
+                'token': token_refresh(request),
+                'error': f'Grid with ID {grid_id} does not exist.'
+            }
+            log_warning(error_data)
+            return Response(error_data)
+
+        except Exception as e:
+            # Error handling
+            error_data = {
+                'status': False,
+                'message': 'An error occurred while saving ticker content.',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            log_error(error_data, request)
+            return Response(error_data)
 
 
 
