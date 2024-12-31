@@ -971,11 +971,25 @@ class Grid(models.Model):
     content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_2')
     content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_3')
     content_4=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_4')
+    ticker_text=models.TextField(default='', blank=True, null=True)
+    ticker_text_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    ticker_visibility=models.CharField(max_length=100, default='over', blank=True, null=True)  #over or under
+    ticker_position=models.CharField(max_length=100, default='bottom', blank=True, null=True)  #bottom or top
+    ticker_font_size=models.IntegerField(default=10, blank=True, null=True)
+    ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
+
 
     unapproved_content_1=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_1')
     unapproved_content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_2')
     unapproved_content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_3')
     unapproved_content_4=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_4')
+    unapproved_ticker_text=models.TextField(default='', blank=True, null=True)
+    unapproved_ticker_text_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    unapproved_ticker_visibility=models.CharField(max_length=100, default='over', blank=True, null=True)  #over or under
+    unapproved_ticker_position=models.CharField(max_length=100, default='bottom', blank=True, null=True)  #bottom or top
+    unapproved_ticker_font_size=models.IntegerField(default=10, blank=True, null=True)
+    unapproved_ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
+
 
     approved_status=models.BooleanField(default=False,null=True,blank=True)
 
