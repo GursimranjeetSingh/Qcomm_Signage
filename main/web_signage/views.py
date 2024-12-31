@@ -804,6 +804,11 @@ class DigitialSignageViewSet(ModelViewSet):
                 if date_start <= current_time <= date_end:
                     selected_template_id = schedule['template']
                     break
+            
+            if selected_template_id is None:
+                default_playlist=group.default_playlist
+                if default_playlist:
+                    selected_template_id=default_playlist.id
 
             if selected_template_id is None:
                 record_history(user,None)
