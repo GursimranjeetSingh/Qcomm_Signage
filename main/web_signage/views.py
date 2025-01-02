@@ -2701,6 +2701,14 @@ class PlaylistViewPage(ModelViewSet):
                 grid.content_2 = unapproved_content_2
                 grid.content_3 = unapproved_content_3
                 grid.content_4 = unapproved_content_4
+                grid.ticker_text=grid.unapproved_ticker_text
+                grid.ticker_text_color=grid.unapproved_ticker_text_color
+                grid.ticker_visibility=grid.unapproved_ticker_visibility
+                grid.ticker_position=grid.unapproved_ticker_position
+                grid.ticker_font_size=grid.unapproved_ticker_font_size
+                grid.ticker_background_color=grid.unapproved_ticker_background_color
+                grid.rss_feed_link=grid.unapproved_rss_feed_link
+                grid.marquee_content_type=grid.unapproved_marquee_content_type
 
                 grid.approved_status = True
                 grid_type = grid.type
@@ -2712,6 +2720,14 @@ class PlaylistViewPage(ModelViewSet):
                     content_2=unapproved_content_2,
                     content_3=unapproved_content_3,
                     content_4=unapproved_content_4,
+                    ticker_text=grid.unapproved_ticker_text,
+                    ticker_text_color=grid.unapproved_ticker_text_color,
+                    ticker_visibility=grid.unapproved_ticker_visibility,
+                    ticker_position=grid.unapproved_ticker_position,
+                    ticker_font_size=grid.unapproved_ticker_font_size,
+                    ticker_background_color=grid.unapproved_ticker_background_color,
+                    rss_feed_link=grid.unapproved_rss_feed_link,
+                    marquee_content_type=grid.unapproved_marquee_content_type,
                     approved_by=request.user,
                     orientation=queryset.orientation,
                     grid_type=grid_type,

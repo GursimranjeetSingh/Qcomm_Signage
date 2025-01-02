@@ -1194,6 +1194,14 @@ class ContentApprovalHistory(models.Model):
     content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_2')
     content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_3')
     content_4=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_4')
+    ticker_text=models.TextField(default='', blank=True, null=True)
+    ticker_text_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    ticker_visibility=models.CharField(max_length=100, default='over', blank=True, null=True)  #over or under
+    ticker_position=models.CharField(max_length=100, default='bottom', blank=True, null=True)  #bottom or top
+    ticker_font_size=models.IntegerField(default=10, blank=True, null=True)
+    ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    rss_feed_link=models.CharField(max_length=500, default='', blank=True, null=True)
+    marquee_content_type=models.CharField(max_length=100, default='ticker', blank=True, null=True)
 
     approved_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)
 
