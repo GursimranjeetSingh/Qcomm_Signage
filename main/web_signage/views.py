@@ -1983,7 +1983,9 @@ class DeviceGroupViewSet(ModelViewSet):
             grid.unapproved_ticker_background_color = data.get('ticker_background_color')
             grid.unapproved_rss_feed_link = data.get('rss_feed_link')
             grid.unapproved_marquee_content_type = data.get('marquee_content_type')
+            grid.approved_status=False
             grid.save()
+            
 
             # Success response
             response_data = {
