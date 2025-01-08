@@ -2883,7 +2883,15 @@ class PlaylistViewPage(ModelViewSet):
                     'content_1': content_1,
                     'content_2': content_2,
                     'content_3': content_3,
-                    'content_4': content_4
+                    'content_4': content_4,
+                    'ticker_text':playlist.ticker_text,
+                    'ticker_text_color':playlist.ticker_text_color,
+                    'ticker_visibility':playlist.ticker_visibility,
+                    'ticker_position':playlist.ticker_position,
+                    'ticker_font_size':playlist.ticker_font_size,
+                    'ticker_background_color':playlist.ticker_background_color,
+                    'rss_feed_link':playlist.rss_feed_link,
+                    'marquee_content_type':playlist.marquee_content_type,
                 }
             }
             return Response(data)
