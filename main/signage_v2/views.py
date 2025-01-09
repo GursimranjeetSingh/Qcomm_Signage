@@ -373,7 +373,7 @@ class AppViewSet(ModelViewSet):
 
 
 
-class Layout(ViewSet):
+class LayoutViewSet(ModelViewSet):
     
     queryset=Layout.objects.all()
     serializer_class = LayoutSerializer
