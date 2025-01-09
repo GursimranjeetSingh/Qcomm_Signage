@@ -20,3 +20,9 @@ class RssSerializer(serializers.ModelSerializer):
     class Meta:
         model = Rss
         fields='__all__'
+
+
+class LayoutSerializer(serializers.ModelSerializer):
+    class Meta:
+        models=Layout
+        fields='__all__'

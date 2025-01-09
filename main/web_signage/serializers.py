@@ -348,7 +348,4 @@ class ContentApprovalHistorySerializer(serializers.ModelSerializer):
 
 
 
-class LayoutSerializer(serializers.ModelSerializer):
-    class Meta:
-        models=Layout
-        fields='__all__'
+
