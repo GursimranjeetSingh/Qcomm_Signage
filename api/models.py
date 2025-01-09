@@ -1211,3 +1211,34 @@ class ContentApprovalHistory(models.Model):
 
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
+
+
+
+class Layout(models.Model):
+    height=models.IntegerField(default=1080, blank=True, null=True)
+    width=models.IntegerField(default=1920, blank=True, null=True)
+    type=models.CharField(max_length=100, default='landscape', blank=True, null=True) #landscape or portrait
+    zones_data=models.TextField(blank=True, null=True, default='[]')
+
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+
+# zones_data me ye store hoga
+
+# zones_data=[
+#     {
+#         'height': 100,
+#         'width': 100,
+#         'top': 0,
+#         'left': 0,
+#         'id': ye aapko generate krni hai rashmi sharma
+#     },
+#     {
+#         'height': 100,
+#         'width': 100,
+#         'top': 0,
+#         'left': 0,
+#         'id': ye bhi aapko generate krni hai rashmi sharma , uuid with random string of length 10 like hdgwhdhsgw
+#     }
+# ]
