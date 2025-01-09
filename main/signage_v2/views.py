@@ -8,7 +8,7 @@ from rest_framework import pagination
 from alerts.settings import BASE_DIR
 from api.models import *
 from rest_framework.permissions import IsAuthenticated
-from .serializers import *
+from main.signage_v2.serializers import *
 from rest_framework_simplejwt.tokens import AccessToken
 from django.db.models import Q
 from utility.signage_utility_functions import *
