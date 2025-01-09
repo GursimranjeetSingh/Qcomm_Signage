@@ -3779,7 +3779,7 @@ class Layout(ViewSet):
             data={}
             for item in request.data:
                 data[item]=request.data[item]
-            serializer=LayoutSerializer(data=data, partial=True)
+            serializer=LayoutSerializer(data=data)
             if serializer.is_valid():
                 serializer.save()
                 data={
