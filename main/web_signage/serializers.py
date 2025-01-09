@@ -345,3 +345,10 @@ class ContentApprovalHistorySerializer(serializers.ModelSerializer):
     class Meta:
         model = ContentApprovalHistory
         fields='__all__'
+
+
+
+class LayoutSerializer(serializers.ModelSerializer):
+    class Meta:
+        models=Layout
+        fields='__all__'

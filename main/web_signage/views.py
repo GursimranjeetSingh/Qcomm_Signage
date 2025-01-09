@@ -3765,3 +3765,47 @@ class ScreenReporting(ViewSet):
                 'error': str(e)
             }
             return Response(data)
+        
+
+
+class Layout(ViewSet):
+    queryset=Layout.objects.all()
+    serializer_class = LayoutSerializer
+    permission_classes = [IsAuthenticated]
+
+
+    def create (self,request):
+        try:
+            data={}
+            for item in request.data:
+                data[item]=request.data[item]
+            serializer=LayoutSerializer(data=data, partial=True)
+            if serializer.is_valid():
+                serializer.save()
+                data={
+                    'status': True,
+                    'message': 'Layout Created Created Successfully',
+                    'token' : token_refresh(request),
+                    'data': serializer.data
+                }
+                return Response(data)
+            else:
+                data={
+                    'status': False,
+                    'message': 'Some Error Occured',
+                    'token' : token_refresh(request),
+                    'error': serializer.errors
+                }
+                return Response(data)
+
+
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+    
