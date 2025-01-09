@@ -3808,4 +3808,23 @@ class Layout(ViewSet):
                 'error': str(e)
             }
             return Response(data)
-    
+
+    def list(self,request):
+        try:
+            queryset = Layout.objects.all()
+            serializers = LayoutSerializer(queryset, many=True)
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': serializers.data
+            }
+            return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Error Occurred Creating Publisher',
+                'error': str(e),
+                'token': token_refresh(request)
+            }
+            return Response(data)
