@@ -16,3 +16,6 @@ router.register(r'widget',WidgetViewSet,'widget')
 
 router.register(r'screen_reporting',ScreenReporting,'screen_reporting')
 # router.register(r'screeninactivity',ScreensInactivityPeriodViewSet,'screeninactivity')
+
+
+router.register(r'dynamic_grid',Layout,'dynamic_grid')
