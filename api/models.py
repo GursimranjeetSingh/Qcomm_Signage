@@ -1159,10 +1159,6 @@ class CustomAlert(models.Model):
 
 
 
-
-
-
-
 class Rss(models.Model):
     name=models.CharField(max_length=200, blank=True, null=True, default=None)
     description=models.TextField(max_length=200, blank=True, null=True, default=None)
@@ -1215,6 +1211,7 @@ class ContentApprovalHistory(models.Model):
 
 
 class Layout(models.Model):
+    name=models.CharField(max_length=200, default='')
     height=models.CharField(max_length=100, default='1080', blank=True, null=True)
     width=models.CharField(max_length=100, default='1920', blank=True, null=True)
     type=models.CharField(max_length=100, default='landscape', blank=True, null=True) #landscape or portrait
@@ -1222,6 +1219,6 @@ class Layout(models.Model):
 
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
-    
+
 
 
