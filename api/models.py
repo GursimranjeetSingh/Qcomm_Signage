@@ -1224,21 +1224,3 @@ class Layout(models.Model):
     updated_date = models.DateTimeField(auto_now=True)
 
 
-# zones_data me ye store hoga
-
-# zones_data=[
-#     {
-#         'height': 100,
-#         'width': 100,
-#         'top': 0,
-#         'left': 0,
-#         'id': ye aapko generate krni hai rashmi sharma
-#     },
-#     {
-#         'height': 100,
-#         'width': 100,
-#         'top': 0,
-#         'left': 0,
-#         'id': ye bhi aapko generate krni hai rashmi sharma , uuid with random string of length 10 like hdgwhdhsgw
-#     }
-# ]
