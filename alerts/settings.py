@@ -35,7 +35,7 @@ with open(config_path) as config_file:
 SECRET_KEY = 'django-insecure-2g-ppm$#khysuc867_7!4+1s1ram-1@+7!u_p78yy3x9_vc5xf'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
@@ -69,6 +69,8 @@ INSTALLED_APPS = [
     'corsheaders',
     'api',
     'background_task',
+    'django_extensions',
+    'djangoviz',
     'drf_api_logger',  #  Add here
     # 'versatileimagefield',
 ]
@@ -155,6 +157,9 @@ DATABASES = {
         'HOST': DB_HOST,
         'PORT': DB_PORT,
         'CONN_MAX_AGE': 600,
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+        },
     }
 }
 
