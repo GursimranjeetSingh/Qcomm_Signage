@@ -1,6 +1,5 @@
 from datetime import timedelta
 import os
-from django.http import HttpResponse, StreamingHttpResponse
 from PIL import Image
 from rest_framework.viewsets import ViewSet,ModelViewSet
 from rest_framework.response import Response
