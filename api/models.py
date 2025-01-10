@@ -1215,8 +1215,8 @@ class ContentApprovalHistory(models.Model):
 
 
 class Layout(models.Model):
-    height=models.IntegerField(default=1080, blank=True, null=True)
-    width=models.IntegerField(default=1920, blank=True, null=True)
+    height=models.CharField(max_length=100, default='1080', blank=True, null=True)
+    width=models.CharField(max_length=100, default='1920', blank=True, null=True)
     type=models.CharField(max_length=100, default='landscape', blank=True, null=True) #landscape or portrait
     zones_data=models.TextField(blank=True, null=True, default='[]')
 
