@@ -457,3 +457,26 @@ class LayoutViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+        
+
+    def retrieve(self, request, *args, **kwargs):
+        try:
+            instance=self.get_object()
+            serializer=LayoutSerializer(instance)
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': serializer.data
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'token' : token_refresh(request),
+                'error': str(e)
+            }
+            return Response(data)
+        
+        
