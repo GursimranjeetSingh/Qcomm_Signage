@@ -416,8 +416,11 @@ class LayoutViewSet(ModelViewSet):
 
     def list(self,request):
         try:
-
             queryset = Layout.objects.all()
+            type=request.query_params.get('type',None)
+            if type:
+                queryset=queryset.filter(type=type)
+
             count=queryset.count()
             paginated= self.paginate_queryset(queryset)
             serializers = LayoutSerializer(paginated, many=True)
@@ -478,5 +481,4 @@ class LayoutViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
-        
         
