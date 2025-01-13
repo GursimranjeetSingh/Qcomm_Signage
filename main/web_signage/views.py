@@ -3051,7 +3051,7 @@ class PlaylistViewPage(ModelViewSet):
             layout_id=request.data['layout_id']
             instance=ContentPlaylist.objects.get(id=int(pk))
             
-            grid=Grid.objects.create(layout=int(layout_id))
+            grid=Grid.objects.create(layout=Layout.objects.get(id=int(layout_id)))
             grid.updated_by = request.user
             grid.save()
             instance.grid=grid
