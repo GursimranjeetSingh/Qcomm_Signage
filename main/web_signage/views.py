@@ -1840,10 +1840,10 @@ class DeviceGroupViewSet(ModelViewSet):
     def create_grid(self, request, *args, **kwargs):
         try:
             pk=kwargs['pk']
-            type=request.data['type']
+            layout_id=request.data['layout_id']
             instance=DeviceGroup.objects.get(id=int(pk))
             
-            grid=Grid.objects.create(type=int(type))
+            grid=Grid.objects.create(layout=int(layout_id))
             grid.save()
             instance.grid=grid
             instance.save()
@@ -3048,10 +3048,10 @@ class PlaylistViewPage(ModelViewSet):
     def create_grid(self, request, *args, **kwargs):
         try:
             pk=kwargs['pk']
-            type=request.data['type']
+            layout_id=request.data['layout_id']
             instance=ContentPlaylist.objects.get(id=int(pk))
             
-            grid=Grid.objects.create(type=int(type))
+            grid=Grid.objects.create(layout=int(layout_id))
             grid.updated_by = request.user
             grid.save()
             instance.grid=grid

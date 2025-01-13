@@ -966,7 +966,7 @@ class GridContent(models.Model):
 
 
 class Grid(models.Model):
-    type=models.IntegerField(default=1) # 4 grid ids
+    type=models.IntegerField(default=1, blank=True, null=True)  #1=portrait, 2=landscape
     content_1=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_1')
     content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_2')
     content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_3')
