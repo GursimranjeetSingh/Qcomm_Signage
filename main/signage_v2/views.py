@@ -416,10 +416,14 @@ class LayoutViewSet(ModelViewSet):
 
     def list(self,request):
         try:
+
             queryset = Layout.objects.all()
-            serializers = LayoutSerializer(queryset, many=True)
+            count=queryset.count()
+            paginated= self.paginate_queryset(queryset)
+            serializers = LayoutSerializer(paginated, many=True)
             data = {
                 'status': True,
+                'count': count,
                 'message': 'Success',
                 'token': token_refresh(request),
                 'data': serializers.data
