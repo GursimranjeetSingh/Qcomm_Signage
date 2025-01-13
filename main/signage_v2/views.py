@@ -437,3 +437,23 @@ class LayoutViewSet(ModelViewSet):
                 'token': token_refresh(request)
             }
             return Response(data)
+        
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            instance=self.get_object()
+            instance.delete()
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'token' : token_refresh(request),
+                'error': str(e)
+            }
+            return Response(data)
