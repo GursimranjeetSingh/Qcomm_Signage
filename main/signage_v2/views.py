@@ -384,7 +384,7 @@ class LayoutViewSet(ModelViewSet):
             data={}
             for item in request.data:
                 data[item]=request.data[item]
-            serializer=LayoutSerializer(data=data)
+            serializer=LayoutCreateSerializer(data=data)
             if serializer.is_valid():
                 serializer.save()
                 data={

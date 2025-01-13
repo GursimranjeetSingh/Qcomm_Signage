@@ -33,3 +33,7 @@ class LayoutSerializer(serializers.ModelSerializer):
     class Meta:
         model=Layout
         fields='__all__'
+class LayoutCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=Layout
+        fields='__all__'
