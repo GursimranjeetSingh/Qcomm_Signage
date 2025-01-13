@@ -1,3 +1,4 @@
+import json
 from rest_framework import serializers
 from api.models import *
 from datetime import datetime, timezone
@@ -23,6 +24,12 @@ class RssSerializer(serializers.ModelSerializer):
 
 
 class LayoutSerializer(serializers.ModelSerializer):
+    zones_data=serializers.SerializerMethodField(read_only=True)
+
+    def get_zones_data(self,obj):
+        zones_data=obj.zones_data
+        zones_data=json.loads(zones_data)
+        return zones_data
     class Meta:
         model=Layout
         fields='__all__'
