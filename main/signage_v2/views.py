@@ -482,3 +482,41 @@ class LayoutViewSet(ModelViewSet):
             }
             return Response(data)
         
+
+    def update(self, request, *args, **kwargs):
+        try:
+            instance=self.get_object()
+            data={}
+            for item in request.data:
+                if request.data[item]=='' or request.data[item]==None or request.data[item]=='null' or request.data[item]=='undefined':
+                    data[item]=None
+                else:
+                    data[item]=request.data[item]
+            serializer = self.get_serializer(instance, data=data, partial=True)
+            if serializer.is_valid():
+                serializer.save()
+                data={
+                    'status': True,
+                    'message': 'Success',
+                    'token' : token_refresh(request),
+                    'data': serializer.data
+                }
+                return Response(data)
+            else:
+                data={
+                    'status': False,
+                    'token' : token_refresh(request),
+                    'message': 'Some Error Occured',
+                    'error': serializer.errors
+                }
+                return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
