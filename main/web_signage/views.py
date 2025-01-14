@@ -2749,6 +2749,7 @@ class PlaylistViewPage(ModelViewSet):
                 # grid.content_2 = grid.unapproved_content_2
                 # grid.content_3 = grid.unapproved_content_3
                 # grid.content_4 = grid.unapproved_content_4
+                # grid.content_5 = grid.unapproved_content_5
 
                 unapproved_content_1 = grid.unapproved_content_1
                 unapproved_content_2 = grid.unapproved_content_2
