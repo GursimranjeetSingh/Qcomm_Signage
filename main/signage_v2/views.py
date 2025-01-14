@@ -492,7 +492,7 @@ class LayoutViewSet(ModelViewSet):
                     data[item]=None
                 else:
                     data[item]=request.data[item]
-            serializer = self.get_serializer(instance, data=data, partial=True)
+            serializer = LayoutCreateSerializer(instance, data=data, partial=True)
             if serializer.is_valid():
                 serializer.save()
                 data={
