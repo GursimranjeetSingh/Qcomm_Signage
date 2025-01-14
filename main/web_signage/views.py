@@ -9,6 +9,7 @@ from rest_framework.viewsets import ViewSet,ModelViewSet
 from rest_framework.response import Response
 from alerts.settings import BASE_DIR
 from api.models import *
+from main.signage_v2.serializers import LayoutSerializer
 from utility.signage_utility_functions import *
 from .serializers import *
 from django.contrib.auth.models import User
@@ -3167,7 +3168,9 @@ class PlaylistViewPage(ModelViewSet):
                 content_2=grid.unapproved_content_2
                 content_3=grid.unapproved_content_3
                 content_4=grid.unapproved_content_4
-                
+            
+            zones_data=grid.layout
+            zones_data=LayoutSerializer(zones_data, context={'request': request}).data
             group_name=ContentPlaylist.objects.filter(grid=grid).first().name
             default_data={
                             "id": 0,
@@ -3258,6 +3261,7 @@ class PlaylistViewPage(ModelViewSet):
                 'message': 'Success',
                 'token' : token_refresh(request),
                 'data': {
+                    'zones_data': zones_data,
                     'content_1': content_1,
                     'content_2': content_2,
                     'content_3': content_3,
