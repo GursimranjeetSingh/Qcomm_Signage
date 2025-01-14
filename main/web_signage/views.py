@@ -884,6 +884,7 @@ class DigitialSignageViewSet(ModelViewSet):
             content_2=grid.content_2
             content_3=grid.content_3
             content_4=grid.content_4
+            content_5=grid.content_5
 
             if content_1==None:
                 content_1=default_data
@@ -1042,6 +1043,46 @@ class DigitialSignageViewSet(ModelViewSet):
                 content_4['ticker_text']=ticker_text
 
             
+            if content_5==None:
+                content_5=default_data
+            else:
+                content_5=GridContentSerializer(content_5, context={'request': request}).data
+                media=content_5['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_5['media']=media
+                # content_5['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+                # youtube_video_link=content_5['youtube_video_link']
+                # youtube_video_link=get_embedded_link(youtube_video_link)
+                # content_5['youtube_video_link']=youtube_video_link
+
+                if content_5['rss_feed_link']!='':
+                    rss_feed_content=feedparser.parse(content_5['rss_feed_link'])
+                else:
+                    rss_feed_content={}
+
+                data_to_send=[]
+                for each in rss_feed_content.get('entries',[]):
+                    if each.get('title','')!='':
+                        data_to_send.append(each.get('title',''))
+
+
+                data_to_send=data_to_send[:10]
+                data_to_send='   ◦◦◦   '.join(data_to_send)
+
+
+                marquee_content_type=content_5['marquee_content_type']
+
+                if marquee_content_type=='ticker':
+                    ticker_text=content_5['ticker_text']
+                else:
+                    ticker_text=data_to_send
+
+                content_5['ticker_text']=ticker_text
+
+            
             data={
                 'status': True,
                 'message': 'Success',
@@ -1055,6 +1096,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     'content_2':content_2,
                     'content_3':content_3,
                     'content_4':content_4,
+                    'content_5':content_5,
                     'ticker_text':grid.ticker_text,
                     'ticker_text_color':grid.ticker_text_color,
                     'ticker_visibility':grid.ticker_visibility,
@@ -1232,6 +1274,8 @@ class ScrollerMediaViewSet(ModelViewSet):
                         grid_content = grid.unapproved_content_3
                     elif quadrant_id == 4:
                         grid_content = grid.unapproved_content_4
+                    elif quadrant_id == 5:
+                        grid_content = grid.unapproved_content_5
                     
                     if grid_content:
                         media_list = json.loads(grid_content.media)
@@ -1250,6 +1294,8 @@ class ScrollerMediaViewSet(ModelViewSet):
                             grid.unapproved_content_3 = grid_content
                         elif quadrant_id == 4:
                             grid.unapproved_content_4 = grid_content
+                        elif quadrant_id == 5:
+                            grid.unapproved_content_5 = grid_content
                         grid.approved_status=False
                         grid.save()
                     # grid_content=GridContentSerializer(grid_content, context={'request': request}).data
@@ -1309,8 +1355,9 @@ class ScrollerMediaViewSet(ModelViewSet):
                 elif int(quadrant_id) == 3:
                     grid_content = grid.unapproved_content_3
                 elif int(quadrant_id) == 4:
-
                     grid_content = grid.unapproved_content_4
+                elif int(quadrant_id) == 5:
+                    grid_content = grid.unapproved_content_5
 
                 if grid_content:
                     media_list = json.loads(grid_content.media)
@@ -1911,6 +1958,8 @@ class DeviceGroupViewSet(ModelViewSet):
                     grid.content_3=GridContent.objects.get(id=int(id))
                 elif qudarant_id==4:
                     grid.content_4=GridContent.objects.get(id=int(id))
+                elif qudarant_id==5:
+                    grid.content_5=GridContent.objects.get(id=int(id))
 
                 grid.save()
 
@@ -2051,6 +2100,8 @@ class DeviceGroupViewSet(ModelViewSet):
                 grid_content=grid.content_3
             elif qudarant_id==4:
                 grid_content=grid.content_4
+            elif qudarant_id==5:
+                grid_content=grid.content_5
             
             if grid_content==None:
                 data={
@@ -2140,6 +2191,9 @@ class DeviceGroupViewSet(ModelViewSet):
                 grid.content_3=template
             elif qudarant_id==4:
                 grid.content_4=template
+            elif qudarant_id==5:
+                grid.content_5=template
+
 
             grid.save()
             data={
@@ -2168,6 +2222,7 @@ class DeviceGroupViewSet(ModelViewSet):
             content_2=grid.content_2
             content_3=grid.content_3
             content_4=grid.content_4
+            content_5=grid.content_5
             group_name=ContentPlaylist.objects.filter(grid=grid).first().name
             default_data={
                             "id": 0,
@@ -2229,6 +2284,17 @@ class DeviceGroupViewSet(ModelViewSet):
                 content_4['media']=media
                 content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
+            if content_5==None:
+                content_5=default_data
+            else:
+                content_5=GridContentSerializer(content_5, context={'request': request}).data
+                media=content_5['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                content_5['media']=media
+                content_5['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
             data={
                 'status': True,
                 'message': 'Success',
@@ -2238,6 +2304,7 @@ class DeviceGroupViewSet(ModelViewSet):
                     'content_2': content_2,
                     'content_3': content_3,
                     'content_4': content_4,
+                    'content_5': content_5,
                     'ticker_text':grid.ticker_text,
                     'ticker_text_color':grid.ticker_text_color,
                     'ticker_visibility':grid.ticker_visibility,
@@ -2644,10 +2711,12 @@ class PlaylistViewPage(ModelViewSet):
                 grid__content_2=None,
                 grid__content_3=None,
                 grid__content_4=None,
+                grid__content_5=None,
                 grid__unapproved_content_1=None,
                 grid__unapproved_content_2=None,
                 grid__unapproved_content_3=None,
                 grid__unapproved_content_4=None,
+                grid__unapproved_content_5=None,
             )
             queryset = queryset.filter(grid__approved_status=False)
             serializers = ContentPlaylistSerializer(queryset, many=True)
@@ -2684,6 +2753,7 @@ class PlaylistViewPage(ModelViewSet):
                 unapproved_content_2 = grid.unapproved_content_2
                 unapproved_content_3 = grid.unapproved_content_3
                 unapproved_content_4 = grid.unapproved_content_4
+                unapproved_content_5 = grid.unapproved_content_5
                 if unapproved_content_1:
                     unapproved_content_1.id=None
                     unapproved_content_1.save()
@@ -2696,11 +2766,15 @@ class PlaylistViewPage(ModelViewSet):
                 if unapproved_content_4:
                     unapproved_content_4.id=None
                     unapproved_content_4.save()
+                if unapproved_content_5:
+                    unapproved_content_5.id=None
+                    unapproved_content_5.save()
 
                 grid.content_1 = unapproved_content_1
                 grid.content_2 = unapproved_content_2
                 grid.content_3 = unapproved_content_3
                 grid.content_4 = unapproved_content_4
+                grid.content_5 = unapproved_content_5
                 grid.ticker_text=grid.unapproved_ticker_text
                 grid.ticker_text_color=grid.unapproved_ticker_text_color
                 grid.ticker_visibility=grid.unapproved_ticker_visibility
