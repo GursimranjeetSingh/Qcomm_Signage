@@ -3261,7 +3261,7 @@ class PlaylistViewPage(ModelViewSet):
                 'message': 'Success',
                 'token' : token_refresh(request),
                 'data': {
-                    'zones_data': zones_data,
+                    'zones_data': zones_data['zones_data'],
                     'content_1': content_1,
                     'content_2': content_2,
                     'content_3': content_3,
