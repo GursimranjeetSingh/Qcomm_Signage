@@ -2796,7 +2796,6 @@ class PlaylistViewPage(ModelViewSet):
                     content_2=unapproved_content_2,
                     content_3=unapproved_content_3,
                     content_4=unapproved_content_4,
-                    content_5=unapproved_content_5,
                     ticker_text=grid.unapproved_ticker_text,
                     ticker_text_color=grid.unapproved_ticker_text_color,
                     ticker_visibility=grid.unapproved_ticker_visibility,
