@@ -835,6 +835,8 @@ class DigitialSignageViewSet(ModelViewSet):
             
 
             grid=content.grid
+            zones_data=grid.layout
+            zones_data=LayoutSerializer(zones_data, context={'request': request}).data
             # group_name=content.name
             orientation=content.orientation
             refresh_time=group.refresh_time
@@ -1092,6 +1094,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 'message': 'Success',
                 'data': {
                     'grid_type':grid.type,
+                    'zones_data': zones_data['zones_data'],
                     'orientation':orientation,
                     'refresh_time':refresh_time,
                     'refresh_time_choice':refresh_time_choice,
