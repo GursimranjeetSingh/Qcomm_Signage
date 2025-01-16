@@ -792,8 +792,12 @@ class DigitialSignageViewSet(ModelViewSet):
                 return Response(data)
             content_schedule = ContentSchedule.objects.filter(device_group=group).first()
             if not content_schedule:
-                
-                return Response({'status': False, 'message': 'No scheduled content available for this user 2'})
+
+                default_playlist=group.default_playlist
+                if default_playlist:
+                    selected_template_id=default_playlist.id
+                else:
+                    return Response({'status': False, 'message': 'No scheduled content available for this user 2'})
             
             current_time = datetime.now(pytz.utc)
             schedule_data = json.loads(content_schedule.schedule_data)
@@ -2576,6 +2580,15 @@ class PlaylistViewPage(ModelViewSet):
             data={}
             for item in request.data:
                 data[item]=request.data[item]
+            # check if already exists with same name
+            if ContentPlaylist.objects.filter(name=data['name']).exists():
+                data={
+                    'status': False,
+                    'message': 'Playlist with same name already exists.',
+                    'token' : token_refresh(request),
+                    'error': 'Playlist with same name already exists.'
+                }
+                return Response(data)
             data['created_by']=request.user.id
             serializer=ContentPlaylistSerializer(data=data, partial=True)
             if serializer.is_valid():
