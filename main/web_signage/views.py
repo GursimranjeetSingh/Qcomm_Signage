@@ -2762,6 +2762,7 @@ class PlaylistViewPage(ModelViewSet):
                 # grid.content_2 = grid.unapproved_content_2
                 # grid.content_3 = grid.unapproved_content_3
                 # grid.content_4 = grid.unapproved_content_4
+                # grid.content_5 = grid.unapproved_content_5
 
                 unapproved_content_1 = grid.unapproved_content_1
                 unapproved_content_2 = grid.unapproved_content_2
@@ -2900,6 +2901,7 @@ class PlaylistViewPage(ModelViewSet):
             content_2=playlist.content_2
             content_3=playlist.content_3
             content_4=playlist.content_4
+            content_5=playlist.content_5
             grid_type=playlist.grid_type
             group_name=playlist.playlist_name
             default_data={
@@ -2962,6 +2964,17 @@ class PlaylistViewPage(ModelViewSet):
                 content_4['media']=media
                 # content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
+            if content_5==None:
+                content_5=default_data
+            else:
+                content_5=GridContentSerializer(content_5, context={'request': request}).data
+                media=content_5['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_5['media']=media
+                # content_5['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
             data={
                 'status': True,
                 'message': 'Success',
@@ -2972,6 +2985,7 @@ class PlaylistViewPage(ModelViewSet):
                     'content_2': content_2,
                     'content_3': content_3,
                     'content_4': content_4,
+                    'content_5': content_5,
                     'ticker_text':playlist.ticker_text,
                     'ticker_text_color':playlist.ticker_text_color,
                     'ticker_visibility':playlist.ticker_visibility,
@@ -3007,6 +3021,7 @@ class PlaylistViewPage(ModelViewSet):
             content_2=grid.unapproved_content_2
             content_3=grid.unapproved_content_3
             content_4=grid.unapproved_content_4
+            content_5=grid.unapproved_content_5
             grid_type=grid.type
             group_name=playlist.name
             default_data={
@@ -3069,6 +3084,17 @@ class PlaylistViewPage(ModelViewSet):
                 content_4['media']=media
                 content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
+            if content_5==None:
+                content_5=default_data
+            else:
+                content_5=GridContentSerializer(content_5, context={'request': request}).data
+                media=content_5['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_5['media']=media
+                content_5['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
             data={
                 'status': True,
                 'message': 'Success',
@@ -3079,6 +3105,7 @@ class PlaylistViewPage(ModelViewSet):
                     'content_2': content_2,
                     'content_3': content_3,
                     'content_4': content_4,
+                    'content_5': content_5,
                     'ticker_text':grid.unapproved_ticker_text,
                     'ticker_text_color':grid.unapproved_ticker_text_color,
                     'ticker_visibility':grid.unapproved_ticker_visibility,
@@ -3176,11 +3203,13 @@ class PlaylistViewPage(ModelViewSet):
                 content_2=grid.content_2
                 content_3=grid.content_3
                 content_4=grid.content_4
+                content_5=grid.content_5
             else:
                 content_1=grid.unapproved_content_1
                 content_2=grid.unapproved_content_2
                 content_3=grid.unapproved_content_3
                 content_4=grid.unapproved_content_4
+                content_5=grid.unapproved_content_5
             
             zones_data=grid.layout
             zones_data=LayoutSerializer(zones_data, context={'request': request}).data
@@ -3245,6 +3274,17 @@ class PlaylistViewPage(ModelViewSet):
                 content_4['media']=media
                 content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
+            if content_5==None:
+                content_5=default_data
+            else:
+                content_5=GridContentSerializer(content_5, context={'request': request}).data
+                media=content_5['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_5['media']=media
+                content_5['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
 
             
             if type=='approved':
@@ -3279,6 +3319,7 @@ class PlaylistViewPage(ModelViewSet):
                     'content_2': content_2,
                     'content_3': content_3,
                     'content_4': content_4,
+                    'content_5': content_5,
                     'ticker_text':ticker_text,
                     'ticker_text_color':ticker_text_color,
                     'ticker_visibility':ticker_visibility,
@@ -3335,6 +3376,8 @@ class PlaylistViewPage(ModelViewSet):
                 grid_content=grid.unapproved_content_3
             elif qudarant_id==4:
                 grid_content=grid.unapproved_content_4
+            elif qudarant_id==5:
+                grid_content=grid.unapproved_content_5
             
             if grid_content==None:
                 data={
@@ -3487,6 +3530,8 @@ class PlaylistViewPage(ModelViewSet):
                     grid.unapproved_content_3=GridContent.objects.get(id=int(id))
                 elif qudarant_id==4:
                     grid.unapproved_content_4=GridContent.objects.get(id=int(id))
+                elif qudarant_id==5:
+                    grid.unapproved_content_5=GridContent.objects.get(id=int(id))
 
                 grid.approved_status=False
                 grid.updated_by = request.user
