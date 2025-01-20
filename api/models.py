@@ -1194,6 +1194,7 @@ class ContentApprovalHistory(models.Model):
     content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_2')
     content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_3')
     content_4=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_4')
+    content_5=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_5')
     ticker_text=models.TextField(default='', blank=True, null=True)
     ticker_text_color=models.CharField(max_length=100, default='', blank=True, null=True)
     ticker_visibility=models.CharField(max_length=100, default='over', blank=True, null=True)  #over or under

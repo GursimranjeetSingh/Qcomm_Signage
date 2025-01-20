@@ -1244,9 +1244,7 @@ class ScrollerMediaViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
-
-
-    
+        
     def create(self, request, *args, **kwargs):
         try:
             data = {}
@@ -1268,15 +1266,15 @@ class ScrollerMediaViewSet(ModelViewSet):
                     
                     # Update GridContent in the specified quadrant with ScrollerMedia ID
                     if quadrant_id == 1:
-                        grid_content = grid.unapproved_content_1
+                        grid_content = grid.content_1
                     elif quadrant_id == 2:
-                        grid_content = grid.unapproved_content_2
+                        grid_content = grid.content_2
                     elif quadrant_id == 3:
-                        grid_content = grid.unapproved_content_3
+                        grid_content = grid.content_3
                     elif quadrant_id == 4:
-                        grid_content = grid.unapproved_content_4
+                        grid_content = grid.content_4
                     elif quadrant_id == 5:
-                        grid_content = grid.unapproved_content_5
+                        grid_content = grid.content_5
                     
                     if grid_content:
                         media_list = json.loads(grid_content.media)
@@ -1288,15 +1286,15 @@ class ScrollerMediaViewSet(ModelViewSet):
                     else:
                         grid_content = GridContent.objects.create(media=json.dumps([scroller_media_id]))
                         if quadrant_id == 1:
-                            grid.unapproved_content_1 = grid_content
+                            grid.content_1 = grid_content
                         elif quadrant_id == 2:
-                            grid.unapproved_content_2 = grid_content
+                            grid.content_2 = grid_content
                         elif quadrant_id == 3:
-                            grid.unapproved_content_3 = grid_content
+                            grid.content_3 = grid_content
                         elif quadrant_id == 4:
-                            grid.unapproved_content_4 = grid_content
+                            grid.content_4 = grid_content
                         elif quadrant_id == 5:
-                            grid.unapproved_content_5 = grid_content
+                            grid.content_5 = grid_content
                         grid.approved_status=False
                         grid.save()
                     # grid_content=GridContentSerializer(grid_content, context={'request': request}).data
@@ -1331,8 +1329,95 @@ class ScrollerMediaViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(response_data)
+    
 
 
+    
+    # def create(self, request, *args, **kwargs):
+    #     try:
+    #         data = {}
+    #         for item in request.data:
+    #             data[item] = request.data[item]
+            
+    #         serializer = ScrollerMediaCreateSerializer(data=data, context={'request': request})
+    #         if serializer.is_valid():
+    #             serializer.save()
+    #             scroller_media_id = serializer.data['id']
+                
+
+    #             grid_id = request.data.get('grid_id', None)
+    #             quadrant_id = int(request.data.get('qudarant_id', '1'))
+    #             if grid_id and Grid.objects.filter(id=int(grid_id)).exists():
+                    
+    #                 grid = Grid.objects.get(id=int(grid_id))
+    #                 grid.updated_by = request.user
+                    
+    #                 # Update GridContent in the specified quadrant with ScrollerMedia ID
+    #                 if quadrant_id == 1:
+    #                     grid_content = grid.unapproved_content_1
+    #                 elif quadrant_id == 2:
+    #                     grid_content = grid.unapproved_content_2
+    #                 elif quadrant_id == 3:
+    #                     grid_content = grid.unapproved_content_3
+    #                 elif quadrant_id == 4:
+    #                     grid_content = grid.unapproved_content_4
+    #                 elif quadrant_id == 5:
+    #                     grid_content = grid.unapproved_content_5
+                    
+    #                 if grid_content:
+    #                     media_list = json.loads(grid_content.media)
+    #                     media_list.append(scroller_media_id)
+    #                     grid_content.media = json.dumps(media_list)
+    #                     grid_content.save()
+    #                     grid.approved_status=False
+    #                     grid.save()
+    #                 else:
+    #                     grid_content = GridContent.objects.create(media=json.dumps([scroller_media_id]))
+    #                     if quadrant_id == 1:
+    #                         grid.unapproved_content_1 = grid_content
+    #                     elif quadrant_id == 2:
+    #                         grid.unapproved_content_2 = grid_content
+    #                     elif quadrant_id == 3:
+    #                         grid.unapproved_content_3 = grid_content
+    #                     elif quadrant_id == 4:
+    #                         grid.unapproved_content_4 = grid_content
+    #                     elif quadrant_id == 5:
+    #                         grid.unapproved_content_5 = grid_content
+    #                     grid.approved_status=False
+    #                     grid.save()
+    #                 # grid_content=GridContentSerializer(grid_content, context={'request': request}).data
+                
+    #             # Return success response
+
+    #         else:
+    #             data={
+    #                 'status': False,
+    #                 'message': 'Some Error Occured',
+    #                 'token' : token_refresh(request),
+    #                 'erorr': str(serializer.errors)
+    #             }
+    #             return Response(data)
+
+    #         scroller=ScrollerMedia.objects.get(id=scroller_media_id)
+    #         scroller=ScrollerMediaSerializer(scroller, context={'request': request}).data
+    #         response_data = {
+    #             'status': True,
+    #             'message': 'ScrollerMedia created and GridContent updated successfully',
+    #             'token': token_refresh(request),
+    #             'data': scroller,
+    #             # 'grid_content': grid_content
+    #         }
+    #         return Response(response_data)
+    #     except Exception as e:
+    #         response_data = {
+    #             'status': False,
+    #             'message': 'Some Error Occurred',
+    #             'token': token_refresh(request),
+    #             'line_number': sys.exc_info()[-1].tb_lineno,
+    #             'error': str(e)
+    #         }
+    #         return Response(response_data)
+        
 
     def destroy(self, request, *args, **kwargs):
         try:
@@ -1350,15 +1435,15 @@ class ScrollerMediaViewSet(ModelViewSet):
 
                 # Update GridContent in the specified quadrant with ScrollerMedia ID
                 if int(quadrant_id) == 1:
-                    grid_content = grid.unapproved_content_1
+                    grid_content = grid.content_1
                 elif int(quadrant_id) == 2:
-                    grid_content = grid.unapproved_content_2
+                    grid_content = grid.content_2
                 elif int(quadrant_id) == 3:
-                    grid_content = grid.unapproved_content_3
+                    grid_content = grid.content_3
                 elif int(quadrant_id) == 4:
-                    grid_content = grid.unapproved_content_4
+                    grid_content = grid.content_4
                 elif int(quadrant_id) == 5:
-                    grid_content = grid.unapproved_content_5
+                    grid_content = grid.content_5
 
                 if grid_content:
                     media_list = json.loads(grid_content.media)
@@ -1384,6 +1469,58 @@ class ScrollerMediaViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+
+
+    # def destroy(self, request, *args, **kwargs):
+    #     try:
+    #         # instance=self.get_object()
+    #         # instance.media_file.delete()
+    #         # instance.delete()
+
+    #         id=self.kwargs['pk']
+    #         grid_id=request.GET.get('grid_id', None)
+    #         quadrant_id=request.GET.get('qudarant_id',None)
+
+    #         if grid_id and quadrant_id:
+    #             grid=Grid.objects.get(id=grid_id)
+    #             grid.updated_by=request.user
+
+    #             # Update GridContent in the specified quadrant with ScrollerMedia ID
+    #             if int(quadrant_id) == 1:
+    #                 grid_content = grid.unapproved_content_1
+    #             elif int(quadrant_id) == 2:
+    #                 grid_content = grid.unapproved_content_2
+    #             elif int(quadrant_id) == 3:
+    #                 grid_content = grid.unapproved_content_3
+    #             elif int(quadrant_id) == 4:
+    #                 grid_content = grid.unapproved_content_4
+    #             elif int(quadrant_id) == 5:
+    #                 grid_content = grid.unapproved_content_5
+
+    #             if grid_content:
+    #                 media_list = json.loads(grid_content.media)
+    #                 media_list.remove(int(id))
+    #                 grid_content.media = json.dumps(media_list)
+    #                 grid_content.save()
+    #                 grid.approved_status=False
+    #                 grid.save()
+                
+
+    #         data={
+    #             'status': True,
+    #             'message': 'Success',
+    #             'token' : token_refresh(request),
+    #         }
+    #         return Response(data)
+    #     except Exception as e:
+    #         data={
+    #             'status': False,
+    #             'message': 'Cannot delete this media.',
+    #             'token' : token_refresh(request),
+    #             'line_number':sys.exc_info()[-1].tb_lineno,
+    #             'error': str(e)
+    #         }
+    #         return Response(data)
 
 
 
@@ -2713,11 +2850,11 @@ class PlaylistViewPage(ModelViewSet):
                 grid__content_3=None,
                 grid__content_4=None,
                 grid__content_5=None,
-                grid__unapproved_content_1=None,
-                grid__unapproved_content_2=None,
-                grid__unapproved_content_3=None,
-                grid__unapproved_content_4=None,
-                grid__unapproved_content_5=None,
+                # grid__unapproved_content_1=None,
+                # grid__unapproved_content_2=None,
+                # grid__unapproved_content_3=None,
+                # grid__unapproved_content_4=None,
+                # grid__unapproved_content_5=None,
             )
             queryset = queryset.filter(grid__approved_status=False)
             serializers = ContentPlaylistSerializer(queryset, many=True)
@@ -2737,7 +2874,6 @@ class PlaylistViewPage(ModelViewSet):
             }
             return Response(data)
         
-
     @action(detail=True, methods=['post'])
     def approve_playlist(self, request, pk=None):
         try:
@@ -2751,40 +2887,40 @@ class PlaylistViewPage(ModelViewSet):
                 # grid.content_4 = grid.unapproved_content_4
                 # grid.content_5 = grid.unapproved_content_5
 
-                unapproved_content_1 = grid.unapproved_content_1
-                unapproved_content_2 = grid.unapproved_content_2
-                unapproved_content_3 = grid.unapproved_content_3
-                unapproved_content_4 = grid.unapproved_content_4
-                unapproved_content_5 = grid.unapproved_content_5
-                if unapproved_content_1:
-                    unapproved_content_1.id=None
-                    unapproved_content_1.save()
-                if unapproved_content_2:
-                    unapproved_content_2.id=None
-                    unapproved_content_2.save()
-                if unapproved_content_3:
-                    unapproved_content_3.id=None
-                    unapproved_content_3.save()
-                if unapproved_content_4:
-                    unapproved_content_4.id=None
-                    unapproved_content_4.save()
-                if unapproved_content_5:
-                    unapproved_content_5.id=None
-                    unapproved_content_5.save()
+                content_1 = grid.content_1
+                content_2 = grid.content_2
+                content_3 = grid.content_3
+                content_4 = grid.content_4
+                content_5 = grid.content_5
+                if content_1:
+                    content_1.id=None
+                    content_1.save()
+                if content_2:
+                    content_2.id=None
+                    content_2.save()
+                if content_3:
+                    content_3.id=None
+                    content_3.save()
+                if content_4:
+                    content_4.id=None
+                    content_4.save()
+                if content_5:
+                    content_5.id=None
+                    content_5.save()
 
-                grid.content_1 = unapproved_content_1
-                grid.content_2 = unapproved_content_2
-                grid.content_3 = unapproved_content_3
-                grid.content_4 = unapproved_content_4
-                grid.content_5 = unapproved_content_5
-                grid.ticker_text=grid.unapproved_ticker_text
-                grid.ticker_text_color=grid.unapproved_ticker_text_color
-                grid.ticker_visibility=grid.unapproved_ticker_visibility
-                grid.ticker_position=grid.unapproved_ticker_position
-                grid.ticker_font_size=grid.unapproved_ticker_font_size
-                grid.ticker_background_color=grid.unapproved_ticker_background_color
-                grid.rss_feed_link=grid.unapproved_rss_feed_link
-                grid.marquee_content_type=grid.unapproved_marquee_content_type
+                grid.content_1 = content_1
+                grid.content_2 = content_2
+                grid.content_3 = content_3
+                grid.content_4 = content_4
+                grid.content_5 = content_5
+                grid.ticker_text=grid.ticker_text
+                grid.ticker_text_color=grid.ticker_text_color
+                grid.ticker_visibility=grid.ticker_visibility
+                grid.ticker_position=grid.ticker_position
+                grid.ticker_font_size=grid.ticker_font_size
+                grid.ticker_background_color=grid.ticker_background_color
+                grid.rss_feed_link=grid.rss_feed_link
+                grid.marquee_content_type=grid.marquee_content_type
 
                 grid.approved_status = True
                 grid_type = grid.type
@@ -2792,18 +2928,19 @@ class PlaylistViewPage(ModelViewSet):
 
                 ContentApprovalHistory.objects.create(
                     playlist_name=queryset.name,
-                    content_1=unapproved_content_1,
-                    content_2=unapproved_content_2,
-                    content_3=unapproved_content_3,
-                    content_4=unapproved_content_4,
-                    ticker_text=grid.unapproved_ticker_text,
-                    ticker_text_color=grid.unapproved_ticker_text_color,
-                    ticker_visibility=grid.unapproved_ticker_visibility,
-                    ticker_position=grid.unapproved_ticker_position,
-                    ticker_font_size=grid.unapproved_ticker_font_size,
-                    ticker_background_color=grid.unapproved_ticker_background_color,
-                    rss_feed_link=grid.unapproved_rss_feed_link,
-                    marquee_content_type=grid.unapproved_marquee_content_type,
+                    content_1=content_1,
+                    content_2=content_2,
+                    content_3=content_3,
+                    content_4=content_4,
+                    content_5=content_5,
+                    ticker_text=grid.ticker_text,
+                    ticker_text_color=grid.ticker_text_color,
+                    ticker_visibility=grid.ticker_visibility,
+                    ticker_position=grid.ticker_position,
+                    ticker_font_size=grid.ticker_font_size,
+                    ticker_background_color=grid.ticker_background_color,
+                    rss_feed_link=grid.rss_feed_link,
+                    marquee_content_type=grid.marquee_content_type,
                     approved_by=request.user,
                     orientation=queryset.orientation,
                     grid_type=grid_type,
@@ -2832,6 +2969,102 @@ class PlaylistViewPage(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+        
+
+    # @action(detail=True, methods=['post'])
+    # def approve_playlist(self, request, pk=None):
+    #     try:
+    #         queryset = ContentPlaylist.objects.get(id=pk)
+    #         grid = queryset.grid
+    #         if grid:
+    #             #make a copy of every unapproved content and save it in content
+    #             # grid.content_1 = grid.unapproved_content_1
+    #             # grid.content_2 = grid.unapproved_content_2
+    #             # grid.content_3 = grid.unapproved_content_3
+    #             # grid.content_4 = grid.unapproved_content_4
+    #             # grid.content_5 = grid.unapproved_content_5
+
+    #             unapproved_content_1 = grid.unapproved_content_1
+    #             unapproved_content_2 = grid.unapproved_content_2
+    #             unapproved_content_3 = grid.unapproved_content_3
+    #             unapproved_content_4 = grid.unapproved_content_4
+    #             unapproved_content_5 = grid.unapproved_content_5
+    #             if unapproved_content_1:
+    #                 unapproved_content_1.id=None
+    #                 unapproved_content_1.save()
+    #             if unapproved_content_2:
+    #                 unapproved_content_2.id=None
+    #                 unapproved_content_2.save()
+    #             if unapproved_content_3:
+    #                 unapproved_content_3.id=None
+    #                 unapproved_content_3.save()
+    #             if unapproved_content_4:
+    #                 unapproved_content_4.id=None
+    #                 unapproved_content_4.save()
+    #             if unapproved_content_5:
+    #                 unapproved_content_5.id=None
+    #                 unapproved_content_5.save()
+
+    #             grid.content_1 = unapproved_content_1
+    #             grid.content_2 = unapproved_content_2
+    #             grid.content_3 = unapproved_content_3
+    #             grid.content_4 = unapproved_content_4
+    #             grid.content_5 = unapproved_content_5
+    #             grid.ticker_text=grid.unapproved_ticker_text
+    #             grid.ticker_text_color=grid.unapproved_ticker_text_color
+    #             grid.ticker_visibility=grid.unapproved_ticker_visibility
+    #             grid.ticker_position=grid.unapproved_ticker_position
+    #             grid.ticker_font_size=grid.unapproved_ticker_font_size
+    #             grid.ticker_background_color=grid.unapproved_ticker_background_color
+    #             grid.rss_feed_link=grid.unapproved_rss_feed_link
+    #             grid.marquee_content_type=grid.unapproved_marquee_content_type
+
+    #             grid.approved_status = True
+    #             grid_type = grid.type
+    #             grid.save()
+
+    #             ContentApprovalHistory.objects.create(
+    #                 playlist_name=queryset.name,
+    #                 content_1=unapproved_content_1,
+    #                 content_2=unapproved_content_2,
+    #                 content_3=unapproved_content_3,
+    #                 content_4=unapproved_content_4,
+    #                 ticker_text=grid.unapproved_ticker_text,
+    #                 ticker_text_color=grid.unapproved_ticker_text_color,
+    #                 ticker_visibility=grid.unapproved_ticker_visibility,
+    #                 ticker_position=grid.unapproved_ticker_position,
+    #                 ticker_font_size=grid.unapproved_ticker_font_size,
+    #                 ticker_background_color=grid.unapproved_ticker_background_color,
+    #                 rss_feed_link=grid.unapproved_rss_feed_link,
+    #                 marquee_content_type=grid.unapproved_marquee_content_type,
+    #                 approved_by=request.user,
+    #                 orientation=queryset.orientation,
+    #                 grid_type=grid_type,
+
+    #             )
+    #             data = {
+    #                 'status': True,
+    #                 'message': 'Playlist approved successfully.',
+    #                 'token': token_refresh(request)
+    #             }
+    #             return Response(data)
+    #         else:
+    #             data = {
+    #                 'status': False,
+    #                 'message': 'No grid associated with this playlist.',
+    #                 'token': token_refresh(request)
+    #             }
+    #             return Response(data)
+        
+    #     except Exception as e:
+    #         # Handle any other exceptions
+    #         data = {
+    #             'status': False,
+    #             'message': 'Error while approving the playlist.',
+    #             'token': token_refresh(request),
+    #             'error': str(e)
+    #         }
+    #         return Response(data)
 
 
     @action(detail=False, methods=['get'])
@@ -3004,11 +3237,18 @@ class PlaylistViewPage(ModelViewSet):
             id=kwargs['pk']
             playlist=ContentPlaylist.objects.get(id=int(id))
             grid=playlist.grid
-            content_1=grid.unapproved_content_1
-            content_2=grid.unapproved_content_2
-            content_3=grid.unapproved_content_3
-            content_4=grid.unapproved_content_4
-            content_5=grid.unapproved_content_5
+            # content_1=grid.unapproved_content_1
+            # content_2=grid.unapproved_content_2
+            # content_3=grid.unapproved_content_3
+            # content_4=grid.unapproved_content_4
+            # content_5=grid.unapproved_content_5
+
+            content_1=grid.content_1
+            content_2=grid.content_2
+            content_3=grid.content_3
+            content_4=grid.content_4
+            content_5=grid.content_5
+
             grid_type=grid.type
             group_name=playlist.name
             default_data={
@@ -3093,14 +3333,14 @@ class PlaylistViewPage(ModelViewSet):
                     'content_3': content_3,
                     'content_4': content_4,
                     'content_5': content_5,
-                    'ticker_text':grid.unapproved_ticker_text,
-                    'ticker_text_color':grid.unapproved_ticker_text_color,
-                    'ticker_visibility':grid.unapproved_ticker_visibility,
-                    'ticker_position':grid.unapproved_ticker_position,
-                    'ticker_font_size':grid.unapproved_ticker_font_size,
-                    'ticker_background_color':grid.unapproved_ticker_background_color,
-                    'rss_feed_link':grid.unapproved_rss_feed_link,
-                    'marquee_content_type':grid.unapproved_marquee_content_type,
+                    'ticker_text':grid.ticker_text,
+                    'ticker_text_color':grid.ticker_text_color,
+                    'ticker_visibility':grid.ticker_visibility,
+                    'ticker_position':grid.ticker_position,
+                    'ticker_font_size':grid.ticker_font_size,
+                    'ticker_background_color':grid.ticker_background_color,
+                    'rss_feed_link':grid.rss_feed_link,
+                    'marquee_content_type':grid.marquee_content_type,
                 }
             }
             return Response(data)
@@ -3184,19 +3424,18 @@ class PlaylistViewPage(ModelViewSet):
             id=kwargs['pk']
             grid=Grid.objects.get(id=int(id))
             type=request.GET.get('type','approved')
-            if type=='approved':
-
-                content_1=grid.content_1
-                content_2=grid.content_2
-                content_3=grid.content_3
-                content_4=grid.content_4
-                content_5=grid.content_5
-            else:
-                content_1=grid.unapproved_content_1
-                content_2=grid.unapproved_content_2
-                content_3=grid.unapproved_content_3
-                content_4=grid.unapproved_content_4
-                content_5=grid.unapproved_content_5
+            # if type=='approved':
+            content_1=grid.content_1
+            content_2=grid.content_2
+            content_3=grid.content_3
+            content_4=grid.content_4
+            content_5=grid.content_5
+            # else:
+            #     content_1=grid.unapproved_content_1
+            #     content_2=grid.unapproved_content_2
+            #     content_3=grid.unapproved_content_3
+            #     content_4=grid.unapproved_content_4
+            #     content_5=grid.unapproved_content_5
             
             zones_data=grid.layout
             zones_data=LayoutSerializer(zones_data, context={'request': request}).data
@@ -3274,25 +3513,27 @@ class PlaylistViewPage(ModelViewSet):
 
 
             
-            if type=='approved':
-                ticker_text=grid.ticker_text
-                ticker_text_color=grid.ticker_text
-                ticker_visibility=grid.ticker_text
-                ticker_position=grid.ticker_text
-                ticker_font_size=grid.ticker_text
-                ticker_background_color=grid.ticker_text
-                rss_feed_link=grid.ticker_text
-                marquee_content_type=grid.ticker_text
-            else:
+            # if type=='approved':
+            ticker_text=grid.ticker_text
+            ticker_text_color=grid.ticker_text
+            ticker_visibility=grid.ticker_text
+            ticker_position=grid.ticker_text
+            ticker_font_size=grid.ticker_text
+            ticker_background_color=grid.ticker_text
+            rss_feed_link=grid.ticker_text
+            marquee_content_type=grid.ticker_text
 
-                ticker_text=grid.unapproved_ticker_text
-                ticker_text_color=grid.unapproved_ticker_text_color
-                ticker_visibility=grid.unapproved_ticker_visibility
-                ticker_position=grid.unapproved_ticker_position
-                ticker_font_size=grid.unapproved_ticker_font_size
-                ticker_background_color=grid.unapproved_ticker_background_color
-                rss_feed_link=grid.unapproved_rss_feed_link
-                marquee_content_type=grid.unapproved_marquee_content_type
+
+            # else:
+
+            #     ticker_text=grid.unapproved_ticker_text
+            #     ticker_text_color=grid.unapproved_ticker_text_color
+            #     ticker_visibility=grid.unapproved_ticker_visibility
+            #     ticker_position=grid.unapproved_ticker_position
+            #     ticker_font_size=grid.unapproved_ticker_font_size
+            #     ticker_background_color=grid.unapproved_ticker_background_color
+            #     rss_feed_link=grid.unapproved_rss_feed_link
+            #     marquee_content_type=grid.unapproved_marquee_content_type
 
 
 
@@ -3355,16 +3596,27 @@ class PlaylistViewPage(ModelViewSet):
                             "marquee_content_type": "ticker",
                             "group_name": ContentPlaylist.objects.filter(grid=grid).first().name
                         }
+            # if qudarant_id==1:
+            #     grid_content=grid.unapproved_content_1
+            # elif qudarant_id==2:
+            #     grid_content=grid.unapproved_content_2
+            # elif qudarant_id==3:
+            #     grid_content=grid.unapproved_content_3
+            # elif qudarant_id==4:
+            #     grid_content=grid.unapproved_content_4
+            # elif qudarant_id==5:
+            #     grid_content=grid.unapproved_content_5
+
             if qudarant_id==1:
-                grid_content=grid.unapproved_content_1
+                grid_content=grid.content_1
             elif qudarant_id==2:
-                grid_content=grid.unapproved_content_2
+                grid_content=grid.content_2
             elif qudarant_id==3:
-                grid_content=grid.unapproved_content_3
+                grid_content=grid.content_3
             elif qudarant_id==4:
-                grid_content=grid.unapproved_content_4
+                grid_content=grid.content_4
             elif qudarant_id==5:
-                grid_content=grid.unapproved_content_5
+                grid_content=grid.content_5
             
             if grid_content==None:
                 data={
@@ -3476,6 +3728,87 @@ class PlaylistViewPage(ModelViewSet):
             log_error(data,request)
             return Response(data)
 
+    # @action(detail=False, methods=['post'])
+    # def save_content(self, request, *args, **kwargs):
+    #     try:
+            
+    #         data={}
+    #         grid_id=request.data.get('grid_id', None)
+    #         if grid_id=='' or grid_id==None or grid_id=='null' or grid_id=='undefined':
+    #             grid_id=None
+
+    #         if grid_id==None:
+    #             data={
+    #                 'status': False,
+    #                 'message': 'Please select a grid first.',
+    #                 'token' : token_refresh(request),
+    #                 'error': 'Please select a grid first.'
+    #             }
+    #             return Response(data)
+    #         qudarant_id=request.data.get('qudarant_id', '1')
+    #         qudarant_id=int(qudarant_id)
+    #         orientation=ContentPlaylist.objects.filter(grid__id=int(grid_id)).first().orientation
+    #         for item in request.data:
+    #             data[item]=request.data[item]
+
+    #         if 'media' in data:
+    #             data['media']=json.dumps(list(map(lambda x: x['id'], json.loads(data['media']))))
+
+
+    #         serializer=GridContentSerializer(data=data, context={'request': request})
+    #         if serializer.is_valid():
+    #             serializer.save()
+    #             id=serializer.data['id']
+
+    #             grid=Grid.objects.get(id=int(grid_id))
+    #             if qudarant_id==1:
+    #                 grid.unapproved_content_1=GridContent.objects.get(id=int(id))
+    #             elif qudarant_id==2:
+    #                 grid.unapproved_content_2=GridContent.objects.get(id=int(id))
+    #             elif qudarant_id==3:
+    #                 grid.unapproved_content_3=GridContent.objects.get(id=int(id))
+    #             elif qudarant_id==4:
+    #                 grid.unapproved_content_4=GridContent.objects.get(id=int(id))
+    #             elif qudarant_id==5:
+    #                 grid.unapproved_content_5=GridContent.objects.get(id=int(id))
+
+    #             grid.approved_status=False
+    #             grid.updated_by = request.user
+    #             grid.save()
+
+            
+                
+    #             data={
+    #                 'status': True,
+    #                 'message': 'Success',
+    #                 'token' : token_refresh(request),
+    #                 'type':grid.type,
+    #                 'orientation': orientation,
+    #                 'data': serializer.data
+    #             }
+    #             logger.info(f"{get_ip_from_request(request)}: Content with ID {id} saved in quadrant {qudarant_id} of grid with ID {grid_id} by {request.user.username}")
+    #             return Response(data)
+    #         else:
+    #             data={
+    #                 'status': False,
+    #                 'message': 'Some Error Occured',
+    #                 'token' : token_refresh(request),
+    #                 'error': serializer.errors
+    #             }
+    #             return Response(data)
+            
+    #     except Exception as e:
+    #         data={
+    #             'status': False,
+    #             'message': 'Cannot add users in this group.',
+    #             'token' : token_refresh(request),
+    #             'line_number':sys.exc_info()[-1].tb_lineno,
+    #             'error': str(e)
+    #         }
+    #         log_error(data,request)
+
+    #         return Response(data)
+
     @action(detail=False, methods=['post'])
     def save_content(self, request, *args, **kwargs):
         try:
@@ -3510,15 +3843,15 @@ class PlaylistViewPage(ModelViewSet):
 
                 grid=Grid.objects.get(id=int(grid_id))
                 if qudarant_id==1:
-                    grid.unapproved_content_1=GridContent.objects.get(id=int(id))
+                    grid.content_1=GridContent.objects.get(id=int(id))
                 elif qudarant_id==2:
-                    grid.unapproved_content_2=GridContent.objects.get(id=int(id))
+                    grid.content_2=GridContent.objects.get(id=int(id))
                 elif qudarant_id==3:
-                    grid.unapproved_content_3=GridContent.objects.get(id=int(id))
+                    grid.content_3=GridContent.objects.get(id=int(id))
                 elif qudarant_id==4:
-                    grid.unapproved_content_4=GridContent.objects.get(id=int(id))
+                    grid.content_4=GridContent.objects.get(id=int(id))
                 elif qudarant_id==5:
-                    grid.unapproved_content_5=GridContent.objects.get(id=int(id))
+                    grid.content_5=GridContent.objects.get(id=int(id))
 
                 grid.approved_status=False
                 grid.updated_by = request.user
@@ -3556,6 +3889,7 @@ class PlaylistViewPage(ModelViewSet):
             log_error(data,request)
 
             return Response(data)
+    
     
 
 
