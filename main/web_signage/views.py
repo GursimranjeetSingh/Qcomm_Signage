@@ -2168,14 +2168,24 @@ class DeviceGroupViewSet(ModelViewSet):
             grid = Grid.objects.get(id=int(grid_id))
 
             # Update fields
-            grid.unapproved_ticker_text = data.get('ticker_text')
-            grid.unapproved_ticker_text_color = data.get('ticker_text_color')
-            grid.unapproved_ticker_visibility = data.get('ticker_visibility')
-            grid.unapproved_ticker_position = data.get('ticker_position')
-            grid.unapproved_ticker_font_size = data.get('ticker_font_size')
-            grid.unapproved_ticker_background_color = data.get('ticker_background_color')
-            grid.unapproved_rss_feed_link = data.get('rss_feed_link')
-            grid.unapproved_marquee_content_type = data.get('marquee_content_type')
+            # grid.unapproved_ticker_text = data.get('ticker_text')
+            # grid.unapproved_ticker_text_color = data.get('ticker_text_color')
+            # grid.unapproved_ticker_visibility = data.get('ticker_visibility')
+            # grid.unapproved_ticker_position = data.get('ticker_position')
+            # grid.unapproved_ticker_font_size = data.get('ticker_font_size')
+            # grid.unapproved_ticker_background_color = data.get('ticker_background_color')
+            # grid.unapproved_rss_feed_link = data.get('rss_feed_link')
+            # grid.unapproved_marquee_content_type = data.get('marquee_content_type')
+
+
+            grid.ticker_text = data.get('ticker_text')
+            grid.ticker_text_color = data.get('ticker_text_color')
+            grid.ticker_visibility = data.get('ticker_visibility')
+            grid.ticker_position = data.get('ticker_position')
+            grid.ticker_font_size = data.get('ticker_font_size')
+            grid.ticker_background_color = data.get('ticker_background_color')
+            grid.rss_feed_link = data.get('rss_feed_link')
+            grid.marquee_content_type = data.get('marquee_content_type')
             grid.approved_status=False
             grid.save()
             
