@@ -3527,13 +3527,13 @@ class PlaylistViewPage(ModelViewSet):
             
             # if type=='approved':
             ticker_text=grid.ticker_text
-            ticker_text_color=grid.ticker_text
-            ticker_visibility=grid.ticker_text
-            ticker_position=grid.ticker_text
-            ticker_font_size=grid.ticker_text
-            ticker_background_color=grid.ticker_text
-            rss_feed_link=grid.ticker_text
-            marquee_content_type=grid.ticker_text
+            ticker_text_color=grid.ticker_text_color
+            ticker_visibility=grid.ticker_visibility
+            ticker_position=grid.ticker_position
+            ticker_font_size=grid.ticker_font_size
+            ticker_background_color=grid.ticker_background_color
+            rss_feed_link=grid.rss_feed_link
+            marquee_content_type=grid.marquee_content_type
 
 
             # else:
