@@ -791,25 +791,28 @@ class DigitialSignageViewSet(ModelViewSet):
                 }
                 return Response(data)
             content_schedule = ContentSchedule.objects.filter(device_group=group).first()
-            if not content_schedule:
-                
-                return Response({'status': False, 'message': 'No scheduled content available for this user 2'})
             
             current_time = datetime.now(pytz.utc)
-            schedule_data = json.loads(content_schedule.schedule_data)
 
-            selected_template_id = None
-            for schedule in schedule_data:
-                date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
-                date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
-                if date_start <= current_time <= date_end:
-                    selected_template_id = schedule['template']
-                    break
-            
-            if selected_template_id is None:
+            if content_schedule:
+                schedule_data = json.loads(content_schedule.schedule_data)
+
+                selected_template_id = None
+                for schedule in schedule_data:
+                    date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
+                    date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
+                    if date_start <= current_time <= date_end:
+                        selected_template_id = schedule['template']
+                        break
+            else:
                 default_playlist=group.default_playlist
                 if default_playlist:
                     selected_template_id=default_playlist.id
+                else:
+                    return Response({'status': False, 'message': 'No content available for the current time'})
+            
+            
+                
 
             if selected_template_id is None:
                 record_history(user,None)
@@ -832,6 +835,8 @@ class DigitialSignageViewSet(ModelViewSet):
             
 
             grid=content.grid
+            zones_data=grid.layout
+            zones_data=LayoutSerializer(zones_data, context={'request': request}).data
             # group_name=content.name
             orientation=content.orientation
             refresh_time=group.refresh_time
@@ -1089,6 +1094,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 'message': 'Success',
                 'data': {
                     'grid_type':grid.type,
+                    'zones_data': zones_data['zones_data'],
                     'orientation':orientation,
                     'refresh_time':refresh_time,
                     'refresh_time_choice':refresh_time_choice,
@@ -2713,6 +2719,15 @@ class PlaylistViewPage(ModelViewSet):
             data={}
             for item in request.data:
                 data[item]=request.data[item]
+            # check if already exists with same name
+            if ContentPlaylist.objects.filter(name=data['name']).exists():
+                data={
+                    'status': False,
+                    'message': 'Playlist with same name already exists.',
+                    'token' : token_refresh(request),
+                    'error': 'Playlist with same name already exists.'
+                }
+                return Response(data)
             data['created_by']=request.user.id
             serializer=ContentPlaylistSerializer(data=data, partial=True)
             if serializer.is_valid():
@@ -2885,7 +2900,6 @@ class PlaylistViewPage(ModelViewSet):
                 # grid.content_2 = grid.unapproved_content_2
                 # grid.content_3 = grid.unapproved_content_3
                 # grid.content_4 = grid.unapproved_content_4
-                # grid.content_5 = grid.unapproved_content_5
 
                 content_1 = grid.content_1
                 content_2 = grid.content_2
@@ -3121,7 +3135,6 @@ class PlaylistViewPage(ModelViewSet):
             content_2=playlist.content_2
             content_3=playlist.content_3
             content_4=playlist.content_4
-            content_5=playlist.content_5
             grid_type=playlist.grid_type
             group_name=playlist.playlist_name
             default_data={
@@ -3184,17 +3197,6 @@ class PlaylistViewPage(ModelViewSet):
                 content_4['media']=media
                 # content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
-            if content_5==None:
-                content_5=default_data
-            else:
-                content_5=GridContentSerializer(content_5, context={'request': request}).data
-                media=content_5['media']
-                media=json.loads(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
-                content_5['media']=media
-                # content_5['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
-
             data={
                 'status': True,
                 'message': 'Success',
@@ -3205,7 +3207,6 @@ class PlaylistViewPage(ModelViewSet):
                     'content_2': content_2,
                     'content_3': content_3,
                     'content_4': content_4,
-                    'content_5': content_5,
                     'ticker_text':playlist.ticker_text,
                     'ticker_text_color':playlist.ticker_text_color,
                     'ticker_visibility':playlist.ticker_visibility,
@@ -3311,6 +3312,7 @@ class PlaylistViewPage(ModelViewSet):
                 content_4['media']=media
                 content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
+            
             if content_5==None:
                 content_5=default_data
             else:
