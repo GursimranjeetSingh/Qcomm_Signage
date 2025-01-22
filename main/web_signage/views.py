@@ -2626,7 +2626,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'token' : token_refresh(request),
                 'data': {
                     'playlist_id': playlist_id,
-                    'playlist_lists': ContentPlaylist.objects.all().values('id', 'name')
+                    'playlist_lists': ContentPlaylist.objects.all().order_by('-created_date').values('id', 'name')
                 }
             }
             return Response(data)
