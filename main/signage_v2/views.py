@@ -86,6 +86,14 @@ class MediaDatabaseViewPage(ModelViewSet):
             if 'media_file' in request.FILES:
                 media_file = request.FILES['media_file']
                 file_name = os.path.basename(media_file.name)
+
+                if len(file_name) > 100:
+                    response_data = {
+                        'status': False,
+                        'message': 'File name is too long',
+                        'token': token_refresh(request)
+                    }
+                    return Response(response_data)
                 
                 # Save the file name to 'media_name'
                 data['media_name'] = file_name
