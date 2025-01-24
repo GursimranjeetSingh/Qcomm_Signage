@@ -2185,6 +2185,7 @@ class DeviceGroupViewSet(ModelViewSet):
             grid.ticker_position = data.get('ticker_position')
             grid.ticker_font_size = data.get('ticker_font_size')
             grid.ticker_background_color = data.get('ticker_background_color')
+            grid.ticker_font = data.get('ticker_font')
             grid.rss_feed_link = data.get('rss_feed_link')
             grid.marquee_content_type = data.get('marquee_content_type')
             grid.approved_status=False
