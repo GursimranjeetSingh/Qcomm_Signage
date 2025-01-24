@@ -846,7 +846,8 @@ class DigitialSignageViewSet(ModelViewSet):
             widget_position=content.widget_position
             if widget == 'weather_widget':
                 type='weather_widget'
-                city = group.city
+                city = content.city
+                # city = group.city
                 weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
                 response = requests.get(weather_api_url,timeout=5)
                 weather_data = response.json()
