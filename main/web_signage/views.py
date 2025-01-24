@@ -794,17 +794,17 @@ class DigitialSignageViewSet(ModelViewSet):
             
             current_time = datetime.now(pytz.utc)
 
+            selected_template_id = None
             if content_schedule:
                 schedule_data = json.loads(content_schedule.schedule_data)
-
-                selected_template_id = None
+                
                 for schedule in schedule_data:
                     date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
                     date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
                     if date_start <= current_time <= date_end:
                         selected_template_id = schedule['template']
                         break
-            else:
+            if selected_template_id is None:
                 default_playlist=group.default_playlist
                 if default_playlist:
                     selected_template_id=default_playlist.id
