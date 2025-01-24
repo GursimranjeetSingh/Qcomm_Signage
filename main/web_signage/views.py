@@ -1110,6 +1110,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     'ticker_position':grid.ticker_position,
                     'ticker_font_size':grid.ticker_font_size,
                     'ticker_background_color':grid.ticker_background_color,
+                    'ticker_font':grid.ticker_font,
                     'rss_feed_link':grid.rss_feed_link,
                     'marquee_content_type':grid.marquee_content_type,
                     'type':type,
@@ -2465,6 +2466,7 @@ class DeviceGroupViewSet(ModelViewSet):
                     'ticker_position':grid.ticker_position,
                     'ticker_font_size':grid.ticker_font_size,
                     'ticker_background_color':grid.ticker_background_color,
+                    'ticker_font':grid.ticker_font,
                     'rss_feed_link':grid.rss_feed_link,
                     'marquee_content_type':grid.marquee_content_type,
                 }
