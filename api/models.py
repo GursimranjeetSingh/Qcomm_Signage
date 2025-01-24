@@ -978,6 +978,7 @@ class Grid(models.Model):
     ticker_position=models.CharField(max_length=100, default='bottom', blank=True, null=True)  #bottom or top
     ticker_font_size=models.IntegerField(default=10, blank=True, null=True)
     ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    ticker_font=models.CharField(max_length=100, default='', blank=True, null=True)
     rss_feed_link=models.CharField(max_length=500, default='', blank=True, null=True)
     marquee_content_type=models.CharField(max_length=100, default='ticker', blank=True, null=True)
 
