@@ -3568,6 +3568,7 @@ class PlaylistViewPage(ModelViewSet):
                     'ticker_position':ticker_position,
                     'ticker_font_size':ticker_font_size,
                     'ticker_background_color':ticker_background_color,
+                    'ticker_font':grid.ticker_font,
                     'rss_feed_link':rss_feed_link,
                     'marquee_content_type':marquee_content_type,
                 }
