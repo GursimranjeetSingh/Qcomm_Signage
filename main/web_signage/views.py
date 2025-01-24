@@ -868,7 +868,8 @@ class DigitialSignageViewSet(ModelViewSet):
                     'wind_speed': wind_speed,
                     'humidity': humidity,
                     'city_name': city_name,
-                    'weather_icon_url': weather_icon_url
+                    'weather_icon_url': weather_icon_url,
+                    'weather_data':weather_data
                 }
 
             elif widget=='clock_widget':
