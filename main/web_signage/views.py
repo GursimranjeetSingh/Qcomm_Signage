@@ -2385,6 +2385,9 @@ class DeviceGroupViewSet(ModelViewSet):
                     'ticker_font':grid.ticker_font,
                     'rss_feed_link':grid.rss_feed_link,
                     'marquee_content_type':grid.marquee_content_type,
+                    'widget':grid.widget,
+                    'city':grid.widget,
+                    'widget_position':grid.widget,
                 }
             }
             return Response(data)
