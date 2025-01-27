@@ -790,17 +790,17 @@ class DigitialSignageViewSet(ModelViewSet):
             
             current_time = datetime.now(pytz.utc)
 
+            selected_template_id = None
             if content_schedule:
                 schedule_data = json.loads(content_schedule.schedule_data)
-
-                selected_template_id = None
+                
                 for schedule in schedule_data:
                     date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
                     date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
                     if date_start <= current_time <= date_end:
                         selected_template_id = schedule['template']
                         break
-            else:
+            if selected_template_id is None:
                 default_playlist=group.default_playlist
                 if default_playlist:
                     selected_template_id=default_playlist.id
@@ -864,7 +864,8 @@ class DigitialSignageViewSet(ModelViewSet):
                     'wind_speed': wind_speed,
                     'humidity': humidity,
                     'city_name': city_name,
-                    'weather_icon_url': weather_icon_url
+                    'weather_icon_url': weather_icon_url,
+                    'weather_data':weather_data
                 }
 
             elif widget=='clock_widget':
@@ -1106,6 +1107,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     'ticker_position':grid.ticker_position,
                     'ticker_font_size':grid.ticker_font_size,
                     'ticker_background_color':grid.ticker_background_color,
+                    'ticker_font':grid.ticker_font,
                     'rss_feed_link':grid.rss_feed_link,
                     'marquee_content_type':grid.marquee_content_type,
                     'type':type,
@@ -2380,6 +2382,7 @@ class DeviceGroupViewSet(ModelViewSet):
                     'ticker_position':grid.ticker_position,
                     'ticker_font_size':grid.ticker_font_size,
                     'ticker_background_color':grid.ticker_background_color,
+                    'ticker_font':grid.ticker_font,
                     'rss_feed_link':grid.rss_feed_link,
                     'marquee_content_type':grid.marquee_content_type,
                 }
@@ -2953,6 +2956,7 @@ class PlaylistViewPage(ModelViewSet):
             grid.ticker_visibility = data.get('ticker_visibility')
             grid.ticker_position = data.get('ticker_position')
             grid.ticker_font_size = data.get('ticker_font_size')
+            grid.ticker_font = data.get('ticker_font')
             grid.ticker_background_color = data.get('ticker_background_color')
             grid.rss_feed_link = data.get('rss_feed_link')
             grid.marquee_content_type = data.get('marquee_content_type')
@@ -3569,6 +3573,7 @@ class PlaylistViewPage(ModelViewSet):
                     'ticker_position':ticker_position,
                     'ticker_font_size':ticker_font_size,
                     'ticker_background_color':ticker_background_color,
+                    'ticker_font':grid.ticker_font,
                     'rss_feed_link':rss_feed_link,
                     'marquee_content_type':marquee_content_type,
                 }
