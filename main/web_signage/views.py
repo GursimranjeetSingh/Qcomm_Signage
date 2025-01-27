@@ -3426,6 +3426,10 @@ class PlaylistViewPage(ModelViewSet):
             rss_feed_link=grid.rss_feed_link
             marquee_content_type=grid.marquee_content_type
 
+            widget=grid.widget
+            city=grid.city
+            widget_position=grid.widget_position
+
 
             # else:
 
@@ -3437,6 +3441,41 @@ class PlaylistViewPage(ModelViewSet):
             #     ticker_background_color=grid.unapproved_ticker_background_color
             #     rss_feed_link=grid.unapproved_rss_feed_link
             #     marquee_content_type=grid.unapproved_marquee_content_type
+
+
+            if widget == 'weather_widget':
+                type='weather_widget'
+                weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
+                response = requests.get(weather_api_url,timeout=5)
+                weather_data = response.json()
+
+                # Extracting specific fields from weather data
+                temperature_celsius = int(round(weather_data.get('main', {}).get('temp', 0) - 273.15, 2))  
+                wind_speed = weather_data.get('wind', {}).get('speed', 0)
+                humidity = weather_data.get('main', {}).get('humidity', 0)
+                city_name = weather_data.get('name', '')
+                weather_icon = weather_data.get('weather', [{}])[0].get('icon', '')
+                # print(weather_icon)
+
+                # Constructing URL for weather icon
+                weather_icon_url = f"http://openweathermap.org/img/wn/{weather_icon}.png"
+
+                # Constructing widget data
+                widget_data = {
+                    'temperature': temperature_celsius,
+                    'wind_speed': wind_speed,
+                    'humidity': humidity,
+                    'city_name': city_name,
+                    'weather_icon_url': weather_icon_url,
+                    'weather_data':weather_data
+                }
+
+            elif widget=='clock_widget':
+                type='clock_widget'
+                widget_data= {}
+            else:
+                type='no_widget'
+                widget_data=''
 
 
 
@@ -3460,9 +3499,11 @@ class PlaylistViewPage(ModelViewSet):
                     'ticker_font':grid.ticker_font,
                     'rss_feed_link':rss_feed_link,
                     'marquee_content_type':marquee_content_type,
-                    'widget': grid.widget,
-                    'city': grid.city,
-                    'widget_position': grid.widget_position 
+                    'widget': widget,
+                    'city': city,
+                    'widget_position': grid.widget_position,
+                    'widget_data':widget_data,
+                    'type':type,
 
                 }
             }
