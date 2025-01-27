@@ -301,17 +301,6 @@ class ContentPlaylistSerializer(serializers.ModelSerializer):
 
 
 
-class ApprovedContentPlaylistSerializer(serializers.ModelSerializer):
-    grid=serializers.SerializerMethodField(read_only=True)
-
-    def get_grid(self,obj):
-        if obj.grid==None:
-            return 'null'
-        return GridSerializer(obj.grid).data
-    class Meta:
-        model = ApprovedContentPlaylist
-        fields='__all__'
-
 class ContentPlaylistListSerializer(serializers.ModelSerializer):
    
 

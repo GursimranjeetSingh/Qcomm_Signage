@@ -583,7 +583,6 @@ class DigitialSignageViewSet(ModelViewSet):
             log_error(data,request)
             return Response(data)
 
-   
     
 
     def create(self, request, *args, **kwargs):
@@ -663,9 +662,6 @@ class DigitialSignageViewSet(ModelViewSet):
             }
             log_error(data,request)
             return Response(data)
-
-        
-
 
     
     def retrieve(self, request, *args, **kwargs):
@@ -842,11 +838,11 @@ class DigitialSignageViewSet(ModelViewSet):
             refresh_time=group.refresh_time
             refresh_time_choice=group.refresh_time_choice
             refresh_time_seconds=group.refresh_time_seconds
-            widget=content.widget
-            widget_position=content.widget_position
+            widget=grid.widget
+            widget_position=grid.widget_position
+            city=grid.city
             if widget == 'weather_widget':
                 type='weather_widget'
-                city = group.city
                 weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
                 response = requests.get(weather_api_url,timeout=5)
                 weather_data = response.json()
@@ -2141,87 +2137,6 @@ class DeviceGroupViewSet(ModelViewSet):
             return Response(data)
         
 
-    @action(detail=False, methods=['post'])
-    def save_ticker_content(self, request, *args, **kwargs):
-        try:
-            # Prepare data
-            data = {}
-            for item in request.data:
-                data[item] = request.data[item]
-
-            # Validate grid_id
-            grid_id = request.data.get('grid_id', None)
-            if grid_id in [None, '', 'null', 'undefined']:
-                grid_id = None
-
-            if grid_id is None:
-                response_data = {
-                    'status': False,
-                    'message': 'Please select a grid first.',
-                    'token': token_refresh(request),
-                    'error': 'Please select a grid first.'
-                }
-                log_warning(response_data)
-                return Response(response_data)
-
-            # Fetch grid
-            grid = Grid.objects.get(id=int(grid_id))
-
-            # Update fields
-            # grid.unapproved_ticker_text = data.get('ticker_text')
-            # grid.unapproved_ticker_text_color = data.get('ticker_text_color')
-            # grid.unapproved_ticker_visibility = data.get('ticker_visibility')
-            # grid.unapproved_ticker_position = data.get('ticker_position')
-            # grid.unapproved_ticker_font_size = data.get('ticker_font_size')
-            # grid.unapproved_ticker_background_color = data.get('ticker_background_color')
-            # grid.unapproved_rss_feed_link = data.get('rss_feed_link')
-            # grid.unapproved_marquee_content_type = data.get('marquee_content_type')
-
-
-            grid.ticker_text = data.get('ticker_text')
-            grid.ticker_text_color = data.get('ticker_text_color')
-            grid.ticker_visibility = data.get('ticker_visibility')
-            grid.ticker_position = data.get('ticker_position')
-            grid.ticker_font_size = data.get('ticker_font_size')
-            grid.ticker_background_color = data.get('ticker_background_color')
-            grid.rss_feed_link = data.get('rss_feed_link')
-            grid.marquee_content_type = data.get('marquee_content_type')
-            grid.approved_status=False
-            grid.save()
-            
-
-            # Success response
-            response_data = {
-                'status': True,
-                'message': 'Ticker content saved successfully.',
-                'token': token_refresh(request),
-            }
-            logger.info(f"{get_ip_from_request(request)}: Ticker content saved for grid ID {grid_id} by {request.user.username}")
-            return Response(response_data)
-
-        except Grid.DoesNotExist:
-            error_data = {
-                'status': False,
-                'message': 'Grid not found.',
-                'token': token_refresh(request),
-                'error': f'Grid with ID {grid_id} does not exist.'
-            }
-            log_warning(error_data)
-            return Response(error_data)
-
-        except Exception as e:
-            # Error handling
-            error_data = {
-                'status': False,
-                'message': 'An error occurred while saving ticker content.',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            log_error(error_data, request)
-            return Response(error_data)
-
-
 
     @action(detail=True, methods=['get'])
     def get_grid_content(self, request, *args, **kwargs):
@@ -2994,6 +2909,94 @@ class PlaylistViewPage(ModelViewSet):
             }
             return Response(data)
         
+
+    
+    @action(detail=False, methods=['post'])
+    def save_ticker_content(self, request, *args, **kwargs):
+        try:
+            # Prepare data
+            data = {}
+            for item in request.data:
+                data[item] = request.data[item]
+
+            # Validate grid_id
+            grid_id = request.data.get('grid_id', None)
+            if grid_id in [None, '', 'null', 'undefined']:
+                grid_id = None
+
+            if grid_id is None:
+                response_data = {
+                    'status': False,
+                    'message': 'Please select a grid first.',
+                    'token': token_refresh(request),
+                    'error': 'Please select a grid first.'
+                }
+                log_warning(response_data)
+                return Response(response_data)
+
+            # Fetch grid
+            grid = Grid.objects.get(id=int(grid_id))
+
+            # Update fields
+            # grid.unapproved_ticker_text = data.get('ticker_text')
+            # grid.unapproved_ticker_text_color = data.get('ticker_text_color')
+            # grid.unapproved_ticker_visibility = data.get('ticker_visibility')
+            # grid.unapproved_ticker_position = data.get('ticker_position')
+            # grid.unapproved_ticker_font_size = data.get('ticker_font_size')
+            # grid.unapproved_ticker_background_color = data.get('ticker_background_color')
+            # grid.unapproved_rss_feed_link = data.get('rss_feed_link')
+            # grid.unapproved_marquee_content_type = data.get('marquee_content_type')
+
+
+            grid.ticker_text = data.get('ticker_text')
+            grid.ticker_text_color = data.get('ticker_text_color')
+            grid.ticker_visibility = data.get('ticker_visibility')
+            grid.ticker_position = data.get('ticker_position')
+            grid.ticker_font_size = data.get('ticker_font_size')
+            grid.ticker_background_color = data.get('ticker_background_color')
+            grid.rss_feed_link = data.get('rss_feed_link')
+            grid.marquee_content_type = data.get('marquee_content_type')
+            grid.widget=data.get('widget')
+            grid.city=data.get('city')
+            grid.widget_position=data.get('widget_position')
+            grid.approved_status=False
+            grid.save()
+            
+
+            # Success response
+            response_data = {
+                'status': True,
+                'message': 'Ticker content saved successfully.',
+                'token': token_refresh(request),
+            }
+            logger.info(f"{get_ip_from_request(request)}: Ticker content saved for grid ID {grid_id} by {request.user.username}")
+            return Response(response_data)
+
+        except Grid.DoesNotExist:
+            error_data = {
+                'status': False,
+                'message': 'Grid not found.',
+                'token': token_refresh(request),
+                'error': f'Grid with ID {grid_id} does not exist.'
+            }
+            log_warning(error_data)
+            return Response(error_data)
+
+        except Exception as e:
+            # Error handling
+            error_data = {
+                'status': False,
+                'message': 'An error occurred while saving ticker content.',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            log_error(error_data, request)
+            return Response(error_data)
+
+
+
+
 
     # @action(detail=True, methods=['post'])
     # def approve_playlist(self, request, pk=None):
