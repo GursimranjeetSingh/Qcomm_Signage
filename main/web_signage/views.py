@@ -2284,126 +2284,7 @@ class DeviceGroupViewSet(ModelViewSet):
             }
             log_error(data,request)
             return Response(data)       
-    @action(detail=True, methods=['get'])
-    def get_grid_all_content(self, request, *args, **kwargs):
-        try:
-            id=kwargs['pk']
-            grid=Grid.objects.get(id=int(id))
-            content_1=grid.content_1
-            content_2=grid.content_2
-            content_3=grid.content_3
-            content_4=grid.content_4
-            content_5=grid.content_5
-            group_name=ContentPlaylist.objects.filter(grid=grid).first().name
-            default_data={
-                            "id": 0,
-                            "media": [],
-                            "ticker_text": "",
-                            "ticker_text_color": "",
-                            "ticker_visibility":"",
-                            "ticker_position":"top",
-                            "ticker_font_size":10,
-                            "ticker_background_color": "",
-                            "youtube_video_link": "",
-                            "rss_feed_link": "",
-                            "marquee_content_type": "ticker",
-                            "group_name": group_name
-                        }
-
-            
-            if content_1==None:
-                content_1=default_data
-            else:
-                content_1=GridContentSerializer(content_1, context={'request': request}).data
-                media=content_1['media']
-                media=json.loads(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
-                content_1['media']=media
-                content_1['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
-
-            if content_2==None:
-                content_2=default_data
-            else:
-                content_2=GridContentSerializer(content_2, context={'request': request}).data
-                media=content_2['media']
-                media=json.loads(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
-                content_2['media']=media
-                content_2['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
-
-            if content_3==None:
-                content_3=default_data
-            else:
-                content_3=GridContentSerializer(content_3, context={'request': request}).data
-                media=content_3['media']
-                media=json.loads(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
-                content_3['media']=media
-                content_3['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
-
-            if content_4==None:
-                content_4=default_data
-            else:
-                content_4=GridContentSerializer(content_4, context={'request': request}).data
-                media=content_4['media']
-                media=json.loads(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
-                content_4['media']=media
-                content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
-
-            if content_5==None:
-                content_5=default_data
-            else:
-                content_5=GridContentSerializer(content_5, context={'request': request}).data
-                media=content_5['media']
-                media=json.loads(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
-                content_5['media']=media
-                content_5['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
-
-            data={
-                'status': True,
-                'message': 'Success',
-                'token' : token_refresh(request),
-                'data': {
-                    'content_1': content_1,
-                    'content_2': content_2,
-                    'content_3': content_3,
-                    'content_4': content_4,
-                    'content_5': content_5,
-                    'ticker_text':grid.ticker_text,
-                    'ticker_text_color':grid.ticker_text_color,
-                    'ticker_visibility':grid.ticker_visibility,
-                    'ticker_position':grid.ticker_position,
-                    'ticker_font_size':grid.ticker_font_size,
-                    'ticker_background_color':grid.ticker_background_color,
-                    'ticker_font':grid.ticker_font,
-                    'rss_feed_link':grid.rss_feed_link,
-                    'marquee_content_type':grid.marquee_content_type,
-                    'widget':grid.widget,
-                    'city':grid.widget,
-                    'widget_position':grid.widget,
-                }
-            }
-            return Response(data)
-        
-        except Exception as e:
-            data={
-                'status': False,
-                'message': 'Error in getting grid content.',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-
-            return Response(data)
-
-
+   
     @action(detail=True, methods=['post'])
     def set_schedule_content(self, request, *args, **kwargs):
         try:
@@ -3579,6 +3460,10 @@ class PlaylistViewPage(ModelViewSet):
                     'ticker_font':grid.ticker_font,
                     'rss_feed_link':rss_feed_link,
                     'marquee_content_type':marquee_content_type,
+                    'widget': grid.widget,
+                    'city': grid.city,
+                    'widget_position': grid.widget_position 
+
                 }
             }
             return Response(data)
