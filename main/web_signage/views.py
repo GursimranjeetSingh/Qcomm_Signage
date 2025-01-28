@@ -2290,6 +2290,18 @@ class DeviceGroupViewSet(ModelViewSet):
         try:
             pk=kwargs['pk']
             schedule_data=request.data.get('schedule_data', '[]')
+            parsed_schedule_data=json.loads(schedule_data)
+            for each in parsed_schedule_data:
+                # check template in each dictionary
+                if 'template' in each:
+                    pass
+                else:
+                    data={
+                        'status': False,
+                        'message': 'Schedule Not Correct',
+                        'token' : token_refresh(request),
+                    }
+                    return Response(data)
             content=ContentSchedule.objects.filter(device_group__id=int(pk)).first()
             if content==None:
                 data={
