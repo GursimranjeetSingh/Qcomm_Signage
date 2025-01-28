@@ -1018,8 +1018,6 @@ class ContentPlaylist(models.Model):
     grid=models.ForeignKey(Grid, on_delete=models.DO_NOTHING, blank=True, null=True)
     orientation=models.CharField(max_length=100, default='portrait')
 
-
-
     created_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
