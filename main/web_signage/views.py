@@ -874,7 +874,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     weather_record = WeatherData.objects.get(city=city)
                     
                     # Check if the cached data is not older than 15 minutes
-                    if timezone.now() - weather_record.last_updated < timedelta(minutes=15):
+                    if datetime.now() - weather_record.last_updated < timedelta(minutes=15):
                         # Return the cached data if it's within the last 15 minutes
                         widget_data = {
                                 "temperature": weather_record.temperature,
@@ -904,6 +904,10 @@ class DigitialSignageViewSet(ModelViewSet):
                         "city_name": weather_data.get("name", ""),
                         "weather_icon_url": f"http://openweathermap.org/img/wn/{weather_data.get('weather', [{}])[0].get('icon', '')}.png",
                         "message": "Data retrieved from the API",
+                        'date':datetime.now(),
+                        'timezome':timezone.now(),
+                        'last updated':weather_record.last_updated
+
                     }
 
                     # Store the new data in the database or update the existing data
