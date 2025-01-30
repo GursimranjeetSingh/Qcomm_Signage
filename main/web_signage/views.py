@@ -874,7 +874,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     weather_record = WeatherData.objects.get(city=city)
                     
                     # Check if the cached data is not older than 15 minutes
-                    if datetime.now() - weather_record.last_updated < timedelta(minutes=15):
+                    if timezone.now() - weather_record.last_updated < timedelta(minutes=15):
                         # Return the cached data if it's within the last 15 minutes
                         widget_data = {
                                 "temperature": weather_record.temperature,
