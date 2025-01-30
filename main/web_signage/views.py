@@ -843,7 +843,7 @@ class DigitialSignageViewSet(ModelViewSet):
             city=grid.city
             if widget == 'weather_widget':
                 type='weather_widget'
-                weather_record = WeatherData.objects.get(city=city)
+                weather_record = WeatherData.objects.filter(city=city).first()
                 if weather_record and timezone.now() - weather_record.last_updated < timedelta(minutes=15):
                         widget_data = {
                                 "temperature": weather_record.temperature,
@@ -870,7 +870,6 @@ class DigitialSignageViewSet(ModelViewSet):
                         "message": "Data retrieved from the API",
                         'date':datetime.now(),
                         'timezome':timezone.now(),
-                        'last updated':weather_record.last_updated
 
                     }
 
@@ -882,7 +881,7 @@ class DigitialSignageViewSet(ModelViewSet):
                             "wind_speed": widget_data["wind_speed"],
                             "humidity": widget_data["humidity"],
                             "weather_icon_url": widget_data["weather_icon_url"],
-                            "last_updated": timezone.now(),  # Update the timestamp
+                            
                         }
                     )
 
