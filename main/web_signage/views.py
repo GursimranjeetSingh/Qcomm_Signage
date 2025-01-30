@@ -898,7 +898,7 @@ class DigitialSignageViewSet(ModelViewSet):
 
                     # Process the data received from the API
                     widget_data = {
-                        "temperature": int(round(weather_data.get("main", {}).get("temp", 0))),
+                        "temperature":int(round(weather_data.get('main', {}).get('temp', 0) - 273.15, 2)),
                         "wind_speed": weather_data.get("wind", {}).get("speed", 0),
                         "humidity": weather_data.get("main", {}).get("humidity", 0),
                         "city_name": weather_data.get("name", ""),
