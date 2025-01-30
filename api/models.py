@@ -1212,3 +1212,15 @@ class Layout(models.Model):
     class Meta:
         ordering = ['-created_date']
 
+
+
+
+class WeatherData(models.Model):
+    city = models.CharField(max_length=100, unique=True)
+    temperature = models.IntegerField(default=0, blank=True, null=True)
+    wind_speed = models.CharField(max_length=300, blank=True, null=True)
+    humidity =models.IntegerField(default=0, blank=True, null=True)
+    weather_icon_url = models.CharField(max_length=300, blank=True, null=True)
+    last_updated=models.DateTimeField(auto_now=True,null=True,blank=True)
+
+
