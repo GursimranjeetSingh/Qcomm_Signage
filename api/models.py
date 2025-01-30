@@ -945,12 +945,12 @@ class OTPModel(models.Model):
 class GridContent(models.Model):
     name=models.CharField(max_length=100, default='', blank=True, null=True)
     media=models.TextField(default='[]')
-    ticker_text=models.TextField(default='', blank=True, null=True)
+    ticker_text=models.TextField(default='#ffffff', blank=True, null=True)
     ticker_text_color=models.CharField(max_length=100, default='', blank=True, null=True)
     ticker_visibility=models.CharField(max_length=100, default='over', blank=True, null=True)  #over or under
     ticker_position=models.CharField(max_length=100, default='bottom', blank=True, null=True)  #bottom or top
     ticker_font_size=models.IntegerField(default=10, blank=True, null=True)
-    ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    ticker_background_color=models.CharField(max_length=100, default='#000000', blank=True, null=True)
     youtube_video_link=models.CharField(max_length=500, default='', blank=True, null=True)
 
     iframe_source=models.CharField(max_length=100, default='youtube', blank=True, null=True)
