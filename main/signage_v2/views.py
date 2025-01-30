@@ -453,7 +453,19 @@ class LayoutViewSet(ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         try:
             instance=self.get_object()
+            grids=Grid.objects.filter(layout_id=instance.id)
+            for grid in grids:
+                if ContentPlaylist.objects.filter(grid_id=grid.id).exists():
+                    data={
+                        'status': False,
+                        'message': 'Layout being used in a playlist',
+                    }
+                    return Response(data)
+                else:
+                    grid.delete()
+            
             instance.delete()
+
             data={
                 'status': True,
                 'message': 'Success',
