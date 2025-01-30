@@ -843,39 +843,8 @@ class DigitialSignageViewSet(ModelViewSet):
             city=grid.city
             if widget == 'weather_widget':
                 type='weather_widget'
-                # weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
-                # response = requests.get(weather_api_url,timeout=5)
-                # weather_data = response.json()
-
-                # # Extracting specific fields from weather data
-                # temperature_celsius = int(round(weather_data.get('main', {}).get('temp', 0) - 273.15, 2))  
-                # wind_speed = weather_data.get('wind', {}).get('speed', 0)
-                # humidity = weather_data.get('main', {}).get('humidity', 0)
-                # city_name = weather_data.get('name', '')
-                # weather_icon = weather_data.get('weather', [{}])[0].get('icon', '')
-                # # print(weather_icon)
-
-                # # Constructing URL for weather icon
-                # weather_icon_url = f"http://openweathermap.org/img/wn/{weather_icon}.png"
-
-                # # Constructing widget data
-                # widget_data = {
-                #     'temperature': temperature_celsius,
-                #     'wind_speed': wind_speed,
-                #     'humidity': humidity,
-                #     'city_name': city_name,
-                #     'weather_icon_url': weather_icon_url,
-                #     'weather_data':weather_data
-                # }
-
-                # Try to retrieve the weather data from the database
-                try:
-                    # Retrieve the weather record for the given city
-                    weather_record = WeatherData.objects.get(city=city)
-                    
-                    # Check if the cached data is not older than 15 minutes
-                    if timezone.now() - weather_record.last_updated > timedelta(minutes=15):
-                        # Return the cached data if it's within the last 15 minutes
+                weather_record = WeatherData.objects.get(city=city)
+                if weather_record and timezone.now() - weather_record.last_updated < timedelta(minutes=15):
                         widget_data = {
                                 "temperature": weather_record.temperature,
                                 "wind_speed": weather_record.wind_speed,
@@ -884,12 +853,7 @@ class DigitialSignageViewSet(ModelViewSet):
                                 "weather_icon_url": weather_record.weather_icon_url,
                                 "message": "Data retrieved from the cache",
                             }
-                except WeatherData.DoesNotExist:
-                    # If no cached data exists, proceed to fetch new data
-                    pass
-
-                # Fetch new data from the weather API
-                try:
+                else:       
                     url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
                     response = requests.get(url, timeout=5)
                     response.raise_for_status()  # Raises an exception for HTTP errors
@@ -921,10 +885,6 @@ class DigitialSignageViewSet(ModelViewSet):
                             "last_updated": timezone.now(),  # Update the timestamp
                         }
                     )
-
-                except requests.RequestException:
-                    # Return an empty dict in case of an error (e.g., network issue)
-                    return {}
 
             elif widget=='clock_widget':
                 type='clock_widget'
