@@ -34,7 +34,7 @@ class DigitialSignageUsersSerializer(serializers.ModelSerializer):
         if last_active==None:
             return False
         time_difference = (current_time - last_active).total_seconds()
-        if time_difference<refresh_time_seconds:
+        if time_difference<refresh_time_seconds*2:
             online=True
         else:
             online=False
