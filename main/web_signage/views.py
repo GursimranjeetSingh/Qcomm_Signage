@@ -507,6 +507,8 @@ class DigitialSignageViewSet(ModelViewSet):
     serializer_class = DigitialSignageUsersSerializer
     permission_classes = [IsAuthenticated]
 
+
+
     def list(self, request, *args, **kwargs):
         try:
             search=request.query_params.get('search', None)
@@ -711,6 +713,9 @@ class DigitialSignageViewSet(ModelViewSet):
             }
             log_error(data,request)
             return Response(data)
+        
+
+       
 
 
     @action(detail=False, methods=['get'])
@@ -743,10 +748,17 @@ class DigitialSignageViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
-        
-    def has_content(self):
-        # Checks if any content exists directly in this group or in the content of the group's grid
-        return any([self.content_1, self.content_2, self.content_3, self.content_4, self.content_5])
+
+
+
+    
+    def group_content(self,group):
+        if group.default_playlist:
+            return group.default_playlist
+        if group.parent==None:
+            return None
+        return self.group_content(group.parent)
+
     
     @action(detail=False, methods=['get'],permission_classes=[])
     def user_polling_list(self, request, *args, **kwargs):
@@ -790,20 +802,6 @@ class DigitialSignageViewSet(ModelViewSet):
             #     }
             #     return Response(data)
             group = user.group
-            parent_count = 0  # Counter to prevent infinite loop in case of no parent groups
-            while group and not group.has_content() and parent_count < 10:  # Prevent too many iterations
-                group = group.parent  # parent field is used here
-                parent_count += 1
-
-            if not group or not group.has_content():
-                data = {
-                    'status': False,
-                    'message': 'No content available for this group an its parent groups.',
-                }
-                return Response(data)
-            
-
-            
             content_schedule = ContentSchedule.objects.filter(device_group=group).first()
             
             current_time = datetime.now(pytz.utc)
@@ -819,7 +817,8 @@ class DigitialSignageViewSet(ModelViewSet):
                         selected_template_id = schedule['template']
                         break
             if selected_template_id is None:
-                default_playlist=group.default_playlist
+                
+                default_playlist=self.group_content(group)
                 if default_playlist:
                     selected_template_id=default_playlist.id
                 else:
