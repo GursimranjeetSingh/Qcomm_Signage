@@ -743,7 +743,10 @@ class DigitialSignageViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
-
+        
+    def has_content(self):
+        # Checks if any content exists directly in this group or in the content of the group's grid
+        return any([self.content_1, self.content_2, self.content_3, self.content_4, self.content_5])
     
     @action(detail=False, methods=['get'],permission_classes=[])
     def user_polling_list(self, request, *args, **kwargs):
@@ -779,13 +782,28 @@ class DigitialSignageViewSet(ModelViewSet):
             user.save()
             
             # group=user.groups.order_by('-grid__last_updated').first()
-            group=user.group
-            if group==None:
-                data={
+            # group=user.group
+            # if group==None:
+            #     data={
+            #         'status': False,
+            #         'message': 'No content available for this user 1',
+            #     }
+            #     return Response(data)
+            group = user.group
+            parent_count = 0  # Counter to prevent infinite loop in case of no parent groups
+            while group and not group.has_content() and parent_count < 10:  # Prevent too many iterations
+                group = group.parent  # parent field is used here
+                parent_count += 1
+
+            if not group or not group.has_content():
+                data = {
                     'status': False,
-                    'message': 'No content available for this user 1',
+                    'message': 'No content available for this group an its parent groups.',
                 }
                 return Response(data)
+            
+
+            
             content_schedule = ContentSchedule.objects.filter(device_group=group).first()
             
             current_time = datetime.now(pytz.utc)
