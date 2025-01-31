@@ -851,7 +851,6 @@ class DigitialSignageViewSet(ModelViewSet):
                                 "humidity": weather_record.humidity,
                                 "city_name": weather_record.city,  # Use 'city' instead of 'city_name'
                                 "weather_icon_url": weather_record.weather_icon_url,
-                                "message": "Data retrieved from the cache",
                             }
                 else:       
                     url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
@@ -867,9 +866,6 @@ class DigitialSignageViewSet(ModelViewSet):
                         "humidity": weather_data.get("main", {}).get("humidity", 0),
                         "city_name": weather_data.get("name", ""),
                         "weather_icon_url": f"http://openweathermap.org/img/wn/{weather_data.get('weather', [{}])[0].get('icon', '')}.png",
-                        "message": "Data retrieved from the API",
-                        'date':datetime.now(),
-                        'timezome':timezone.now(),
 
                     }
 
