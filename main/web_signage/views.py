@@ -864,8 +864,8 @@ class DigitialSignageViewSet(ModelViewSet):
                 if weather_record and timezone.now() - weather_record.last_updated < timedelta(minutes=15):
                         widget_data = {
                                 "temperature": weather_record.temperature,
-                                "wind_speed": weather_record.wind_speed,
-                                "humidity": weather_record.humidity,
+                                # "wind_speed": weather_record.wind_speed,
+                                # "humidity": weather_record.humidity,
                                 "city_name": weather_record.city,  # Use 'city' instead of 'city_name'
                                 "weather_icon_url": weather_record.weather_icon_url,
                             }
@@ -879,8 +879,8 @@ class DigitialSignageViewSet(ModelViewSet):
                     # Process the data received from the API
                     widget_data = {
                         "temperature":int(round(weather_data.get('main', {}).get('temp', 0) - 273.15, 2)),
-                        "wind_speed": weather_data.get("wind", {}).get("speed", 0),
-                        "humidity": weather_data.get("main", {}).get("humidity", 0),
+                        # "wind_speed": weather_data.get("wind", {}).get("speed", 0),
+                        # "humidity": weather_data.get("main", {}).get("humidity", 0),
                         "city_name": weather_data.get("name", ""),
                         "weather_icon_url": f"http://openweathermap.org/img/wn/{weather_data.get('weather', [{}])[0].get('icon', '')}.png",
 
@@ -891,8 +891,8 @@ class DigitialSignageViewSet(ModelViewSet):
                         city=city,  # Use 'city' instead of 'city_name'
                         defaults={
                             "temperature": widget_data["temperature"],
-                            "wind_speed": widget_data["wind_speed"],
-                            "humidity": widget_data["humidity"],
+                            # "wind_speed": widget_data["wind_speed"],
+                            # "humidity": widget_data["humidity"],
                             "weather_icon_url": widget_data["weather_icon_url"],
                             
                         }
