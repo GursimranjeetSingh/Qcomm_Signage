@@ -753,11 +753,13 @@ class DigitialSignageViewSet(ModelViewSet):
 
     
     def group_content(self,group):
-        if group.default_playlist:
-            return group.default_playlist
-        if group.parent==None:
-            return None
-        return self.group_content(group.parent)
+        if group:
+            if group.default_playlist:
+                return group.default_playlist
+            if group.parent==None:
+                return None
+            return self.group_content(group.parent)
+        return None
 
     
     @action(detail=False, methods=['get'],permission_classes=[])
