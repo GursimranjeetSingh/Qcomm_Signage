@@ -1392,14 +1392,14 @@ class StatisticDashboard(ViewSet):
             
 
 
-            alert_bar_count = AlertsDataBase.objects.filter(
+            alert_box_count = AlertsDataBase.objects.filter(
                 Q(alert_type='PopupAlert') & 
                 Q(
                     Q(eligible_users_list__icontains=unique_identifier) | 
                     Q(broadcast=True)
                     )
                     ).count()
-            alert_box_count = AlertsDataBase.objects.filter(Q(alert_type='TickerAlert') &  Q(Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True))).count()
+            alert_bar_count = AlertsDataBase.objects.filter(Q(alert_type='TickerAlert') &  Q(Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True))).count()
             opinion_alert_count = AlertsDataBase.objects.filter(Q(alert_type='RsvpAlert') & Q(Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True))).count()
             feedback_alert_count = AlertsDataBase.objects.filter(Q(alert_type='SurveyAlert') & Q(Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True))).count()
             video_alert_count= AlertsDataBase.objects.filter(Q(alert_type='VideoAlert') & Q(Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True))).count()
