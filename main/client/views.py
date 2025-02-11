@@ -1389,12 +1389,19 @@ class StatisticDashboard(ViewSet):
             for alert in user_alerts_history:  
                 if alert.get('important', False):
                     important_count += 1
+            
 
-            alert_bar_count = AlertsDataBase.objects.filter(alert_type='PopupAlert', eligible_users_list__icontains=unique_identifier).count()
-            alert_box_count = AlertsDataBase.objects.filter(alert_type='TickerAlert', eligible_users_list__icontains=unique_identifier).count()
-            opinion_alert_count = AlertsDataBase.objects.filter(alert_type='RsvpAlert', eligible_users_list__icontains=unique_identifier).count()
-            feedback_alert_count = AlertsDataBase.objects.filter(alert_type='SurveyAlert', eligible_users_list__icontains=unique_identifier).count()
-            video_alert_count= AlertsDataBase.objects.filter(alert_type='VideoAlert', eligible_users_list__icontains=unique_identifier).count()
+
+            alert_bar_count = AlertsDataBase.objects.filter(Q(alert_type='PopupAlert') & (Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True))).count()
+            alert_box_count = AlertsDataBase.objects.filter(Q(alert_type='TickerAlert') & (Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True))).count()
+            opinion_alert_count = AlertsDataBase.objects.filter(Q(alert_type='RsvpAlert') & (Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True))).count()
+            feedback_alert_count = AlertsDataBase.objects.filter(Q(alert_type='SurveyAlert') & (Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True))).count()
+            video_alert_count= AlertsDataBase.objects.filter(Q(alert_type='VideoAlert') & (Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True)).count())
+
+            # alert_box_count = AlertsDataBase.objects.filter(alert_type='TickerAlert', eligible_users_list__icontains=unique_identifier).count()
+            # opinion_alert_count = AlertsDataBase.objects.filter(alert_type='RsvpAlert', eligible_users_list__icontains=unique_identifier).count()
+            # feedback_alert_count = AlertsDataBase.objects.filter(alert_type='SurveyAlert', eligible_users_list__icontains=unique_identifier).count()
+            # video_alert_count= AlertsDataBase.objects.filter(alert_type='VideoAlert', eligible_users_list__icontains=unique_identifier).count()
 
             all_counts = {
                 'sent_count': sent_count,
