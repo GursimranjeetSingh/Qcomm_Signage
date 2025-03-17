@@ -3087,6 +3087,8 @@ def run_sync(id):
         if queryset.auto_sync:
             run_sync(id,schedule=queryset.auto_sync_seconds_gap)
             
+        #update alerts for users table run task
+        update_alerts_for_user_table(schedule=0)
             
     except Exception as e:
         data={
