@@ -5167,14 +5167,14 @@ class AddUserToAlertPageListViewSet(ModelViewSet):
                 serializers=AD_Users_SerializerForAddUsersToAlertPage(users,many=True,context={'request': request})
                 users_list=serializers.data
                 
-                for user in users_list:
-                    client=ClientsList.objects.filter(logon_name=user['name'])
-                    id=client.first().id if client.count()>0 else 0
-                    if id>=major:
-                        user['unregistered']=True
-                    else:
-                        user['unregistered']=False
-                    # user['unregistered']=False
+                # for user in users_list:
+                #     client=ClientsList.objects.filter(logon_name=user['name'])
+                #     id=client.first().id if client.count()>0 else 0
+                #     if id>=major:
+                #         user['unregistered']=True
+                #     else:
+                #         user['unregistered']=False
+                #     # user['unregistered']=False
 
                 data_to_send.extend(users_list)
                 
@@ -5197,14 +5197,14 @@ class AddUserToAlertPageListViewSet(ModelViewSet):
                 serializers=Local_Users_SerializerForAddUsersToAlertPage(users,many=True,context={'request': request})
                 users_list=serializers.data
                 
-                for user in users_list:
-                    client=ClientsList.objects.filter(logon_name=user['name'])
-                    id=client.first().id if client.count()>0 else 0
-                    if id>=major:
-                        user['unregistered']=True
-                    else:
-                        user['unregistered']=False
-                    # user['unregistered']=False
+                # for user in users_list:
+                #     client=ClientsList.objects.filter(logon_name=user['name'])
+                #     id=client.first().id if client.count()>0 else 0
+                #     if id>=major:
+                #         user['unregistered']=True
+                #     else:
+                #         user['unregistered']=False
+                #     # user['unregistered']=False
 
                 data_to_send.extend(users_list)
                 
