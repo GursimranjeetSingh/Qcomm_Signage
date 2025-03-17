@@ -926,6 +926,11 @@ class AlertsForUser(models.Model):
     alert_id_list=models.TextField(blank=True, null=True, default='[]')
 
 
+class LicenseCount(models.Model):
+    machine_name=models.CharField(max_length=255,db_index=True)
+    
+
+
 
 
 class PostponeAlerts(models.Model):

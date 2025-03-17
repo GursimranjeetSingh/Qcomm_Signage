@@ -1854,85 +1854,79 @@ class RsvpAlertViewSet(ModelViewSet):
                         cpp.openDefaultBrowser(url);
                     });
                 }
-            function rsvpSubmit()
-            {
-                var options = document.getElementsByName('group1');
+            function rsvpSubmit() {
+                var options = document.getElementsByName("group1");
                 var option_value;
                 var option_selected;
-                for(var i = 0; i < options.length; i++){
-                    if(options[i].checked){
-                        option_selected = options[i].value;
+                for (var i = 0; i < options.length; i++) {
+                    if (options[i].checked) {
+                    option_selected = options[i].value;
                     }
                 }
 
-                if (option_selected=='value1'){
-                    option_value=document.getElementById("quesOption1-RSVP").innerHTML ;
-                    }
-                else if (option_selected=='value2'){
-                    option_value=document.getElementById("quesOption2-RSVP").innerHTML ;
-                    }
-                else{
-                    option_value='';
-                    option_selected='none';
+                if (option_selected == "value1") {
+                    option_value = document.getElementById("quesOption1-RSVP").innerHTML;
+                } else if (option_selected == "value2") {
+                    option_value = document.getElementById("quesOption2-RSVP").innerHTML;
+                } else {
+                    option_value = "";
+                    option_selected = "none";
                 }
-                
-                var question2Ans=document.getElementById("question2Ans");
-                if (question2Ans!=null)
-                {
+
+                var question2Ans = document.getElementById("question2Ans");
+                if (question2Ans != null) {
                     var second_answer = question2Ans.value;
-                }
-                else 
-                {
-                    var second_answer = '';
+                } else {
+                    var second_answer = "";
                 }
 
-                data={
-                    logon_name:logon_name,
-                    machine_name:machine_name,
-                    alert_id:alert_id,
-                    option_selected:option_selected,
-                    option_value:option_value,
-                    second_answer:second_answer
+                data = {
+                    logon_name: logon_name,
+                    machine_name: machine_name,
+                    alert_id: alert_id,
+                    option_selected: option_selected,
+                    option_value: option_value,
+                    second_answer: second_answer,
+                };
+                fetch("'''+uri+'''rsvp_answer/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data),
+                }).then(function () {
+                    try {
+                    var data1 = {
+                        alert_id: alert_id,
+                        logon_name: logon_name,
+                        event_name: "Submit RSVP Alert",
                     };
-                fetch("'''+uri+'''rsvp_answer/",
-                {
-                    method: "POST",headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(data)
-                }).then(function(){
-                try {
-                var data1={
-                            alert_id: alert_id,
-                            logon_name: logon_name,
-                            event_name: 'Submit RSVP Alert',
-                            };
-                fetch("'''+uri+'''client_event/", 
-                {
-                    method: "POST",headers: {'Content-Type': 'application/json'}, 
-                    body: JSON.stringify(data1)
+                    fetch("'''+uri+'''client_event/", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(data1),
+                    }).then(function () {
+                        try {
+                        require("electron").ipcRenderer.send("closeAlert");
+                        } catch (err) {
+                        console.log("Error in closing alert in Electron");
+                        }
+
+                        try {
+                        new QWebChannel(qt.webChannelTransport, function (channel) {
+                            var cpp = channel.objects.JsInterface;
+                            cpp.closeWindow();
+                        });
+                        } catch (err) {
+                        console.log("Error in closing alert in Qt");
+                        }
+                    });
+                    
+                    } catch (err) {
+                    console.log("Error in closing alert in Electron");
+                    }
+
                 });
-                require('electron').ipcRenderer.send('closeAlert');
-                }
-                catch(err) {
-                console.log('Error in closing alert in Electron');
                 }
 
-                try{
-                new QWebChannel(qt.webChannelTransport, function (channel) {
-                    var cpp = channel.objects.JsInterface;
-                    cpp.closeWindow();
-                });
-                }
-                catch(err) {
-                console.log('Error in closing alert in Qt');
-                }
-
-                })
-                
-                
-
-
-
-            }
             </script>
             '''
             data['html']=resolve_html_image_click_issue(data['html'])

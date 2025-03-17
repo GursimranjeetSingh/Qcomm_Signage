@@ -929,11 +929,19 @@ class ClientPollingViewSet(ViewSet):
                 client=ClientsList.objects.create(logon_name=logon_name,last_online_time=timezone.localtime(timezone.now()),has_alert=False)
                 client.save()
 
-        
-                id=ClientsList.objects.filter(logon_name=logon_name).values_list("id", flat=True)
-                id=id[0]
+            
+            ## find machine name in LicenseCount model
+            license=LicenseCount.objects.filter(machine_name=machine_name).values_list('id')
+            if len(license)==0:
+                license=LicenseCount.objects.create(machine_name=machine_name)
+                license=LicenseCount.objects.filter(machine_name=machine_name).values_list('id', flat=True)
+                license=license[0]
+            else:
+                license=license[0]
+            
+            
 
-            reg_count=id
+            reg_count=license
             if reg_count>major or datetime.now()>laksjd:
                 data={
                     'status': False,
