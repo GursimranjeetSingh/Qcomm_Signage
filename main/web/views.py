@@ -14115,7 +14115,7 @@ class Info(ViewSet):
             screen_limit_crossed = False
 
             # qcomm users
-            global_clients_count = ClientsList.objects.all().count()
+            global_clients_count = LicenseCount.objects.all().count()
             clients_count = global_clients_count
             c_count = f"{clients_count}/{major}"
             available_client_count = clients_count
