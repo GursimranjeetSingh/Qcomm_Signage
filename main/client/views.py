@@ -931,7 +931,7 @@ class ClientPollingViewSet(ViewSet):
 
             
             ## find machine name in LicenseCount model
-            license=LicenseCount.objects.filter(machine_name=machine_name).values_list('id')
+            license=LicenseCount.objects.filter(machine_name=machine_name).values_list('id',flat=True)
             if len(license)==0:
                 license=LicenseCount.objects.create(machine_name=machine_name)
                 license=LicenseCount.objects.filter(machine_name=machine_name).values_list('id', flat=True)
