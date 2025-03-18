@@ -928,6 +928,7 @@ class AlertsForUser(models.Model):
 
 class LicenseCount(models.Model):
     machine_name=models.CharField(max_length=255,db_index=True)
+    registered_at_position=models.IntegerField(default=0, blank=True, null=True)
     
 
 

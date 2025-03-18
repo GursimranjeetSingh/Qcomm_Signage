@@ -931,23 +931,20 @@ class ClientPollingViewSet(ViewSet):
 
             
             ## find machine name in LicenseCount model
-            license=LicenseCount.objects.filter(machine_name=machine_name).values_list('id',flat=True)
-            if len(license)==0:
-                license=LicenseCount.objects.create(machine_name=machine_name)
-                license=LicenseCount.objects.filter(machine_name=machine_name).values_list('id', flat=True)
-                license=license[0]
-            else:
-                license=license[0]
-            
-            
-
-            reg_count=license
-            if reg_count>major or datetime.now()>laksjd:
-                data={
-                    'status': False,
-                    'alerts_to_stop': alerts_to_stop,
+            license_available=LicenseCount.objects.filter(machine_name=machine_name).exists()
+            total_used_license=int(LicenseCount.objects.all().count())
+            if license_available==False:
+                if total_used_license>=major:
+                    data={
+                        'status': False,
+                        'message': 'No License Available',
+                        'alerts_to_stop': alerts_to_stop,
                     }
-                return Response(data)
+                    return Response(data)
+
+                license=LicenseCount.objects.create(machine_name=machine_name,registered_at_position=total_used_license+1)
+                license.save()
+            
 
         
             queryset=AlertsDataBase.objects.filter(status__icontains='Distributing',approved_status='Approved')
