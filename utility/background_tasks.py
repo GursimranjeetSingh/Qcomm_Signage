@@ -778,6 +778,13 @@ def make_user_online(id):
 # offline_users(repeat=300, repeat_until=None) 
 
 @background(schedule=0)
+def reset_license_count():
+    LicenseCount.objects.all().delete()
+
+
+
+
+@background(schedule=0)
 def expire_alerts():
     # print('Expire Alerts Started'+str(timezone.localtime(timezone.now())))
     alerts=AlertsDataBase.objects.filter(Q(status__icontains='Distributing')|Q(status='Scheduled,Recurring')|Q(status='Stopped'))

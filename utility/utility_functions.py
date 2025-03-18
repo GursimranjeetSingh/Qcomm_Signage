@@ -381,6 +381,10 @@ def background_tasks_check():
         postponed_alerts_notification_sender(repeat=120, priority=5 ,repeat_until=None, verbose_name="postponed_alerts_notification_sender")
         background_tasks.append("postponed_alerts_notification_sender")
 
+    # reset_license_count run daily 
+    if not tasks.filter(Q(verbose_name="reset_license_count")|Q(task_name__icontains="reset_license_count")).exists():
+        reset_license_count(repeat=86400, priority=5 ,repeat_until=None, verbose_name="reset_license_count")
+        background_tasks.append("reset_license_count")
     
     return background_tasks
 
