@@ -99,6 +99,9 @@ class AlertSkins(models.Model):
 
     skin_type=models.CharField(max_length=100, blank=True, null=True, default='PopupAlert')
 
+    footer_image=models.ImageField(upload_to='alerts/', blank=True, null=True)
+
+
     
 
 
