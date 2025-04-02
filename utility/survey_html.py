@@ -168,10 +168,14 @@ def generate_survey_html(data,skin,uri):
                 </div>'''
 
         if skin['show_footer_logo']:
+            if skin['footer_background_image']:
+                iage_tag=f'''<image src="{skin['footer_background_image']}" style="max-width: 15rem;max-height: 3rem;">'''
+            else:
+                iage_tag=''
             html+='''
                 <div style="padding: 5px; margin:5px; padding-top:0px; margin-top:0px; background-image: url("'''+ skin['footer_image'] +'''");  align-items: center; display: flex; justify-content : space-between; background-color:'''+skin['footer_background_color']+'''; ">
                     <p style=" margin:10px; color: '''+skin['footer_text_color']+'''; font-size:1.3rem">'''+skin['footer_text']+'''</p>
-                    <image src="'''+skin['footer_background_image']+'''" style="max-width: 15rem;max-height: 3rem;">
+                        '''+iage_tag+'''
                 </div>
                 '''
         html+='''
