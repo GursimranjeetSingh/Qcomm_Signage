@@ -89,25 +89,60 @@ def generate_survey_html(data,skin,uri):
                 <div style="flex:1; display:flex; flex-direction: column; padding: '''+str(skin['border_thickness'])+'''px;">
                     <div style="display:flex;  -webkit-app-region: drag; ">'''
         # if skin['team_image_boolean']:
-        if True:
+        html+=f'''
+            <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-between; flex:1;">
+            '''
+        if skin['team_image_align']=='1':
             html+=f'''
             <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-between; flex:1;">
                 <image src="{skin['team_image']}" style="max-width:15rem; max-height:3rem; object-fit: contain;">
                 <h2 title="{skin['header_custom_message']}" style="text-align: center; -webkit-app-region: no-drag; overflow: hidden; width: 50vw; white-space: nowrap; text-overflow: ellipsis; font-size: 1.3rem; margin:0px; color:{skin['header_text_color']};">{skin['header_custom_message']}</h2>
-            
-            '''
-        else:
-            html+='''
-            <div style="display:flex; height:68px; justify-content: '''+skin['team_image_align']+'''; flex:1;">
+                <div style="position: fixed; top:10; right:10; margin-right:10px;">
+                    <span style="cursor: pointer;" onclick="close_alert()" class="close">+</span>
+                </div>
+            </div>
             '''
 
-        if data['allow_to_close']=='true' or data['allow_to_close']==True:
-            html+='''
-            <div style="position: fixed; top:10; right:10; margin-right:10px;">
-                            <span style="cursor: pointer;" onclick="close_alert()" class="close">+</span>
-                        </div>
-                        </div>
+        elif skin['team_image_align']=='2':
+            #align image and text in center and cross button on right
+            html+=f'''
+            <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: center; flex:1; flex-direction: column;">
+                <image src="{skin['team_image']}" style="max-width:15rem; max-height:3rem; object-fit: contain;">
+                <h2 title="{skin['header_custom_message']}" style="text-align: center; -webkit-app-region: no-drag; overflow: hidden; width: 50vw; white-space: nowrap; text-overflow: ellipsis; font-size: 1.3rem; margin:0px; color:{skin['header_text_color']};">{skin['header_custom_message']}</h2>
+                <div style="position: fixed; top:10; right:10; margin-right:10px;">
+                    <span style="cursor: pointer;" onclick="close_alert()" class="close">+</span>
+                </div>
+            </div>
             '''
+
+        elif skin['team_image_align']=='3':
+            #align image and text in left and cross button on right
+            html+=f'''
+            <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-between; flex:1;">
+                <image src="{skin['team_image']}" style="max-width:15rem; max-height:3rem; object-fit: contain;">
+                <h2 title="{skin['header_custom_message']}" style="text-align: center; -webkit-app-region: no-drag; overflow: hidden; width: 50vw; white-space: nowrap; text-overflow: ellipsis; font-size: 1.3rem; margin:0px; color:{skin['header_text_color']};">{skin['header_custom_message']}</h2>
+                <div style="position: fixed; top:10; left:10; margin-left:10px;">
+                    <span style="cursor: pointer;" onclick="close_alert()" class="close">+</span>
+                </div>
+            </div>
+            '''
+
+
+
+
+
+        # else:
+        #     html+='''
+        #     <div style="display:flex; height:68px; justify-content: '''+skin['team_image_align']+'''; flex:1;">
+        #     '''
+
+        # if data['allow_to_close']=='true' or data['allow_to_close']==True:
+        #     html+='''
+        #     <div style="position: fixed; top:10; right:10; margin-right:10px;">
+        #                     <span style="cursor: pointer;" onclick="close_alert()" class="close">+</span>
+        #                 </div>
+        #                 </div>
+        #     '''
         else:
             html+='''
             <div style="top:10; right:10; margin-right:10px;">
