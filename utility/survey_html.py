@@ -89,9 +89,9 @@ def generate_survey_html(data,skin,uri):
                 <div style="flex:1; display:flex; flex-direction: column; padding: '''+str(skin['border_thickness'])+'''px;">
                     <div style="display:flex;  -webkit-app-region: drag; ">'''
         # if skin['team_image_boolean']:
-        html+=f'''
-            <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-between; flex:1;">
-            '''
+        # html+=f'''
+        #     <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-between; flex:1;">
+        #     '''
         if skin['team_image_align']=='1':
             html+=f'''
             <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-between; flex:1;">
