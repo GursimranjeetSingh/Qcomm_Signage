@@ -1054,10 +1054,11 @@ class LoginViewSet(ViewSet):
                     )
             else:
                 OTPModel.objects.filter(user=user.id).update(otp=otp,last_sent=timezone.now())
-            send_otp_email(email,otp)
+            function_status=send_otp_email(email,otp)
             data={
                 'status':True,
-                'message':'OTP sent to your registered email.'
+                'message':'OTP sent to your registered email.',
+                'function_status':function_status
             }
             return Response(data)
 

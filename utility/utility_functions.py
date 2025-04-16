@@ -899,43 +899,50 @@ def send_otp_email(email,otp):
 
 
 
-def send_otp_email(email,otp):
-    #outlook
-    #send otp to email
+import smtplib
+import os
+from email.message import EmailMessage
 
+def send_otp_email(email, otp):
     FROM = 'support@2binnovations.com'
-    user='support@2binnovations.com'
-    pwd=os.getenv('EMAIL_PASSWORD','')
-    server='smtp.office365.com'
-    port=587
-    smtp_use_ssl=False
-    smtp_use_authentication=True
-    smtp_use_tls=True
+    user = 'support@2binnovations.com'
+    pwd = os.getenv('EMAIL_PASSWORD', '')
+    server = 'smtp.office365.com'
+    port = 587
+    smtp_use_ssl = False
+    smtp_use_authentication = True
+    smtp_use_tls = True
 
-    FROM = user
     TO = [email]
     SUBJECT = 'Otp for Qcomm Login'
-    TEXT = 'Hi, Your otp for Qcomm login is '+str(otp)+' . This otp is valid for 10 minutes only.'
+    TEXT = f'Hi, Your OTP for Qcomm login is {otp}. This OTP is valid for 10 minutes only.'
 
-    if smtp_use_ssl:
-        server = smtplib.SMTP_SSL(server, port)
-    else:
-        server = smtplib.SMTP(server, port)
-    if smtp_use_tls:
-        server.starttls()
-    # server.ehlo()
-    if smtp_use_authentication:
-        server.login(user, pwd)
+    try:
+        if smtp_use_ssl:
+            server = smtplib.SMTP_SSL(server, port)
+        else:
+            server = smtplib.SMTP(server, port)
 
-    for mailId in TO:
-        email = EmailMessage()
-        email['Subject'] = SUBJECT
-        email['From'] = FROM
-        email['To'] = mailId
-        email.set_content(TEXT)
+        if smtp_use_tls:
+            server.starttls()
 
-        server.send_message(email)
-    server.quit()
+        if smtp_use_authentication:
+            server.login(user, pwd)
+
+        for mailId in TO:
+            email_msg = EmailMessage()
+            email_msg['Subject'] = SUBJECT
+            email_msg['From'] = FROM
+            email_msg['To'] = mailId
+            email_msg.set_content(TEXT)
+            server.send_message(email_msg)
+
+        server.quit()
+        return True, "OTP email sent successfully"
+
+    except Exception as e:
+        return False, str(e)
+
 
 
 
