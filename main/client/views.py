@@ -903,6 +903,21 @@ class ClientPollingViewSet(ViewSet):
             #     }
             #     return Response(data)
 
+            ## find machine name in LicenseCount model
+            license_available=LicenseCount.objects.filter(machine_name=machine_name).exists()
+            total_used_license=int(LicenseCount.objects.all().count())
+            if license_available==False:
+                if total_used_license>=major:
+                    data={
+                        'status': False,
+                        'message': 'No License Available',
+                        'alerts_to_stop': alerts_to_stop,
+                    }
+                    return Response(data)
+
+                license=LicenseCount.objects.create(machine_name=machine_name,registered_at_position=total_used_license+1)
+                license.save()
+
             client=ClientsList.objects.filter(logon_name=logon_name).values_list("id", "has_alert","last_online_time")
             if len(client)>0:
 
@@ -930,20 +945,7 @@ class ClientPollingViewSet(ViewSet):
                 client.save()
 
             
-            ## find machine name in LicenseCount model
-            license_available=LicenseCount.objects.filter(machine_name=machine_name).exists()
-            total_used_license=int(LicenseCount.objects.all().count())
-            if license_available==False:
-                if total_used_license>=major:
-                    data={
-                        'status': False,
-                        'message': 'No License Available',
-                        'alerts_to_stop': alerts_to_stop,
-                    }
-                    return Response(data)
-
-                license=LicenseCount.objects.create(machine_name=machine_name,registered_at_position=total_used_license+1)
-                license.save()
+            
             
 
         
