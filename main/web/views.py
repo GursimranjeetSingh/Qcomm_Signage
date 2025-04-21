@@ -13579,22 +13579,26 @@ class ReportsViewSet(ModelViewSet):
                 }
 
             elif type == 'client':
-                clients = ClientsList.objects.all()
+                clients=LicenseCount.objects.all()
+
+                # clients = ClientsList.objects.all()
                 if search:
                     clients = clients.filter(
-                        Q(logon_name__icontains=search) | 
-                        Q(logon_name=search)
+                        Q(machine_name__icontains=search) | 
+                        Q(machine_name=search)
                     )
-                client_serializer = ClientsListReportsSerializers(clients, many=True)
+                count=clients.count()
+                clients = self.paginate_queryset(clients)
+                client_serializer = LicenseCountSerializer(clients, many=True)
                 serialized_data = client_serializer.data
 
                 # Customize the data dictionary
                 data = {
-                    'total_count': len(serialized_data),
+                    'total_count': count,
                     'results': [
                         {
                             'name': item['logon_name'],
-                            'lastConnected': item['last_online_time'],
+                            'lastConnected': '',
                             'type':'Desktop Client'
                         }
                         for item in serialized_data
