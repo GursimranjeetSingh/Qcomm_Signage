@@ -13597,7 +13597,7 @@ class ReportsViewSet(ModelViewSet):
                     'total_count': count,
                     'results': [
                         {
-                            'name': item['logon_name'],
+                            'name': item['machine_name'],
                             'lastConnected': '',
                             'type':'Desktop Client'
                         }
