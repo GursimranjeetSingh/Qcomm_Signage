@@ -13562,12 +13562,14 @@ class ReportsViewSet(ModelViewSet):
                         Q(name__icontains=search) | 
                         Q(name=search)
                     )
+                count=digital_signage.count()
+                digital_signage = self.paginate_queryset(digital_signage)
                 digital_signage_serializer = DigitialSignageUsersReportsSerializer(digital_signage, many=True)
                 serialized_data = digital_signage_serializer.data
 
                 # Customize the data dictionary
                 data = {
-                    'total_count': len(serialized_data),
+                    'total_count': count,
                     'results': [
                         {
                             'name': item['name'],
