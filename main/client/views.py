@@ -915,9 +915,12 @@ class ClientPollingViewSet(ViewSet):
                     }
                     return Response(data)
 
-                license=LicenseCount.objects.create(machine_name=machine_name,registered_at_position=total_used_license+1)
+                license=LicenseCount.objects.create(machine_name=machine_name,last_online_time=timezone.localtime(timezone.now()))
                 license.save()
-
+            else:
+                license=LicenseCount.objects.filter(machine_name=machine_name).update(last_online_time=timezone.localtime(timezone.now()))
+                
+                
             client=ClientsList.objects.filter(logon_name=logon_name).values_list("id", "has_alert","last_online_time")
             if len(client)>0:
 

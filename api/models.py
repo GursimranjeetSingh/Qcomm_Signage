@@ -931,7 +931,10 @@ class AlertsForUser(models.Model):
 
 class LicenseCount(models.Model):
     machine_name=models.CharField(max_length=255,db_index=True)
-    registered_at_position=models.IntegerField(default=0, blank=True, null=True)
+    last_online_time=models.DateTimeField(blank=True, null=True)
+    created_at= models.DateTimeField(auto_now_add=True)
+    updated_at= models.DateTimeField(auto_now=True)
+    
     
 
 

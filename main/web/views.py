@@ -15599,7 +15599,7 @@ class DashboardstatsViewSet(ModelViewSet):
             # Iterate through each date from start_date to end_date
             while current_date <= end_date:
                 # Count clients and screens for the current date
-                clients_count = ClientsList.objects.filter(
+                clients_count = LicenseCount.objects.filter(
                     created_at__lte=current_date+timedelta(days=1),
                 ).count()
                 screens_count = DigitialSignageUsers.objects.filter(
