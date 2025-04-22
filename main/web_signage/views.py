@@ -2031,11 +2031,23 @@ class DeviceGroupViewSet(ModelViewSet):
     @action(detail=True, methods=['post'])
     def add_users_in_group(self, request, *args, **kwargs):
         try:
+
             pk = kwargs['pk']
+            is_all = request.data.get('is_all', False)
+
+            instance=DeviceGroup.objects.get(id=int(pk))
+            if is_all:
+                DigitialSignageUsers.objects.all().update(group=instance)
+                data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                }
+                return Response(data)
+            
             DigitialSignageUsers.objects.filter(group__id=int(pk)).update(group=None)
 
             #adding users to this group
-            instance=DeviceGroup.objects.get(id=int(pk))
             users=request.data['users']
             users=json.loads(users)
             user_ids=[each['id'] for each in users]
