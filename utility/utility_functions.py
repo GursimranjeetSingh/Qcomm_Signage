@@ -1046,10 +1046,10 @@ def send_otp_email(email, otp):
             smtp_server.send_message(email_msg)
 
         smtp_server.quit()
-        print("✅ OTP email sent successfully")
+        return("✅ OTP email sent successfully")
 
     except Exception as e:
-        print("❌ Failed to send OTP email:", e)
+        return("❌ Failed to send OTP email:", e)
 
 
 
