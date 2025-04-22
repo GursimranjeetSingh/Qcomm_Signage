@@ -13600,7 +13600,7 @@ class ReportsViewSet(ModelViewSet):
                     'results': [
                         {
                             'name': item['machine_name'],
-                            'lastConnected': '',
+                            'lastConnected': item['last_online_time'],
                             'type':'Desktop Client'
                         }
                         for item in serialized_data
