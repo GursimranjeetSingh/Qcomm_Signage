@@ -2523,6 +2523,12 @@ class ClientsListReportsSerializers(serializers.ModelSerializer):
         fields = ['logon_name','last_online_time','machine_name']
 
 
+class LicenseCountSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = LicenseCount
+        fields = '__all__'
+
+
 
 
 class DigitialSignageUsersReportsSerializer(serializers.ModelSerializer):

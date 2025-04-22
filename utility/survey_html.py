@@ -98,7 +98,7 @@ def generate_survey_html(data,skin,uri):
                 <image src="{skin['team_image']}" style="max-width:15rem; max-height:3rem; object-fit: contain;">
                 <h2 title="{skin['header_custom_message']}" style="text-align: center; -webkit-app-region: no-drag; overflow: hidden; width: 50vw; white-space: nowrap; text-overflow: ellipsis; font-size: 1.3rem; margin:0px; color:{skin['header_text_color']};">{skin['header_custom_message']}</h2>
                 <div style="top:10; right:10; margin-right:10px;">
-                    <span style="cursor: pointer;" onclick="close_alert()" class="close">+</span>
+                    
                 </div>
             </div>
             '''
@@ -110,7 +110,7 @@ def generate_survey_html(data,skin,uri):
                 <image src="{skin['team_image']}" style="max-width:15rem; max-height:3rem; object-fit: contain;">
                 <h2 title="{skin['header_custom_message']}" style="text-align: center; -webkit-app-region: no-drag; overflow: hidden; width: 50vw; white-space: nowrap; text-overflow: ellipsis; font-size: 1.3rem; margin:0px; color:{skin['header_text_color']};">{skin['header_custom_message']}</h2>
                 <div style="position: fixed; top:10; right:10; margin-right:10px;">
-                    <span style="cursor: pointer;" onclick="close_alert()" class="close">+</span>
+                    
                 </div>
             </div>
             '''
@@ -120,13 +120,15 @@ def generate_survey_html(data,skin,uri):
             html+=f'''
             <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-between; flex:1;">
                 <div style="top:10; left:10; margin-left:10px;">
-                    <span style="cursor: pointer;" onclick="close_alert()" class="close">+</span>
+
                 </div>
                 <h2 title="{skin['header_custom_message']}" style="text-align: center; -webkit-app-region: no-drag; overflow: hidden; width: 50vw; white-space: nowrap; text-overflow: ellipsis; font-size: 1.3rem; margin:0px; color:{skin['header_text_color']};">{skin['header_custom_message']}</h2>
                 <image src="{skin['team_image']}" style="max-width:15rem; max-height:3rem; object-fit: contain;">
             </div>
             '''
 
+                    # This is cross button replace it on top 
+                    # <span style="cursor: pointer;" onclick="close_alert()" class="close">+</span>
 
 
 

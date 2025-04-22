@@ -1031,6 +1031,9 @@ class ContentPlaylist(models.Model):
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        ordering = ['-created_date']
+
 
 class DeviceGroup(models.Model):
     name=models.CharField(max_length=200, default='',unique=True)
@@ -1094,6 +1097,7 @@ class ScrollerMedia(models.Model):
     hours=models.IntegerField(default=0, blank=True, null=True)
     minutes=models.IntegerField(default=0, blank=True, null=True)
     seconds=models.IntegerField(default=10, blank=True, null=True)
+    object_fit=models.CharField(max_length=100, default='cover') #cover or contain
 
 
 

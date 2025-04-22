@@ -930,6 +930,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_1['media']=media
+                
                 # content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
                 # youtube_video_link=content_1['youtube_video_link']
