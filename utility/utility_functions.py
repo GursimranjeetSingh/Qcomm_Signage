@@ -1049,7 +1049,7 @@ def send_otp_email(email, otp):
         return("✅ OTP email sent successfully")
 
     except Exception as e:
-        return("❌ Failed to send OTP email:", e)
+        return("❌ Failed to send OTP email:", str(e))
 
 
 
