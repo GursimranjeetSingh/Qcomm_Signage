@@ -1097,6 +1097,7 @@ class ScrollerMedia(models.Model):
     hours=models.IntegerField(default=0, blank=True, null=True)
     minutes=models.IntegerField(default=0, blank=True, null=True)
     seconds=models.IntegerField(default=10, blank=True, null=True)
+    object_fit=models.CharField(max_length=100, default='cover') #cover or contain
 
 
 
