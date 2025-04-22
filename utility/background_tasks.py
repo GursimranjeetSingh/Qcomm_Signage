@@ -779,7 +779,10 @@ def make_user_online(id):
 
 @background(schedule=0)
 def reset_license_count():
-    LicenseCount.objects.all().delete()
+
+    # LicenseCount.objects.all().delete()
+    #delete all with last_online_time more than 24 hours
+    LicenseCount.objects.filter(last_online_time__lt=timezone.now()-timedelta(hours=24)).delete()
 
 
 
