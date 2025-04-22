@@ -20,7 +20,14 @@ def generate_otp():
 
     return str(otp)
 
+def convert_seconds_to_hms(seconds):
+    # Convert seconds to hours, minutes, and seconds
+    hours = seconds // 3600
+    minutes = (seconds % 3600) // 60
+    seconds = seconds % 60
 
+    # Format the time as a tuple
+    return (hours, minutes, seconds)
 
 def send_otp_email(email,otp):
     #outlook

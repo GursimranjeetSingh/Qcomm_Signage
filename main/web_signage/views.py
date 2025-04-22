@@ -1292,6 +1292,18 @@ class ScrollerMediaViewSet(ModelViewSet):
             if serializer.is_valid():
                 serializer.save()
                 scroller_media_id = serializer.data['id']
+                if serializer.data['type']=='Video':
+                    media=MediaDatabase.objects.filter(id=serializer.data['media']).first()
+                    if media:
+                        scroller_media=ScrollerMedia.objects.get(id=scroller_media_id)
+                        video_length_sec=media.video_length_sec
+                        hours,minutes,seconds=convert_seconds_to_hms(video_length_sec)
+                        scroller_media.hours=hours
+                        scroller_media.minutes=minutes
+                        scroller_media.seconds=seconds
+                        scroller_media.save()
+
+
                 
 
                 grid_id = request.data.get('grid_id', None)
