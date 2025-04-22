@@ -859,89 +859,198 @@ def generate_otp():
     return str(otp)
 
 
-def send_otp_email(email,otp):
-    #ilait
-    #send otp to email
+# def send_otp_email(email,otp):
+#     #ilait
+#     #send otp to email
 
-    FROM = 'gursimranjeets@2be.ae'
-    user='gursimranjeets@2be.ae'
-    pwd=os.getenv('ILAIT_EMAIL_PASSWORD','')
-    server='smtp.ilait.se'
-    port=587
-    smtp_use_ssl=False
-    smtp_use_authentication=True
-    smtp_use_tls=True
+#     FROM = 'gursimranjeets@2be.ae'
+#     user='gursimranjeets@2be.ae'
+#     pwd=os.getenv('ILAIT_EMAIL_PASSWORD','')
+#     server='smtp.ilait.se'
+#     port=587
+#     smtp_use_ssl=False
+#     smtp_use_authentication=True
+#     smtp_use_tls=True
 
-    FROM = user
-    TO = [email]
-    SUBJECT = 'Otp for Qcomm Login'
-    TEXT = 'Hi, Your otp for Qcomm login is '+str(otp)+' . This otp is valid for 10 minutes only.'
+#     FROM = user
+#     TO = [email]
+#     SUBJECT = 'Otp for Qcomm Login'
+#     TEXT = 'Hi, Your otp for Qcomm login is '+str(otp)+' . This otp is valid for 10 minutes only.'
 
-    if smtp_use_ssl:
-        server = smtplib.SMTP_SSL(server, port)
-    else:
-        server = smtplib.SMTP(server, port)
-    if smtp_use_tls:
-        server.starttls()
-    server.ehlo()
-    if smtp_use_authentication:
-        server.login(user, pwd)
+#     if smtp_use_ssl:
+#         server = smtplib.SMTP_SSL(server, port)
+#     else:
+#         server = smtplib.SMTP(server, port)
+#     if smtp_use_tls:
+#         server.starttls()
+#     server.ehlo()
+#     if smtp_use_authentication:
+#         server.login(user, pwd)
 
-    for mailId in TO:
-        email = EmailMessage()
-        email['Subject'] = SUBJECT
-        email['From'] = FROM
-        email['To'] = mailId
-        email.set_content(TEXT)
+#     for mailId in TO:
+#         email = EmailMessage()
+#         email['Subject'] = SUBJECT
+#         email['From'] = FROM
+#         email['To'] = mailId
+#         email.set_content(TEXT)
 
-        server.send_message(email)
-    server.quit()   
+#         server.send_message(email)
+#     server.quit()   
 
 
 
-import smtplib
-import os
-from email.message import EmailMessage
+
 
 def send_otp_email(email, otp):
     FROM = 'support@2binnovations.com'
     user = 'support@2binnovations.com'
-    pwd = os.getenv('EMAIL_PASSWORD', '')
-    server = 'smtp.office365.com'
+    pwd=os.getenv('ILAIT_EMAIL_PASSWORD','')
+    server_address = 'smtp.office365.com'
     port = 587
     smtp_use_ssl = False
     smtp_use_authentication = True
     smtp_use_tls = True
 
+    # Recipient and OTP
+    FROM = user
+
     TO = [email]
     SUBJECT = 'Otp for Qcomm Login'
-    TEXT = f'Hi, Your OTP for Qcomm login is {otp}. This OTP is valid for 10 minutes only.'
+
+    # HTML content with placeholders for icons (hosted URLs recommended)
+    html_content = f"""
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OTP Design</title>
+    <style>
+        body {{
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f0f4f8;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        }}
+
+        .otp-container {{
+        background-color: #ffffff;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        width: 90%;
+        max-width: 420px;
+        }}
+
+        .icon {{
+        width: 80px;
+        margin-bottom: 20px;
+        }}
+
+        .otp-code {{
+        font-size: 28px;
+        font-weight: bold;
+        letter-spacing: 10px;
+        background-color: #1fc7b4;
+        color: white;
+        padding: 15px 0;
+        border-radius: 40px;
+        margin: 20px 0;
+        }}
+
+        h2 {{
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        color: #333;
+        }}
+
+        p {{
+        font-size: 14px;
+        color: #666;
+        margin: 10px 0 20px;
+        }}
+
+        .note {{
+        font-size: 14px;
+        color: #444;
+        }}
+
+        .note strong {{
+        font-weight: 600;
+        }}
+
+        .footer {{
+        margin-top: 20px;
+        font-size: 12px;
+        color: #888;
+        }}
+
+        .footer span {{
+        color: #1fc7b4;
+        font-weight: bold;
+        }}
+
+        .footer-logo {{
+            margin-top: 15px;
+            max-width: 100px;
+            width: 100%;
+        }}
+    </style>
+    </head>
+    <body>
+    <div class="otp-container">
+        <img class="icon" src="https://qcomm.co/otp-email-assets/lock-logo.png" alt="OTP Icon" />
+        <h2>One-Time Password (OTP)</h2>
+        <p>Use the following OTP to securely log in to your account:</p>
+        <div class="otp-code">{otp}</div>
+        <p class="note">
+        This OTP is valid for <strong>10 minutes.</strong><br />
+        Please do not share it with anyone.
+        </p>
+        <div class="footer">
+        If you did not request this, you can safely ignore this email or contact our support team.<br /><br />
+        <img class="footer-logo" src="https://qcomm.co/otp-email-assets/qlogo.png" alt="QComm Logo" />
+        </div>
+    </div>
+    </body>
+    </html>
+    """
 
     try:
         if smtp_use_ssl:
-            server = smtplib.SMTP_SSL(server, port)
+            smtp_server = smtplib.SMTP_SSL(server_address, port)
         else:
-            server = smtplib.SMTP(server, port)
+            smtp_server = smtplib.SMTP(server_address, port)
 
         if smtp_use_tls:
-            server.starttls()
+            smtp_server.starttls()
 
         if smtp_use_authentication:
-            server.login(user, pwd)
+            smtp_server.login(user, pwd)
 
         for mailId in TO:
             email_msg = EmailMessage()
             email_msg['Subject'] = SUBJECT
             email_msg['From'] = FROM
             email_msg['To'] = mailId
-            email_msg.set_content(TEXT)
-            server.send_message(email_msg)
 
-        server.quit()
-        return True, "OTP email sent successfully"
+            # Add plain text and HTML
+            email_msg.set_content(f'Hi,\n\nYour OTP for Qcomm login is {otp}. This OTP is valid for 10 minutes.')
+            email_msg.add_alternative(html_content, subtype='html')
+
+            smtp_server.send_message(email_msg)
+
+        smtp_server.quit()
+        print("✅ OTP email sent successfully")
 
     except Exception as e:
-        return False, str(e)
+        print("❌ Failed to send OTP email:", e)
+
 
 
 
