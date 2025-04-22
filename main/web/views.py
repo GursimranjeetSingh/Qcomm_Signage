@@ -14166,6 +14166,8 @@ class Info(ViewSet):
                 screen_limit_crossed = True
 
             data = {
+                'clients_count': c_count,
+                'screens_count': s_count,
                 'difference': difference,
                 'working': working,
                 'show_popup': show_popup,
