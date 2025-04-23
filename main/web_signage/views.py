@@ -2048,7 +2048,7 @@ class DeviceGroupViewSet(ModelViewSet):
             is_all = request.data.get('is_all', False)
 
             instance=DeviceGroup.objects.get(id=int(pk))
-            if is_all:
+            if is_all == 'true' or is_all == True:
                 DigitialSignageUsers.objects.all().update(group=instance)
                 data = {
                 'status': True,
