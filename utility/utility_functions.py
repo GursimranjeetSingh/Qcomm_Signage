@@ -919,107 +919,41 @@ def send_otp_email(email, otp):
 
     # HTML content with placeholders for icons (hosted URLs recommended)
     html_content = f"""
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OTP Design</title>
-    <style>
-        body {{
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        background-color: #f0f4f8;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        margin: 0;
-        }}
-
-        .otp-container {{
-        background-color: #ffffff;
-        padding: 40px;
-        border-radius: 20px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-        text-align: center;
-        width: 90%;
-        max-width: 420px;
-        }}
-
-        .icon {{
-        width: 80px;
-        margin-bottom: 20px;
-        }}
-
-        .otp-code {{
-        font-size: 28px;
-        font-weight: bold;
-        letter-spacing: 10px;
-        background-color: #1fc7b4;
-        color: white;
-        padding: 15px 0;
-        border-radius: 40px;
-        margin: 20px 0;
-        }}
-
-        h2 {{
-        margin: 0;
-        font-size: 20px;
-        font-weight: 600;
-        color: #333;
-        }}
-
-        p {{
-        font-size: 14px;
-        color: #666;
-        margin: 10px 0 20px;
-        }}
-
-        .note {{
-        font-size: 14px;
-        color: #444;
-        }}
-
-        .note strong {{
-        font-weight: 600;
-        }}
-
-        .footer {{
-        margin-top: 20px;
-        font-size: 12px;
-        color: #888;
-        }}
-
-        .footer span {{
-        color: #1fc7b4;
-        font-weight: bold;
-        }}
-
-        .footer-logo {{
-            margin-top: 15px;
-            max-width: 100px;
-            width: 100%;
-        }}
-    </style>
-    </head>
-    <body>
-    <div class="otp-container">
-        <img class="icon" src="https://qcomm.co/otp-email-assets/lock-logo.png" alt="OTP Icon" />
-        <h2>One-Time Password (OTP)</h2>
-        <p>Use the following OTP to securely log in to your account:</p>
-        <div class="otp-code">{otp}</div>
-        <p class="note">
-        This OTP is valid for <strong>10 minutes.</strong><br />
-        Please do not share it with anyone.
-        </p>
-        <div class="footer">
-        If you did not request this, you can safely ignore this email or contact our support team.<br /><br />
-        <img class="footer-logo" src="https://qcomm.co/otp-email-assets/qlogo.png" alt="QComm Logo" />
-        </div>
-    </div>
-    </body>
-    </html>
-    """
+        <!DOCTYPE html>
+        <html>
+        <head>
+        <meta charset="UTF-8">
+        <title>OTP Email</title>
+        </head>
+        <body style="margin: 0; padding: 0; background-color: #f0f4f8; font-family: Arial, sans-serif;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f0f4f8; height: 100vh;">
+            <tr>
+            <td align="center" valign="middle">
+                <table cellpadding="0" cellspacing="0" width="100%" style="max-width: 420px; background-color: #ffffff; padding: 40px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);">
+                <tr>
+                    <td align="center">
+                    <img src="https://qcomm.co/otp-email-assets/lock-logo.png" alt="OTP Icon" width="80" style="margin-bottom: 20px;">
+                    <h2 style="font-size: 20px; font-weight: 600; color: #333; margin: 0;">One-Time Password (OTP)</h2>
+                    <p style="font-size: 14px; color: #666; margin: 10px 0 20px;">Use the following OTP to securely log in to your account:</p>
+                    <div style="font-size: 28px; font-weight: bold; letter-spacing: 10px; background-color: #1fc7b4; color: white; padding: 15px 0; border-radius: 40px; margin: 20px 0;">
+                        {otp}
+                    </div>
+                    <p style="font-size: 14px; color: #444; margin: 10px 0;">
+                        This OTP is valid for <strong>10 minutes</strong>.<br>Please do not share it with anyone.
+                    </p>
+                    <p style="font-size: 12px; color: #888; margin-top: 30px;">
+                        If you did not request this, you can safely ignore this email or contact our support team.
+                    </p>
+                    <img src="https://qcomm.co/otp-email-assets/qlogo.png" alt="QComm Logo" width="100" style="margin-top: 15px;">
+                    </td>
+                </tr>
+                </table>
+            </td>
+            </tr>
+        </table>
+        </body>
+        </html>
+        """
 
     try:
         if smtp_use_ssl:
