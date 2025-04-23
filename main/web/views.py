@@ -6287,7 +6287,10 @@ class AlertsDatabaseViewSet(ModelViewSet):
             users=[]
             for user in all_users:
                 logon_name=user.split('-')[1]
-                computer_name=user.split('-')[2]
+                #remove logon_name from user and rest is computer_name
+                computer_name= user.replace('-'+logon_name+'-','')
+                #remove fist and last - from computer_name
+                computer_name=computer_name[:-1]
                 if search:
                     if search.lower() in logon_name.lower() or  search.lower() in computer_name.lower():
                         pass
