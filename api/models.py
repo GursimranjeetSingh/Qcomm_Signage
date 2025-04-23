@@ -914,7 +914,7 @@ class Client(models.Model):
 class ClientsList(models.Model):
     logon_name=models.CharField(max_length=255,db_index=True)
     last_online_time=models.DateTimeField(blank=True, null=True)
-    has_alert=models.BooleanField(default=False)
+    has_alert=models.BooleanField(default=True)
     has_alert_mobile=models.BooleanField(default=False)
     machine_name=models.CharField(max_length=255,blank=True, null=True) #not used
 

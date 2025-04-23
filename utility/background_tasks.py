@@ -749,7 +749,7 @@ def create_alert(data,dummy_alert_id,username):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         if update_alerts_for_users_boolean_list:
-            add_alertid_to_alerts_for_users_boolean_list(serializer.data['id'],eligible_users_list,data_to_create.get('broadcast',False))
+            # add_alertid_to_alerts_for_users_boolean_list(serializer.data['id'],eligible_users_list,data_to_create.get('broadcast',False))
             send_notifications(local_users,serializer.data['id'],data_to_create['name'])
 
 

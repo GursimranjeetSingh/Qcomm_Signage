@@ -458,15 +458,15 @@ class ClientAlertDisplayedViewSet(ViewSet):
                 alert.save()
 
 
-                alerts_for_user=AlertsForUser.objects.filter(username=logon_name)
-                for temp_user in alerts_for_user:
-                    alert_id_list=json.loads(temp_user.alert_id_list)
-                    if alert.id in alert_id_list:
-                        alert_id_list.remove(alert.id)
-                        if len(alert_id_list)==0:
-                            ClientsList.objects.filter(logon_name=logon_name).update(has_alert=False)
-                        temp_user.alert_id_list=json.dumps(alert_id_list)
-                        temp_user.save()
+                # alerts_for_user=AlertsForUser.objects.filter(username=logon_name)
+                # for temp_user in alerts_for_user:
+                #     alert_id_list=json.loads(temp_user.alert_id_list)
+                #     if alert.id in alert_id_list:
+                #         alert_id_list.remove(alert.id)
+                #         if len(alert_id_list)==0:
+                #             ClientsList.objects.filter(logon_name=logon_name).update(has_alert=False)
+                #         temp_user.alert_id_list=json.dumps(alert_id_list)
+                #         temp_user.save()
                         
                     
                 date_time=timezone.localtime(timezone.now())
@@ -932,19 +932,10 @@ class ClientPollingViewSet(ViewSet):
 
                 if last_online_time==None or timezone.localtime(timezone.now())-last_online_time>timedelta(minutes=4):
                     ClientsList.objects.filter(id=id).update(last_online_time=timezone.localtime(timezone.now()))
-                if has_alert:
-                    pass
-                else:
-                    data={
-                        'status': False,
-                        'message': 'No Alert',
-                        'alerts_to_stop': alerts_to_stop,
-                        'client':client,
-                    }
-                    return Response(data)
+                
         
             else:
-                client=ClientsList.objects.create(logon_name=logon_name,last_online_time=timezone.localtime(timezone.now()),has_alert=False)
+                client=ClientsList.objects.create(logon_name=logon_name,last_online_time=timezone.localtime(timezone.now()))
                 client.save()
 
             
@@ -960,8 +951,8 @@ class ClientPollingViewSet(ViewSet):
             data_to_send=[]
 
             if len(queryset)==0:
-                ClientsList.objects.filter(logon_name=logon_name).update(has_alert=False)
-                AlertsForUser.objects.filter(username=logon_name).update(alert_id_list='[]')
+                # ClientsList.objects.filter(logon_name=logon_name).update(has_alert=False)
+                # AlertsForUser.objects.filter(username=logon_name).update(alert_id_list='[]')
                 data={
                     'status': False,
                     'message': 'No Alerts',
