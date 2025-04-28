@@ -9781,10 +9781,10 @@ class SurveyViewSet(ModelViewSet):
             skin=AlertSkinsSerializer(skin,context={'request': request}).data
             
             #replace none empty string
-            for key in data.keys():
-                if data[key]=='null' or data[key]=='undefined' or data[key]==None:
-                    data[key]=''
-                    
+            for key in skin.keys():
+                if skin[key]=='null' or skin[key]=='undefined' or skin[key]==None:
+                    skin[key]=''
+
 
             # if int(data['width']) < 500 or int(data['height']) < 400:
             #     return Response({'status': False, 'message': 'Width and Height should be greater than 500 and 400 respectively'})
