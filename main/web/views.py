@@ -9779,6 +9779,7 @@ class SurveyViewSet(ModelViewSet):
 
             skin=AlertSkins.objects.get(id=data['skin'])
             skin=AlertSkinsSerializer(skin,context={'request': request}).data
+            return Response(skin)
 
             # if int(data['width']) < 500 or int(data['height']) < 400:
             #     return Response({'status': False, 'message': 'Width and Height should be greater than 500 and 400 respectively'})
