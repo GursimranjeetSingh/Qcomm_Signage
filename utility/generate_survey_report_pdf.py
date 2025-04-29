@@ -312,6 +312,7 @@ def generate_report(data, output_path,survey_type):
                 paragraph_styles=getSampleStyleSheet()
                 heading_style = paragraph_styles['Heading3']
                 heading_style.textColor=colors.white
+                heading_style.fontName = 'Tajawal'
                 question_paragraph = Paragraph(ques, heading_style)
                 question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
                 question_box.setStyle(TableStyle([
