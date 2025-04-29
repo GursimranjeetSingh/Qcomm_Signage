@@ -483,7 +483,7 @@ def generate_report(data, output_path,survey_type):
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                    ('FONTNAME', (0, 0), (-1, -1), 'Tajawal'),
+                    ('FONTNAME', (0, 0), (-1, -1), 'Tajawal'),                    
                     ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
                     ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
                     ('TOPPADDING', (0, 0), (-1, -1), 6),
@@ -506,6 +506,7 @@ def generate_report(data, output_path,survey_type):
                     ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
                     ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
+                    ('FONTNAME', (0, 1), (-1, -1), 'Tajawal'),      # Body font (add this line)
                     ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                 ]))
 
