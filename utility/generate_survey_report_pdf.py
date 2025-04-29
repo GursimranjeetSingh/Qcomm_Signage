@@ -258,11 +258,13 @@ def generate_report(data, output_path,survey_type):
         styles['Normal'].fontSize = 10
 
         second_title = 'Alert Name: ' + data['name']
+        second_title.fontName = 'Tajawal-Bold'  # Use the registered font
         story.append(Paragraph(second_title, styles['Heading3']))
         story.append(Spacer(1, 5))  # Increased spacing
 
         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%d %H:%M:%S').strftime('%Y-%m-%d %H:%M:%S')
         third_title = 'Sent Date: ' + simplified_date
+        third_title.fontName = 'Tajawal-Bold'  # Use the registered font
         story.append(Paragraph(third_title, styles['Heading3']))
         story.append(Spacer(1, 5))  # Increased spacing
 
@@ -466,6 +468,7 @@ def generate_report(data, output_path,survey_type):
                 paragraph_styles=getSampleStyleSheet()
                 heading_style = paragraph_styles['Heading3']
                 heading_style.textColor=colors.white
+                heading_style.fontName = 'Tajawal-Bold'  # Use the registered font
                 question_paragraph = Paragraph(ques, heading_style)
                 question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
                 question_box.setStyle(TableStyle([
