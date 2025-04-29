@@ -26,6 +26,9 @@ from openpyxl.styles import Font, PatternFill, Border, Side
 
 import logging
 
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+
 # Create a logger
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -171,8 +174,11 @@ color_list = [
     '#352ba5','#004096','#13a6a6','#007680','#67e9e9','#14c8c8','#4896ff','#006af9','#887dfd','#5348ce'
 ]
 
+
+
 def generate_report(data, output_path,survey_type):
     try:
+        pdfmetrics.registerFont(TTFont('Tajawal', '/usr/local/share/fonts/Tajawal.ttf'))
         # Define logo path
         logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm white.png')
         if not os.path.isfile(logo_path):
