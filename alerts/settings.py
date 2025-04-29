@@ -70,8 +70,6 @@ INSTALLED_APPS = [
     'api',
     'background_task',
     'django_extensions',
-    'djangoviz',
-    'drf_api_logger',  #  Add here
     # 'versatileimagefield',
 ]
 
@@ -84,7 +82,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'drf_api_logger.middleware.api_logger_middleware.APILoggerMiddleware', # Add here
 
 ]
 
