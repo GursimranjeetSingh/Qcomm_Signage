@@ -256,18 +256,17 @@ def generate_report(data, output_path,survey_type):
         # Update font sizes in styles
         styles['Heading3'].fontSize = 12
         styles['Normal'].fontSize = 10
+        styles['Heading3'].fontName = 'Tajawal-Bold'  # Use the registered font
 
         second_title = 'Alert Name: ' + data['name']
-        #add regustered font also
         p=Paragraph(second_title, styles['Heading3'])
-        p.fontName = 'Tajawal-Bold'  # Use the registered font
+        
         story.append(p)
         story.append(Spacer(1, 5))  # Increased spacing
 
         simplified_date = datetime.strptime(data['created_date'], '%Y-%m-%d %H:%M:%S').strftime('%Y-%m-%d %H:%M:%S')
         third_title = 'Sent Date: ' + simplified_date
         p=Paragraph(third_title, styles['Heading3'])
-        p.fontName = 'Tajawal-Bold'  # Use the registered font
         story.append(p)
         story.append(Spacer(1, 5))  # Increased spacing
 
