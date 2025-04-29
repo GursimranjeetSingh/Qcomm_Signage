@@ -178,7 +178,7 @@ color_list = [
 
 def generate_report(data, output_path,survey_type):
     try:
-        pdfmetrics.registerFont(TTFont('NotoNaskh', '/usr/local/share/fonts/NotoNaskh.ttf'))
+        pdfmetrics.registerFont(TTFont('NotoNaskh', 'NotoNaskh.ttf'))
         # Define logo path
         logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm white.png')
         if not os.path.isfile(logo_path):
