@@ -16,6 +16,14 @@ def generate_survey_html(data,skin,uri):
         questions=questions.encode('unicode_escape').decode()
         html='''
         <style>
+        .right_text{
+            text-align: right;
+            justify-content: end;
+            flex-direction: row-reverse;
+        }
+        '''
+        html=html+'''
+        <style>
             @import url(http://fonts.cdnfonts.com/css/dubai);
 
             body{
@@ -162,9 +170,9 @@ def generate_survey_html(data,skin,uri):
 
         html+='''
                         
-                    <h2 style="font-size:1.5rem; margin: 0px;"> '''+data['title']+'''</h2>
+                    <h2 class="right_text" style="font-size:1.5rem; margin: 0px;"> '''+data['title']+'''</h2>
                     </div>
-                    <div id="body-div"  style="background: '''+ skin['alert_background_color'] +'''; padding:5px; flex: 1 1 0; min-height:0; overflow-y: auto;">
+                    <div class="right_text" id="body-div"  style="background: '''+ skin['alert_background_color'] +'''; padding:5px; flex: 1 1 0; min-height:0; overflow-y: auto;">
                         
                     
                 </div>'''
