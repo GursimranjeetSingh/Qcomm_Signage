@@ -14,7 +14,20 @@ def generate_survey_html(data,skin,uri):
 
         questions=data['questions']
         questions=questions.encode('unicode_escape').decode()
-        html='''
+        if data['text_align']=='left':
+            html=''
+        else:
+            html='''
+            <style>
+            .right_text{
+                text-align: right;
+                justify-content: end;
+                flex-direction: row-reverse;
+            }
+            </style>
+
+            '''
+        html=html+'''
         <style>
             @import url(http://fonts.cdnfonts.com/css/dubai);
 
@@ -157,14 +170,14 @@ def generate_survey_html(data,skin,uri):
         html+='''              
                     </div>
                     
-                    <div style="margin:5px;  display:flex; justify-content: space-between; -webkit-app-region: drag;">
+                    <div class="right_text" style="margin:5px;  display:flex; justify-content: space-between; -webkit-app-region: drag;">
             '''
 
         html+='''
                         
                     <h2 style="font-size:1.5rem; margin: 0px;"> '''+data['title']+'''</h2>
                     </div>
-                    <div id="body-div"  style="background: '''+ skin['alert_background_color'] +'''; padding:5px; flex: 1 1 0; min-height:0; overflow-y: auto;">
+                    <div class="right_text" id="body-div"  style="background: '''+ skin['alert_background_color'] +'''; padding:5px; flex: 1 1 0; min-height:0; overflow-y: auto;">
                         
                     
                 </div>'''
@@ -488,7 +501,7 @@ def generate_survey_html(data,skin,uri):
                             answer_text = first_answer.answer1;
                             answer_id = j.toString();
                             image_url = first_answer.Url;
-                            html_string += `<div style="display:flex; margin:2px;  align-items:center;"><input type="radio" name="answer_radio_buttons" value="${answer_id}-${answer_text}"></input> `;
+                            html_string += `<div class="right_text" style="display:flex; margin:2px;  align-items:center;"><input type="radio" name="answer_radio_buttons" value="${answer_id}-${answer_text}"></input> `;
                             if (image_url!='')
                             {
                                 html_string += `<div style="display:flex; gap:5px; align-items:center; font-size:0.9rem;">
@@ -525,7 +538,7 @@ def generate_survey_html(data,skin,uri):
                             answer_id = j.toString();
                             image_url = first_answer.Url;
                             
-                            html_string += `<div style="display:flex; margin:2px;  align-items:center;"><input type="checkbox" class="answer_checkbox" value="${answer_id}-${answer_text}"></input>`;
+                            html_string += `<div class="right_text" style="display:flex; margin:2px;  align-items:center;"><input type="checkbox" class="answer_checkbox" value="${answer_id}-${answer_text}"></input>`;
                             if (image_url!='')
                             {
                                 html_string += `<div style="display:flex; gap:5px; align-items:center;">
@@ -569,7 +582,7 @@ def generate_survey_html(data,skin,uri):
                         html_string='';
                         html_string += `<p style="font-weight:700; margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
-                        html_string += `<textarea rows="5" id="free_answer_input" style="width:100%;"></textarea>`;
+                        html_string += `<textarea class="right_text" rows="5" id="free_answer_input" style="width:100%;"></textarea>`;
                         html_string += `<button style="margin:10px;" onclick="next_free_answer('${question_text}')" >Next</button>`;
                         body_div.innerHTML += html_string;
                     }
