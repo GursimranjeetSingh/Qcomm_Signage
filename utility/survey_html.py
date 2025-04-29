@@ -14,14 +14,17 @@ def generate_survey_html(data,skin,uri):
 
         questions=data['questions']
         questions=questions.encode('unicode_escape').decode()
-        html='''
-        <style>
-        .right_text{
-            text-align: right;
-            justify-content: end;
-            flex-direction: row-reverse;
-        }
-        '''
+        if data['text_align']=='left':
+            html=''
+        else:
+            html='''
+            <style>
+            .right_text{
+                text-align: right;
+                justify-content: end;
+                flex-direction: row-reverse;
+            }
+            '''
         html=html+'''
         <style>
             @import url(http://fonts.cdnfonts.com/css/dubai);
