@@ -285,6 +285,7 @@ def generate_report(data, output_path,survey_type):
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
+            ('FONTNAME', (0, 1), (-1, -1), 'Tajawal'),      # Body font (add this line)
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
