@@ -1,0 +1,39 @@
+from rest_framework_simplejwt.tokens import AccessToken
+import uuid
+from main.Integrations.serializers import *
+from rest_framework.viewsets import ModelViewSet,ViewSet
+from rest_framework.response import Response
+from utility.utility_functions import *
+import math
+import json
+from api.models import *
+from rest_framework.decorators import action
+import sys
+from django.db.models import Q
+from alerts.settings import BASE_DIR
+from datetime import datetime, timedelta
+
+
+
+class CctvAlertsViewSet(ModelViewSet):
+    queryset = CctvAlerts.objects.all()
+    serializer_class = CctvAlertsSerializer
+    def create(self, request):
+        try:
+            data = request.data
+            serializer = self.get_serializer(data=data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            data={
+                'status': 'True',
+                'message': 'Cctv Alert Created Successfully',
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
