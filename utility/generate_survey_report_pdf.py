@@ -195,6 +195,7 @@ color_list = [
     '#352ba5','#004096','#13a6a6','#007680','#67e9e9','#14c8c8','#4896ff','#006af9','#887dfd','#5348ce'
 ]
 
+
 def generate_report(data, output_path,survey_type):
     try:
         # Define logo path
@@ -228,7 +229,7 @@ def generate_report(data, output_path,survey_type):
 
           title_text = "Feedback Alert Report"
           canvas.setFillColor('white')
-          canvas.setFont('Helvetica-Bold', 16)  # Use the same font and size as in styles
+          canvas.setFont('Tajawal-Bold', 16)  # Use the same font and size as in styles
           canvas.drawString(left_margin + 0.2 * inch, height - header_height - top_margin + 0.3 * inch, title_text)
 
           # Draw logo inside the top border
@@ -240,7 +241,7 @@ def generate_report(data, output_path,survey_type):
           
           # Footer
           page_num_text = "Page %d" % (doc.page)
-          text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Page number font size
+          text_width = canvas.stringWidth(page_num_text, 'Tajawal', 8)  # Page number font size
           canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
 
           canvas.restoreState()
@@ -279,7 +280,7 @@ def generate_report(data, output_path,survey_type):
             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
@@ -344,7 +345,7 @@ def generate_report(data, output_path,survey_type):
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                    ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+                    ('FONTNAME', (0, 0), (-1, -1), 'Tajawal'),
                     ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
                     ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
                     ('TOPPADDING', (0, 0), (-1, -1), 6),
@@ -365,7 +366,7 @@ def generate_report(data, output_path,survey_type):
                         ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
                         ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                        ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
                         ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
                         ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                     ]))
@@ -380,7 +381,7 @@ def generate_report(data, output_path,survey_type):
                         ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
                         ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                        ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
                         ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
                         ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                     ]))
@@ -423,7 +424,7 @@ def generate_report(data, output_path,survey_type):
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                    ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+                    ('FONTNAME', (0, 0), (-1, -1), 'Tajawal'),
                     ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
                     ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
                     ('TOPPADDING', (0, 0), (-1, -1), 6),
@@ -444,7 +445,7 @@ def generate_report(data, output_path,survey_type):
                     ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Header background color
                     ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                    ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                    ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
                     ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                 ]))
 
@@ -472,7 +473,7 @@ def generate_report(data, output_path,survey_type):
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                    ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+                    ('FONTNAME', (0, 0), (-1, -1), 'Tajawal'),
                     ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
                     ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
                     ('TOPPADDING', (0, 0), (-1, -1), 6),
@@ -494,7 +495,7 @@ def generate_report(data, output_path,survey_type):
                     ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Header background color
                     ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                    ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                    ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
                     ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                 ]))
 
@@ -520,6 +521,7 @@ def generate_report(data, output_path,survey_type):
         raise Exception(data)
 
        
+ 
 
 # Example data dictionary
 data={
