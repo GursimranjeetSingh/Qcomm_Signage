@@ -420,6 +420,7 @@ def generate_report(data, output_path,survey_type):
                 paragraph_styles=getSampleStyleSheet()
                 heading_style = paragraph_styles['Heading3']
                 heading_style.textColor=colors.white
+                heading_style.fontName = 'Tajawal-Bold'  # Use the registered font
                 question_paragraph = Paragraph(ques, heading_style)
 
                 question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
@@ -450,6 +451,7 @@ def generate_report(data, output_path,survey_type):
                     ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
                     ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
+                    ('FONTNAME', (0, 1), (-1, -1), 'Tajawal'),      # Body font (add this line)
                     ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                 ]))
 
