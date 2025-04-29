@@ -25,6 +25,30 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Border, Side
 
 import logging
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfbase.pdfmetrics import registerFontFamily
+from reportlab.pdfbase.pdfmetrics import registerFont
+
+# Register the base fonts
+registerFont(TTFont('Tajawal', '/usr/local/share/fonts/Tajawal-Regular.ttf'))
+registerFont(TTFont('Tajawal-Bold', '/usr/local/share/fonts/Tajawal-Bold.ttf'))
+registerFont(TTFont('Tajawal-Medium', '/usr/local/share/fonts/Tajawal-Medium.ttf'))
+registerFont(TTFont('Tajawal-Black', '/usr/local/share/fonts/Tajawal-Black.ttf'))
+registerFont(TTFont('Tajawal-ExtraLight', '/usr/local/share/fonts/Tajawal-ExtraLight.ttf'))
+registerFont(TTFont('Tajawal-Light', '/usr/local/share/fonts/Tajawal-Light.ttf'))
+registerFont(TTFont('Tajawal-ExtraBold', '/usr/local/share/fonts/Tajawal-ExtraBold.ttf'))
+
+# Register a font family so styles like Heading3 can map bold/italic properly
+registerFontFamily(
+    'Tajawal',
+    normal='Tajawal',
+    bold='Tajawal-Bold',
+    italic='Tajawal',  # Tajawal doesn't have a real italic variant
+    boldItalic='Tajawal-Bold'  # Same here — fallback to bold
+)
+
+
+
 
 # Create a logger
 logger = logging.getLogger(__name__)
