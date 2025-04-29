@@ -178,7 +178,7 @@ color_list = [
 
 def generate_report(data, output_path,survey_type):
     try:
-        pdfmetrics.registerFont(TTFont('Tajawal', '/usr/local/share/fonts/Tajawal.ttf'))
+        pdfmetrics.registerFont(TTFont('NotoNaskh', '/usr/local/share/fonts/NotoNaskh.ttf'))
         # Define logo path
         logo_path = os.path.join(BASE_DIR, 'media', 'alerts', 'qcomm white.png')
         if not os.path.isfile(logo_path):
@@ -222,7 +222,7 @@ def generate_report(data, output_path,survey_type):
           
           # Footer
           page_num_text = "Page %d" % (doc.page)
-          text_width = canvas.stringWidth(page_num_text, 'Tajawal', 8)  # Page number font size
+          text_width = canvas.stringWidth(page_num_text, 'NotoNaskh', 8)  # Page number font size
           canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
 
           canvas.restoreState()
@@ -261,7 +261,7 @@ def generate_report(data, output_path,survey_type):
             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Tajawal'), ########
+            ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskh'), ########
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
@@ -325,7 +325,7 @@ def generate_report(data, output_path,survey_type):
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                    ('FONTNAME', (0, 0), (-1, -1), 'Tajawal'),
+                    ('FONTNAME', (0, 0), (-1, -1), 'NotoNaskh'),
                     ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
                     ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
                     ('TOPPADDING', (0, 0), (-1, -1), 6),
@@ -346,7 +346,7 @@ def generate_report(data, output_path,survey_type):
                         ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
                         ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                        ('FONTNAME', (0, 0), (-1, 0), 'Tajawal'),
+                        ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskh'),
                         ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
                         ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                     ]))
@@ -361,7 +361,7 @@ def generate_report(data, output_path,survey_type):
                         ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
                         ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                        ('FONTNAME', (0, 0), (-1, 0), 'Tajawal'),
+                        ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskh'),
                         ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
                         ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                     ]))
@@ -404,7 +404,7 @@ def generate_report(data, output_path,survey_type):
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                    ('FONTNAME', (0, 0), (-1, -1), 'Tajawal'),
+                    ('FONTNAME', (0, 0), (-1, -1), 'NotoNaskh'),
                     ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
                     ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
                     ('TOPPADDING', (0, 0), (-1, -1), 6),
@@ -425,7 +425,7 @@ def generate_report(data, output_path,survey_type):
                     ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Header background color
                     ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                    ('FONTNAME', (0, 0), (-1, 0), 'Tajawal'),
+                    ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskh'),
                     ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                 ]))
 
@@ -453,7 +453,7 @@ def generate_report(data, output_path,survey_type):
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                    ('FONTNAME', (0, 0), (-1, -1), 'Tajawal'),
+                    ('FONTNAME', (0, 0), (-1, -1), 'NotoNaskh'),
                     ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
                     ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
                     ('TOPPADDING', (0, 0), (-1, -1), 6),
@@ -475,7 +475,7 @@ def generate_report(data, output_path,survey_type):
                     ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Header background color
                     ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                    ('FONTNAME', (0, 0), (-1, 0), 'Tajawal'),
+                    ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskh'),
                     ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                 ]))
 
