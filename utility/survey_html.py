@@ -24,6 +24,8 @@ def generate_survey_html(data,skin,uri):
                 justify-content: end;
                 flex-direction: row-reverse;
             }
+            </style>
+
             '''
         html=html+'''
         <style>
