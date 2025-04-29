@@ -9789,6 +9789,14 @@ class SurveyViewSet(ModelViewSet):
             # if int(data['width']) < 500 or int(data['height']) < 400:
             #     return Response({'status': False, 'message': 'Width and Height should be greater than 500 and 400 respectively'})
             questions=json.loads(data['questions'])
+
+            #find if is there any duplicate question
+            question_list=[question['question'] for question in questions]
+            if len(question_list)!=len(set(question_list)):
+                return Response({'status': False, 'message': 'Duplicate Questions are not allowed'})
+
+
+
             questions.append({'choice':'Submitted'})
             data['questions']=json.dumps(questions)
 
