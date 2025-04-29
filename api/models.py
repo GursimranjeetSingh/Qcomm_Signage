@@ -526,9 +526,13 @@ class Survey(models.Model):
     fullscreen_or_size=models.CharField(max_length=100, blank=True, null=True, default='size')
     resizable=models.BooleanField(default=False, blank=True, null=True)
     position=models.CharField(max_length=100, blank=True, null=True)
+
+    text_align=models.CharField(max_length=100, blank=True, null=True, default='left')
+
     created_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
+
 
 
     class Meta:
