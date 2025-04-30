@@ -29,22 +29,30 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.pdfmetrics import registerFont
 
-# Register the base fonts
-registerFont(TTFont('Tajawal', '/usr/local/share/fonts/Tajawal-Regular.ttf'))
-registerFont(TTFont('Tajawal-Bold', '/usr/local/share/fonts/Tajawal-Bold.ttf'))
-registerFont(TTFont('Tajawal-Medium', '/usr/local/share/fonts/Tajawal-Medium.ttf'))
-registerFont(TTFont('Tajawal-Black', '/usr/local/share/fonts/Tajawal-Black.ttf'))
-registerFont(TTFont('Tajawal-ExtraLight', '/usr/local/share/fonts/Tajawal-ExtraLight.ttf'))
-registerFont(TTFont('Tajawal-Light', '/usr/local/share/fonts/Tajawal-Light.ttf'))
-registerFont(TTFont('Tajawal-ExtraBold', '/usr/local/share/fonts/Tajawal-ExtraBold.ttf'))
+
+
+# NotoNaskhArabic-Bold.ttf  NotoNaskhArabic-Medium.ttf  NotoNaskhArabic-Regular.ttf  NotoNaskhArabic-SemiBold.ttf
+
+registerFont(TTFont('NotoNaskhArabic-Bold', '/usr/local/share/fonts/NotoNaskhArabic-Bold.ttf'))
+registerFont(TTFont('NotoNaskhArabic-Medium', '/usr/local/share/fonts/NotoNaskhArabic-Medium.ttf'))
+registerFont(TTFont('NotoNaskhArabic-Regular', '/usr/local/share/fonts/NotoNaskhArabic-Regular.ttf'))
+registerFont(TTFont('NotoNaskhArabic-SemiBold', '/usr/local/share/fonts/NotoNaskhArabic-SemiBold.ttf'))
 
 # Register a font family so styles like Heading3 can map bold/italic properly
+# registerFontFamily(
+#     'NotoNaskhArabic-Regular',
+#     normal='NotoNaskhArabic-Regular',
+#     bold='NotoNaskhArabic-Bold',
+#     italic='NotoNaskhArabic-Regular',  # NotoNaskhArabic-Regular doesn't have a real italic variant
+#     boldItalic='NotoNaskhArabic-Bold'  # Same here — fallback to bold
+# )
+
 registerFontFamily(
-    'Tajawal',
-    normal='Tajawal',
-    bold='Tajawal-Bold',
-    italic='Tajawal',  # Tajawal doesn't have a real italic variant
-    boldItalic='Tajawal-Bold'  # Same here — fallback to bold
+    'NotoNaskhArabic',
+    normal='NotoNaskhArabic-Regular',
+    bold='NotoNaskhArabic-Bold',
+    italic='NotoNaskhArabic-Medium',  # NotoNaskhArabic doesn't have a real italic variant
+    boldItalic='NotoNaskhArabic-SemiBold'  # Same here — fallback to bold
 )
 
 
@@ -243,7 +251,7 @@ def generate_report(data, output_path,survey_type):
 
           title_text = "Feedback Alert Report"
           canvas.setFillColor('white')
-          canvas.setFont('Tajawal-Bold', 16)  # Use the same font and size as in styles
+          canvas.setFont('NotoNaskhArabic-Bold', 16)  # Use the same font and size as in styles
           canvas.drawString(left_margin + 0.2 * inch, height - header_height - top_margin + 0.3 * inch, title_text)
 
           # Draw logo inside the top border
@@ -255,7 +263,7 @@ def generate_report(data, output_path,survey_type):
           
           # Footer
           page_num_text = "Page %d" % (doc.page)
-          text_width = canvas.stringWidth(page_num_text, 'Tajawal', 8)  # Page number font size
+          text_width = canvas.stringWidth(page_num_text, 'NotoNaskhArabic-Regular', 8)  # Page number font size
           canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
 
           canvas.restoreState()
@@ -270,7 +278,7 @@ def generate_report(data, output_path,survey_type):
         # Update font sizes in styles
         styles['Heading3'].fontSize = 12
         styles['Normal'].fontSize = 10
-        styles['Heading3'].fontName = 'Tajawal-Bold'  # Use the registered font
+        styles['Heading3'].fontName = 'NotoNaskhArabic-Bold'  # Use the registered font
 
         second_title = 'Alert Name: ' + data['name']
         second_title= process_text(second_title)  # Process the text for Arabic support
@@ -300,8 +308,8 @@ def generate_report(data, output_path,survey_type):
             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Tajawal'),      # Body font (add this line)
+            ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskhArabic-Bold'),
+            ('FONTNAME', (0, 1), (-1, -1), 'NotoNaskhArabic-Regular'),      # Body font (add this line)
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
@@ -359,7 +367,7 @@ def generate_report(data, output_path,survey_type):
                 paragraph_styles=getSampleStyleSheet()
                 heading_style = paragraph_styles['Heading3']
                 heading_style.textColor=colors.white
-                heading_style.fontName = 'Tajawal-Bold'  # Use the registered font
+                heading_style.fontName = 'NotoNaskhArabic-Bold'  # Use the registered font
                 question_paragraph = Paragraph(ques, heading_style)
                 question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
                 question_box.setStyle(TableStyle([
@@ -367,7 +375,7 @@ def generate_report(data, output_path,survey_type):
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                    ('FONTNAME', (0, 0), (-1, -1), 'Tajawal'),
+                    ('FONTNAME', (0, 0), (-1, -1), 'NotoNaskhArabic-Regular'),
                     ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
                     ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
                     ('TOPPADDING', (0, 0), (-1, -1), 6),
@@ -389,8 +397,8 @@ def generate_report(data, output_path,survey_type):
                         ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
                         ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                        ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
-                        ('FONTNAME', (0, 1), (-1, -1), 'Tajawal'),      # Body font (add this line)
+                        ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskhArabic-Bold'),
+                        ('FONTNAME', (0, 1), (-1, -1), 'NotoNaskhArabic-Regular'),      # Body font (add this line)
                         ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
                         ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                     ]))
@@ -406,8 +414,8 @@ def generate_report(data, output_path,survey_type):
                         ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
                         ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                        ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
-                        ('FONTNAME', (0, 1), (-1, -1), 'Tajawal'),      # Body font (add this line)
+                        ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskhArabic-Bold'),
+                        ('FONTNAME', (0, 1), (-1, -1), 'NotoNaskhArabic-Regular'),      # Body font (add this line)
                         ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
                         ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                     ]))
@@ -442,7 +450,7 @@ def generate_report(data, output_path,survey_type):
                 paragraph_styles=getSampleStyleSheet()
                 heading_style = paragraph_styles['Heading3']
                 heading_style.textColor=colors.white
-                heading_style.fontName = 'Tajawal-Bold'  # Use the registered font
+                heading_style.fontName = 'NotoNaskhArabic-Bold'  # Use the registered font
                 question_paragraph = Paragraph(ques, heading_style)
 
                 question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
@@ -451,7 +459,7 @@ def generate_report(data, output_path,survey_type):
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                    ('FONTNAME', (0, 0), (-1, -1), 'Tajawal'),
+                    ('FONTNAME', (0, 0), (-1, -1), 'NotoNaskhArabic-Regular'),
                     ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
                     ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
                     ('TOPPADDING', (0, 0), (-1, -1), 6),
@@ -473,8 +481,8 @@ def generate_report(data, output_path,survey_type):
                     ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Header background color
                     ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                    ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
-                    ('FONTNAME', (0, 1), (-1, -1), 'Tajawal'),      # Body font (add this line)
+                    ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskhArabic-Bold'),
+                    ('FONTNAME', (0, 1), (-1, -1), 'NotoNaskhArabic-Regular'),      # Body font (add this line)
                     ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                 ]))
 
@@ -496,7 +504,7 @@ def generate_report(data, output_path,survey_type):
                 paragraph_styles=getSampleStyleSheet()
                 heading_style = paragraph_styles['Heading3']
                 heading_style.textColor=colors.white
-                heading_style.fontName = 'Tajawal-Bold'  # Use the registered font
+                heading_style.fontName = 'NotoNaskhArabic-Bold'  # Use the registered font
                 question_paragraph = Paragraph(ques, heading_style)
                 question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
                 question_box.setStyle(TableStyle([
@@ -504,7 +512,7 @@ def generate_report(data, output_path,survey_type):
                     ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                     ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-                    ('FONTNAME', (0, 0), (-1, -1), 'Tajawal'),                    
+                    ('FONTNAME', (0, 0), (-1, -1), 'NotoNaskhArabic-Regular'),                    
                     ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
                     ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
                     ('TOPPADDING', (0, 0), (-1, -1), 6),
@@ -527,8 +535,8 @@ def generate_report(data, output_path,survey_type):
                     ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Header background color
                     ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                     ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-                    ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
-                    ('FONTNAME', (0, 1), (-1, -1), 'Tajawal'),      # Body font (add this line)
+                    ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskhArabic-Bold'),
+                    ('FONTNAME', (0, 1), (-1, -1), 'NotoNaskhArabic-Regular'),      # Body font (add this line)
                     ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                 ]))
 
