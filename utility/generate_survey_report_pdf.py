@@ -717,23 +717,39 @@ def generate_report(data, output_path, survey_type):
                 story.append(question_box)
 
                 # Add the table for the options (quiz or survey)
-                option_data = [['Option', 'Selected Count']]
-                for option in question['options']:
-                    option_text = split_text(process_text(option['option_text']), 20)  # Split text to avoid stretching
-                    option_data.append([option_text, option['selected_count']])
+                if survey_type == 'quiz':
+                    option_data = [['Option', 'Selected Count']]
+                    for option in question['options']:
+                        option_text = split_text(process_text(option['option_text']), 20)  # Split text to avoid stretching
+                        option_data.append([option_text, option['selected_count']])
 
-                option_table = Table(option_data)
-                option_table.setStyle(TableStyle([
-                    ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
-                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                    ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
-                    ('FONTNAME', (0, 1), (-1, -1), 'Tajawal'),  # Body font (add this line)
-                    ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-                    ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
-                ]))
+                    option_table = Table(option_data)
+                    option_table.setStyle(TableStyle([
+                        ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
+                        ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                        ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
+                        ('FONTNAME', (0, 1), (-1, -1), 'Tajawal'),  # Body font (add this line)
+                        ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+                        ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                    ]))
+                else:
+                    option_data = [['Option','Selected Count']]
+                    for option in question['options']:
+                        option_text = split_text(process_text(option['option_text']), 20)  # Split text to avoid stretching
+                        option_data.append([option_text, option['selected_count']])
+                    option_table = Table(option_data)
+                    option_table.setStyle(TableStyle([
+                        ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
+                        ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                        ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
+                        ('FONTNAME', (0, 1), (-1, -1), 'Tajawal'),      # Body font (add this line)
+                        ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+                        ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                    ]))
 
-                # Add shaded rectangle
+
                 content_width = letter[0] - 2*inch
                 content_height = 2.5*inch  # Maintain height for rectangle
 
@@ -748,8 +764,118 @@ def generate_report(data, output_path, survey_type):
                     ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
                 ]))
 
+                for row in range(1, len(option_data)):
+                    if row % 2 == 1:
+                        bg_color = None
+                    else:
+                        bg_color = '#f4f5f7'
+                    option_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
+
+                # Add shaded rectangle
                 story.append(shaded_rectangle)
-                story.append(Spacer(1, 10)) 
+                story.append(Spacer(1, 10))        
+                                # Add the question box
+                ques = "Responses"
+                paragraph_styles=getSampleStyleSheet()
+                heading_style = paragraph_styles['Heading3']
+                heading_style.textColor=colors.white
+                heading_style.fontName = 'Tajawal-Bold'  # Use the registered font
+                question_paragraph = Paragraph(ques, heading_style)
+
+                question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
+                question_box.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, -1), '#264653'),  # Color for the question box
+                    ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('FONTNAME', (0, 0), (-1, -1), 'Tajawal'),
+                    ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+                    ('TOPPADDING', (0, 0), (-1, -1), 6),
+                    ('LEFTPADDING', (0, 0), (-1, -1), 6),
+                    ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+                    ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                ]))
+                story.append(question_box)
+
+                response_data = [['User', 'Answer']]
+                for response in question['response']:
+                    # Split answer text to avoid stretching
+                    answer_text = split_text(response['answer'], 40)
+                    response_data.append([response['user'], answer_text])
+
+                response_table = Table(response_data,colWidths=[content_width / 2.0] * 2)
+                response_table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Header background color
+                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                    ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+                    ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
+                    ('FONTNAME', (0, 1), (-1, -1), 'Tajawal'),      # Body font (add this line)
+                    ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                ]))
+
+                # Alternate row colors
+                for row in range(1, len(response_data)):
+                    if row % 2 == 1:
+                        bg_color = None
+                    else:
+                        bg_color = '#f4f5f7'
+                    response_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
+                
+                story.append(response_table)
+                story.append(Spacer(1, 30))  # Add space between rectangles
+
+            elif question['type'] == 'free-answer':
+                # Display the question
+                ques = "Question " + str(count + 1) + ": " + question['question_text']
+                paragraph_styles=getSampleStyleSheet()
+                heading_style = paragraph_styles['Heading3']
+                heading_style.textColor=colors.white
+                heading_style.fontName = 'Tajawal-Bold'  # Use the registered font
+                question_paragraph = Paragraph(ques, heading_style)
+                question_box = Table([[question_paragraph]], colWidths=[letter[0] - 2*inch])
+                question_box.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, -1), '#264653'),  # Color for the question box
+                    ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+                    ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+                    ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                    ('FONTNAME', (0, 0), (-1, -1), 'Tajawal'),                    
+                    ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+                    ('TOPPADDING', (0, 0), (-1, -1), 6),
+                    ('LEFTPADDING', (0, 0), (-1, -1), 6),
+                    ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+                    ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                ]))
+                story.append(question_box)
+
+                # Create a table to display each user's response
+                response_data = [['User', 'Answer']]
+                for response in question['response']:
+                    # Split answer text to avoid stretching
+                    answer_text = split_text(response['answer'], 40)
+                    response_data.append([response['user'], answer_text])
+
+                response_table = Table(response_data,colWidths=[content_width / 2.0] * 2)
+                response_table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Header background color
+                    ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+                    ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+                    ('FONTNAME', (0, 0), (-1, 0), 'Tajawal-Bold'),
+                    ('FONTNAME', (0, 1), (-1, -1), 'Tajawal'),      # Body font (add this line)
+                    ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
+                ]))
+
+                # Alternate row colors
+                for row in range(1, len(response_data)):
+                    if row % 2 == 1:
+                        bg_color = None
+                    else:
+                        bg_color = '#f4f5f7'
+                    response_table.setStyle(TableStyle([('BACKGROUND', (0, row), (-1, row), bg_color)]))
+
+                story.append(response_table)
+                story.append(Spacer(1, 10))  # Add space between questions
 
         # Build the PDF
         pdf.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
