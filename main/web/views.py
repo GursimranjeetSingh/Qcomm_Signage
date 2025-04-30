@@ -9792,6 +9792,8 @@ class SurveyViewSet(ModelViewSet):
 
             #find if is there any duplicate question
             question_list=[question['question'] for question in questions]
+            if '' in question_list:
+                return Response({'status': False, 'message': 'Question cannot be empty'})
             if len(question_list)!=len(set(question_list)):
                 return Response({'status': False, 'message': 'Duplicate Questions are not allowed'})
 
