@@ -37,3 +37,52 @@ class CctvAlertsViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+        
+
+
+
+class IntegrationAlertsViewSet(ModelViewSet):
+    queryset = Integration.objects.all()
+    serializer_class = IntegrationSerializer
+
+
+
+    def list(self, request, *args, **kwargs):
+        try:
+            queryset = self.get_queryset().get(id=1)
+            serializer = IntegrationSerializer(queryset)
+            data={
+                'status': 'True',
+                'message': 'Integration Alert Fetched Successfully',
+                'data': serializer.data
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+    def create(self, request):
+        try:
+            data = request.data
+            queryset = self.get_queryset().get(id=1)
+            serializer = IntegrationSerializer(queryset , data=data, partial=True)
+            if serializer.is_valid():
+                serializer.save()
+                data={
+                    'status': 'True',
+                    'token' : token_refresh(request),
+                    'message': 'Integration Alert Created Successfully',
+                }
+                return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
