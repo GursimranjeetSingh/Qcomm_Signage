@@ -734,7 +734,7 @@ def generate_alert_report(data, output_path):
         pdf.build(story)
 
     except Exception as e:
-        print("Error generating report:", e)
+        return ("Error generating report:", e)
 
 
 color_list = [

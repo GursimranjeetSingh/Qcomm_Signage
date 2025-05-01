@@ -8600,7 +8600,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 os.makedirs(path)
             filename = 'alert_report_' + str(pk) + '.pdf'
             full_path = os.path.join(path, filename)
-            generate_alert_report(stats_data, full_path)
+            res=generate_alert_report(stats_data, full_path)
 
             base_url = request.build_absolute_uri('/')[:-1]
             url = base_url + '/media/alert_report_pdf/' + filename
@@ -8609,7 +8609,8 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'status': True,
                 'message': 'Success',
                 'token': token_refresh(request),
-                'data': url
+                'data': url,
+                'res':res
             }
             return Response(data)
 
