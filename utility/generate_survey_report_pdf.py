@@ -723,6 +723,7 @@ def generate_alert_report(data, output_path):
                                          ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                                          ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
                                          ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskhArabic-Bold'),
+                                         ('FONTNAME', (0, 1), (-1, -1), 'NotoNaskhArabic-Regular'),      # Body font (add this line)
                                          ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
                                          ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#d6d6d6'))]))
         for i in range(1, len(alert_stats)):
