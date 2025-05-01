@@ -775,7 +775,7 @@ def generate_rsvp_report(data, output_path):
 
           title_text = "RSVP Report"
           canvas.setFillColor('white')
-          canvas.setFont('Helvetica-Bold', 16)  # Use the same font and size as in styles
+          canvas.setFont('NotoNaskhArabic-Bold', 16)  # Use the same font and size as in styles
           canvas.drawString(left_margin + 0.2 * inch, height - header_height - top_margin + 0.3 * inch, title_text)
 
           # Draw logo inside the top border
@@ -799,6 +799,8 @@ def generate_rsvp_report(data, output_path):
         pdf.addPageTemplates([template])
         styles['Heading3'].fontSize = 12
         styles['Normal'].fontSize = 10
+        styles['Heading3'].fontName = 'NotoNaskhArabic-Bold'  # Use the registered font
+        styles['Normal'].fontName = 'NotoNaskhArabic-Regular'  # Use the registered font
 
         second_title = 'Alert Name: ' + data['name']
         story.append(Paragraph(second_title, styles['Heading3']))
@@ -833,7 +835,8 @@ def generate_rsvp_report(data, output_path):
             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskhArabic-Bold'),
+            ('FONTNAME', (0, 1), (-1, -1), 'NotoNaskhArabic-Regular'),      # Body font (add this line)
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
@@ -874,7 +877,9 @@ def generate_rsvp_report(data, output_path):
             ('BACKGROUND', (0, 0), (-1, 0), '#f2f0f5'),  # Color for headings
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskhArabic-Bold'),
+            ('FONTNAME', (0, 1), (-1, -1), 'NotoNaskhArabic-Regular'),      # Body font (add this line)
+            
             ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
             ('GRID', (0, 0), (-1, -1), 1, '#d6d6d6')
         ]))
@@ -888,7 +893,8 @@ def generate_rsvp_report(data, output_path):
             ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+            ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskhArabic-Bold'),
+            ('FONTNAME', (0, 1), (-1, -1), 'NotoNaskhArabic-Regular'),      # Body font (add this line)
             ('FONTSize', (0, 0), (-1, -1), 10),  # Smaller font size
             ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
             ('TOPPADDING', (0, 0), (-1, -1), 6),
