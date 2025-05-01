@@ -678,7 +678,7 @@ def generate_alert_report(data, output_path):
 
           title_text = "Alert Report"
           canvas.setFillColor('white')
-          canvas.setFont('Helvetica-Bold', 16)  # Use the same font and size as in styles
+          canvas.setFont('NotoNaskhArabic-Bold', 16)  # Use the same font and size as in styles
           canvas.drawString(left_margin + 0.2 * inch, height - header_height - top_margin + 0.3 * inch, title_text)
 
           # Draw logo inside the top border
@@ -690,7 +690,7 @@ def generate_alert_report(data, output_path):
           
           # Footer
           page_num_text = "Page %d" % (doc.page)
-          text_width = canvas.stringWidth(page_num_text, 'Helvetica', 8)  # Page number font size
+          text_width = canvas.stringWidth(page_num_text, 'NotoNaskhArabic-Regular', 8)  # Page number font size
           canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
 
           canvas.restoreState()
@@ -699,14 +699,17 @@ def generate_alert_report(data, output_path):
         template = PageTemplate(id='header_footer', frames=[frame], onPage=header_footer)
         pdf.addPageTemplates([template])
 
+        styles['Heading3'].fontName = 'NotoNaskhArabic-Bold' 
+
         # Report title and date
-        story.append(Paragraph(f"Alert Name: {data['name']}", styles['Heading3']))
+        name=process_text(data['name'])
+        story.append(Paragraph(f"Alert Name: {name}", styles['Heading3']))
         story.append(Spacer(1, 5))
         story.append(Paragraph(f"Sent Date: {datetime.strptime(data['created_date'], '%Y-%m-%d %H:%M:%S').strftime('%Y-%m-%d %H:%M:%S')}", styles['Heading3']))
         story.append(Spacer(1, 5))
 
         # Table of Alert Stats
-        alert_stats = [['Feedback Alert Stats', 'Count'],
+        alert_stats = [['Alert Stats', 'Count'],
                        ['Recipients', data['total_recipients']],
                        ['Sent', data['sent']],
                        ['Received', data['received']],
@@ -719,7 +722,7 @@ def generate_alert_report(data, output_path):
         alert_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#f2f0f5')),
                                          ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
                                          ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                                         ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                                         ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskhArabic-Bold'),
                                          ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
                                          ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#d6d6d6'))]))
         for i in range(1, len(alert_stats)):
