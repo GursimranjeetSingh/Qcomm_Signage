@@ -7883,7 +7883,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             all_users=AD_Users.objects.all()
             all_users_serializer=AD_Users_Serializer(all_users,many=True,context={'request': request})
             alert_type=request.GET.get('alert_type',None)
-            if alert_type=='PopupAlert' or alert_type=='TickerAlert':
+            if alert_type=='PopupAlert' or alert_type=='TickerAlert' or alert_type=='VideoAlert':
                 #name, sent date, username, status
                 alert=self.get_object()
                 users=[]
