@@ -49,7 +49,7 @@ class IntegrationAlertsViewSet(ModelViewSet):
 
     def list(self, request, *args, **kwargs):
         try:
-            queryset = self.get_queryset().get(id=1)
+            queryset, created = Integration.objects.get_or_create(id=1)
             serializer = IntegrationSerializer(queryset)
             data={
                 'status': 'True',
