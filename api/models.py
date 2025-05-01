@@ -1244,3 +1244,18 @@ class WeatherData(models.Model):
     last_updated=models.DateTimeField(auto_now=True,null=True,blank=True)
 
 
+class CctvAlerts(models.Model):
+    anpr_frame1 =models.ImageField(upload_to='cctv/', blank=True, null=True)
+    anpr_frame2 =models.ImageField(upload_to='cctv/', blank=True, null=True)
+    reference_img =models.ImageField(upload_to='cctv/', blank=True, null=True)
+    vehicle_number =models.CharField(max_length=100, blank=True, null=True)
+    record_id =models.IntegerField(default=0, blank=True, null=True)
+    plate_crop1 =models.ImageField(upload_to='cctv/', blank=True, null=True)
+    plate_crop2 =models.ImageField(upload_to='cctv/', blank=True, null=True)
+    time_stamp =models.CharField(max_length=100, blank=True, null=True)
+    device_name =models.CharField(max_length=100, blank=True, null=True)
+    location =models.CharField(max_length=100, blank=True, null=True)
+    site_name =models.CharField(max_length=100, blank=True, null=True)
+    device_unique_key =models.CharField(max_length=100, blank=True, null=True)
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
