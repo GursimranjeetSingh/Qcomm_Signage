@@ -1,5 +1,6 @@
 from datetime import timedelta
 import os
+import uuid
 from PIL import Image
 from rest_framework.viewsets import ViewSet,ModelViewSet
 from rest_framework.response import Response
@@ -86,6 +87,9 @@ class MediaDatabaseViewPage(ModelViewSet):
             if 'media_file' in request.FILES:
                 media_file = request.FILES['media_file']
                 file_name = os.path.basename(media_file.name)
+
+                #change media file name to randoimly generated name
+                media_file.name = str(uuid.uuid4()) + '.' + file_name.split('.')[-1]
 
                 if len(file_name) > 100:
                     response_data = {
