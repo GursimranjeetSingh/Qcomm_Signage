@@ -10058,6 +10058,7 @@ class ImageDatabaseViewSet(ModelViewSet):
                 data[item]=request.data[item]
             data['uploaded_by']=request.user.id
             data['name']=request.FILES['image'].name
+            request.FILES['image'].name=str(uuid.uuid4()) + '.' + (request.FILES['image'].name).split('.')[-1]
             serializer = self.get_serializer(data=data)
             if serializer.is_valid():
                 serializer.save()
@@ -11568,6 +11569,7 @@ class VideoDatabaseViewSet(ModelViewSet):
                 data[item]=request.data[item]
             data['uploaded_by']=request.user.id
             data['name']=request.FILES['video'].name
+            request.FILES['video'].name=str(uuid.uuid4()) + '.' + (request.FILES['video'].name).split('.')[-1]
             serializer = self.get_serializer(data=data)
             if serializer.is_valid():
                 serializer.save()
