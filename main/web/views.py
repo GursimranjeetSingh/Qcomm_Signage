@@ -3611,11 +3611,11 @@ class OrganizationViewSet(ModelViewSet):
                 if ou=='all':
                     groups=Local_Groups.objects.all()
                     if search:
-                        groups=groups.filter(Q(group_name=search) | Q(group_name__icontains=search))
+                        groups=groups.filter(Q(name=search) | Q(name__icontains=search))
                 else:
                     groups=Local_Groups.objects.filter(ou__name__in=ous)
                     if search:
-                        groups=groups.filter(Q(group_name=search) | Q(group_name__icontains=search))
+                        groups=groups.filter(Q(name=search) | Q(name__icontains=search))
                 count=groups.count()
                 groups=self.paginate_queryset(groups)
                 data_to_send=Local_GroupsPolicySerializer(groups,many=True).data

@@ -27,7 +27,12 @@ class CctvAlertsViewSet(ModelViewSet):
             serializer.save()
             data = serializer.data
             id=data['id']
-            send_cctv_alerts(id,request)
+            admin_user_id=Publishers.objects.filter(id=1)
+            if admin_user_id.exists():
+                admin_user_id=admin_user_id.first().user.id
+            else:
+                admin_user_id=None
+            send_cctv_alerts(id,request,admin_user_id)
             data={
                 'status': 'True',
                 'message': 'Cctv Alert Created Successfully',
@@ -78,7 +83,7 @@ class IntegrationAlertsViewSet(ModelViewSet):
             queryset, created = Integration.objects.get_or_create(id=1)
             serializer = IntegrationSerializer(queryset)
             data={
-                'status': 'True',
+                'status': True,
                 'message': 'Integration Alert Fetched Successfully',
                 'data': serializer.data
             }
@@ -99,7 +104,7 @@ class IntegrationAlertsViewSet(ModelViewSet):
             if serializer.is_valid():
                 serializer.save()
                 data={
-                    'status': 'True',
+                    'status': True,
                     'token' : token_refresh(request),
                     'message': 'Integration Alert Created Successfully',
                 }
