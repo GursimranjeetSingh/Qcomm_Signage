@@ -27,7 +27,12 @@ class CctvAlertsViewSet(ModelViewSet):
             serializer.save()
             data = serializer.data
             id=data['id']
-            send_cctv_alerts(id,request)
+            admin_user_id=Publishers.objects.filter(id=1)
+            if admin_user_id.exists():
+                admin_user_id=admin_user_id.first().user.id
+            else:
+                admin_user_id=None
+            send_cctv_alerts(id,request,admin_user_id)
             data={
                 'status': 'True',
                 'message': 'Cctv Alert Created Successfully',
