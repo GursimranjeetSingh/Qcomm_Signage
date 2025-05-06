@@ -24,6 +24,9 @@ class CctvAlertsViewSet(ModelViewSet):
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
+            data = serializer.data
+            id=data['id']
+            send_cctv_alerts(id,request)
             data={
                 'status': 'True',
                 'message': 'Cctv Alert Created Successfully',
