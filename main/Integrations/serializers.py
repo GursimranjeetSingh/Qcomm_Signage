@@ -13,3 +13,9 @@ class IntegrationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Integration
         fields = '__all__'
+
+
+class AlertSkinSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AlertSkins
+        fields = '__all__'

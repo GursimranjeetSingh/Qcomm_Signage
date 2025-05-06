@@ -1,5 +1,5 @@
-from api.models import CctvAlerts,Integration
-from .serializers import CctvAlertsSerializer
+from api.models import CctvAlerts,Integration,AlertSkins
+from .serializers import CctvAlertsSerializer,IntegrationSerializer,AlertSkinSerializer
 
 
 def send_cctv_alerts(id,request):
@@ -65,3 +65,53 @@ def generate_body(data):
     return html
 
 
+
+
+def generate_full_html(body,skin_to_use)
+    try:
+        skin=AlertSkins.objects.get(id=skin_to_use)
+        skin_data=AlertSkinSerializer(skin).data
+        manual_footer= skin_data['manual_footer'] 
+        name= skin_data['name']
+        header_bar_height= skin_data['header_bar_height']
+        footer_text= skin_data['footer_text']
+        show_alert_title= skin_data['show_alert_title']
+        footer_text_color= skin_data['footer_text_color']
+        header_background_color= skin_data['header_background_color']
+        show_header_logo= skin_data['show_header_logo']
+        header_custom_message= skin_data['header_custom_message']
+        new_footer_image= skin_data['new_footer_image']
+        alert_background_image= skin_data['alert_background_image']
+        footer_background_color= skin_data['footer_background_color']
+        header_text_color= skin_data['header_text_color']
+        header_logo_height= skin_data['header_logo_height']
+        alternate_footer_image= skin_data['alternate_footer_image']
+        footer_logo_height= skin_data['footer_logo_height']
+        team_image_boolean= skin_data['team_image_boolean']
+        header_custom_message_font_color= skin_data['header_custom_message_font_color']
+        border_thickness= skin_data['border_thickness']
+        info_logo= skin_data['info_logo']
+        footer_bar_height= skin_data['footer_bar_height']
+        alert_background_color= skin_data['alert_background_color']
+        show_footer_logo= skin_data['show_footer_logo']
+        team_image_align= skin_data['team_image_align']
+        new_logo= skin_data['new_logo']
+        border_color= skin_data['border_color']
+        footer_background_image= skin_data['footer_background_image']
+        header_logo_width= skin_data['header_logo_width']
+        footer_logo_width= skin_data['footer_logo_width']
+        footer_font_size= skin_data['footer_font_size']
+        footer_align= skin_data['footer_align']
+        team_image= skin_data['team_image']
+        show_alert_footer= skin_data['show_alert_footer']
+        enable_custom_header_width= skin_data['enable_custom_header_width']
+        enable_custom_header_height= skin_data['enable_custom_header_height']
+        enable_custom_footer_width= skin_data['enable_custom_footer_width']
+        enable_custom_footer_height= skin_data['enable_custom_footer_height']
+        footer_image= skin_data['footer_image']
+
+
+        # title_name
+        #alert__header_image
+        
+    
