@@ -78,7 +78,7 @@ class IntegrationAlertsViewSet(ModelViewSet):
             queryset, created = Integration.objects.get_or_create(id=1)
             serializer = IntegrationSerializer(queryset)
             data={
-                'status': 'True',
+                'status': True,
                 'message': 'Integration Alert Fetched Successfully',
                 'data': serializer.data
             }
@@ -99,7 +99,7 @@ class IntegrationAlertsViewSet(ModelViewSet):
             if serializer.is_valid():
                 serializer.save()
                 data={
-                    'status': 'True',
+                    'status': True,
                     'token' : token_refresh(request),
                     'message': 'Integration Alert Created Successfully',
                 }
