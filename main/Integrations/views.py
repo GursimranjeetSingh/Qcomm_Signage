@@ -12,6 +12,7 @@ import sys
 from django.db.models import Q
 from alerts.settings import BASE_DIR
 from datetime import datetime, timedelta
+from main.web.views import token_refresh
 
 
 
@@ -24,6 +25,9 @@ class CctvAlertsViewSet(ModelViewSet):
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
+            data = serializer.data
+            id=data['id']
+            send_cctv_alerts(id,request)
             data={
                 'status': 'True',
                 'message': 'Cctv Alert Created Successfully',
