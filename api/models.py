@@ -1264,7 +1264,8 @@ class CctvAlerts(models.Model):
 class Integration(models.Model):
     api_key=models.CharField(max_length=100, default='', blank=True, null=True)
     skin=models.ForeignKey(AlertSkins, on_delete=models.DO_NOTHING, blank=True, null=True)
-    users=models.JSONField(default=list, blank=True, null=True)
+    users_list=models.TextField(default='[]', blank=True, null=True)
+    groups_list=models.TextField(default='[]', blank=True, null=True)
 
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
