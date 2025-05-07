@@ -13,6 +13,7 @@ from django.db.models import Q
 from alerts.settings import BASE_DIR
 from datetime import datetime, timedelta
 from main.web.views import token_refresh
+from .intozi_integration_utilities import send_cctv_alerts
 
 
 
@@ -21,12 +22,13 @@ class CctvAlertsViewSet(ModelViewSet):
     serializer_class = CctvAlertsSerializer
     def create(self, request):
         try:
-            data = request.data
-            serializer = self.get_serializer(data=data)
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
-            data = serializer.data
-            id=data['id']
+            id=request.data.get('id')
+            # data = request.data
+            # serializer = self.get_serializer(data=data)
+            # serializer.is_valid(raise_exception=True)
+            # serializer.save()
+            # data = serializer.data
+            # id=data['id']
             admin_user_id=Publishers.objects.filter(id=1)
             if admin_user_id.exists():
                 admin_user_id=admin_user_id.first().user.id

@@ -1,28 +1,234 @@
-from api.models import CctvAlerts,Integration,AlertSkins
+import json
+from api.models import CctvAlerts,Integration,AlertSkins,Publishers
 from .serializers import CctvAlertsSerializer,IntegrationSerializer,AlertSkinSerializer
+from main.web.serializers import ScheduleSerializers,PopupAlertSerializer,AlertsDataBaseSerializer
 
 
-def send_cctv_alerts(id,request):
+def send_cctv_alerts(id,request,admin_user_id):
     try:
         cctv_alert = CctvAlerts.objects.get(id=id)
         cctv_alert_data= CctvAlertsSerializer(cctv_alert,context={'request': request}).data
         body=generate_body(cctv_alert_data)
+        record_id=cctv_alert_data['record_id']
 
 
         if Integration.objects.count() > 0:
             integration_data= Integration.objects.first()
             skin_to_use=integration_data.intozi_skin.id
 
+            intozi_users_list=integration_data.intozi_users_list
+            intozi_groups_list=integration_data.intozi_groups_list
+            intozi_high_priority_alert=integration_data.intozi_high_priority_alert
+            intozi_acknowledgement_required=integration_data.intozi_acknowledgement_required
+            intozi_self_distructive=integration_data.intozi_self_distructive
+            intozi_auto_close=integration_data.intozi_auto_close
+            intozi_auto_close_time=integration_data.intozi_auto_close_time
+            intozi_allow_manual_close=integration_data.intozi_allow_manual_close
+            intozi_lifetime_given=integration_data.intozi_lifetime_given
+            intozi_lifetime=integration_data.intozi_lifetime
+            intozi_lifetime_option=integration_data.intozi_lifetime_option
+            intozi_allow_feedback=integration_data.intozi_allow_feedback
+            intozi_width=integration_data.intozi_width
+            intozi_height=integration_data.intozi_height
+            intozi_position=integration_data.intozi_position
+            intozi_fullscreen=integration_data.intozi_fullscreen
+
     
         full_html=generate_full_html(body,skin_to_use)
 
         #creating popup_alert
 
+        schedule_sample_data={
+            'id' : None
+        }
+        schedule_sample_data=ScheduleSerializers(schedule_sample_data).data
+        schedule_sample_data_id=schedule_sample_data['id']
 
+
+        data={
+            'name': 'Intozi CCTV Alert: '+str(record_id),
+            'html': full_html,
+            'body': body,
+            'body_text': body,
+            'high_priority': intozi_high_priority_alert,
+            'acknowledgement_required': intozi_acknowledgement_required,
+            'self_distructive': intozi_self_distructive,
+            'auto_close': intozi_auto_close,
+            'auto_close_time': intozi_auto_close_time,
+            'allow_manual_close':  intozi_allow_manual_close,
+            'lifetime_given': intozi_lifetime_given,
+            'lifetime':  intozi_lifetime,
+            'lifetime_option':  intozi_lifetime_option,
+            'allow_feedback':  intozi_allow_feedback,
+            'scheduled_data': schedule_sample_data_id,
+            'width':  intozi_width,
+            'height':  intozi_height,
+            'position':  intozi_position,
+            'resizable':  False,
+            'fullscreen':  intozi_fullscreen,
+            'skin': skin_to_use,
+            'draft': False,
+            'created_by': admin_user_id,
+        }
+
+
+        if not data['auto_close'] and not data['allow_manual_close']:
+            data['auto_close']=True
+            data['auto_close_time']=5
+            data['allow_manual_close']=True
         
 
-            
+        host=request.get_host()
+        uri=request.build_absolute_uri()
+        uri=uri.split(host)[0]
+        uri=uri+host+'/'
+        script_code='''
+            <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
+            <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+            <script> 
+                function IsLike()
+                { 
+                    document.getElementById("likebtn").src="https://img.icons8.com/external-those-icons-fill-those-icons/50/000000/external-like-feedback-those-icons-fill-those-icons.png";
+                    console.log("Like Function Working"); 
+                    var data={
+                        logon_name:logon_name,
+                        machine_name:machine_name,
+                        alert_id:alert_id
+                        };
+                    fetch("'''+uri+'''like_alert/", 
+                    {
+                        method: "POST",headers: {'Content-Type': 'application/json'}, 
+                        body: JSON.stringify(data)
+                    });
+                }
+
+                function close_alert()
+                {
+                    console.log("Close Function Working");
+                    try {
+                    require('electron').ipcRenderer.send('closeAlert');
+                    }
+                    catch(err) {
+                    console.log('Error in closing alert in Electron');
+                    }
+
+                    try{
+                    new QWebChannel(qt.webChannelTransport, function (channel) {
+                        var cpp = channel.objects.JsInterface;
+                        cpp.closeWindow();
+                    });
+                    }
+                    catch(err) {
+                    console.log('Error in closing alert in Qt');
+                    }
+                }
+                
+                function print_alert()
+                {
+                    console.log("Print Function Working");
+                    new QWebChannel(qt.webChannelTransport, function (channel) {
+                        var cpp = channel.objects.JsInterface;
+                        cpp.printAlert();
+                    });
+                }
+
+                function IsPostPone()
+                {
+                    console.log("PostPone Function Working");
+                    var e = document.getElementById("time");
+                    var time = e.value;
+                    time=parseInt(time);
+                    try{
+                    new QWebChannel(qt.webChannelTransport, function (channel) {
+                        var cpp = channel.objects.JsInterface;
+                        cpp.postpone(time);
+                    });
+                    }
+                    catch(err) {
+                    console.log('Error in postponing alert in Qt');
+                    }
+                    try{
+                    require('electron').ipcRenderer.send('postponeAlert',time,alert_id);
+                    }
+                    catch(err) {
+                    console.log('Error in postponing alert in Electron');
+                    }
+                }
+
+                function url_connect(url)
+                {
+                    console.log(url);
+                    new QWebChannel(qt.webChannelTransport, function (channel) {
+                        var cpp = channel.objects.JsInterface;
+                        cpp.openDefaultBrowser(url);
+                    });
+                }
+
+                function IsPopupAlertOK()
+                {
+                    console.log("PopupAlertOK Function Working");
+                    var data={
+                        logon_name:logon_name,
+                        machine_name:machine_name,
+                        alert_id:alert_id
+                        };
+                    fetch("'''+uri+'''acknowledge_alert/", 
+                    {
+                        method: "POST",headers: {'Content-Type': 'application/json'}, 
+                        body: JSON.stringify(data)
+                    });
+                    try {
+                    require('electron').ipcRenderer.send('closeAlert');
+                    }
+                    catch(err) {
+                    console.log('Error in closing alert in Electron');
+                    }
+
+                    try{
+                    new QWebChannel(qt.webChannelTransport, function (channel) {
+                        var cpp = channel.objects.JsInterface;
+                        cpp.closeWindow();
+                    });
+                    }
+                    catch(err) {
+                    console.log('Error in closing alert in Qt');
+                    }
+                }
+            </script>'''
+        data['html']=data['html']+script_code
+        alert=PopupAlertSerializer(data).data
+        if alert.is_valid():
+            alert.save()
+        else:
+            print("Error in saving alert")
+            print(alert.errors)
+
+        popup_alert_id=alert.id
+
+        intozi_users_list=json.loads(intozi_users_list)
+        intozi_users_list=[x['username'] for x in intozi_users_list]
+        intozi_users_list=['-'+x+'-' for x in intozi_users_list]
+        intozi_users_list=','.join(intozi_users_list)
+
+        #creating alertdatabase entry
+        alert_database_data={
+            'name' : 'Intozi CCTV Alert: '+str(record_id),
+            'alert_type' : 'PopupAlert',
+            'popup_alert': popup_alert_id,
+            'eligible_users_list': intozi_users_list,
+            'status': 'Distributing',
+            'sent_by' :admin_user_id,
+            'approved_status' :'Approved',
+        }
+        alert_database_data=AlertsDataBaseSerializer(alert_database_data)
+        if alert_database_data.is_valid():
+            alert_database_data.save()
+        else:
+            print("Error in saving alert database")
+            print(alert_database_data.errors)
         
+
+
     except:
         data = {
             'status': False,
