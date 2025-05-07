@@ -35,7 +35,7 @@ def send_cctv_alerts(id,request,admin_user_id):
             intozi_fullscreen=integration_data.intozi_fullscreen
 
     
-        full_html=generate_full_html(body,skin_to_use)
+        full_html=generate_full_html(body,skin_to_use,request)
 
         #creating popup_alert
 
@@ -259,38 +259,34 @@ def generate_body(data):
         """ if url else ""
 
     html = f"""
-    <html>
-    <body style="font-family: Arial, sans-serif; color: #333;">
-        <div style="margin: auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
-            <h2 style="color: #d9534f;">🚨 Vehicle Alert Notification</h2>
-            <p><strong>Vehicle Number:</strong> {data.get("vehicle_number", "N/A")}</p>
-            <p><strong>Location:</strong> {data.get("location", "N/A")}</p>
-            <p><strong>Site Name:</strong> {data.get("site_name", "N/A")}</p>
-            <p><strong>Device:</strong> {data.get("device_name", "N/A")} ({data.get("device_unique_key", "N/A")})</p>
-            <p><strong>Timestamp:</strong> {data.get("time_stamp", "N/A")}</p>
+    <div style="margin: auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
+        <h2 style="color: #d9534f;">🚨 Vehicle Alert Notification</h2>
+        <p><strong>Vehicle Number:</strong> {data.get("vehicle_number", "N/A")}</p>
+        <p><strong>Location:</strong> {data.get("location", "N/A")}</p>
+        <p><strong>Site Name:</strong> {data.get("site_name", "N/A")}</p>
+        <p><strong>Device:</strong> {data.get("device_name", "N/A")} ({data.get("device_unique_key", "N/A")})</p>
+        <p><strong>Timestamp:</strong> {data.get("time_stamp", "N/A")}</p>
 
-            <table width="100%" style="margin-top: 20px;">
-                {image_html("ANPR Frame 1", data.get("anpr_frame1"))}
-                {image_html("ANPR Frame 2", data.get("anpr_frame2"))}
-                {image_html("Reference Image", data.get("reference_img"))}
-                {image_html("Plate Crop 1", data.get("plate_crop1"))}
-                {image_html("Plate Crop 2", data.get("plate_crop2"))}
-            </table>
+        <table width="100%" style="margin-top: 20px;">
+            {image_html("ANPR Frame 1", data.get("anpr_frame1"))}
+            {image_html("ANPR Frame 2", data.get("anpr_frame2"))}
+            {image_html("Reference Image", data.get("reference_img"))}
+            {image_html("Plate Crop 1", data.get("plate_crop1"))}
+            {image_html("Plate Crop 2", data.get("plate_crop2"))}
+        </table>
 
-            <p style="margin-top: 20px;">Please review this alert for any necessary action.</p>
-        </div>
-    </body>
-    </html>
+        <p style="margin-top: 20px;">Please review this alert for any necessary action.</p>
+    </div>
     """
     return html
 
 
 
 
-def generate_full_html(body,skin_to_use):
+def generate_full_html(body,skin_to_use,request):
     try:
         skin=AlertSkins.objects.get(id=skin_to_use)
-        skin_data=AlertSkinSerializer(skin).data
+        skin_data=AlertSkinSerializer(skin,context={'request': request}).data
 
         manual_footer= skin_data['manual_footer'] 
         name= skin_data['name']
