@@ -197,7 +197,7 @@ def send_cctv_alerts(id,request,admin_user_id):
                 }
             </script>'''
         data['html']=data['html']+script_code
-        alert=PopupAlertSerializer(data)
+        alert=PopupAlertSerializer(data=data)
         if alert.is_valid():
             alert.save()
         else:
@@ -220,7 +220,7 @@ def send_cctv_alerts(id,request,admin_user_id):
             'sent_by' :admin_user_id,
             'approved_status' :'Approved',
         }
-        alert_database_data=AlertsDataBaseSerializer(alert_database_data)
+        alert_database_data=AlertsDataBaseSerializer(data=alert_database_data)
         if alert_database_data.is_valid():
             alert_database_data.save()
         else:
