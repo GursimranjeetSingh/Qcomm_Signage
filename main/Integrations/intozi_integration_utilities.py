@@ -200,10 +200,11 @@ def send_cctv_alerts(id,request,admin_user_id):
         alert=PopupAlertSerializer(data=data)
         if alert.is_valid():
             alert.save()
+            popup_alert_id=alert.data['id']
         else:
             return alert.errors
 
-        popup_alert_id=alert.id
+        
 
         intozi_users_list=json.loads(intozi_users_list)
         intozi_users_list=[x['username'] for x in intozi_users_list]
