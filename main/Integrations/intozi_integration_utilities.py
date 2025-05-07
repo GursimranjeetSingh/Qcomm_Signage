@@ -69,7 +69,7 @@ def send_cctv_alerts(id,request,admin_user_id):
             'fullscreen':  intozi_fullscreen,
             'skin': skin_to_use,
             'draft': False,
-            # 'created_by': admin_user_id,
+            'created_by': admin_user_id,
         }
 
 
@@ -197,7 +197,7 @@ def send_cctv_alerts(id,request,admin_user_id):
                 }
             </script>'''
         data['html']=data['html']+script_code
-        alert=PopupAlertSerializer(data).data
+        alert=PopupAlertSerializer(data)
         if alert.is_valid():
             alert.save()
         else:
