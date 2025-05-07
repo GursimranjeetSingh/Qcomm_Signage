@@ -11,9 +11,14 @@ def send_cctv_alerts(id,request):
 
         if Integration.objects.count() > 0:
             integration_data= Integration.objects.first()
-            skin_to_use=integration_data.skin.id
+            skin_to_use=integration_data.intozi_skin.id
+
     
         full_html=generate_full_html(body,skin_to_use)
+
+        #creating popup_alert
+
+
         
 
             
@@ -67,10 +72,11 @@ def generate_body(data):
 
 
 
-def generate_full_html(body,skin_to_use)
+def generate_full_html(body,skin_to_use):
     try:
         skin=AlertSkins.objects.get(id=skin_to_use)
         skin_data=AlertSkinSerializer(skin).data
+
         manual_footer= skin_data['manual_footer'] 
         name= skin_data['name']
         header_bar_height= skin_data['header_bar_height']
@@ -111,7 +117,107 @@ def generate_full_html(body,skin_to_use)
         footer_image= skin_data['footer_image']
 
 
-        # title_name
-        #alert__header_image
+        #open file for reading in integration_html
+        with open('main/Integrations/integration_html/alert_html.html', 'r') as file:
+            dummy_html = file.read()
+
+
+
+        #border_thickness
+        dummy_html = dummy_html.replace('replacable_border_thickness', str(border_thickness))
+
+        #border color
+        dummy_html = dummy_html.replace('replacable_border_color', border_color)
+
+        #show_header_logo
+        if show_header_logo:
+            dummy_html = dummy_html.replace('replacable_show_header_logo', 'block')
+        else:
+            dummy_html = dummy_html.replace('replacable_show_header_logo', 'none')
+
+        #team_image
+        if team_image:
+            dummy_html = dummy_html.replace('replacable_header_logo_image', team_image)
+        else:
+            dummy_html = dummy_html.replace('replacable_header_logo_image', 'none')
+
+        #replace replacable_header_background_color to header_background_color
+        dummy_html = dummy_html.replace('replacable_header_background_color', header_background_color)
+        
+        #header_text_color
+        dummy_html = dummy_html.replace('replacable_header_text_color', header_text_color)
+
+        #team_image_align
+        #handle here
+
+        #header_bar_height
+        dummy_html = dummy_html.replace('replacable_header_bar_height', str(header_bar_height))
+
+        #header_custom_message
+        dummy_html = dummy_html.replace('replacable_header_custom_message_text', header_custom_message)
+
+        #header_custom_message_font_color
+        dummy_html = dummy_html.replace('replacable_header_custom_message_font_size', header_custom_message_font_color)
+
+        #alert_background_color
+        dummy_html = dummy_html.replace('replacable_alert_background_color', alert_background_color)
+
+        #header_logo_width
+        dummy_html = dummy_html.replace('replacable_header_logo_width', str(header_logo_width))
+
+        #header_logo_height
+        dummy_html = dummy_html.replace('replacable_header_logo_height', str(header_logo_height))
+
+        #show_footer_logo
+        if show_footer_logo:
+            dummy_html = dummy_html.replace('replacable_show_footer_boolean', 'block')
+        else:
+            dummy_html = dummy_html.replace('replacable_show_footer_boolean', 'none')
+
+        #footer_background_image
+        if footer_background_image:
+            dummy_html = dummy_html.replace('replacable_footer_logo_image', footer_background_image) # frontend is sending logo in footer_background_image variable
+        else:
+            dummy_html = dummy_html.replace('replacable_footer_logo_image', 'none')
+
+        #footer_image 
+        if footer_image:
+            dummy_html = dummy_html.replace('replacable_footer_background_image', footer_image) # frontend is background image footer_image variable
+        else:
+            dummy_html = dummy_html.replace('replacable_footer_background_image', 'none')
+
+        #footer_background_color
+        dummy_html = dummy_html.replace('replacable_footer_background_color', footer_background_color)
+
+        #footer_text_color
+        dummy_html = dummy_html.replace('replacable_footer_text_color', footer_text_color)
+
+        #footer_bar_height
+        dummy_html = dummy_html.replace('replacable_footer_bar_height', str(footer_bar_height))
+
+        #footer_text
+        dummy_html = dummy_html.replace('replacable_footer_text_text', footer_text)
+
+        #footer_font_size
+        dummy_html = dummy_html.replace('replacable_footer_font_size', str(footer_font_size))
+
+        #footer_logo_width
+        dummy_html = dummy_html.replace('replacable_footer_logo_width', str(footer_logo_width))
+
+        #footer_logo_height
+        dummy_html = dummy_html.replace('replacable_footer_logo_height', str(footer_logo_height))
+
+        #replacable_body_html
+        dummy_html = dummy_html.replace('replacable_body_html', body)
+
+
+
+
+        return dummy_html
+    except Exception as e:
+        print(f"Error generating full HTML: {e}")
+        # Handle the error as needed, e.g., return a default HTML or raise an exception
+        return body
+
         
     

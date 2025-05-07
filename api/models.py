@@ -1262,10 +1262,26 @@ class CctvAlerts(models.Model):
 
 
 class Integration(models.Model):
-    api_key=models.CharField(max_length=100, default='', blank=True, null=True)
-    skin=models.ForeignKey(AlertSkins, on_delete=models.DO_NOTHING, blank=True, null=True)
-    users_list=models.TextField(default='[]', blank=True, null=True)
-    groups_list=models.TextField(default='[]', blank=True, null=True)
+    #intozi
+    intozi_api_key=models.CharField(max_length=100, default='', blank=True, null=True)
+    intozi_skin=models.ForeignKey(AlertSkins, on_delete=models.DO_NOTHING, blank=True, null=True)
+    intozi_users_list=models.TextField(default='[]', blank=True, null=True)
+    intozi_groups_list=models.TextField(default='[]', blank=True, null=True)
+    intozi_high_priority_alert=models.BooleanField(default=False, blank=True, null=True)
+    intozi_acknowledgement_required=models.BooleanField(default=False, blank=True, null=True)
+    intozi_self_distructive=models.BooleanField(default=False, blank=True, null=True)
+    intozi_auto_close=models.BooleanField(default=False, blank=True, null=True)
+    intozi_auto_close_time=models.IntegerField(default=0, blank=True, null=True)
+    intozi_allow_manual_close=models.BooleanField(default=False, blank=True, null=True)
+    intozi_lifetime_given=models.BooleanField(default=False, blank=True, null=True)
+    intozi_lifetime=models.IntegerField(default=0, blank=True, null=True)
+    intozi_lifetime_option=models.CharField(max_length=50, blank=True, null=True)
+    intozi_allow_feedback=models.BooleanField(default=False, blank=True, null=True)
+    intozi_width = models.IntegerField(default=0, blank=True, null=True)
+    intozi_height = models.IntegerField(default=0, blank=True, null=True)
+    intozi_position = models.CharField(max_length=50, blank=True, null=True)
+    intozi_fullscreen = models.CharField(max_length=50, blank=True, null=True)
+
 
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
