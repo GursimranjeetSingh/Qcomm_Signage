@@ -236,7 +236,7 @@ def send_cctv_alerts(id,request,admin_user_id):
         
 
 
-    except:
+    except Exception as e:
         data = {
             'status': False,
             'message': 'Cctv Alert Not Found',
