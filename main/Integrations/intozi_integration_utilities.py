@@ -69,7 +69,7 @@ def send_cctv_alerts(id,request,admin_user_id):
             'fullscreen':  intozi_fullscreen,
             'skin': skin_to_use,
             'draft': False,
-            'created_by': admin_user_id,
+            # 'created_by': admin_user_id,
         }
 
 
@@ -201,7 +201,6 @@ def send_cctv_alerts(id,request,admin_user_id):
         if alert.is_valid():
             alert.save()
         else:
-            
             return alert.errors
 
         popup_alert_id=alert.id
