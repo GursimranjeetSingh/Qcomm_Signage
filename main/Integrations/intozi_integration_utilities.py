@@ -1,4 +1,5 @@
 import json
+import sys
 from api.models import CctvAlerts,Integration,AlertSkins,Publishers
 from .serializers import CctvAlertsSerializer,IntegrationSerializer,AlertSkinSerializer
 from main.web.serializers import ScheduleSerializers,PopupAlertSerializer,AlertsDataBaseSerializer
@@ -200,8 +201,8 @@ def send_cctv_alerts(id,request,admin_user_id):
         if alert.is_valid():
             alert.save()
         else:
-            print("Error in saving alert")
-            print(alert.errors)
+            
+            return alert.errors
 
         popup_alert_id=alert.id
 
@@ -224,8 +225,14 @@ def send_cctv_alerts(id,request,admin_user_id):
         if alert_database_data.is_valid():
             alert_database_data.save()
         else:
-            print("Error in saving alert database")
-            print(alert_database_data.errors)
+            return alert_database_data.errors
+    
+        data={
+            'status': True,
+            'message': 'Cctv Alert Created Successfully',
+
+        }
+        return data
         
 
 
@@ -233,6 +240,8 @@ def send_cctv_alerts(id,request,admin_user_id):
         data = {
             'status': False,
             'message': 'Cctv Alert Not Found',
+            'line_number': sys.exc_info()[-1].tb_lineno,
+            'error': str(e)
         }
         return data
     

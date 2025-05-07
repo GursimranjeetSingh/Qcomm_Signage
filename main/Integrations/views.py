@@ -34,7 +34,7 @@ class CctvAlertsViewSet(ModelViewSet):
                 admin_user_id=admin_user_id.first().user.id
             else:
                 admin_user_id=None
-            send_cctv_alerts(id,request,admin_user_id)
+            return send_cctv_alerts(id,request,admin_user_id)
             data={
                 'status': 'True',
                 'message': 'Cctv Alert Created Successfully',
