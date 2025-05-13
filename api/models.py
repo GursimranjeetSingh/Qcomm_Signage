@@ -767,7 +767,7 @@ class DefaultSettings(models.Model):
     default_teams_address=models.CharField(max_length=200, default='', blank=True, null=True)
     default_text_to_call_number=models.CharField(max_length=100, default='', blank=True, null=True)
 
-    signage_default_background_image=models.ImageField(upload_to='signage_background_image/', blank=True, null=True)
+    signage_default_background_image=models.ImageField(upload_to='signage_background_image/', blank=True, null=True,default='alerts/code-screen.jpg')
 
 
 class AlertLanguages(models.Model):
