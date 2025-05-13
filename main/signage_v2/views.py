@@ -82,14 +82,7 @@ class MediaDatabaseViewPage(ModelViewSet):
             # Check if 'media_type' is provided in the request
             if 'media_type' in request.data:
                 data['media_type'] = request.data['media_type']
-            
-            if request.FILES['media_file'] == None or request.FILES['media_file'] == '':
-                response_data = {
-                    'status': False,
-                    'message': 'Upload a file',
-                    'token': token_refresh(request)
-                }
-                return Response(response_data)
+                
             
             # Check if 'media_file' is provided in the request
             if 'media_file' in request.FILES:
@@ -159,6 +152,14 @@ class MediaDatabaseViewPage(ModelViewSet):
                             data['video_length_sec'] = 0
                             data['video_height'] = 0
                             data['video_width'] = 0
+
+            else:
+                response_data = {
+                    'status': False,
+                    'message': 'Upload a file',
+                    'token': token_refresh(request)
+                }
+                return Response(response_data)
             
             serializer = MediaDatabaseSerializer(data=data)
             if serializer.is_valid():
