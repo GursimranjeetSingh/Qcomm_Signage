@@ -783,10 +783,10 @@ class DigitialSignageViewSet(ModelViewSet):
             
             unique_code=request.query_params.get('unique_code', None)
             is_available=DigitialSignageUsers.objects.filter(unique_code=unique_code).exists()
-            if  not is_available:
+            if not is_available:
                 data={
                     'status': False,
-                    'message': 'User not found',
+                    'message': 'Device not registered',
                 }
                 return Response(data)
             user=DigitialSignageUsers.objects.get(unique_code=unique_code)
@@ -794,15 +794,6 @@ class DigitialSignageViewSet(ModelViewSet):
             user.last_active=timezone.now()
             reload=user.reload
             user.save()
-            
-            # group=user.groups.order_by('-grid__last_updated').first()
-            # group=user.group
-            # if group==None:
-            #     data={
-            #         'status': False,
-            #         'message': 'No content available for this user 1',
-            #     }
-            #     return Response(data)
             group = user.group
             content_schedule = ContentSchedule.objects.filter(device_group=group).first()
             
@@ -824,21 +815,9 @@ class DigitialSignageViewSet(ModelViewSet):
                 if default_playlist:
                     selected_template_id=default_playlist.id
                 else:
-                    return Response({'status': False, 'message': 'No content available for the current time'})
+                    return Response({'status': False, 'message': 'Device Registered, Waiting for content'})
             
             
-                
-
-            if selected_template_id is None:
-                record_history(user,None)
-                return Response({
-                    'status': False,
-                    'message': 'No content available for the current time',
-                    'dateStart': date_start.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
-                    'dateEnd': date_end.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
-                    'currentTime': current_time.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
-                    'templateId': selected_template_id 
-                    })
             
             content=ContentPlaylist.objects.filter(id=selected_template_id).first()
 
@@ -846,7 +825,7 @@ class DigitialSignageViewSet(ModelViewSet):
             record_history(user,content)
 
             if content is None:
-                return Response({'status': False, 'message': 'No content available'})
+                return Response({'status': False, 'message': 'Playlist not found'})
             
 
             grid=content.grid
@@ -1154,7 +1133,7 @@ class DigitialSignageViewSet(ModelViewSet):
         except Exception as e:
             data={
                 'status': False,
-                'message': 'Some Error Occured',
+                'message': 'Unknown Error',
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
