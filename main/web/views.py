@@ -11317,7 +11317,7 @@ class DefaultSettingsViewSet(ModelViewSet):
                     serializers.save()
                     queryset = self.get_queryset()
             queryset=queryset.get(id=1)
-            serializer = DefaultSettingsSerializer(queryset)
+            serializer = DefaultSettingsSerializer(queryset,context={'request':request})
             data={
                 'status': True,
                 'message': 'Success',
