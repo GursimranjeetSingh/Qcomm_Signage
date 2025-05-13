@@ -88,14 +88,6 @@ class MediaDatabaseViewPage(ModelViewSet):
                 media_file = request.FILES['media_file']
                 file_name = os.path.basename(media_file.name)
 
-                # ✅ Check for duplication using original name (media_name)
-                if MediaDatabase.objects.filter(media_name=file_name).exists():
-                    response_data = {
-                        'status': False,
-                        'message': 'A media file with this name already exists.',
-                        'token': token_refresh(request)
-                    }
-                    return Response(response_data)
 
                 #change media file name to randoimly generated name
                 media_file.name = str(uuid.uuid4()) + '.' + file_name.split('.')[-1]
@@ -291,6 +283,35 @@ class MediaDatabaseViewPage(ModelViewSet):
                 'message': 'Some Error Occured',
                 'token' : token_refresh(request),
                 'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+    
+    @action(detail=False, methods=['post'])
+    def check_duplicate(self, request):
+        try:
+            file_name = request.data.get('file_name', None)
+            if file_name:
+                # Check if a media file with the same name already exists
+                # Use 'iexact' for case-insensitive comparison
+                if MediaDatabase.objects.filter(media_name=file_name).exists():
+                        response_data = {
+                            'status': False,
+                            'message': 'A media file with this name already exists.',
+                            'token': token_refresh(request)
+                        }
+                else:
+                    response_data = {
+                        'status': True,
+                        'message': 'No duplicate media file found.',
+                        'token': token_refresh(request)
+                    }
+                return Response(response_data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
             return Response(data)
