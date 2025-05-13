@@ -780,13 +780,18 @@ class DigitialSignageViewSet(ModelViewSet):
                             "marquee_content_type": "ticker",
                             # "group_name":DeviceGroup.objects.filter(grid=grid).first().name
                         }
-            
+            default_settings = DefaultSettings.objects.first()
+            signage_background_url = ""
+            if default_settings and default_settings.signage_default_background_image:
+                signage_background_url = request.build_absolute_uri(default_settings.signage_default_background_image.url)
+
             unique_code=request.query_params.get('unique_code', None)
             is_available=DigitialSignageUsers.objects.filter(unique_code=unique_code).exists()
             if not is_available:
                 data={
                     'status': False,
                     'message': 'Device not registered',
+                    'signage_background_url':signage_background_url
                 }
                 return Response(data)
             user=DigitialSignageUsers.objects.get(unique_code=unique_code)
@@ -815,7 +820,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 if default_playlist:
                     selected_template_id=default_playlist.id
                 else:
-                    return Response({'status': False, 'message': 'Device Registered, Waiting for content'})
+                    return Response({'status': False, 'message': 'Device Registered, Waiting for content','signage_background_url':signage_background_url})
             
             
             
@@ -825,7 +830,7 @@ class DigitialSignageViewSet(ModelViewSet):
             record_history(user,content)
 
             if content is None:
-                return Response({'status': False, 'message': 'Playlist not found'})
+                return Response({'status': False, 'message': 'Playlist not found','signage_background_url':signage_background_url})
             
 
             grid=content.grid
@@ -891,6 +896,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 data={
                     'status': False,
                     'message': 'No content available for this user',
+                    'signage_background_url':signage_background_url
                 }
                 return Response(data)
             
@@ -1126,6 +1132,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     'widget_data':widget_data,
                     'widget_position':widget_position,
                     'reload':reload,
+                    'signage_background_url':signage_background_url
 
                 }
             }
