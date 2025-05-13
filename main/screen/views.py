@@ -31,7 +31,7 @@ class GenerateRandomUUIDForSignageDeviceViewSet(ViewSet):
                 'status': True,
                 'message': 'Unique Code Generated Successfully',
                 'uid': uid,
-                'signage_default_background_image': signage_background_url
+                'signage_background_url': signage_background_url
             }
             return Response(data)
         except Exception as e:

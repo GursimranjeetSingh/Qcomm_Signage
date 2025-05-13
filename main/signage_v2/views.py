@@ -88,6 +88,15 @@ class MediaDatabaseViewPage(ModelViewSet):
                 media_file = request.FILES['media_file']
                 file_name = os.path.basename(media_file.name)
 
+                # ✅ Check for duplication using original name (media_name)
+                if MediaDatabase.objects.filter(media_name=file_name).exists():
+                    response_data = {
+                        'status': False,
+                        'message': 'A media file with this name already exists.',
+                        'token': token_refresh(request)
+                    }
+                    return Response(response_data)
+
                 #change media file name to randoimly generated name
                 media_file.name = str(uuid.uuid4()) + '.' + file_name.split('.')[-1]
 
