@@ -423,7 +423,7 @@ class AppViewSet(ModelViewSet):
                 Apps.objects.create(
                     app_type="Ppt",
                     app_name=ppt_instance.name,
-                    rss=ppt_instance
+                    ppt=ppt_instance
                 )
 
                 # Success response
