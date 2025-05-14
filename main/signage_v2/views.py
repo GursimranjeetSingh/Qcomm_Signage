@@ -418,7 +418,7 @@ class AppViewSet(ModelViewSet):
             "app_type": "RSS",
             "app_description": "Display news from any RSS URL",
             "app_category": "News",
-            "logo": "assets/img/ppt_logo.png"
+            "logo": "assets/img/rss.png"
 
         },
         {
