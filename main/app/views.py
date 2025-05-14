@@ -153,7 +153,7 @@ class ClientPollingViewSet(ViewSet):
                 return Response({'status': False, 'message': 'Machine name provided instead of logon name'})
             
 
-            client=ClientsList.objects.filter(logon_name=logon_name).values_list("id", "has_alert_mobile","last_online_time")
+            client=ClientsList.objects.filter(logon_name=logon_name).values_list("id", "has_alert","last_online_time")
             if len(client)>0:
 
                 id_has_alert=client[0]
@@ -164,49 +164,30 @@ class ClientPollingViewSet(ViewSet):
 
                 if last_online_time==None or timezone.localtime(timezone.now())-last_online_time>timedelta(minutes=4):
                     ClientsList.objects.filter(id=id).update(last_online_time=timezone.localtime(timezone.now()))
-                if has_alert:
-                    pass
-                else:
-                    data={
-                        'status': False,
-                        'message': 'No Alert',
-                        # 'alerts_to_stop': alerts_to_stop,
-                        'client':client,
-                        'polling_time':polling_time,
-                    }
-                    return Response(data)
+                
         
             else:
-                client=ClientsList.objects.create(logon_name=logon_name,last_online_time=timezone.localtime(timezone.now()),has_alert=False,has_alert_mobile=False)
+                client=ClientsList.objects.create(logon_name=logon_name,last_online_time=timezone.localtime(timezone.now()))
                 client.save()
-
-        
-                id=ClientsList.objects.filter(logon_name=logon_name).values_list("id", flat=True)
-                id=id[0]
-
-            reg_count=id
-            if reg_count>major or datetime.now()>laksjd:
-                data={
-                    'status': False,
-                    'polling_time':polling_time,
-                    # 'alerts_to_stop': alerts_to_stop,
-                    }
-                return Response(data)
             
 
-            #checking postpone_alerts
-            postpone_alerts=PostponeAlerts.objects.filter(username=logon_name,postpone_upto__lte=timezone.localtime(timezone.now()))
-            if len(postpone_alerts)>0:
-                alert_id=postpone_alerts[0].alert_id
-                postpone_alerts[0].delete()
-                queryset=AlertsDataBase.objects.filter(id=alert_id)
+            # #checking postpone_alerts
+            # postpone_alerts=PostponeAlerts.objects.filter(username=logon_name,postpone_upto__lte=timezone.localtime(timezone.now()))
+            # if len(postpone_alerts)>0:
+            #     alert_id=postpone_alerts[0].alert_id
+            #     postpone_alerts[0].delete()
+            #     queryset=AlertsDataBase.objects.filter(id=alert_id)
 
-            else:
-                queryset=AlertsDataBase.objects.filter(status__icontains='Distributing',approved_status='Approved')
-                queryset=queryset.filter(Q(eligible_users_list__contains='-'+logon_name+'-') | Q(eligible_users_list__contains='-'+'Mobile Device'+'-') | Q(broadcast=True)).exclude(displayed_users_list__contains='-'+logon_name+'-'+'Mobile Device'+'-')
-                queryset=queryset.filter(Q(once_start_date=None,once_end_date=None) | Q(once_start_date__lte=timezone.localtime(timezone.now()),once_end_date__gte=timezone.localtime(timezone.now())))
+            # else:
+            #     queryset=AlertsDataBase.objects.filter(status__icontains='Distributing',approved_status='Approved')
+            #     queryset=queryset.filter(Q(eligible_users_list__contains='-'+logon_name+'-') | Q(eligible_users_list__contains='-'+'Mobile Device'+'-') | Q(broadcast=True)).exclude(displayed_users_list__contains='-'+logon_name+'-'+'Mobile Device'+'-')
+            #     queryset=queryset.filter(Q(once_start_date=None,once_end_date=None) | Q(once_start_date__lte=timezone.localtime(timezone.now()),once_end_date__gte=timezone.localtime(timezone.now())))
 
             count=''
+
+            queryset=AlertsDataBase.objects.filter(status__icontains='Distributing',approved_status='Approved')
+            queryset=queryset.filter(Q(eligible_users_list__contains='-'+logon_name+'-') | Q(eligible_users_list__contains='-'+'Mobile Device'+'-') | Q(broadcast=True)).exclude(displayed_users_list__contains='-'+logon_name+'-'+'Mobile Device'+'-')
+            queryset=queryset.filter(Q(once_start_date=None,once_end_date=None) | Q(once_start_date__lte=timezone.localtime(timezone.now()),once_end_date__gte=timezone.localtime(timezone.now())))
             data_to_send=[]
 
             postpone_alert_exists=PostponeAlerts.objects.filter(username=logon_name).exists()
