@@ -82,12 +82,6 @@ class MediaDatabaseViewPage(ModelViewSet):
             # Check if 'media_type' is provided in the request
             if 'media_type' in request.data:
                 data['media_type'] = request.data['media_type']
-            
-            # Check if 'media_file' is provided in the request
-            if 'media_file' in request.FILES:
-                media_file = request.FILES['media_file']
-                file_name = os.path.basename(media_file.name)
-
                 
             
             # Check if 'media_file' is provided in the request
@@ -114,34 +108,8 @@ class MediaDatabaseViewPage(ModelViewSet):
                             'token': token_refresh(request)
                         }
                         return Response(response_data)
-
-
-                
+                    
             
-            # Check if 'media_file' is provided in the request
-            if 'media_file' in request.FILES:
-                media_file = request.FILES['media_file']
-                file_name = os.path.basename(media_file.name)
-
-                #check if image is png, jpg, jpeg
-                if data['media_type'] == 'img':
-                    if not file_name.lower().endswith(('.png', '.jpg', '.jpeg')):
-                        response_data = {
-                            'status': False,
-                            'message': 'Invalid image format. Only PNG, JPG, and JPEG are allowed.',
-                            'token': token_refresh(request)
-                        }
-                        return Response(response_data)
-                
-                #check if video is mp4
-                if data['media_type'] == 'Video':
-                    if not file_name.lower().endswith(('.mp4')):
-                        response_data = {
-                            'status': False,
-                            'message': 'Invalid video format. Only MP4 is allowed.',
-                            'token': token_refresh(request)
-                        }
-                        return Response(response_data)
 
 
 
@@ -184,6 +152,14 @@ class MediaDatabaseViewPage(ModelViewSet):
                             data['video_length_sec'] = 0
                             data['video_height'] = 0
                             data['video_width'] = 0
+
+            else:
+                response_data = {
+                    'status': False,
+                    'message': 'Upload a file',
+                    'token': token_refresh(request)
+                }
+                return Response(response_data)
             
             serializer = MediaDatabaseSerializer(data=data)
             if serializer.is_valid():
