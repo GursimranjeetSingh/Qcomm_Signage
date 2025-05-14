@@ -404,6 +404,56 @@ class AppViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+        
+    @action(detail=False, methods=['post'])
+    def ppt(self, request):
+        try:
+            data = {}
+            for item in request.data:
+                if request.data[item] in ['', None, 'null', 'undefined']:
+                    data[item] = None
+                else:
+                    data[item] = request.data[item]
+
+            serializer = PptSerializer(data=data)
+            if serializer.is_valid():
+                ppt_instance = serializer.save()
+
+                # Create an entry in Apps model
+                Apps.objects.create(
+                    app_type="Ppt",
+                    app_name=ppt_instance.name,
+                    rss=ppt_instance
+                )
+
+                # Success response
+                data = {
+                    'status': True,
+                    'message': 'Success',
+                    'token': token_refresh(request),
+                    'data': serializer.data
+                }
+                return Response(data)
+            else:
+                # Validation error response
+                data = {
+                    'status': False,
+                    'message': 'Some Error Occurred',
+                    'token': token_refresh(request),
+                    'error': serializer.errors
+                }
+                return Response(data)
+        except Exception as e:
+            # Exception handling response
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
 
 
 

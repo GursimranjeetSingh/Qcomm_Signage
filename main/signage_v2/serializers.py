@@ -23,6 +23,12 @@ class RssSerializer(serializers.ModelSerializer):
         fields='__all__'
 
 
+class PptSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Ppt
+        fields='__all__'
+
+
 class LayoutSerializer(serializers.ModelSerializer):
     zones_data=serializers.SerializerMethodField(read_only=True)
 

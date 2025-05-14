@@ -1188,6 +1188,18 @@ class Rss(models.Model):
 
 
 
+class Ppt(models.Model):
+    name=models.CharField(max_length=200, blank=True, null=True, default=None)
+    description=models.TextField(max_length=200, blank=True, null=True, default=None)
+    ppt_file=models.FileField(upload_to='ppt/', blank=True, null=True)
+    ppt_thumbnail=models.ImageField(upload_to='ppt/thumbnails/', blank=True, null=True)
+    slide_duration_sec=models.IntegerField(default=0, blank=True, null=True)
+
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+
+
 class Apps(models.Model):
     app_type=models.CharField(max_length=200, blank=True, null=True, default=None)
     app_name=models.CharField(max_length=200, blank=True, null=True, default=None)
