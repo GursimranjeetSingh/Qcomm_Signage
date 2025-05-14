@@ -425,7 +425,7 @@ class AppViewSet(ModelViewSet):
             "app_name": "PPT",
             "app_type": "PPT",
             "app_description": "Display PowerPoint slides in a loop",
-            "app_category": "Presentation"
+            "app_category": "Presentation",
             "logo": "assets/img/ppt_logo.png"
         }
         ]
