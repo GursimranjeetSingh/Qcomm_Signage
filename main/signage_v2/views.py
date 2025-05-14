@@ -412,12 +412,23 @@ class AppViewSet(ModelViewSet):
         """
         Custom action to provide basic details of the RSS app.
         """
-        basic_details = {
+        basic_details = [
+        {
             "app_name": "RSS",
             "app_type": "RSS",
             "app_description": "Display news from any RSS URL",
-            "app_category": "News"
+            "app_category": "News",
+            "logo": "assets/img/rss.png"
+
+        },
+        {
+            "app_name": "PPT",
+            "app_type": "PPT",
+            "app_description": "Display PowerPoint slides in a loop",
+            "app_category": "Presentation",
+            "logo": "assets/img/ppt_logo.png"
         }
+        ]
         return Response({"status": True, "data": basic_details})
     
 
