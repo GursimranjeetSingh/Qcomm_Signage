@@ -1203,8 +1203,8 @@ class Ppt(models.Model):
 class Apps(models.Model):
     app_type=models.CharField(max_length=200, blank=True, null=True, default=None)
     app_name=models.CharField(max_length=200, blank=True, null=True, default=None)
-    rss= models.ForeignKey(Rss, on_delete=models.CASCADE,default=None)
-    ppt= models.ForeignKey(Ppt, on_delete=models.CASCADE,default=None)
+    rss= models.ForeignKey(Rss, on_delete=models.CASCADE,default=None, blank=True, null=True)
+    ppt= models.ForeignKey(Ppt, on_delete=models.CASCADE,default=None, blank=True, null=True)
 
 
 class ContentApprovalHistory(models.Model):
