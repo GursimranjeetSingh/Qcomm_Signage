@@ -483,8 +483,10 @@ class AppViewSet(ModelViewSet):
     @action(detail=False, methods=['get'])
     def apps_list(self, request):
         try:
-            apps_list = Apps.objects.all()
-            serializer = AppsSerializer(apps_list, many=True)
+            queryset = Apps.objects.all()
+            count=queryset.count()
+            paginated= self.paginate_queryset(queryset)
+            serializer = AppsSerializer(paginated, many=True)
             data={
                 'status': True,
                 'message': 'Success',
