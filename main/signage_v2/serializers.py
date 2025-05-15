@@ -3,6 +3,8 @@ from rest_framework import serializers
 from api.models import *
 from datetime import datetime, timezone
 
+from utility.signage_utility_functions import list_details
+
 
 class MediaDatabaseSerializer(serializers.ModelSerializer):
     class Meta:
@@ -12,9 +14,33 @@ class MediaDatabaseSerializer(serializers.ModelSerializer):
 
 
 class AppsSerializer(serializers.ModelSerializer):
+    description=serializers.SerializerMethodField(read_only=True)
+    logo=serializers.SerializerMethodField(read_only=True)
+    media_type=serializers.CharField(default='apps',read_only=True)
+    def get_description(self,obj):
+        if obj.app_type == 'rss':
+            return obj.rss.description
+        elif obj.app_type == 'ppt':
+            return obj.ppt.description
+        
+        else:
+            return ''
+        
+    def get_logo(self, obj):
+        app_type = obj.app_type.lower()
+        for app in list_details:
+            if app['app_type'].lower() == app_type:
+                return app['logo']
+        return None  
+
+
+    
+    
     class Meta:
         model = Apps
-        fields='__all__'
+        # fields='__all__'
+        extra_fields = ['description','logo', 'media_type']
+
 
 
 class RssSerializer(serializers.ModelSerializer):

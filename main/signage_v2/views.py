@@ -17,6 +17,7 @@ import mimetypes
 from django.core.files.temp import NamedTemporaryFile
 
 from rest_framework.decorators import action
+from utility.signage_utility_functions import list_details
 
 # Paths to the three different images
 majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logos.png')
@@ -430,7 +431,8 @@ class AppViewSet(ModelViewSet):
                 ppt_instance = serializer.save()
 
                 file=ppt_instance.ppt_file
-                #Create 
+                # Create thumbnail for this file
+        
 
                 # Create an entry in Apps model
                 Apps.objects.create(
@@ -475,24 +477,7 @@ class AppViewSet(ModelViewSet):
         """
         Custom action to provide basic details of the RSS app.
         """
-        basic_details = [
-        {
-            "app_name": "RSS",
-            "app_type": "RSS",
-            "app_description": "Display news from any RSS URL",
-            "app_category": "News",
-            "logo": "assets/img/rss.png"
-
-        },
-        {
-            "app_name": "PPT",
-            "app_type": "PPT",
-            "app_description": "Display PowerPoint slides in a loop",
-            "app_category": "Presentation",
-            "logo": "assets/img/ppt_logo.png"
-        }
-        ]
-        return Response({"status": True, "data": basic_details})
+        return Response({"status": True, "data": list_details})
     
 
     @action(detail=False, methods=['get'])
