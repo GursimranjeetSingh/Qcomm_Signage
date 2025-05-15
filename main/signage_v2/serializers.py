@@ -38,7 +38,7 @@ class AppsSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = Apps
-        # fields='__all__'
+        fields='__all__'
         extra_fields = ['description','logo', 'media_type']
 
 
