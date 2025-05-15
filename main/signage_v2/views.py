@@ -483,10 +483,21 @@ class AppViewSet(ModelViewSet):
     @action(detail=False, methods=['get'])
     def apps_list(self, request):
         try:
-            queryset = Apps.objects.all()
+            queryset=self.get_queryset()
+            search=request.query_params.get('search',None)
+            type=request.query_params.get('type','all')
+            if type!='all':
+                queryset=queryset.filter(app_type=type)
+
+            if search=='' or search==None or search=='None':
+                search=None
+            
+            if search:
+                queryset=queryset.filter(name__icontains=search)
+            page = self.paginate_queryset(queryset)
+            serializer = self.get_serializer(page, many=True)
             count=queryset.count()
-            paginated= self.paginate_queryset(queryset)
-            serializer = AppsSerializer(paginated, many=True)
+
             data={
                 'status': True,
                 'message': 'Success',
@@ -503,6 +514,26 @@ class AppViewSet(ModelViewSet):
                 "error": str(e),
                 "line_number": sys.exc_info()[-1].tb_lineno
             })
+        
+    def destroy(self, request, *args, **kwargs):
+        try:
+            instance=self.get_object()
+            instance.delete()
+            data={
+                'status': True,
+                'token' : token_refresh(request),
+                'message': 'Success',
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'token' : token_refresh(request),
+                'message': 'Some Error Occured',
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
 
     
 
