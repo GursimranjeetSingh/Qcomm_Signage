@@ -491,7 +491,8 @@ class AppViewSet(ModelViewSet):
                 'status': True,
                 'message': 'Success',
                 'token': token_refresh(request),
-                'data': serializer.data
+                'data': serializer.data,
+                'count': count,
             }
             return Response(data)
         except Exception as e:
