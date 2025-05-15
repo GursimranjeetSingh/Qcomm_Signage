@@ -223,19 +223,29 @@ class MediaDatabaseViewPage(ModelViewSet):
             # if media_type in ['', None, 'null', 'undefined']:
             #     media_type = None
 
-            # Filter queryset
-            queryset = MediaDatabase.objects.all()
-            # if search:
-            #     queryset = queryset.filter(Q(name__icontains=search))
-            if media_type!='all':
-                queryset = queryset.filter(media_type=media_type)
 
-            # Pagination and serialization
-            count = queryset.count()
-            paginator=pagination.PageNumberPagination()
-            paginator.page_size=12
-            queryset=paginator.paginate_queryset(queryset, request)
-            serializer = self.get_serializer(queryset, many=True, context={'request': request})
+            if media_type == 'apps':
+                queryset = Apps.objects.all()
+                count = queryset.count()
+                paginator=pagination.PageNumberPagination()
+                paginator.page_size=12
+                queryset=paginator.paginate_queryset(queryset, request)
+                serializer = AppsSerializer(queryset, many=True, context={'request': request})
+
+
+            else:
+                queryset = MediaDatabase.objects.all()
+                # if search:
+                #     queryset = queryset.filter(Q(name__icontains=search))
+                if media_type!='all':
+                    queryset = queryset.filter(media_type=media_type)
+
+                # Pagination and serialization
+                count = queryset.count()
+                paginator=pagination.PageNumberPagination()
+                paginator.page_size=12
+                queryset=paginator.paginate_queryset(queryset, request)
+                serializer = self.get_serializer(queryset, many=True, context={'request': request})
 
             # Success response
             data = {
@@ -418,6 +428,9 @@ class AppViewSet(ModelViewSet):
             serializer = PptSerializer(data=data)
             if serializer.is_valid():
                 ppt_instance = serializer.save()
+
+                file=ppt_instance.ppt_file
+                #Create 
 
                 # Create an entry in Apps model
                 Apps.objects.create(
