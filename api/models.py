@@ -1206,6 +1206,9 @@ class Apps(models.Model):
     rss= models.ForeignKey(Rss, on_delete=models.CASCADE,default=None, blank=True, null=True)
     ppt= models.ForeignKey(Ppt, on_delete=models.CASCADE,default=None, blank=True, null=True)
 
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
 
 class ContentApprovalHistory(models.Model):
     playlist_name=models.CharField(max_length=200,blank=True,null=True,default=None)
