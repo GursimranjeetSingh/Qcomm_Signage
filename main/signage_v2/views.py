@@ -493,7 +493,7 @@ class AppViewSet(ModelViewSet):
                 search=None
             
             if search:
-                queryset=queryset.filter(name__icontains=search)
+                queryset=queryset.filter(app_name__icontains=search)
             page = self.paginate_queryset(queryset)
             serializer = self.get_serializer(page, many=True)
             count=queryset.count()
