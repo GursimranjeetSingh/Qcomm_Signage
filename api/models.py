@@ -1097,16 +1097,7 @@ class MediaDatabase(models.Model):
     class Meta:
         ordering = ['-created_date']
 
-class ScrollerMedia(models.Model):
-    name=models.CharField(max_length=200, default='',blank=True, null=True)
-    media_file=models.FileField(upload_to='scroller_media/', blank=True, null=True)
-    thumbnail=models.ImageField(upload_to='scroller_media/thumbnails/', blank=True, null=True)
-    media=models.ForeignKey(MediaDatabase, on_delete=models.DO_NOTHING, blank=True, null=True,default=None)
-    type=models.CharField(max_length=100, default='img') #video or img
-    hours=models.IntegerField(default=0, blank=True, null=True)
-    minutes=models.IntegerField(default=0, blank=True, null=True)
-    seconds=models.IntegerField(default=10, blank=True, null=True)
-    object_fit=models.CharField(max_length=100, default='cover') #cover or contain
+
 
 
 
@@ -1208,6 +1199,22 @@ class Apps(models.Model):
 
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
+
+
+
+class ScrollerMedia(models.Model):
+    name=models.CharField(max_length=200, default='',blank=True, null=True)
+    media_file=models.FileField(upload_to='scroller_media/', blank=True, null=True)
+    thumbnail=models.ImageField(upload_to='scroller_media/thumbnails/', blank=True, null=True)
+    media=models.ForeignKey(MediaDatabase, on_delete=models.DO_NOTHING, blank=True, null=True,default=None)
+    type=models.CharField(max_length=100, default='img') #video or img
+    hours=models.IntegerField(default=0, blank=True, null=True)
+    minutes=models.IntegerField(default=0, blank=True, null=True)
+    seconds=models.IntegerField(default=10, blank=True, null=True)
+    object_fit=models.CharField(max_length=100, default='cover') #cover or contain
+
+    #FOR APPS 
+    app=models.ForeignKey(Apps, on_delete=models.DO_NOTHING, blank=True, null=True,default=None)
 
 
 class ContentApprovalHistory(models.Model):

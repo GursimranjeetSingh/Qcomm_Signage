@@ -1274,6 +1274,12 @@ class ScrollerMediaViewSet(ModelViewSet):
             for item in request.data:
                 data[item] = request.data[item]
             
+            if data.get('type') == 'apps':
+                app_id = data.get('media')
+                data['app'] = app_id  # store the ID in app field
+                data['media'] = None  # clear media field
+
+
             serializer = ScrollerMediaCreateSerializer(data=data, context={'request': request})
             if serializer.is_valid():
                 serializer.save()
