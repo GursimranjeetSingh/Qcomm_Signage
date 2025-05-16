@@ -1278,7 +1278,7 @@ class ScrollerMediaViewSet(ModelViewSet):
                 app_id = data.get('media')
                 data['app'] = app_id  # store the ID in app field
                 data['media'] = None  # clear media field
-                data['name']=Apps.objects.get(id=app_id).name
+                data['name']=Apps.objects.get(id=app_id).app_name
 
 
 
