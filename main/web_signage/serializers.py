@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from api.models import *
 from datetime import datetime, timezone
-
+from utility.signage_utility_functions import list_details
 
 
 
@@ -65,6 +65,15 @@ class ScrollerMediaSerializer(serializers.ModelSerializer):
     media_file=serializers.SerializerMethodField(read_only=True)
     total_seconds=serializers.SerializerMethodField(read_only=True)
     type=serializers.SerializerMethodField(read_only=True)
+    logo=serializers.SerializerMethodField(read_only=True)
+
+    def get_logo(self, obj):
+        app_type = obj.type.lower()
+        for app in list_details:
+            if app['app_type'].lower() == app_type:
+                return app['logo']
+        return None  
+    
     def get_media(self,obj):
         if obj.media:
             data=MediaDatabaseSerializer(obj.media,context=self.context).data
