@@ -89,6 +89,8 @@ class ScrollerMediaSerializer(serializers.ModelSerializer):
     def get_type(self,obj):
         if obj.media:
             data=MediaDatabaseSerializer(obj.media,context=self.context).data['media_type']
+        elif obj.app:
+            data=obj.app.app_type
         else:
             data=None
         return data
