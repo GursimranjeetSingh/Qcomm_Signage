@@ -17,6 +17,7 @@ import mimetypes
 from django.core.files.temp import NamedTemporaryFile
 
 from rest_framework.decorators import action
+from utility.signage_utility_functions import list_details
 
 # Paths to the three different images
 majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logos.png')
@@ -223,19 +224,29 @@ class MediaDatabaseViewPage(ModelViewSet):
             # if media_type in ['', None, 'null', 'undefined']:
             #     media_type = None
 
-            # Filter queryset
-            queryset = MediaDatabase.objects.all()
-            # if search:
-            #     queryset = queryset.filter(Q(name__icontains=search))
-            if media_type!='all':
-                queryset = queryset.filter(media_type=media_type)
 
-            # Pagination and serialization
-            count = queryset.count()
-            paginator=pagination.PageNumberPagination()
-            paginator.page_size=12
-            queryset=paginator.paginate_queryset(queryset, request)
-            serializer = self.get_serializer(queryset, many=True, context={'request': request})
+            if media_type == 'apps':
+                queryset = Apps.objects.all()
+                count = queryset.count()
+                paginator=pagination.PageNumberPagination()
+                paginator.page_size=12
+                queryset=paginator.paginate_queryset(queryset, request)
+                serializer = AppsSerializer(queryset, many=True, context={'request': request})
+
+
+            else:
+                queryset = MediaDatabase.objects.all()
+                # if search:
+                #     queryset = queryset.filter(Q(name__icontains=search))
+                if media_type!='all':
+                    queryset = queryset.filter(media_type=media_type)
+
+                # Pagination and serialization
+                count = queryset.count()
+                paginator=pagination.PageNumberPagination()
+                paginator.page_size=12
+                queryset=paginator.paginate_queryset(queryset, request)
+                serializer = self.get_serializer(queryset, many=True, context={'request': request})
 
             # Success response
             data = {
@@ -404,6 +415,60 @@ class AppViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+        
+    @action(detail=False, methods=['post'])
+    def ppt(self, request):
+        try:
+            data = {}
+            for item in request.data:
+                if request.data[item] in ['', None, 'null', 'undefined']:
+                    data[item] = None
+                else:
+                    data[item] = request.data[item]
+
+            serializer = PptSerializer(data=data)
+            if serializer.is_valid():
+                ppt_instance = serializer.save()
+
+                file=ppt_instance.ppt_file
+                # Create thumbnail for this file
+        
+
+                # Create an entry in Apps model
+                Apps.objects.create(
+                    app_type="Ppt",
+                    app_name=ppt_instance.name,
+                    ppt=ppt_instance
+                )
+
+                # Success response
+                data = {
+                    'status': True,
+                    'message': 'Success',
+                    'token': token_refresh(request),
+                    'data': serializer.data
+                }
+                return Response(data)
+            else:
+                # Validation error response
+                data = {
+                    'status': False,
+                    'message': 'Some Error Occurred',
+                    'token': token_refresh(request),
+                    'error': serializer.errors
+                }
+                return Response(data)
+        except Exception as e:
+            # Exception handling response
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
 
 
 
@@ -412,36 +477,33 @@ class AppViewSet(ModelViewSet):
         """
         Custom action to provide basic details of the RSS app.
         """
-        basic_details = [
-        {
-            "app_name": "RSS",
-            "app_type": "RSS",
-            "app_description": "Display news from any RSS URL",
-            "app_category": "News",
-            "logo": "assets/img/rss.png"
-
-        },
-        {
-            "app_name": "PPT",
-            "app_type": "PPT",
-            "app_description": "Display PowerPoint slides in a loop",
-            "app_category": "Presentation",
-            "logo": "assets/img/ppt_logo.png"
-        }
-        ]
-        return Response({"status": True, "data": basic_details})
+        return Response({"status": True, "data": list_details})
     
 
     @action(detail=False, methods=['get'])
     def apps_list(self, request):
         try:
-            apps_list = Apps.objects.all()
-            serializer = AppsSerializer(apps_list, many=True)
+            queryset=self.get_queryset()
+            search=request.query_params.get('search',None)
+            type=request.query_params.get('type','all')
+            if type!='all':
+                queryset=queryset.filter(app_type=type)
+
+            if search=='' or search==None or search=='None':
+                search=None
+            
+            if search:
+                queryset=queryset.filter(app_name__icontains=search)
+            page = self.paginate_queryset(queryset)
+            serializer = self.get_serializer(page, many=True)
+            count=queryset.count()
+
             data={
                 'status': True,
                 'message': 'Success',
                 'token': token_refresh(request),
-                'data': serializer.data
+                'data': serializer.data,
+                'count': count,
             }
             return Response(data)
         except Exception as e:
@@ -452,6 +514,26 @@ class AppViewSet(ModelViewSet):
                 "error": str(e),
                 "line_number": sys.exc_info()[-1].tb_lineno
             })
+        
+    def destroy(self, request, *args, **kwargs):
+        try:
+            instance=self.get_object()
+            instance.delete()
+            data={
+                'status': True,
+                'token' : token_refresh(request),
+                'message': 'Success',
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'token' : token_refresh(request),
+                'message': 'Some Error Occured',
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
 
     
 
