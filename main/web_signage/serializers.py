@@ -68,11 +68,14 @@ class ScrollerMediaSerializer(serializers.ModelSerializer):
     logo=serializers.SerializerMethodField(read_only=True)
 
     def get_logo(self, obj):
-        app_type = obj.type.lower()
-        for app in list_details:
-            if app['app_type'].lower() == app_type:
-                return app['logo']
-        return None  
+        if obj.app:
+            for app in list_details:
+                if app['app_type'].lower() == (obj.app.app_type).lower():
+                    return app['logo']
+        else:
+            return None
+        
+
     
     def get_media(self,obj):
         if obj.media:
