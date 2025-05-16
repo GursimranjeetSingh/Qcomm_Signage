@@ -18,9 +18,10 @@ class AppsSerializer(serializers.ModelSerializer):
     logo=serializers.SerializerMethodField(read_only=True)
     media_type=serializers.CharField(default='apps',read_only=True)
     def get_description(self,obj):
-        if obj.app_type == 'rss':
+
+        if obj.app_type == 'RSS':
             return obj.rss.description
-        elif obj.app_type == 'ppt':
+        elif obj.app_type == 'PPT':
             return obj.ppt.description
         
         else:
