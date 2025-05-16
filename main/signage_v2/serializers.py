@@ -3,7 +3,7 @@ from rest_framework import serializers
 from api.models import *
 from datetime import datetime, timezone
 
-from utility.signage_utility_functions import list_details
+from utility.utility_functions import list_details
 
 
 class MediaDatabaseSerializer(serializers.ModelSerializer):

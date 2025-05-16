@@ -1014,3 +1014,21 @@ def excel_generation(request, data_to_send, heading):
 
 
 
+list_details = [
+        {
+            "app_name": "RSS",
+            "app_type": "RSS",
+            "app_description": "Display news from any RSS URL",
+            "app_category": "News",
+            "logo": "assets/img/rss.png"
+
+        },
+        {
+            "app_name": "PPT",
+            "app_type": "PPT",
+            "app_description": "Display PowerPoint slides in a loop",
+            "app_category": "Presentation",
+            "logo": "assets/img/ppt_logo.png"
+        }
+        ]
+
