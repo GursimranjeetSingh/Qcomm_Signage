@@ -383,7 +383,7 @@ class AppViewSet(ModelViewSet):
 
                 # Create an entry in Apps model
                 Apps.objects.create(
-                    app_type="Rss",
+                    app_type=rss_instance.app_type,
                     app_name=rss_instance.name,
                     rss=rss_instance
                 )
@@ -436,7 +436,7 @@ class AppViewSet(ModelViewSet):
 
                 # Create an entry in Apps model
                 Apps.objects.create(
-                    app_type="Ppt",
+                    app_type=ppt_instance.app_type,
                     app_name=ppt_instance.name,
                     ppt=ppt_instance
                 )

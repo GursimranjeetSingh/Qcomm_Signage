@@ -1182,6 +1182,7 @@ class Rss(models.Model):
     show_qr_code=models.BooleanField(default=True,blank=True, null=True)
     show_progress_bar=models.BooleanField(default=True,blank=True, null=True)
     show_image=models.BooleanField(default=True,blank=True, null=True)
+    app_type=models.CharField(max_length=200, blank=True, null=True, default='RSS')
 
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
@@ -1190,6 +1191,7 @@ class Rss(models.Model):
 
 class Ppt(models.Model):
     name=models.CharField(max_length=200, blank=True, null=True, default=None)
+    app_type=models.CharField(max_length=200, blank=True, null=True, default='PPT')
     description=models.TextField(max_length=200, blank=True, null=True, default=None)
     ppt_file=models.FileField(upload_to='ppt/', blank=True, null=True)
     ppt_thumbnail=models.ImageField(upload_to='ppt/thumbnails/', blank=True, null=True)
