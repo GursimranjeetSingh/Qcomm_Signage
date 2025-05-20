@@ -1279,9 +1279,17 @@ class StatisticDashboard(ViewSet):
     def list(self, request, *args, **kwargs):
         try:
             logged_in_user = request.user.username 
+
+            if logged_in_user.endswith('_aduser'):
+                logged_in_user = logged_in_user[:-7]
+                ad_user = AD_Users.objects.get(user=request.user)
+                user_alerts_history = json.loads(ad_user.history)
+            else:
+                local_user = Local_Users.objects.get(user=request.user)
+                user_alerts_history = json.loads(local_user.history)
+
             unique_identifier = '-' + logged_in_user + '-' 
-            local_user = Local_Users.objects.get(user=request.user)
-            user_alerts_history = json.loads(local_user.history)
+            
 
             sent_count = AlertsDataBase.objects.filter(eligible_users_list__icontains=unique_identifier).count()
             like_count = AlertsDataBase.objects.filter(liked_users_list__icontains=unique_identifier).count()
