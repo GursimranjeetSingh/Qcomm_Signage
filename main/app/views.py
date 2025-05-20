@@ -1285,7 +1285,7 @@ class StatisticDashboard(ViewSet):
 
             if logged_in_user.endswith('_aduser'):
                 logged_in_user = logged_in_user[:-7]
-                return logged_in_user
+                return  Response(logged_in_user)
                 ad_user = AD_Users.objects.get(username=logged_in_user)
                 user_alerts_history = json.loads(ad_user.history)
         #     else:
