@@ -1330,14 +1330,14 @@ class StatisticDashboard(ViewSet):
         #         'alert_counts': all_counts
         #     }
         #     return Response(data)
-        # except Exception as e:
-        #     data = {
-        #         'status': False,
-        #         'message': 'Some error occurred.',
-        #         'line_number': sys.exc_info()[-1].tb_lineno,
-        #         'error': str(e)
-        #     }
-        #     return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some error occurred.',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
 
 
 
