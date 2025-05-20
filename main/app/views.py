@@ -220,23 +220,26 @@ class LoginViewSet(ViewSet):
                     user, _ = User.objects.get_or_create(username=django_username)
 
             else:
-                try:
-                    user = User.objects.get(username=username)
-                except User.DoesNotExist:
-                    return Response({'status': False, 'message': 'User does not exist in local database.'})
-
+                # check if user exists in local database
+                user_exists=User.objects.filter(username=username).exists()
+                if not user_exists:
+                    return Response({'status':False,'message':'User does not exist in local database.'})
+                
+                #check password
+                user=User.objects.get(username=username)
                 if not user.check_password(password):
-                    return Response({'status': False, 'message': 'Password is incorrect.'})
-
-                try:
-                    local_user = Local_Users.objects.get(username=username)
-                except Local_Users.DoesNotExist:
-                    return Response({'status': False, 'message': 'User does not exist in local database.'})
-
-                local_user.device_id = device_id
+                    return Response({'status':False,'message':'Password is incorrect.'})
+                #update device id
+                local_user=Local_Users.objects.filter(username=username).exists()
+                if not local_user:
+                    return Response({'status':False,'message':'User does not exist in local database.'})
+                
+                local_user=Local_Users.objects.get(username=username)
+                local_user.device_id=device_id
                 local_user.save()
-
-            token = AccessToken.for_user(user)
+                
+            #generate token
+            token=AccessToken.for_user(user)
             return Response({
                 'status': True,
                 'message': 'Login successful.',
