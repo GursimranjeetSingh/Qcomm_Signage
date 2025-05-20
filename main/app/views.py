@@ -196,7 +196,7 @@ class LoginViewSet(ViewSet):
             username = request.data['username']
             password = request.data['password']
             device_id = request.data['device_id']
-            use_ad_auth = request.data.get('ad_user', False)
+            use_ad_auth = request.data.get('use_ad_auth', False)
 
             if use_ad_auth:
                 server = Server(LDAP_SERVER, get_info=ALL)
