@@ -51,6 +51,71 @@ logger = getLogger(__name__)
 
 
 
+
+LDAP_SERVER = "ldap://qcomm.lan"
+BIND_USER = "Administrator@qcomm.lan"
+BIND_PASSWORD = "~!Q2w3e0987"
+BASE_DN = "DC=qcomm,DC=lan"
+
+
+class LDAPAuthViewSet(ViewSet):
+    def create(self, request):
+        username = request.data.get("username")
+        password = request.data.get("password")
+
+        if not username or not password:
+            return Response(
+                {"status": False,
+                "message": "Username and password are required."}
+            )
+
+        try:
+            server = Server(LDAP_SERVER, get_info=ALL)
+
+            # First bind with admin to search for the user's DN
+            conn = Connection(server, user=BIND_USER, password=BIND_PASSWORD,auto_bind=True)
+
+            search_filter = f"(sAMAccountName={username})"
+            conn.search(
+                search_base=BASE_DN,
+                search_filter=search_filter,
+                search_scope=SUBTREE,
+                attributes=["distinguishedName"]
+            )
+
+            if not conn.entries:
+                return Response({"status": False, 
+                                 "message": "User not found in LDAP."})
+
+            user_dn = conn.entries[0].distinguishedName.value
+
+            # Now try to bind with the user's DN and password
+            user_conn = Connection(server, user=user_dn, password=password, authentication='SIMPLE')
+
+            if user_conn.bind():
+                # Create/get Django user
+                django_username = f"{username}_aduser"
+                user= User.objects.create(username=django_username)
+
+
+                # Generate JWT token
+                token = AccessToken.for_user(user)
+
+                return Response({
+                    "status": True,
+                    "token": str(token),
+                    "username": django_username
+                })
+            else:
+                return Response({"status": False, 
+                                 "message": "Invalid credentials."})
+
+        except Exception as e:
+            return Response({"status": False,
+                            "message": str(e)})
+
+
+
 class LoginViewSet(ViewSet):
     def create(self, request, *args, **kwargs):
         try:

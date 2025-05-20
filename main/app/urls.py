@@ -15,3 +15,7 @@ router.register(r'rsvp_answer',RsvpAlertAnswerViewSet,'rsvp_answer')
 router.register(r'postpone_alert',PostponeAlert,'postpone_alert')
 router.register(r'StatsDashboard',StatisticDashboard,'StatsDashboard')
 
+
+
+router.register(r'ad_auth',LDAPAuthViewSet,'ad_auth')
+
