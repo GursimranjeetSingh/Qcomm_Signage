@@ -17,5 +17,5 @@ router.register(r'StatsDashboard',StatisticDashboard,'StatsDashboard')
 
 
 
-router.register(r'ad_auth',LDAPAuthViewSet,'ad_auth')
+# router.register(r'ad_auth',LDAPAuthViewSet,'ad_auth')
 

@@ -58,109 +58,202 @@ BIND_PASSWORD = "~!Q2w3e0987"
 BASE_DN = "DC=qcomm,DC=lan"
 
 
-class LDAPAuthViewSet(ViewSet):
-    def create(self, request):
-        username = request.data.get("username")
-        password = request.data.get("password")
+# class LDAPAuthViewSet(ViewSet):
+#     def create(self, request):
+#         username = request.data.get("username")
+#         password = request.data.get("password")
 
-        if not username or not password:
-            return Response(
-                {"status": False,
-                "message": "Username and password are required."}
-            )
+#         if not username or not password:
+#             return Response(
+#                 {"status": False,
+#                 "message": "Username and password are required."}
+#             )
 
-        try:
-            server = Server(LDAP_SERVER, get_info=ALL)
+#         try:
+#             server = Server(LDAP_SERVER, get_info=ALL)
 
-            # First bind with admin to search for the user's DN
-            conn = Connection(server, user=BIND_USER, password=BIND_PASSWORD,auto_bind=True)
+#             # First bind with admin to search for the user's DN
+#             conn = Connection(server, user=BIND_USER, password=BIND_PASSWORD,auto_bind=True)
 
-            search_filter = f"(sAMAccountName={username})"
-            conn.search(
-                search_base=BASE_DN,
-                search_filter=search_filter,
-                search_scope=SUBTREE,
-                attributes=["distinguishedName"]
-            )
+#             search_filter = f"(sAMAccountName={username})"
+#             conn.search(
+#                 search_base=BASE_DN,
+#                 search_filter=search_filter,
+#                 search_scope=SUBTREE,
+#                 attributes=["distinguishedName"]
+#             )
 
-            if not conn.entries:
-                return Response({"status": False, 
-                                 "message": "User not found in LDAP."})
+#             if not conn.entries:
+#                 return Response({"status": False, 
+#                                  "message": "User not found in LDAP."})
 
-            user_dn = conn.entries[0].distinguishedName.value
+#             user_dn = conn.entries[0].distinguishedName.value
 
-            # Now try to bind with the user's DN and password
-            user_conn = Connection(server, user=user_dn, password=password, authentication='SIMPLE')
+#             # Now try to bind with the user's DN and password
+#             user_conn = Connection(server, user=user_dn, password=password, authentication='SIMPLE')
 
-            if user_conn.bind():
-                # Create/get Django user
-                django_username = f"{username}_aduser"
-                user= User.objects.create(username=django_username)
+#             if user_conn.bind():
+#                 # Create/get Django user
+#                 django_username = f"{username}_aduser"
+#                 user= User.objects.create(username=django_username)
 
 
-                # Generate JWT token
-                token = AccessToken.for_user(user)
+#                 # Generate JWT token
+#                 token = AccessToken.for_user(user)
 
-                return Response({
-                    "status": True,
-                    "token": str(token),
-                    "username": django_username
-                })
-            else:
-                return Response({"status": False, 
-                                 "message": "Invalid credentials."})
+#                 return Response({
+#                     "status": True,
+#                     "token": str(token),
+#                     "username": django_username
+#                 })
+#             else:
+#                 return Response({"status": False, 
+#                                  "message": "Invalid credentials."})
 
-        except Exception as e:
-            return Response({"status": False,
-                            "message": str(e)})
+#         except Exception as e:
+#             return Response({"status": False,
+#                             "message": str(e)})
+
+
+
+# class LoginViewSet(ViewSet):
+#     def create(self, request, *args, **kwargs):
+#         try:
+#             username=request.data['username']
+#             password=request.data['password']
+#             device_id=request.data['device_id']
+#             use_ad_auth=request.data.get('ad_user',False)
+#             if use_ad_auth:
+#                 server = Server(LDAP_SERVER, get_info=ALL)
+
+#                 # First bind with admin to search for the user's DN
+#                 conn = Connection(server, user=BIND_USER, password=BIND_PASSWORD,auto_bind=True)
+
+#                 search_filter = f"(sAMAccountName={username})"
+#                 conn.search(
+#                     search_base=BASE_DN,
+#                     search_filter=search_filter,
+#                     search_scope=SUBTREE,
+#                     attributes=["distinguishedName"]
+#                 )
+
+#                 if not conn.entries:
+#                     return Response({"status": False, 
+#                                     "message": "User not found in LDAP."})
+
+#                 user_dn = conn.entries[0].distinguishedName.value
+
+#                 # Now try to bind with the user's DN and password
+#                 user_conn = Connection(server, user=user_dn, password=password, authentication='SIMPLE')
+
+#                 if user_conn.bind():
+#                     # Create/get Django user
+#                     django_username = f"{username}_aduser"
+#                     user= User.objects.get_or_create(username=django_username)
+#             else:
+#                 # check if user exists in local database
+#                 user_exists=User.objects.filter(username=username).exists()
+#                 if not user_exists:
+#                     return Response({'status':False,'message':'User does not exist in local database.'})
+                
+#                 #check password
+#                 user=User.objects.get(username=username)
+#                 if not user.check_password(password):
+#                     return Response({'status':False,'message':'Password is incorrect.'})
+#                 #update device id
+#                 local_user=Local_Users.objects.filter(username=username).exists()
+#                 if not local_user:
+#                     return Response({'status':False,'message':'User does not exist in local database.'})
+                
+#                 local_user=Local_Users.objects.get(username=username)
+#                 local_user.device_id=device_id
+#                 local_user.save()
+                
+#             #generate token
+#             token=AccessToken.for_user(user)
+#             data={
+#                 'status':True,
+#                 'message':'Login successful.',
+#                 'token':str(token),
+#                 'username':username
+#             }
+#             return Response(data)
+#         except Exception as e:
+#             data={
+#                 'status':False,
+#                 'message':'Something went wrong.',
+#                 'error': str(e),
+#                 'line_no': sys.exc_info()[-1].tb_lineno
+#             }
+#             logger.error(data)
+#             return Response(data)
 
 
 
 class LoginViewSet(ViewSet):
     def create(self, request, *args, **kwargs):
         try:
-            username=request.data['username']
-            password=request.data['password']
-            device_id=request.data['device_id']
+            username = request.data['username']
+            password = request.data['password']
+            device_id = request.data['device_id']
+            use_ad_auth = request.data.get('ad_user', False)
 
-            # check if user exists in local database
-            user_exists=User.objects.filter(username=username).exists()
-            if not user_exists:
-                return Response({'status':False,'message':'User does not exist in local database.'})
-            
-            #check password
-            user=User.objects.get(username=username)
-            if not user.check_password(password):
-                return Response({'status':False,'message':'Password is incorrect.'})
-            
-            #generate token
-            token=AccessToken.for_user(user)
+            if use_ad_auth:
+                server = Server(LDAP_SERVER, get_info=ALL)
+                conn = Connection(server, user=BIND_USER, password=BIND_PASSWORD, auto_bind=True)
 
-            #update device id
-            local_user=Local_Users.objects.filter(username=username).exists()
-            if not local_user:
-                return Response({'status':False,'message':'User does not exist in local database.'})
-            
-            local_user=Local_Users.objects.get(username=username)
-            local_user.device_id=device_id
-            local_user.save()
+                conn.search(
+                    search_base=BASE_DN,
+                    search_filter=f"(sAMAccountName={username})",
+                    search_scope=SUBTREE,
+                    attributes=["distinguishedName"]
+                )
 
-            data={
-                'status':True,
-                'message':'Login successful.',
-                'token':str(token),
-                'username':username
-            }
-            return Response(data)
+                if not conn.entries:
+                    return Response({"status": False, "message": "User not found in LDAP."})
+
+                user_dn = conn.entries[0].distinguishedName.value
+                user_conn = Connection(server, user=user_dn, password=password, authentication='SIMPLE')
+
+                if user_conn.bind():
+                    django_username = f"{username}_aduser"
+                    user, _ = User.objects.get_or_create(username=django_username)
+
+            else:
+                try:
+                    user = User.objects.get(username=username)
+                except User.DoesNotExist:
+                    return Response({'status': False, 'message': 'User does not exist in local database.'})
+
+                if not user.check_password(password):
+                    return Response({'status': False, 'message': 'Password is incorrect.'})
+
+                try:
+                    local_user = Local_Users.objects.get(username=username)
+                except Local_Users.DoesNotExist:
+                    return Response({'status': False, 'message': 'User does not exist in local database.'})
+
+                local_user.device_id = device_id
+                local_user.save()
+
+            token = AccessToken.for_user(user)
+            return Response({
+                'status': True,
+                'message': 'Login successful.',
+                'token': str(token),
+                'username': username
+            })
+
         except Exception as e:
-            data={
-                'status':False,
-                'message':'Something went wrong.',
+            error_data = {
+                'status': False,
+                'message': 'Something went wrong.',
                 'error': str(e),
                 'line_no': sys.exc_info()[-1].tb_lineno
             }
-            logger.error(data)
-            return Response(data)
+            logger.error(error_data)
+            return Response(error_data)
+
         
 
 class LogoutViewSet(ViewSet):
@@ -204,7 +297,7 @@ class ClientPollingViewSet(ViewSet):
             else:
                 local_user=Local_Users.objects.get(username=logon_name)
                 unobtrusive_mode=local_user.unobtrusive_mode
-                
+
             polling_time=100
             if Settings.objects.filter(id=1).exists():
                 polling_time=Settings.objects.get(id=1).client_polling_interval
