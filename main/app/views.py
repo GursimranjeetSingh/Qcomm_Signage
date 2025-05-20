@@ -1285,51 +1285,51 @@ class StatisticDashboard(ViewSet):
 
             if logged_in_user.endswith('_aduser'):
                 logged_in_user = logged_in_user[:-7]
-                return  Response(logged_in_user)
+                # return  Response(logged_in_user)
                 ad_user = AD_Users.objects.get(username=logged_in_user)
                 user_alerts_history = json.loads(ad_user.history)
-        #     else:
-        #         local_user = Local_Users.objects.get(user=request.user)
-        #         user_alerts_history = json.loads(local_user.history)
+            else:
+                local_user = Local_Users.objects.get(user=request.user)
+                user_alerts_history = json.loads(local_user.history)
 
-        #     unique_identifier = '-' + logged_in_user + '-' 
+            unique_identifier = '-' + logged_in_user + '-' 
             
 
-        #     sent_count = AlertsDataBase.objects.filter(eligible_users_list__icontains=unique_identifier).count()
-        #     like_count = AlertsDataBase.objects.filter(liked_users_list__icontains=unique_identifier).count()
-        #     received_count = AlertsDataBase.objects.filter(displayed_users_list__icontains=unique_identifier).count()
-        #     # total_alerts_count = len(user_alerts_history)
-        #     not_received_count = sent_count - received_count
+            sent_count = AlertsDataBase.objects.filter(eligible_users_list__icontains=unique_identifier).count()
+            like_count = AlertsDataBase.objects.filter(liked_users_list__icontains=unique_identifier).count()
+            received_count = AlertsDataBase.objects.filter(displayed_users_list__icontains=unique_identifier).count()
+            # total_alerts_count = len(user_alerts_history)
+            not_received_count = sent_count - received_count
 
-        #     important_count = 0
-        #     for alert in user_alerts_history:  
-        #         if alert.get('important', False):
-        #             important_count += 1
+            important_count = 0
+            for alert in user_alerts_history:  
+                if alert.get('important', False):
+                    important_count += 1
 
-        #     alert_box_count = AlertsDataBase.objects.filter(alert_type='PopupAlert', eligible_users_list__icontains=unique_identifier).count()
-        #     alert_bar_count = AlertsDataBase.objects.filter(alert_type='TickerAlert', eligible_users_list__icontains=unique_identifier).count()
-        #     opinion_alert_count = AlertsDataBase.objects.filter(alert_type='RsvpAlert', eligible_users_list__icontains=unique_identifier).count()
-        #     feedback_alert_count = AlertsDataBase.objects.filter(alert_type='SurveyAlert', eligible_users_list__icontains=unique_identifier).count()
+            alert_box_count = AlertsDataBase.objects.filter(alert_type='PopupAlert', eligible_users_list__icontains=unique_identifier).count()
+            alert_bar_count = AlertsDataBase.objects.filter(alert_type='TickerAlert', eligible_users_list__icontains=unique_identifier).count()
+            opinion_alert_count = AlertsDataBase.objects.filter(alert_type='RsvpAlert', eligible_users_list__icontains=unique_identifier).count()
+            feedback_alert_count = AlertsDataBase.objects.filter(alert_type='SurveyAlert', eligible_users_list__icontains=unique_identifier).count()
 
-        #     all_counts = {
-        #         'sent_count': sent_count,
-        #         'liked_count': like_count,
-        #         'received_count': received_count,
-        #         'not_received_count': not_received_count,
-        #         'important': important_count,
-        #         'alert_bar_count': alert_bar_count,
-        #         'alert_box_count': alert_box_count,
-        #         'opinion_alert_count': opinion_alert_count,
-        #         'feedback_alert_count': feedback_alert_count
-        #     }
+            all_counts = {
+                'sent_count': sent_count,
+                'liked_count': like_count,
+                'received_count': received_count,
+                'not_received_count': not_received_count,
+                'important': important_count,
+                'alert_bar_count': alert_bar_count,
+                'alert_box_count': alert_box_count,
+                'opinion_alert_count': opinion_alert_count,
+                'feedback_alert_count': feedback_alert_count
+            }
 
 
-        #     data = {
-        #         'status': True,
-        #         'message': 'All counts retrieved successfully.',
-        #         'alert_counts': all_counts
-        #     }
-        #     return Response(data)
+            data = {
+                'status': True,
+                'message': 'All counts retrieved successfully.',
+                'alert_counts': all_counts
+            }
+            return Response(data)
         except Exception as e:
             data = {
                 'status': False,
