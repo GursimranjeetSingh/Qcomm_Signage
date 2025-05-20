@@ -541,8 +541,17 @@ class ClientHistoryViewSet(ViewSet):
             type=request.GET.get('type','All')
             important=request.GET.get('important','false')
             page_size=10
-            
-            user=Local_Users.objects.get(user=request.user)
+
+            logged_in_user=request.user
+            username=logged_in_user.username
+
+            if username.endswith('_aduser'):
+                username = username[:-7]
+                user=AD_Users.objects.get(username=username)
+                # return  Response(logged_in_user)
+            else:
+                user=Local_Users.objects.get(user=logged_in_user)
+
             if user.history=="":
                 data={
                     'status': True,
