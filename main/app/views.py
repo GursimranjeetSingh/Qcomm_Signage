@@ -197,8 +197,14 @@ class ClientPollingViewSet(ViewSet):
     def create(self, request):
         try:
             logon_name=request.user.username
-            local_user=Local_Users.objects.get(username=logon_name)
-            unobtrusive_mode=local_user.unobtrusive_mode
+            if logon_name.endswith('_aduser'):
+                logon_name = logon_name[:-7]
+                ad_user=AD_Users.objects.get(username=logon_name)
+                unobtrusive_mode=ad_user.unobtrusive_mode
+            else:
+                local_user=Local_Users.objects.get(username=logon_name)
+                unobtrusive_mode=local_user.unobtrusive_mode
+                
             polling_time=100
             if Settings.objects.filter(id=1).exists():
                 polling_time=Settings.objects.get(id=1).client_polling_interval
