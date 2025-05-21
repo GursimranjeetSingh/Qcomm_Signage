@@ -262,6 +262,7 @@ class LoginViewSet(ViewSet):
 class LogoutViewSet(ViewSet):
     def create(self, request, *args, **kwargs):
         try:
+
             local_user=Local_Users.objects.filter(user=request.user).exists()
             if not local_user:
                 return Response({'status':False,'message':'User does not exist in local database.'})
@@ -729,13 +730,22 @@ class ClientAlertDisplayedViewSet(ViewSet):
         try:
             alert_id=request.data.get('alert_id')
             username=request.user.username
+
+
+            if username.endswith('_aduser'):
+                username = username[:-7]
+                user=AD_Users.objects.get(username=username)
+            else:
+                user=Local_Users.objects.get(user=request.user)
+                # return  Response(logged_in_user)
+
             # if username=='Gurpreet':
             #     return Response({'status': False, 'message': 'User not allowed to display alerts'})
 
             machine_name='Mobile Device'
             alert=AlertsDataBase.objects.get(id=int(alert_id))
 
-            user=Local_Users.objects.get(user=request.user)
+            # user=Local_Users.objects.get(user=request.user)
             alert_type=alert.alert_type
             if alert_type=='PopupAlert':
                 self_distructive=alert.popup_alert.self_distructive
