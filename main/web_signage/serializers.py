@@ -5,6 +5,17 @@ from utility.utility_functions import list_details
 
 
 
+class RssSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Rss
+        fields='__all__'
+
+
+class PptSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Ppt
+        fields='__all__'
+
 class DigitialSignageUsersSerializer(serializers.ModelSerializer):
     online=serializers.SerializerMethodField()
 
@@ -92,6 +103,10 @@ class ScrollerMediaSerializer(serializers.ModelSerializer):
         return data
     
     def get_media_file(self,obj):
+        if obj.app and obj.app.app_type == 'RSS':
+            return RssSerializer(obj.app.rss,context=self.context).data
+        if obj.app and obj.app.app_type == 'PPT':
+            return PptSerializer(obj.app.ppt , context=self.context).data    
         if obj.media:
             data=MediaDatabaseSerializer(obj.media,context=self.context).data['media_file']
         else:
