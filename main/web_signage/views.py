@@ -1,9 +1,6 @@
 from datetime import timedelta
 import os
-# import datetime
-# from datetime import datetime, timedelta
 from django.http import HttpResponse, StreamingHttpResponse
-import feedparser
 from PIL import Image
 from rest_framework.viewsets import ViewSet,ModelViewSet
 from rest_framework.response import Response
@@ -20,7 +17,7 @@ from rest_framework.decorators import action
 
 from django.db.models import Q
 from rest_framework.permissions import IsAuthenticated
-# from django.contrib.auth.hashers import make_password
+
 
 
 import requests
@@ -780,6 +777,7 @@ class DigitialSignageViewSet(ModelViewSet):
                             "marquee_content_type": "ticker",
                             # "group_name":DeviceGroup.objects.filter(grid=grid).first().name
                         }
+            combined_media = []
             default_settings = DefaultSettings.objects.first()
             signage_background_url = ""
             if default_settings and default_settings.signage_default_background_image:
@@ -915,6 +913,9 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_1['media']=media
+
+                combined_media.extend(media)
+
                 
                 # content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
@@ -955,6 +956,9 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_2['media']=media
+
+                combined_media.extend(media)
+
                 # content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
                 # youtube_video_link=content_2['youtube_video_link']
@@ -994,6 +998,9 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_3['media']=media
+
+                combined_media.extend(media)
+
                 # content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
                 # youtube_video_link=content_3['youtube_video_link']
@@ -1033,6 +1040,9 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_4['media']=media
+
+                combined_media.extend(media)
+
                 # content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
                 # youtube_video_link=content_4['youtube_video_link']
@@ -1073,6 +1083,9 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_5['media']=media
+
+                combined_media.extend(media)
+
                 # content_5['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
                 # youtube_video_link=content_5['youtube_video_link']
@@ -1132,7 +1145,9 @@ class DigitialSignageViewSet(ModelViewSet):
                     'widget_data':widget_data,
                     'widget_position':widget_position,
                     'reload':reload,
-                    'signage_background_url':signage_background_url
+                    'signage_background_url':signage_background_url,
+                    'combined_media': combined_media,
+
 
                 }
             }

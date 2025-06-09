@@ -50,7 +50,8 @@ class DigitialSignageUsersSerializer(serializers.ModelSerializer):
         else:
             online=False
         return online
-    class Meta:
+    class Meta:1`
+
         model = DigitialSignageUsers
         fields='__all__'
         extra_fields=['online']
@@ -80,7 +81,7 @@ class ScrollerMediaSerializer(serializers.ModelSerializer):
 
     def get_logo(self, obj):
         if obj.app:
-            for app in list_details:
+         for app in list_details:
                 if app['app_type'].lower() == (obj.app.app_type).lower():
                     return app['logo']
         else:
@@ -243,7 +244,7 @@ class DeviceGroupWithIDSerializer(serializers.ModelSerializer):
 class DeviceGroupUpdateSerializer(serializers.ModelSerializer):
     
     class Meta:
-        model = DeviceGroup
+        model = DeviceGroup                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
         fields='__all__'
 
 # class DeviceGroupSerializer(serializers.ModelSerializer):
