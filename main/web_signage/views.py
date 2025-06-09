@@ -914,7 +914,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_1['media']=media
 
-                combined_media.extend(media)
+                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
 
                 
                 # content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
@@ -957,7 +957,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_2['media']=media
 
-                combined_media.extend(media)
+                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
 
                 # content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
@@ -999,7 +999,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_3['media']=media
 
-                combined_media.extend(media)
+                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
 
                 # content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
@@ -1041,7 +1041,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_4['media']=media
 
-                combined_media.extend(media)
+                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
 
                 # content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
@@ -1084,7 +1084,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_5['media']=media
 
-                combined_media.extend(media)
+                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
 
                 # content_5['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
