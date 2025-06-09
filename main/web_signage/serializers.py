@@ -50,8 +50,7 @@ class DigitialSignageUsersSerializer(serializers.ModelSerializer):
         else:
             online=False
         return online
-    class Meta:1`
-
+    class Meta:
         model = DigitialSignageUsers
         fields='__all__'
         extra_fields=['online']
