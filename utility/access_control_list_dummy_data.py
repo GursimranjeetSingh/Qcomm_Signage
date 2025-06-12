@@ -223,6 +223,7 @@ negative_data=[
                 'view': False,
                 'stop' : False,
                 'approve' : False,
+                'type':'qcomm',
             },
             {
                 'name' : 'Emails',
@@ -234,6 +235,7 @@ negative_data=[
                 'view': None,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'SMS',
@@ -245,6 +247,7 @@ negative_data=[
                 'view': None,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Text to Call',
@@ -256,6 +259,7 @@ negative_data=[
                 'view': None,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Feedback Alerts',
@@ -267,6 +271,7 @@ negative_data=[
                 'view': False,
                 'stop' : False,
                 'approve' : False,
+                'type':'qcomm',
             },
             {
                 'name' : 'Users',
@@ -278,6 +283,7 @@ negative_data=[
                 'view': None,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Groups',
@@ -289,6 +295,7 @@ negative_data=[
                 'view': False,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Message Templates',
@@ -300,6 +307,7 @@ negative_data=[
                 'view': False,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Reports',
@@ -311,6 +319,7 @@ negative_data=[
                 'view': False,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             # {
             #     'name' : 'Screensavers',
@@ -354,7 +363,8 @@ negative_data=[
                 'send' : False,
                 'view': False,
                 'stop' : None,
-                'approve' : None
+                'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Color Codes',
@@ -365,7 +375,8 @@ negative_data=[
                 'send' : None,
                 'view': False,
                 'stop' : None,
-                'approve' : None
+                'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Feedback Alert Templates',
@@ -376,7 +387,8 @@ negative_data=[
                 'send' : None,
                 'view': False,
                 'stop' : None,
-                'approve' : None
+                'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'DigitalSignage Device Groups',
@@ -388,6 +400,7 @@ negative_data=[
                 'view': False,
                 'stop' : False,
                 'approve' : False,
+                'type':'signage',
             },
             {
                 'name' : 'DigitalSignage Devices',
@@ -399,6 +412,7 @@ negative_data=[
                 'view': False,
                 'stop' : False,
                 'approve' : False,
+                'type':'signage',
             },
             {
                 'name' : 'DigitalSignage ',
@@ -409,7 +423,8 @@ negative_data=[
                 'send' : None,
                 'view': False,
                 'stop' : None,
-                'approve' : None,
+                'approve' : False,
+                'type':'signage',
             },
             {
                 'name' : 'Playlist',
@@ -421,6 +436,7 @@ negative_data=[
                 'view': False,
                 'stop' : None,
                 'approve' : None,
+                'type':'signage',
             },
             
 
@@ -437,6 +453,7 @@ positive_data=[
                 'view': True,
                 'stop' : True,
                 'approve' : True,
+                'type':'qcomm',
             },
             {
                 'name' : 'Emails',
@@ -448,6 +465,7 @@ positive_data=[
                 'view': None,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'SMS',
@@ -459,6 +477,7 @@ positive_data=[
                 'view': None,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Text to Call',
@@ -470,6 +489,7 @@ positive_data=[
                 'view': None,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Feedback Alerts',
@@ -481,6 +501,7 @@ positive_data=[
                 'view': True,
                 'stop' : True,
                 'approve' : True,
+                'type':'qcomm',
             },
             {
                 'name' : 'Users',
@@ -492,6 +513,7 @@ positive_data=[
                 'view': None,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Groups',
@@ -503,6 +525,7 @@ positive_data=[
                 'view': True,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Message Templates',
@@ -514,6 +537,7 @@ positive_data=[
                 'view': True,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Reports',
@@ -525,6 +549,7 @@ positive_data=[
                 'view': True,
                 'stop' : None,
                 'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Screensavers',
@@ -536,6 +561,7 @@ positive_data=[
                 'view': True,
                 'stop' : True,
                 'approve' : True,
+                'type':'qcomm',
             },
             {
                 'name' : 'Walpapers',
@@ -547,6 +573,7 @@ positive_data=[
                 'view': True,
                 'stop' : True,
                 'approve' : True,
+                'type':'qcomm',
             },
             {
                 'name' : 'Lockscreens',
@@ -558,6 +585,7 @@ positive_data=[
                 'view': True,
                 'stop' : True,
                 'approve' : True,
+                'type':'qcomm',
             },
             {
                 'name' : 'Emergency Alerts',
@@ -568,7 +596,8 @@ positive_data=[
                 'send' : True,
                 'view': True,
                 'stop' : None,
-                'approve' : None
+                'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Color Codes',
@@ -579,7 +608,8 @@ positive_data=[
                 'send' : None,
                 'view': True,
                 'stop' : None,
-                'approve' : None
+                'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'Feedback Alert Templates',
@@ -590,7 +620,8 @@ positive_data=[
                 'send' : None,
                 'view': True,
                 'stop' : None,
-                'approve' : None
+                'approve' : None,
+                'type':'qcomm',
             },
             {
                 'name' : 'DigitalSignage Device Groups',
@@ -602,6 +633,7 @@ positive_data=[
                 'view': True,
                 'stop' : True,
                 'approve' : True,
+                'type':'signage',
             },
             {
                 'name' : 'DigitalSignage Devices',
@@ -613,6 +645,7 @@ positive_data=[
                 'view': True,
                 'stop' : True,
                 'approve' : None,
+                'type':'signage',
             },
             {
                 'name' : 'DigitalSignage ',
@@ -624,6 +657,7 @@ positive_data=[
                 'view': True,
                 'stop' : None,
                 'approve' : None,
+                'type':'signage',
             },
             {
                 'name' : 'Playlist ',
@@ -635,6 +669,7 @@ positive_data=[
                 'view': True,
                 'stop' : None,
                 'approve' : None,
+                'type':'signage',
             },
 
         ]
@@ -650,6 +685,7 @@ positive_data_modified = [
         'view': True,
         'stop': True,
         'approve': True,
+        'type':'qcomm',
     },
     {
         'name': 'Emails',
@@ -661,6 +697,7 @@ positive_data_modified = [
         'view': None,
         'stop': None,
         'approve': None,
+        'type':'qcomm',
     },
     {
         'name': 'SMS',
@@ -672,6 +709,7 @@ positive_data_modified = [
         'view': None,
         'stop': None,
         'approve': None,
+        'type':'qcomm',
     },
     {
         'name': 'Text to Call',
@@ -683,6 +721,7 @@ positive_data_modified = [
         'view': None,
         'stop': None,
         'approve': None,
+        'type':'qcomm',
     },
     {
         'name': 'Feedback Alerts',
@@ -694,6 +733,7 @@ positive_data_modified = [
         'view': True,
         'stop': True,
         'approve': True,
+        'type':'qcomm',
     },
     {
         'name': 'Users',
@@ -705,6 +745,7 @@ positive_data_modified = [
         'view': None,
         'stop': None,
         'approve': None,
+        'type':'qcomm',
     },
     {
         'name': 'Groups',
@@ -716,6 +757,7 @@ positive_data_modified = [
         'view': True,
         'stop': None,
         'approve': None,
+        'type':'qcomm',
     },
     {
         'name': 'Message Templates',
@@ -727,6 +769,7 @@ positive_data_modified = [
         'view': True,
         'stop': None,
         'approve': None,
+        'type':'qcomm',
     },
     {
         'name': 'Reports',
@@ -738,6 +781,7 @@ positive_data_modified = [
         'view': True,
         'stop': None,
         'approve': None,
+        'type':'qcomm',
     },
     {
         'name': 'Emergency Alerts',
@@ -748,7 +792,8 @@ positive_data_modified = [
         'send': True,
         'view': True,
         'stop': None,
-        'approve': None
+        'approve': None,
+        'type':'qcomm',
     },
     {
         'name': 'Color Codes',
@@ -759,7 +804,8 @@ positive_data_modified = [
         'send': None,
         'view': True,
         'stop': None,
-        'approve': None
+        'approve': None,
+        'type':'qcomm',
     },
     {
         'name': 'Feedback Alert Templates',
@@ -770,7 +816,8 @@ positive_data_modified = [
         'send': None,
         'view': True,
         'stop': None,
-        'approve': None
+        'approve': None,
+        'type':'qcomm',
     },
     {
         'name': 'DigitalSignage Device Groups',
@@ -782,6 +829,7 @@ positive_data_modified = [
         'view': True,
         'stop': True,
         'approve': True,
+        'type':'signage',
     },
     {
         'name': 'DigitalSignage Devices',
@@ -793,6 +841,7 @@ positive_data_modified = [
         'view': True,
         'stop': True,
         'approve': True,
+        'type':'signage',
     },
     {
         'name': 'DigitalSignage',
@@ -804,6 +853,7 @@ positive_data_modified = [
         'view': True,
         'stop': None,
         'approve': None,
+        'type':'signage',
     },
     {
         'name': 'Playlist',
@@ -815,5 +865,6 @@ positive_data_modified = [
         'view': True,
         'stop': True,
         'approve': True,
+        'type':'signage',
     }
 ]

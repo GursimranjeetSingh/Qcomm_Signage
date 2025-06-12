@@ -22,10 +22,16 @@ class GenerateRandomUUIDForSignageDeviceViewSet(ViewSet):
                 is_available=DigitialSignageUsers.objects.filter(unique_code=uid).exists()
                 if is_available==False:
                     break
+                # Fetch default settings (get first instance)
+            default_settings = DefaultSettings.objects.first()
+            signage_background_url = ""
+            if default_settings and default_settings.signage_default_background_image:
+                signage_background_url = request.build_absolute_uri(default_settings.signage_default_background_image.url)
             data={
                 'status': True,
                 'message': 'Unique Code Generated Successfully',
                 'uid': uid,
+                'signage_background_url': signage_background_url
             }
             return Response(data)
         except Exception as e:

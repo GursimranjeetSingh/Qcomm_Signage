@@ -14,7 +14,7 @@ router.register(r'client_polling',ClientPollingViewSet,'client_polling')
 router.register(r'client_subscriptions',ClientSubscribeViewSet,'client_subscriptions')
 router.register(r'client_profile',ClientProfile,'client_profile')
 router.register(r'client_update',ClientUpdate,'client_update')
-router.register(r'change_token',ChangeTokenViewSet,'change_token')
+# router.register(r'change_token',ChangeTokenViewSet,'change_token')
 router.register(r'download_wallpaper', GetUserAlertURL,'download_wallpaper')
 router.register(r'statistic_dashboard',StatisticDashboard,'statistic_dashboard')
 

@@ -37,7 +37,7 @@ def check_import_excel(id, convert_to_json=True):
         object=ImportLocalUsers.objects.get(id=id)
         serializers=ImportLocalUsersSerializer(object).data
         file=serializers['file']
-        print(serializers)
+        # print(serializers)
         file_full_path= str(settings.MEDIA_ROOT)+str(file).replace('media/','')
         excel = pd.ExcelFile(file_full_path)
         sheets=excel.sheet_names
@@ -161,12 +161,12 @@ from firebase_admin import credentials, messaging
 
 def send_notifications(local_users,id,title):
     local_users=list(set(local_users))
-    print(f'Sending Notifications to {local_users}')
+    # print(f'Sending Notifications to {local_users}')
     creds={
         "type": "service_account",
         "project_id": "pushnotification-90c7d",
-        "private_key_id": "333b70227503ec17818595bcee8335ad7d0bd92f",
-        "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDdUuDdDXy9b7Ho\nHz3L3tgYS62ikgnR9gHOZajmAdUse3X/JS2h6iSiZkWoDYnQJnKdnKf8WRwUdmwS\nIDJE6sdr4XOXZB8qGcMGcPQ+4PzHtiOaAIMESN/26afo2uu+FLnzsfFBQz4S/qIC\nuHpJMNhCNmbA39xA+jZDmYoRGuq7vuDA8Qg+JSt0zpkv6gZWIVkeuOyjJY6GBCqh\nLLRkbpkIGtOxcBiOvWSGXixjnJm7jqDmbmm+SroUvFn1eZi/LzOc75fKn4vlXnPW\nm+6hFydD3z/F/ogyG26sXXNZdzKRgDwqgUnCIuWyp2HIsLvaN4nSskqAMj4pWNJ+\nfFlnaCCzAgMBAAECggEAaTdhVzV2O8jB1wwjIKyMJuCzZznuGTbOnQSPSulMIp1+\n9xEBpJvfVqUwMDhfb+kXS/6RjdH/G2tA7U0JGOJUc+D2Rt5+QlGE+abxNoNXKMpa\nGnhr0LmkX4mtHXIV6IOJ82SAwPnqpLUQ6CIzYGAsLy4Vo1PJLcrFyVVQ4djeBupQ\nrjTGYnMIPN+4M44Ob22aovn+R7msgEFZb7kV0kjCam7AJPaeRPuwOTM6TSCPjREL\nfG5Kt2XKAfDngwLOMQVXvkIi3+j/+WBoOFh1eeWINC3KaExRmfE23B+6yf102dXC\nDRmAISwtbZat69jrQKgLU6LcYMYdQvTtnqN+7cbOYQKBgQD+znO7XqM1EUeStYR7\nu9q65f+nZuDyTm2ZQnJLroohz80IqTP+k7MCk+gi+XipJ7JxitWA0DlvGxDILH5N\nCE5hM/GhVQCOBjGZ+AazUFn49S5SAIHrfqiOaUkXQpF8+g4BYgBkbelsAXV9nl7o\ntqVZl+W11Cmemm6KDuxkpnocpwKBgQDeXEajSVPLmM4TGt3zAirtXDb50yCWFoqw\nYzXPuG9SjBJqE8f9ObOaqwNV5JQsrX3JbO+34PMToTOX7o/xVPi+InG+Tlif6zOK\n8y9UVzBlFReM/oVwDJfpDzHAavf+Kt2S4DRF5xqf97GEb62hGkaHbZflIhIrugS8\nbS/Ov8PhFQKBgQDeG8ooDtOHQ5u3F8D3NoXwmuIh4vy8Wn8QtCn7LJa96GxaW1u2\nUrscyR71ta5nDPJwJMv88ATQg7A6PQaPUWk5M9Uxg23rXxzHkLsOfUEgUWBiHI0j\nYRG+qaoLu3wki7e/ntSmtmRdQFxQ9sbWZbd2hIC44cqxtP4cG+wVxEP3SwKBgAEf\ngC/U7/poRCouiY5vpV3biF+MpG59oKexaJUq/kzxbipg/TKXNwQB9xtY8zKika8R\nwMgx96hSuRr8VnfGkRcMv3xRkvsDyhfakJOheRoZmCvbITtmpOHFdN/e6m+7MbFL\nNphfyW+jZZ8gnUTiCBcpA4phuKvF3b5B4urtZwTdAoGBAKd0Aznb5jQ4IhRgwO8Y\nskZC+HCk3tQYTafJW9vOJDT8NEWclP7nPeplSIU3wVxXX7f0nLi9oREzTybEN1ft\nhYgPm1eN0t5DCs3jf3I8ATzLdOvN0ZvjrdPGJzPJ7UxFrL1wkVDQDzlmPsBUcLQz\nTa+V29uz/6yUE22XyrTiRw8s\n-----END PRIVATE KEY-----\n",
+        "private_key_id": "6fca1923a87ddfb2daab1a2fca7151c7ab312587",
+        "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC9XEGa8mgd3EUI\neEx3Qy2ZDFi7i+Y+pEdq1X5Oki2GF7iEw9q3z/cZs/DvCAxIIcRHPQpB7FjpDCfw\nWq6OlCvmArxTuJHpw7MTtiVb6NCX8UqnuUHn3KoqOeNhKXEol+4K1hK+YkEHDEPv\nEQFktYXK6Z6CuKYl0qJLAkSjVE0g7XzTRXy8WbNDOcB2nQHuFq4VfyszqLwfGJje\nndoCKFrpj9s4VQeKCq2yjX90f28FWFIjoZW9btFM2tHvevIXXgUfslQxobbdOfhb\ndJLM8QOnP7KF3LHEd59l+FvoFLwhKUPgRGi7CYfTTqRDxebUjmM5tgEhnrl9tN3B\n488d152zAgMBAAECggEAAWtOFeZdhQ/FYq1ddq1bC6EYjyXwGVBrippEApG84/A3\nPU4nIaaI2w6gA81DI6KWe9QyHfwH+eMnRM62godgwYNhZvKPVrmqlL9njfCePkKc\nL8qcewDf3kYlypt1Z3ulWJEcfdnIU/sHDU/K0LboOZ+WRQjePJKqDbbcIynlaWrq\n6Epa5BO1jDLx83PyPzzh0svqG/mpBtPPqXU/xk9REgCARDgACvQ0KjaN5RKOMhVj\nilqra26rQuF6xcN33znWUvc4dFYSpah9ATEpJYmUEoJo79xPdkwIg7Cu6gHkB1BF\ngzkT3Bj8qXNLJkzckiXvuLCLZ0/QxpVqBC9UUWtnsQKBgQDDl8PetHUUWdxNy7ZJ\nV3rO8VoAsYIQIZWtr4QXHiJMoNDmKU7TRoNDnnHzWUNkbbIjVxKxZNWDR+SbVDi0\nl2Ve5LcrY7kdR47BeN5j9pPlGQPRR9akFiJmPQKKQvChXaDbg1AJGKt4bB5jTB0Z\nU/IyqLQsIdea9cnbw9R2TUH9owKBgQD317tgehKCSwIoiROHEIEVmearkJq5+4LW\nXn1zjKx4ccwbr/BDk5Rh9M7JXn8M88WmuVZ1cwwhV+HOaXHcMYHf7TYCugBpFCo3\nqOgu/qPcDklfUgxQQLU5TdzrmyqDmAd/0gFykSkb8dpgRyNEVSwcbynqngYjy6m3\nwWts7N/AsQKBgQCrLUtSwQQmR26y9zIVheYI7tkh+jgl/f6M/yrPQKQsBCJPDJ/b\n7745k5WOr/R3FDnvC+lkLyddubGs70yhYE5reieEZcZAhbu+PxYCzm4o9neM1R5Y\nhLaeW465ilQmJVb+RjHphBmtTpJZvOdKn1k8VME6TnPvPmTnXL+4uWyjmQKBgF2W\nFchBcDnI7yC1Wi1XOxcYDTVdnj96TJZ8Ca0XQo0ck3ElB3nNAWvX0DnTt/ABIPJq\n683fyoXQtJCH2pnGC/+tiAaRi9Qh7CsmWb5dIyzWLDiVN9caCBSCZViGOBCG2NYY\nS7miPL6znb1bP2LvMn/uLgrM7w6XOhgMLm9sJrWRAoGAD/Hd1EMPFjt7ks3hNNW8\nmY5BL+innQstNMMVKsGYpMgqrUsoOCuQFq7QgSkbgYFiqR6vyKBs3zqodCd3uOHb\nvCjkTeXWn3QexZGr5CiWywZJLcTDbkIMJ/BfKGtCL7nigxIM26b1gvxWUw4LRLVE\nbSvh8+q8i1PmYvbnhFFC15U=\n-----END PRIVATE KEY-----\n",
         "client_email": "firebase-adminsdk-a1h8z@pushnotification-90c7d.iam.gserviceaccount.com",
         "client_id": "104484705331656787502",
         "auth_uri": "https://accounts.google.com/o/oauth2/auth",
@@ -175,6 +175,7 @@ def send_notifications(local_users,id,title):
         "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-a1h8z%40pushnotification-90c7d.iam.gserviceaccount.com",
         "universe_domain": "googleapis.com"
         }
+
 
     cred = credentials.Certificate(creds)
     # # firebase_admin.initialize_app(cred)
@@ -194,7 +195,7 @@ def send_notifications(local_users,id,title):
         if to=='':
             continue
         
-        print('Sending Notification to:',to, 'Title:',title, 'ID:',id)
+        # print('Sending Notification to:',to, 'Title:',title, 'ID:',id)
         # See documentation on defining a message payload.
         message = messaging.Message(
             notification=messaging.Notification(
@@ -209,8 +210,8 @@ def send_notifications(local_users,id,title):
 
         # Send a message to the device corresponding to the provided registration token.
         response = messaging.send(message)
-        print('Titiel:',title)
-        print('Successfully sent message:', response)
+        # print('Titiel:',title)
+        # print('Successfully sent message:', response)
 
 
         # serverToken = 'AAAADp-A4Dk:APA91bFc7HHxMB_VMDC6xq42dHErAYi0oV4tkGgk_5Z_a70MxInEvVw2PMGLpKfUYiej6ex11cbjT4Sy6GyB00A3QQCc0ulPEyCx9L1mhQMAhglbrf1g5bzA0E6k-l0ROBBDJqWPWNe6'
@@ -239,12 +240,12 @@ def send_notifications(local_users,id,title):
 
 @background(schedule=0)
 def create_alert(data,dummy_alert_id,username):
-    print('Creating New Alert in Background'+str(timezone.localtime(timezone.now()))+'by '+username)
+    # print('Creating New Alert in Background'+str(timezone.localtime(timezone.now()))+'by '+username)
     try:
         users=data.get('users',None)
         broadcast=data.get('broadcast','false')
         alert_id=data.get('alert_id')
-        print('Alert ID Before',alert_id)
+        # print('Alert ID Before',alert_id)
         alert_type=data.get('alert_type')
         ou=data.get('ou')
         ou_tree=data.get('ou_tree')
@@ -534,7 +535,7 @@ def create_alert(data,dummy_alert_id,username):
             VideoAlert.objects.filter(id=alert_id).update(draft=False)
             video_alert=VideoAlert.objects.get(id=alert_id)
             data_to_create['video_alert']=alert_id
-            print('Alert ID after',alert_id)
+            # print('Alert ID after',alert_id)
             data_to_create['name']=VideoAlert.objects.get(id=alert_id).name
 
             if video_alert.scheduled_data.enabled and video_alert.scheduled_data.schedule_choice=='once':
@@ -748,7 +749,7 @@ def create_alert(data,dummy_alert_id,username):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         if update_alerts_for_users_boolean_list:
-            add_alertid_to_alerts_for_users_boolean_list(serializer.data['id'],eligible_users_list,data_to_create.get('broadcast',False))
+            # add_alertid_to_alerts_for_users_boolean_list(serializer.data['id'],eligible_users_list,data_to_create.get('broadcast',False))
             send_notifications(local_users,serializer.data['id'],data_to_create['name'])
 
 
@@ -759,7 +760,7 @@ def create_alert(data,dummy_alert_id,username):
             'message':str(e),
             'line':str(sys.exc_info()[-1].tb_lineno)
         }
-        print(data)
+        # print(data)
         alert=AlertsDataBase.objects.filter(id=dummy_alert_id).update(status=data)
 
 
@@ -777,8 +778,18 @@ def make_user_online(id):
 # offline_users(repeat=300, repeat_until=None) 
 
 @background(schedule=0)
+def reset_license_count():
+
+    # LicenseCount.objects.all().delete()
+    #delete all with last_online_time more than 24 hours
+    LicenseCount.objects.filter(last_online_time__lt=timezone.now()-timedelta(hours=24)).delete()
+
+
+
+
+@background(schedule=0)
 def expire_alerts():
-    print('Expire Alerts Started'+str(timezone.localtime(timezone.now())))
+    # print('Expire Alerts Started'+str(timezone.localtime(timezone.now())))
     alerts=AlertsDataBase.objects.filter(Q(status__icontains='Distributing')|Q(status='Scheduled,Recurring')|Q(status='Stopped'))
     for alert in alerts:
         if alert.alert_type == 'PopupAlert':
@@ -1138,28 +1149,28 @@ def expire_alerts():
                     if (timezone.now() - alert.created_date) > timedelta(seconds=lifetime):
                         alert.status='Expired'
                         alert.save()
-                        print('Expired Video Alert with id: ', alert.id)
+                        # print('Expired Video Alert with id: ', alert.id)
                     
                 elif video_alert.lifetime_option =='minutes' or video_alert.lifetime_option =='minute':
                     lifetime=video_alert.lifetime
                     if (timezone.now() - alert.created_date) > timedelta(minutes=lifetime):
                         alert.status='Expired'
                         alert.save()
-                        print('Expired Video Alert with id: ', alert.id)
+                        # print('Expired Video Alert with id: ', alert.id)
                     
                 elif video_alert.lifetime_option =='hours' or video_alert.lifetime_option =='hour':
                     lifetime=video_alert.lifetime
                     if (timezone.now() - alert.created_date) > timedelta(hours=lifetime):
                         alert.status='Expired'
                         alert.save()
-                        print('Expired Video Alert with id: ', alert.id)
+                        # print('Expired Video Alert with id: ', alert.id)
 
                 elif video_alert.lifetime_option =='days' or video_alert.lifetime_option =='day':
                     lifetime=video_alert.lifetime
                     if (timezone.now() - alert.created_date) > timedelta(days=lifetime):
                         alert.status='Expired'
                         alert.save()
-                        print('Expired Video Alert with id: ', alert.id)
+                        # print('Expired Video Alert with id: ', alert.id)
         
 
         # alerts=AlertsDataBase.objects.filter(status='Expired')
@@ -1190,7 +1201,7 @@ def get_day_of_week(date_to_check):
 @background(schedule=0)
 def schedule_alert_initiater():
     try:
-        print('Running Schedule Alert Initiater'+str(timezone.localtime(timezone.now())))
+        # print('Running Schedule Alert Initiater'+str(timezone.localtime(timezone.now())))
 
         alerts=AlertsDataBase.objects.filter(status='Scheduled,Recurring')
 
@@ -1372,7 +1383,7 @@ def schedule_alert_initiater():
                     scheduled_alert=AlertsDataBase.objects.create(**data)
                     scheduled_alert.save()
 
-                    print('Scheduled Alert with id: ', scheduled_alert.id)
+                    # print('Scheduled Alert with id: ', scheduled_alert.id)
 
                 else:
 
@@ -1486,7 +1497,7 @@ def schedule_alert_initiater():
                     scheduled_alert=AlertsDataBase.objects.create(**data)
                     scheduled_alert.save()
 
-                    print('Scheduled Alert with id: ', scheduled_alert.id)
+                    # print('Scheduled Alert with id: ', scheduled_alert.id)
 
             elif scheduled_data.schedule_choice=='weekly':
                 parent_alert=alert
@@ -1697,7 +1708,7 @@ def schedule_alert_initiater():
                         scheduled_alert=AlertsDataBase.objects.create(**data)
                         scheduled_alert.save()
 
-                        print('Scheduled Alert with id: ', scheduled_alert.id)
+                        # print('Scheduled Alert with id: ', scheduled_alert.id)
                         
                 else:
                     
@@ -1913,7 +1924,7 @@ def schedule_alert_initiater():
                         scheduled_alert=AlertsDataBase.objects.create(**data)
                         scheduled_alert.save()
 
-                        print('Scheduled Alert with id: ', scheduled_alert.id)
+                        # print('Scheduled Alert with id: ', scheduled_alert.id)
                         
             elif scheduled_data.schedule_choice=='monthly':
 
@@ -2020,7 +2031,7 @@ def schedule_alert_initiater():
                                 schedule_date_start=schedule_date_start.replace(year=schedule_date_start.year+1)
                             date_to_create_alert=datetime(schedule_date_start.year,month,schedule_startdate)
                             
-                        print(date_to_create_alert)
+                        # print(date_to_create_alert)
                             
                         
                     else: #byday
@@ -2110,7 +2121,7 @@ def schedule_alert_initiater():
                                 
                             
                         date_to_create_alert=datetime(schedule_date_start.year,schedule_date_start.month,schedule_startdate)
-                        print(date_to_create_alert)
+                        # print(date_to_create_alert)
                         
                         
                     date_to_start=date_to_create_alert.replace(hour=alert_start_time.hour,minute=alert_start_time.minute,second=alert_start_time.second)
@@ -2231,7 +2242,7 @@ def schedule_alert_initiater():
                     scheduled_alert=AlertsDataBase.objects.create(**data)
                     scheduled_alert.save()
 
-                    print('Scheduled Alert with id: ', scheduled_alert.id)
+                    # print('Scheduled Alert with id: ', scheduled_alert.id)
                     
                     
                     
@@ -2264,7 +2275,7 @@ def schedule_alert_initiater():
                         else:
                             date_to_create_alert=datetime(schedule_date_start.year,schedule_date_start.month+1,schedule_startdate)
                             
-                        print(date_to_create_alert)
+                        # print(date_to_create_alert)
                             
                         
                     else: #byday
@@ -2333,7 +2344,7 @@ def schedule_alert_initiater():
                                 
                             date_to_create_alert=datetime(schedule_date_start.year,schedule_date_start.month+1,schedule_startdate)
                             
-                        print(date_to_create_alert)
+                        # print(date_to_create_alert)
                         
                         
                     date_to_start=date_to_create_alert.replace(hour=alert_start_time.hour,minute=alert_start_time.minute,second=alert_start_time.second)
@@ -2450,14 +2461,14 @@ def schedule_alert_initiater():
                     scheduled_alert=AlertsDataBase.objects.create(**data)
                     scheduled_alert.save()
 
-                    print('Scheduled Alert with id: ', scheduled_alert.id)
+                    # print('Scheduled Alert with id: ', scheduled_alert.id)
                     
                     
             elif scheduled_data.schedule_choice=='yearly':
                 pass
             
     except Exception as e:
-        print('Error in schedule_alert_initiater: ', e, ' at line: ', sys.exc_info()[-1].tb_lineno)
+        # print('Error in schedule_alert_initiater: ', e, ' at line: ', sys.exc_info()[-1].tb_lineno)
         pass
             
 
@@ -2468,7 +2479,7 @@ def schedule_alert_initiater():
 
 @background(schedule=0)
 def set_available_alerts_in_alerts_for_users_boolean_list():
-    print('Setting Available Alert ' , timezone.localtime(timezone.now()))
+    # print('Setting Available Alert ' , timezone.localtime(timezone.now()))
     alerts=AlertsDataBase.objects.filter(status__icontains='Distributing',approved_status='Approved')
     alerts_for_users=AlertsForUser.objects.all()
 
@@ -2605,7 +2616,7 @@ def set_available_alerts_in_alerts_for_users_boolean_list():
                         
 @background(schedule=0)
 def update_alerts_for_user_table():
-    print('Updating Alerts For User Table ' , timezone.localtime(timezone.now()))
+    # print('Updating Alerts For User Table ' , timezone.localtime(timezone.now()))
     users=AD_Users.objects.all().exclude(object_category__icontains='CN=Computer').values_list('username',flat=True)
     local_users=Local_Users.objects.all().values_list('username',flat=True)
     users=list(users)+list(local_users)
@@ -2675,7 +2686,7 @@ def send_message(phone=None, message=None):
                 'to':item,
                 'text':message
                 }
-            requests.get(url = URL, params = PARAMS)
+            requests.get(url = URL, params = PARAMS, timeout=5)
     except:
         pass
     
@@ -2726,7 +2737,7 @@ def base64ToString(b):
 
 @background(schedule=0)
 def run_sync(id):
-    print("Running sync")
+    # print("Running sync")
     try:
         #seconds counter start
         start_time = time.time()
@@ -2734,7 +2745,7 @@ def run_sync(id):
         queryset.status='Running'
         queryset.running_time=timezone.localtime(timezone.now())
         queryset.save()
-        print(queryset.status+'test')
+        # print(queryset.status+'test')
 
         
         domain=queryset.domain
@@ -2764,7 +2775,7 @@ def run_sync(id):
                 dc=dc.replace('DC=','')
                 pure_domain=pure_domain+dc+'.'
         pure_domain=pure_domain[:-1]
-        print(pure_domain)
+        # print(pure_domain)
 
         # raw_domain=domain
         #domain=domain.split(',')[0].split('=')[1]+'.'+domain.split(',')[1].split('=')[1]+'.'+domain.split(',')[2].split('=')[1]
@@ -2895,8 +2906,8 @@ def run_sync(id):
                 distinguishedName=ou['distinguishedName'][0]
                 ou_tree=json.loads(queryset.ou_tree)
                 ou_list=get_checked_tree(ou_tree)
-                print(ou_list)
-                print("Check if "+ou_name)
+                # print(ou_list)
+                # print("Check if "+ou_name)
                 distinguished_name=ou['distinguishedName'][0]
                 if distinguishedName in ou_list:
                     try:
@@ -2962,7 +2973,7 @@ def run_sync(id):
             
             if queryset.sync_ou=='selected':
                 ou_list=json.loads(queryset.ou_list)
-                print(entry)
+                # print(entry)
                 dn_ou_list=entry['dn']
                 for ou in ou_list:
                     if ou in dn_ou_list:
@@ -3024,7 +3035,7 @@ def run_sync(id):
                     sync_computer_filter=False
                 
 
-            print("For User: "+entry['attributes']['name'][0]+" ou_filter: "+str(ou_filter)+" group_filter: "+str(group_filter)+" disable_account_filter: "+str(disable_account_filter)+" sync_computer_filter: "+str(sync_computer_filter))
+            # print("For User: "+entry['attributes']['name'][0]+" ou_filter: "+str(ou_filter)+" group_filter: "+str(group_filter)+" disable_account_filter: "+str(disable_account_filter)+" sync_computer_filter: "+str(sync_computer_filter))
             if ou_filter and group_filter and disable_account_filter and sync_computer_filter:
                 users.append(entry)
             
@@ -3066,12 +3077,6 @@ def run_sync(id):
                 )
                 temp.save()
 
-
-        # print('Updating Organizations Tree')
-        # update_organizations_tree()
-
-        # response=call_update_alerts_users_list_api()
-        # print('Updating Users Alerts List response: '+str(response))
             
         
         #seconds counter ends
@@ -3088,10 +3093,12 @@ def run_sync(id):
             'status': True,
             'message': 'Success',
         }
-        print(data)
+        # print(data)
         if queryset.auto_sync:
             run_sync(id,schedule=queryset.auto_sync_seconds_gap)
             
+        #update alerts for users table run task
+        update_alerts_for_user_table(schedule=0)
             
     except Exception as e:
         data={
@@ -3107,20 +3114,20 @@ def run_sync(id):
         except:
             pass
         
-        print(data)
+        # print(data)
 
 
 
 @background(schedule=0)
 def run_import(id):
-    print("Running import")
+    # print("Running import")
     try:
         queryset=LocalImport.objects.get(id=id)
         queryset.status='Running'
         queryset.running_time=timezone.localtime(timezone.now())
         file_id=queryset.file.id
         queryset.save()
-        print(queryset.status+'test')
+        # print(queryset.status+'test')
         
         
         
@@ -3132,14 +3139,14 @@ def run_import(id):
                 'message': 'Error while importing users, Please check your excel file and try again up',
                 'error': res['error'],
             }
-            print(data)
+            # print(data)
             queryset.status='Failed'
             queryset.save() 
             return data
         
         data=res['data']
         branch_id=res['branch_id']
-        print(branch_id,'branch_id')
+        # print(branch_id,'branch_id')
         
         usernames_and_passwords=[]
         
@@ -3216,7 +3223,7 @@ def run_import(id):
         queryset.save()
         
         
-        print('Import Completed')
+        # print('Import Completed')
     except Exception as e:
         try:
             queryset=LocalImport.objects.get(id=id)
@@ -3230,7 +3237,7 @@ def run_import(id):
             'line_number':sys.exc_info()[-1].tb_lineno,
             'error': str(e)
         }
-        print(data)
+        # print(data)
         
         
         
@@ -3258,9 +3265,6 @@ def convert_seconds_to_readable(seconds):
     return readable_time
 
 
-def call_update_alerts_users_list_api():
-    res=requests.post(server_url+'update_alert_for_user_api/')
-    return res.text
     
 
 # def delete_alert_from_alerts_for_users_boolean_list(alert_id):
@@ -3371,7 +3375,7 @@ def update_organizations_tree():
         set_org_tree(data)
 
     except Exception as e:
-        print(e)
+        # print(e)
         pass
 
 
@@ -3382,7 +3386,7 @@ def update_organizations_tree():
 @background(schedule=0)
 def postponed_alerts_notification_sender():
     try:
-        print('Postponed Alerts Notification Sender')
+        # print('Postponed Alerts Notification Sender')
         postpone_alerts=PostponeAlerts.objects.filter(postpone_date__lte=timezone.localtime(timezone.now()),notification_sent=False)
         for alert in postpone_alerts:
             username=alert.username
@@ -3398,4 +3402,4 @@ def postponed_alerts_notification_sender():
             'line_number':sys.exc_info()[-1].tb_lineno,
             'error': str(e)
         }
-        print(data)
+        # print(data)

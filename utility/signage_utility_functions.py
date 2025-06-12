@@ -11,13 +11,23 @@ import smtplib
 import re
 
 
+#import timezone
+from django.utils import timezone
+
 def generate_otp():
     #generate random 6 digits otp
     otp=random.randint(100000,999999)
 
     return str(otp)
 
+def convert_seconds_to_hms(seconds):
+    # Convert seconds to hours, minutes, and seconds
+    hours = seconds // 3600
+    minutes = (seconds % 3600) // 60
+    seconds = seconds % 60
 
+    # Format the time as a tuple
+    return (hours, minutes, seconds)
 
 def send_otp_email(email,otp):
     #outlook
@@ -25,7 +35,7 @@ def send_otp_email(email,otp):
 
     FROM = 'support@2binnovations.com'
     user='support@2binnovations.com'
-    pwd='Q@1~3eT51427'
+    pwd=os.getenv('EMAIL_PASSWORD','')
     server='smtp.office365.com'
     port=587
     smtp_use_ssl=False
@@ -72,7 +82,7 @@ def to_bin(data):
         raise TypeError("Type not supported.")
 
 
-def iimage(image_name, n_bits=1, in_bytes=False):
+def iimage(image_name, n_bits=2, in_bytes=False):
     try:
         image = cv2.imread(image_name)
         binary_data = ""
@@ -249,5 +259,65 @@ def get_embedded_link(youtube_url):
         embedded_url += f"?{params}"
     
     return embedded_url
+
+
+
+
+from datetime import timedelta
+
+# def track_inactivity(user):
+#     # for user in DigitialSignageUsers.objects.all():
+#         if user.last_active and user.second_last_active:
+#             group = user.group
+#             if group:
+#                 time_diff = user.last_active - user.second_last_active
+#                 if time_diff.total_seconds() > group.refresh_time_seconds:
+#                     # Save the inactivity period to the InactivityPeriod model
+#                     ScreensInactivityPeriod.objects.create(
+#                         user=user,
+#                         inactivity_start=user.second_last_active,
+#                         inactivity_end=user.last_active,
+#                         screen_name=user.name,        
+#                         screen_code=user.unique_code   
+#                     )
+
+
+def track_inactivity(user):
+    last_active=user.last_active
+    current_time=timezone.now()
+    if last_active:
+        time_diff=current_time-last_active
+        if time_diff.total_seconds()>300:
+            ScreensInactivityPeriod.objects.create(
+                user=user,
+                inactivity_start=last_active,
+                inactivity_end=current_time,
+                screen_name=user.name,
+                screen_code=user.unique_code
+            )
+
+
+def record_history(user,content):
+
+    history=ScreenContentHistory.objects.filter(user=user).last()
+    
+    if content==None:
+        content_name='None'
+    else:
+        content_name=content.name
+
+    if history and history.content_name==content_name:
+        history.content_name=content_name
+        history.save()
+    else:
+        ScreenContentHistory.objects.create(
+            user=user,
+            screen_name=user.name,
+            screen_code=user.unique_code,
+            content_name=content_name
+        )
+
+
+
 
 

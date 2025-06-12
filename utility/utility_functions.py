@@ -22,6 +22,9 @@ import os
 from django.conf import settings
 from django.utils.dateparse import parse_datetime
 
+
+# from alerts.settings import EMAIL_PASSWORD,API_PASSWORD
+
 class Local_OU_tree_Serializer (serializers.ModelSerializer):
     text=serializers.CharField(source='name')
     value=serializers.CharField(source='name')
@@ -192,7 +195,7 @@ def resolve_html_image_click_issue(html,href_count=3):
             continue
         double_qoute_index=find_nth(item, '"' , 2)
         url=item[1:double_qoute_index]
-        print(url)
+        # print(url)
         item=item[double_qoute_index:]
         if href_count==2 or href_count==1: 
             # new_html=new_html+'style="cursor:pointer; text-decoration: underline;" onclick="url_connect(\\\''+url+'\\\')'+item
@@ -378,6 +381,10 @@ def background_tasks_check():
         postponed_alerts_notification_sender(repeat=120, priority=5 ,repeat_until=None, verbose_name="postponed_alerts_notification_sender")
         background_tasks.append("postponed_alerts_notification_sender")
 
+    # reset_license_count run daily 
+    if not tasks.filter(Q(verbose_name="reset_license_count")|Q(task_name__icontains="reset_license_count")).exists():
+        reset_license_count(repeat=86400, priority=5 ,repeat_until=None, verbose_name="reset_license_count")
+        background_tasks.append("reset_license_count")
     
     return background_tasks
 
@@ -852,83 +859,133 @@ def generate_otp():
     return str(otp)
 
 
-def send_otp_email(email,otp):
-    #ilait
-    #send otp to email
+# def send_otp_email(email,otp):
+#     #ilait
+#     #send otp to email
 
-    FROM = 'gursimranjeets@2be.ae'
-    user='gursimranjeets@2be.ae'
-    pwd='C$M=3XHS'
-    server='smtp.ilait.se'
-    port=587
-    smtp_use_ssl=False
-    smtp_use_authentication=True
-    smtp_use_tls=True
+#     FROM = 'gursimranjeets@2be.ae'
+#     user='gursimranjeets@2be.ae'
+#     pwd=os.getenv('ILAIT_EMAIL_PASSWORD','')
+#     server='smtp.ilait.se'
+#     port=587
+#     smtp_use_ssl=False
+#     smtp_use_authentication=True
+#     smtp_use_tls=True
 
-    FROM = user
-    TO = [email]
-    SUBJECT = 'Otp for Qcomm Login'
-    TEXT = 'Hi, Your otp for Qcomm login is '+str(otp)+' . This otp is valid for 10 minutes only.'
+#     FROM = user
+#     TO = [email]
+#     SUBJECT = 'Otp for Qcomm Login'
+#     TEXT = 'Hi, Your otp for Qcomm login is '+str(otp)+' . This otp is valid for 10 minutes only.'
 
-    if smtp_use_ssl:
-        server = smtplib.SMTP_SSL(server, port)
-    else:
-        server = smtplib.SMTP(server, port)
-    if smtp_use_tls:
-        server.starttls()
-    server.ehlo()
-    if smtp_use_authentication:
-        server.login(user, pwd)
+#     if smtp_use_ssl:
+#         server = smtplib.SMTP_SSL(server, port)
+#     else:
+#         server = smtplib.SMTP(server, port)
+#     if smtp_use_tls:
+#         server.starttls()
+#     server.ehlo()
+#     if smtp_use_authentication:
+#         server.login(user, pwd)
 
-    for mailId in TO:
-        email = EmailMessage()
-        email['Subject'] = SUBJECT
-        email['From'] = FROM
-        email['To'] = mailId
-        email.set_content(TEXT)
+#     for mailId in TO:
+#         email = EmailMessage()
+#         email['Subject'] = SUBJECT
+#         email['From'] = FROM
+#         email['To'] = mailId
+#         email.set_content(TEXT)
 
-        server.send_message(email)
-    server.quit()   
+#         server.send_message(email)
+#     server.quit()   
 
 
 
-def send_otp_email(email,otp):
-    #outlook
-    #send otp to email
 
+
+def send_otp_email(email, otp):
     FROM = 'support@2binnovations.com'
-    user='support@2binnovations.com'
-    pwd='Q@1~3eT51427'
-    server='smtp.office365.com'
-    port=587
-    smtp_use_ssl=False
-    smtp_use_authentication=True
-    smtp_use_tls=True
+    user = 'support@2binnovations.com'
+    pwd=os.getenv('EMAIL_PASSWORD','')
+    server_address = 'smtp.office365.com'
+    port = 587
+    smtp_use_ssl = False
+    smtp_use_authentication = True
+    smtp_use_tls = True
 
+    # Recipient and OTP
     FROM = user
+
     TO = [email]
     SUBJECT = 'Otp for Qcomm Login'
-    TEXT = 'Hi, Your otp for Qcomm login is '+str(otp)+' . This otp is valid for 10 minutes only.'
 
-    if smtp_use_ssl:
-        server = smtplib.SMTP_SSL(server, port)
-    else:
-        server = smtplib.SMTP(server, port)
-    if smtp_use_tls:
-        server.starttls()
-    # server.ehlo()
-    if smtp_use_authentication:
-        server.login(user, pwd)
+    # HTML content with placeholders for icons (hosted URLs recommended)
+    html_content = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+        <meta charset="UTF-8">
+        <title>OTP Email</title>
+        </head>
+        <body style="margin: 0; padding: 0; background-color: #f0f4f8; font-family: Arial, sans-serif;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f0f4f8; height: 100vh;">
+            <tr>
+            <td align="center" valign="middle">
+                <table cellpadding="0" cellspacing="0" width="100%" style="max-width: 420px; background-color: #ffffff; padding: 40px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);">
+                <tr>
+                    <td align="center">
+                    <img src="https://qcomm.co/otp-email-assets/lock-logo.png" alt="OTP Icon" width="80" style="margin-bottom: 20px;">
+                    <h2 style="font-size: 20px; font-weight: 600; color: #333; margin: 0;">One-Time Password (OTP)</h2>
+                    <p style="font-size: 14px; color: #666; margin: 10px 0 20px;">Use the following OTP to securely log in to your account:</p>
+                    <div style="font-size: 28px; font-weight: bold; letter-spacing: 10px; background-color: #1fc7b4; color: white; padding: 15px 0; border-radius: 40px; margin: 20px 0;">
+                        {otp}
+                    </div>
+                    <p style="font-size: 14px; color: #444; margin: 10px 0;">
+                        This OTP is valid for <strong>10 minutes</strong>.<br>Please do not share it with anyone.
+                    </p>
+                    <p style="font-size: 12px; color: #888; margin-top: 30px;">
+                        If you did not request this, you can safely ignore this email or contact our support team.
+                    </p>
+                    <img src="https://qcomm.co/otp-email-assets/qlogo.png" alt="QComm Logo" width="100" style="margin-top: 15px;">
+                    </td>
+                </tr>
+                </table>
+            </td>
+            </tr>
+        </table>
+        </body>
+        </html>
+        """
 
-    for mailId in TO:
-        email = EmailMessage()
-        email['Subject'] = SUBJECT
-        email['From'] = FROM
-        email['To'] = mailId
-        email.set_content(TEXT)
+    try:
+        if smtp_use_ssl:
+            smtp_server = smtplib.SMTP_SSL(server_address, port)
+        else:
+            smtp_server = smtplib.SMTP(server_address, port)
 
-        server.send_message(email)
-    server.quit()
+        if smtp_use_tls:
+            smtp_server.starttls()
+
+        if smtp_use_authentication:
+            smtp_server.login(user, pwd)
+
+        for mailId in TO:
+            email_msg = EmailMessage()
+            email_msg['Subject'] = SUBJECT
+            email_msg['From'] = FROM
+            email_msg['To'] = mailId
+
+            # Add plain text and HTML
+            email_msg.set_content(f'Hi,\n\nYour OTP for Qcomm login is {otp}. This OTP is valid for 10 minutes.')
+            email_msg.add_alternative(html_content, subtype='html')
+
+            smtp_server.send_message(email_msg)
+
+        smtp_server.quit()
+        return("✅ OTP email sent successfully")
+
+    except Exception as e:
+        return("❌ Failed to send OTP email:", str(e))
+
+
 
 
 
@@ -952,3 +1009,26 @@ def excel_generation(request, data_to_send, heading):
     base_url = request.build_absolute_uri('/')[:-1]
     file_url = base_url + '/media/active_directory_users_excel_sheet/' + filename
     return file_url
+
+
+
+
+
+list_details = [
+        {
+            "app_name": "RSS",
+            "app_type": "RSS",
+            "app_description": "Display news from any RSS URL",
+            "app_category": "News",
+            "logo": "assets/img/rss.png"
+
+        },
+        {
+            "app_name": "PPT",
+            "app_type": "PPT",
+            "app_description": "Display PowerPoint slides in a loop",
+            "app_category": "Presentation",
+            "logo": "assets/img/ppt_logo.png"
+        }
+        ]
+

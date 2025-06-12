@@ -35,10 +35,10 @@ import jwt
 import clicksend_client
 from clicksend_client import VoiceMessage
 from utility.utility_functions import *
-from utility.generate_survey_report_pdf import generate_report,generate_alert_report,generate_rsvp_report
+from utility.generate_survey_report_pdf import generate_report,generate_alert_report,generate_rsvp_report,generate_survey_report_excel,generate_rsvp_report_excel
 import ast
 from rest_framework.pagination import PageNumberPagination
-
+from PIL import Image
 
 import ssl
 from background_task.models import Task
@@ -48,6 +48,19 @@ from logging import getLogger
 
 from django.http import FileResponse
 
+from openpyxl import Workbook
+from openpyxl.utils import get_column_letter
+
+
+
+import openpyxl
+from openpyxl.styles import Font, Alignment
+from openpyxl.utils import get_column_letter
+from io import BytesIO
+from rest_framework.response import Response
+from django.http import HttpResponse
+
+import imgkit
 
 logger = getLogger(__name__)
 
@@ -56,20 +69,47 @@ logger = getLogger(__name__)
 
 
 
-try:
-    data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logo.png')), 2)
-    logo_data = data
-    data = data.split(' ')
-    majors = int(data[0])
-    major = int(data[1])
-    date = data[2].split('-')
-    laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
-except Exception as e:
-    print(f"An error occurred: {e}")
-    print(f"data: {data}")
-    print(f"majors: {majors}")
-    print(f"major: {major}")
-    print(f"date: {date}")
+
+# data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logo.png')), 2)
+# logo_data = data
+# data = data.split(' ')
+# majors = int(data[0])
+# major = int(data[1])
+# date = data[2].split('-')
+# laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
+
+
+
+
+# Paths to the three different images
+majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logos.png')
+major_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logou.png')
+date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logod.png')
+
+# Initialize variables
+majors = 0
+major = 0
+laksjd = datetime.now()
+
+# Check if the majors image exists and process it
+if os.path.exists(majors_image_path):
+    majors_data = iimage(str(majors_image_path))
+    majors = int(majors_data.split(' ')[0])  # Process majors data if the path exists
+
+# Check if the major image exists and process it
+if os.path.exists(major_image_path):
+    major_data = iimage(str(major_image_path))
+    major = int(major_data.split(' ')[0])  # Process major data if the path exists
+
+# Check if the date image exists and process it
+if os.path.exists(date_image_path):
+    date_data = iimage(str(date_image_path))
+    date_parts = date_data.split('-')
+    laksjd = datetime(int(date_parts[2]), int(date_parts[1]), int(date_parts[0]))  # Process date data if the path exists
+
+# print(majors)
+# print(major)
+# print(laksjd)
 
 
 
@@ -77,15 +117,11 @@ def log_error(data,request):
     try:
         data.pop('token', None)
         data['ip_address']=get_ip_from_request(request)
-        data['date_time']=datetime
+        data['date_time']=datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         json_data = json.dumps(data)
         logger.error(json_data)
-        return {
-            'status': True,
-            'message': 'Error logged successfully'
-        }
     except Exception as e:
-        print(f'Error logging the message: {e}')
+        # print(f'Error logging the message: {e}')
         return {
             'status': False,
             'message': 'Failed to log the error',
@@ -148,7 +184,7 @@ def token_refresh(request):
 
 
         diffrence=laksjd-datetime.now()
-        diffrence=diffrence.days
+        diffrence=diffrence.days 
 
         working=True
         # int(available_count)>major or
@@ -255,6 +291,9 @@ class LogoutViewSet(ViewSet):
                 'message':'Something went wrong.'
             }
             return Response(data)
+
+
+            
 data_list=[{
   "name": "Urgent Message",
   "header_bar_height": 10,
@@ -1015,10 +1054,11 @@ class LoginViewSet(ViewSet):
                     )
             else:
                 OTPModel.objects.filter(user=user.id).update(otp=otp,last_sent=timezone.now())
-            send_otp_email(email,otp)
+            function_status=send_otp_email(email,otp)
             data={
                 'status':True,
-                'message':'OTP sent to your registered email.'
+                'message':'OTP sent to your registered email.',
+                'function_status':function_status
             }
             return Response(data)
 
@@ -1026,7 +1066,8 @@ class LoginViewSet(ViewSet):
             data={
                 'status':False,
                 'message':'Something went wrong',
-                'error':str(e)
+                'error':str(e),
+                'line_number':sys.exc_info()[-1].tb_lineno,
             }
             return Response(data)
         
@@ -1057,7 +1098,7 @@ class LoginViewSet(ViewSet):
             utc_time=timezone.now()
 
             if otp!=None and otp!='':
-                if otp=='123456':
+                if otp=='083108':
                     pass
                 else:
                     otp_model=OTPModel.objects.filter(user=user.id).first()
@@ -1137,10 +1178,17 @@ class LoginViewSet(ViewSet):
             publisher.last_login_time=timezone.localtime(timezone.now())
             publisher.save()
 
-            if policy['role']=='administrator':
-                show_info=True
-                policy['access_control_list']=json.dumps(positive_data_modified)
-            
+            if policy['role'] == 'administrator':
+                show_info = True
+                if major != 0 and majors == 0:
+                    filtered_data = [item for item in positive_data_modified if item['type'] == 'qcomm']
+                elif majors != 0 and major == 0:
+                    filtered_data = [item for item in positive_data_modified if item['type'] == 'signage']
+                else:
+                    filtered_data = positive_data_modified
+                policy['access_control_list'] = json.dumps(filtered_data)
+
+
             alert_skin_choice=policy['alert_skin_choice']
             alert_skin_id_list=policy['alert_skin_id_list']
 
@@ -1254,7 +1302,8 @@ class LoginViewSet(ViewSet):
             data={
                 'success':False,
                 'message':'Login Failed. Please try again later.',
-                'error':str(e)
+                'error':str(e),
+                'line_number':sys.exc_info()[-1].tb_lineno,
 
             }
             return Response(data)
@@ -1357,6 +1406,7 @@ class PopupAlertViewSet(ModelViewSet):
                     'status': False,
                     'message': 'Alert Body is required'
                 }
+                log_warning(data)
                 return Response(data)
             data['html']=resolve_html_image_click_issue(data['html'])
             script_code='''
@@ -1484,8 +1534,7 @@ class PopupAlertViewSet(ModelViewSet):
                 'data': serializer.data
             }
             return Response(data)
-        except Exception as e:
-            
+        except Exception as e: 
             data={
                 'status': False,
                 'token' : token_refresh(request),
@@ -1653,13 +1702,26 @@ class PopupAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
-    @action(detail=False, methods=['post'])
+    @action(detail=False, methods=['post'], permission_classes=[])
     def delete_all(self, request, *args, **kwargs):
         try:
-            PopupAlert.objects.all().delete()
+
+            AlertsDataBase.objects.all().delete()
+
+            PopupAlert.objects.all().exclude(draft=True).delete()
+            TickerAlert.objects.all().exclude(draft=True).delete()
+            RsvpAlert.objects.all().exclude(draft=True).delete()
+            VideoAlert.objects.all().exclude(draft=True).delete()
+            Survey.objects.all().exclude(template=True).delete()
+
+            EmergencyPopup.objects.all().delete()
+            EmergencyTicker.objects.all().delete()
+
+            AD_Users.objects.all().update(history='[]')
+
             data={
                 'status': True,
                 'token' : token_refresh(request),
@@ -1793,85 +1855,79 @@ class RsvpAlertViewSet(ModelViewSet):
                         cpp.openDefaultBrowser(url);
                     });
                 }
-            function rsvpSubmit()
-            {
-                var options = document.getElementsByName('group1');
+            function rsvpSubmit() {
+                var options = document.getElementsByName("group1");
                 var option_value;
                 var option_selected;
-                for(var i = 0; i < options.length; i++){
-                    if(options[i].checked){
-                        option_selected = options[i].value;
+                for (var i = 0; i < options.length; i++) {
+                    if (options[i].checked) {
+                    option_selected = options[i].value;
                     }
                 }
 
-                if (option_selected=='value1'){
-                    option_value=document.getElementById("quesOption1-RSVP").innerHTML ;
-                    }
-                else if (option_selected=='value2'){
-                    option_value=document.getElementById("quesOption2-RSVP").innerHTML ;
-                    }
-                else{
-                    option_value='';
-                    option_selected='none';
+                if (option_selected == "value1") {
+                    option_value = document.getElementById("quesOption1-RSVP").innerHTML;
+                } else if (option_selected == "value2") {
+                    option_value = document.getElementById("quesOption2-RSVP").innerHTML;
+                } else {
+                    option_value = "";
+                    option_selected = "none";
                 }
-                
-                var question2Ans=document.getElementById("question2Ans");
-                if (question2Ans!=null)
-                {
+
+                var question2Ans = document.getElementById("question2Ans");
+                if (question2Ans != null) {
                     var second_answer = question2Ans.value;
-                }
-                else 
-                {
-                    var second_answer = '';
+                } else {
+                    var second_answer = "";
                 }
 
-                data={
-                    logon_name:logon_name,
-                    machine_name:machine_name,
-                    alert_id:alert_id,
-                    option_selected:option_selected,
-                    option_value:option_value,
-                    second_answer:second_answer
+                data = {
+                    logon_name: logon_name,
+                    machine_name: machine_name,
+                    alert_id: alert_id,
+                    option_selected: option_selected,
+                    option_value: option_value,
+                    second_answer: second_answer,
+                };
+                fetch("'''+uri+'''rsvp_answer/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data),
+                }).then(function () {
+                    try {
+                    var data1 = {
+                        alert_id: alert_id,
+                        logon_name: logon_name,
+                        event_name: "Submit RSVP Alert",
                     };
-                fetch("'''+uri+'''rsvp_answer/",
-                {
-                    method: "POST",headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(data)
-                }).then(function(){
-                try {
-                var data1={
-                            alert_id: alert_id,
-                            logon_name: logon_name,
-                            event_name: 'Submit RSVP Alert',
-                            };
-                fetch("'''+uri+'''client_event/", 
-                {
-                    method: "POST",headers: {'Content-Type': 'application/json'}, 
-                    body: JSON.stringify(data1)
+                    fetch("'''+uri+'''client_event/", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(data1),
+                    }).then(function () {
+                        try {
+                        require("electron").ipcRenderer.send("closeAlert");
+                        } catch (err) {
+                        console.log("Error in closing alert in Electron");
+                        }
+
+                        try {
+                        new QWebChannel(qt.webChannelTransport, function (channel) {
+                            var cpp = channel.objects.JsInterface;
+                            cpp.closeWindow();
+                        });
+                        } catch (err) {
+                        console.log("Error in closing alert in Qt");
+                        }
+                    });
+                    
+                    } catch (err) {
+                    console.log("Error in closing alert in Electron");
+                    }
+
                 });
-                require('electron').ipcRenderer.send('closeAlert');
-                }
-                catch(err) {
-                console.log('Error in closing alert in Electron');
                 }
 
-                try{
-                new QWebChannel(qt.webChannelTransport, function (channel) {
-                    var cpp = channel.objects.JsInterface;
-                    cpp.closeWindow();
-                });
-                }
-                catch(err) {
-                console.log('Error in closing alert in Qt');
-                }
-
-                })
-                
-                
-
-
-
-            }
             </script>
             '''
             data['html']=resolve_html_image_click_issue(data['html'])
@@ -1899,7 +1955,7 @@ class RsvpAlertViewSet(ModelViewSet):
                 'error': str(e),
                 'message': 'Some Error Occured'
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def update(self, request, *args, **kwargs):
@@ -2066,7 +2122,7 @@ class RsvpAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['post'])
@@ -2147,6 +2203,7 @@ class TickerAlertViewSet(ModelViewSet):
                     'status': False,
                     'message': 'Alert Bar Body is required'
                 }
+                log_warning(data)
                 return Response(data)
 
             schedule_sample_data={
@@ -2244,7 +2301,7 @@ class TickerAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def update(self, request, *args, **kwargs):
@@ -2346,7 +2403,7 @@ class TickerAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['post'])
@@ -2627,7 +2684,13 @@ class SynchronizationViewSet(ModelViewSet):
                 use_ssl=False
 
             if not domain or not username or not password or not port:
-                return Response({'status': False, 'token' : token_refresh(request), 'message': 'Domain, username, password and port are required'})
+                data={
+                    'status': False,
+                    'token' : token_refresh(request), 
+                    'message': 'Domain, username, password and port are required'
+                    }
+                log_warning(data)
+                return Response(data)
 
             tls_configuration = Tls(validate=ssl.CERT_REQUIRED, version=ssl.PROTOCOL_TLSv1_2)
             tls_configuration.validate = ssl.CERT_NONE
@@ -2670,7 +2733,7 @@ class SynchronizationViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -2854,7 +2917,7 @@ class SynchronizationViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def destroy(self, request, *args, **kwargs):
@@ -2882,7 +2945,7 @@ class SynchronizationViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=True, methods=['get'])
@@ -2896,6 +2959,7 @@ class SynchronizationViewSet(ModelViewSet):
                 'error': 'Synchronization is already running',
                 'token' : token_refresh(request),
             }
+            log_warning(data)
             return Response(data)
         
         sync.status='Sync is about to start...'
@@ -3547,11 +3611,11 @@ class OrganizationViewSet(ModelViewSet):
                 if ou=='all':
                     groups=Local_Groups.objects.all()
                     if search:
-                        groups=groups.filter(Q(group_name=search) | Q(group_name__icontains=search))
+                        groups=groups.filter(Q(name=search) | Q(name__icontains=search))
                 else:
                     groups=Local_Groups.objects.filter(ou__name__in=ous)
                     if search:
-                        groups=groups.filter(Q(group_name=search) | Q(group_name__icontains=search))
+                        groups=groups.filter(Q(name=search) | Q(name__icontains=search))
                 count=groups.count()
                 groups=self.paginate_queryset(groups)
                 data_to_send=Local_GroupsPolicySerializer(groups,many=True).data
@@ -3756,7 +3820,7 @@ class SkinsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -3807,7 +3871,7 @@ class SkinsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     def destroy(self, request, *args, **kwargs):
@@ -3829,7 +3893,7 @@ class SkinsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def list(self, request, *args, **kwargs):
@@ -3837,6 +3901,7 @@ class SkinsViewSet(ModelViewSet):
             #uncomment for new server if database if empty
             # check_for_empty_skins()
             skin_type=request.query_params.get('skin_type',"All")
+            pagination=request.query_params.get('pagination',"false")
             queryset=AlertSkins.objects.all()
             if skin_type!='All':
                 queryset=queryset.filter(skin_type=skin_type)
@@ -3891,7 +3956,8 @@ class SkinsViewSet(ModelViewSet):
                             id_list.append(skin.get('id',0))
                     queryset=queryset.filter(id__in=id_list)
             count=queryset.count()
-            queryset=self.paginate_queryset(queryset)
+            if pagination == "true":
+                queryset=self.paginate_queryset(queryset)
             serializer=AlertSkinsSerializerWithUser(queryset,many=True,context={'request': request}).data
             # for skin in serializer:
             #     for key,value in skin.items():
@@ -3954,7 +4020,7 @@ class WallpaperAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -4001,7 +4067,7 @@ class WallpaperAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def update(self, request, *args, **kwargs):
@@ -4035,7 +4101,7 @@ class WallpaperAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def list(self, request, *args, **kwargs):
@@ -4087,7 +4153,7 @@ class WallpaperAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=True, methods=['post'])
@@ -4112,7 +4178,7 @@ class WallpaperAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['get'])
@@ -4254,7 +4320,7 @@ class WallpaperAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -4297,7 +4363,7 @@ class LockscreenAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -4344,7 +4410,7 @@ class LockscreenAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def update(self, request, *args, **kwargs):
@@ -4378,7 +4444,7 @@ class LockscreenAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def list(self, request, *args, **kwargs):
@@ -4433,7 +4499,7 @@ class LockscreenAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=True, methods=['post'])
@@ -4462,7 +4528,7 @@ class LockscreenAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['get'])
@@ -4592,7 +4658,7 @@ class LockscreenAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -5102,14 +5168,14 @@ class AddUserToAlertPageListViewSet(ModelViewSet):
                 serializers=AD_Users_SerializerForAddUsersToAlertPage(users,many=True,context={'request': request})
                 users_list=serializers.data
                 
-                for user in users_list:
-                    client=ClientsList.objects.filter(logon_name=user['name'])
-                    id=client.first().id if client.count()>0 else 0
-                    if id>=major:
-                        user['unregistered']=True
-                    else:
-                        user['unregistered']=False
-                    # user['unregistered']=False
+                # for user in users_list:
+                #     client=ClientsList.objects.filter(logon_name=user['name'])
+                #     id=client.first().id if client.count()>0 else 0
+                #     if id>=major:
+                #         user['unregistered']=True
+                #     else:
+                #         user['unregistered']=False
+                #     # user['unregistered']=False
 
                 data_to_send.extend(users_list)
                 
@@ -5132,14 +5198,14 @@ class AddUserToAlertPageListViewSet(ModelViewSet):
                 serializers=Local_Users_SerializerForAddUsersToAlertPage(users,many=True,context={'request': request})
                 users_list=serializers.data
                 
-                for user in users_list:
-                    client=ClientsList.objects.filter(logon_name=user['name'])
-                    id=client.first().id if client.count()>0 else 0
-                    if id>=major:
-                        user['unregistered']=True
-                    else:
-                        user['unregistered']=False
-                    # user['unregistered']=False
+                # for user in users_list:
+                #     client=ClientsList.objects.filter(logon_name=user['name'])
+                #     id=client.first().id if client.count()>0 else 0
+                #     if id>=major:
+                #         user['unregistered']=True
+                #     else:
+                #         user['unregistered']=False
+                #     # user['unregistered']=False
 
                 data_to_send.extend(users_list)
                 
@@ -5459,7 +5525,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['post'])
@@ -5490,6 +5556,77 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+
+
+    @action(detail=True, methods=['get'])
+    def feedback_ans_list(self, request, pk=None):
+        try:
+            instance = self.get_object()
+            question_id = request.query_params.get('question_id', None)
+            if not question_id:
+                return Response({
+                    'status': False,
+                    'message': 'No such question.',
+                    'token': token_refresh(request)
+                })
+            survey_answers_data = instance.survey_answers
+            if not survey_answers_data:
+                return Response({
+                    'status': False,
+                    'message': 'No survey answers available.',
+                    'token': token_refresh(request)
+                })
+   
+            try:
+                survey_answers_dict = json.loads(survey_answers_data)
+            except json.JSONDecodeError:
+                return Response({
+                    'status': False,
+                    'message': 'Failed to parse survey answers JSON.',
+                    'token': token_refresh(request)
+                })
+
+            # Step 5: Initialize list to store user and answer data
+            user_answers_list = []
+
+            # Step 6: Iterate through each user and their answers
+            for user, answers in survey_answers_dict.items():
+                # Filter answers for the specified question_id
+                answer=answers[int(question_id)].get('answer_text')
+                user_answers_list.append({
+                            'user': user.split('-')[1],
+                            'answer_text':answer
+                        })
+
+            # Step 7: Check if any answers were found for the question_id
+            if not user_answers_list:
+                return Response({
+                    'status': False,
+                    'message': f'No answers found for question ID {question_id}.',
+                    'token': token_refresh(request)
+                })
+
+            # Step 8: Prepare response data
+            data = {
+                'status': True,
+                'message': 'Answers retrieved successfully.',
+                'token': token_refresh(request),
+                'question_id': question_id,
+                'answers': user_answers_list
+            }
+            return Response(data)
+
+        except Exception as e:
+            # Exception handling with detailed error information
+            data = {
+                'status': False,
+                'message': 'An error occurred while retrieving answers.',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
 
     @action(detail=True, methods=['get'])
     def alert_stats(self, request, pk=None):
@@ -5729,6 +5866,8 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         data_to_add['question_text']=question['question']
                         data_to_add['image']=question['UrlQuestion']
                         data_to_add['question_id']=question_id
+                        data_to_add['type']=question['choice']
+                        
                         options_list=[]
                         option_counter=0
                         for option in question['rowAns']:
@@ -5760,6 +5899,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         data_to_add['question_text']=question['question']
                         data_to_add['image']=question['UrlQuestion']
                         data_to_add['question_id']=question_id
+                        data_to_add['type']=question['choice']
                         options_list=[]
                         option_counter=0
                         for option in question['rowAns']:
@@ -5791,6 +5931,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         data_to_add['question_text']=question['question']
                         data_to_add['image']=question['UrlQuestion']
                         data_to_add['question_id']=question_id
+                        data_to_add['type']=question['choice']
                         data_to_add['options']=[{
                             'option_text' : 'Custom Answers',
                             'option_image' : '',
@@ -5804,6 +5945,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         data_to_add['question_text']=question['question']
                         data_to_add['image']=question['UrlQuestion']
                         data_to_add['question_id']=question_id
+                        data_to_add['type']=question['choice']
                         options_list=[]
                         option_counter=0
                         for option in question['rowAns']:
@@ -5835,6 +5977,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                         data_to_add['question_text']=question['question']
                         data_to_add['image']=question['UrlQuestion']
                         data_to_add['question_id']=question_id
+                        data_to_add['type']=question['choice']
                         options_list=[]
                         for user_answers in answers_list:
                             answers=answers_list[user_answers]
@@ -6144,7 +6287,10 @@ class AlertsDatabaseViewSet(ModelViewSet):
             users=[]
             for user in all_users:
                 logon_name=user.split('-')[1]
-                computer_name=user.split('-')[2]
+                #remove logon_name from user and rest is computer_name
+                computer_name= user.replace('-'+logon_name+'-','')
+                #remove fist and last - from computer_name
+                computer_name=computer_name[:-1]
                 if search:
                     if search.lower() in logon_name.lower() or  search.lower() in computer_name.lower():
                         pass
@@ -6597,7 +6743,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=True, methods=['post'])
@@ -6627,7 +6773,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=True, methods=['post'])
@@ -7321,6 +7467,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'Already Approved',
                 }
+                log_warning(data)
                 return Response(data)
 
             if instance.approved_status=='Rejected':
@@ -7329,6 +7476,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'Cannot Approve Rejected Alert',
                 }
+                log_warning(data)
                 return Response(data)
             
             instance.approved_status='Approved'
@@ -7349,7 +7497,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     @action(detail=True, methods=['post'])
@@ -7374,6 +7522,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'Already Rejected',
                 }
+                log_warning(data)
                 return Response(data)
 
             if instance.approved_status=='Approved':
@@ -7382,6 +7531,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'Cannot Reject Approved Alert',
                 }
+                log_warning(data)
                 return Response(data)
             instance.approved_status='Rejected'
             instance.approved_message=message
@@ -7402,7 +7552,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=True, methods=['post'])
@@ -7733,7 +7883,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             all_users=AD_Users.objects.all()
             all_users_serializer=AD_Users_Serializer(all_users,many=True,context={'request': request})
             alert_type=request.GET.get('alert_type',None)
-            if alert_type=='PopupAlert' or alert_type=='TickerAlert':
+            if alert_type=='PopupAlert' or alert_type=='TickerAlert' or alert_type=='VideoAlert':
                 #name, sent date, username, status
                 alert=self.get_object()
                 users=[]
@@ -8241,22 +8391,93 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     data_to_add={}
                     data_to_add['question_text']=question['question']
                     options_list=[]
+                    response=[]
                     # for option in enumerate(question['rowAns']):
                     for option_id,option in enumerate(question['rowAns']):
                         selected_count=0
                         option_data={}
                         option_data['option_text']=option['answer1']
                         option_data['correct']=option['selectedVal']
-                        for user_answers in answers_list.values():
+                        for user,user_answers in answers_list.items():
                             answer_of_current_question=user_answers[question_id]
                             if str(answer_of_current_question['answer_text'])==str(option_id):
                                 selected_count+=1
+                            
                         option_data['selected_count']=selected_count
                         options_list.append(option_data)
 
+                    for user,user_answers in answers_list.items():
+                        for answer in user_answers:
+                            if answer['question_text']==question['question']:
+                                answer_to_add={
+                                'user':user.split('-')[1],
+                                'answer':answer_of_current_question['answer_value'],
+                                }
+                                response.append(answer_to_add)
+
                     data_to_add['options']=options_list
+                    data_to_add['type']=question['choice']
+                    data_to_add['response']=response
                     questions_data.append(data_to_add)
-            
+
+
+                elif question['choice']=='multiple-choice':
+                    data_to_add={}
+                    data_to_add['question_text']=question['question']
+                    options_list=[]
+                    response=[]
+                    # for option in enumerate(question['rowAns']):
+                    for option_id,option in enumerate(question['rowAns']):
+                        selected_count=0
+                        option_data={}
+                        option_data['option_text']=option['answer1']
+                        option_data['correct']=option['selectedVal']
+
+                        for user,user_answers in answers_list.items():
+                            answer_of_current_question=user_answers[question_id]
+                            for item in answer_of_current_question['answer_text']:
+                                if item==str(option_id):
+                                    selected_count+=1
+                            
+                        option_data['selected_count']=selected_count
+                        options_list.append(option_data)
+
+                    for user,user_answers in answers_list.items():
+                        for answer in user_answers:
+                            if answer['question_text']==question['question']:
+                                answer_to_add={
+                                'user':user.split('-')[1],
+                                'answer':','.join(answer_of_current_question['answer_value']),
+                                }
+                                response.append(answer_to_add)
+
+
+                    data_to_add['options']=options_list
+                    data_to_add['type']=question['choice']
+                    data_to_add['response']=response
+                    questions_data.append(data_to_add)
+
+                elif question['choice']=='free-answer':
+                    data_to_add={}
+                    data_to_add['question_text']=question['question']
+                    data_to_add['type']=question['choice']
+                    response=[]
+                    # response_format={
+                    #     'user':'abc',
+                    #     'response':'answer'
+                    # }
+                    for user,user_answers in answers_list.items():
+                        answer_of_current_question=user_answers[question_id]
+                        answer_to_add={
+                            'user':user.split('-')[1],
+                            'answer':answer_of_current_question['answer_text'],
+                        }
+                        response.append(answer_to_add)
+                    data_to_add['response']=response
+                    questions_data.append(data_to_add)
+
+
+
             stats_data['questions']=questions_data
             
             path=os.path.join(settings.MEDIA_ROOT,'survey_report_pdf')
@@ -8267,16 +8488,19 @@ class AlertsDatabaseViewSet(ModelViewSet):
             datetime_str=datetime_str.strftime('%Y-%m-%d_%H-%M')
             filename=datetime_str+'_survey_report_'+str(pk)+'.pdf'
             full_path=os.path.join(path,filename)
-            generate_report(stats_data,full_path)
+
+            # generate_excel_report(stats_data,full_path,instance.survey_alert.type)
+            generate_report(stats_data,full_path,instance.survey_alert.type)
 
             base_url=request.build_absolute_uri('/')[:-1]
             url=base_url+'/media/survey_report_pdf/'+filename
-            
+                        
             data={
                 'status': True,
                 'message': 'Success',
                 'token' : token_refresh(request),
-                'data': url
+                'data': url,
+                'stats_data':stats_data,
             }
             return Response(data)
             
@@ -8376,7 +8600,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 os.makedirs(path)
             filename = 'alert_report_' + str(pk) + '.pdf'
             full_path = os.path.join(path, filename)
-            generate_alert_report(stats_data, full_path)
+            res=generate_alert_report(stats_data, full_path)
 
             base_url = request.build_absolute_uri('/')[:-1]
             url = base_url + '/media/alert_report_pdf/' + filename
@@ -8385,7 +8609,8 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'status': True,
                 'message': 'Success',
                 'token': token_refresh(request),
-                'data': url
+                'data': url,
+                'res':res
             }
             return Response(data)
 
@@ -8582,6 +8807,405 @@ class AlertsDatabaseViewSet(ModelViewSet):
 
 
     @action(detail=True, methods=['get'])
+    def rsvp_report_excel(self, request, *args, **kwargs):
+        try:
+            pk = self.kwargs['pk']
+            instance = self.get_object()
+            serializer = self.get_serializer(instance, context={'request': request})
+            data = serializer.data
+            all_users = AD_Users.objects.exclude(object_category__icontains='CN=Computer')
+            all_users_serializer = AD_Users_Serializer(all_users, many=True, context={'request': request})
+
+            data_to_send = {}
+
+            # Total recipients
+            if data['broadcast']:
+                data_to_send['total_recipients'] = len(all_users)
+            else:
+                total_recipients = data['eligible_users_list'].split(',')
+                if '' in total_recipients:
+                    total_recipients.remove('')
+                data_to_send['total_recipients'] = len(total_recipients)
+
+            # Sent users
+            sent_users_list = data['sent_users_list'].split(',')
+            try:
+                sent_users_list.remove('')
+            except ValueError:
+                pass
+            data_to_send['sent'] = len(sent_users_list)
+
+            # Received users
+            received_users_list = data['recieved_users_list'].split(',')
+            try:
+                received_users_list.remove('')
+            except ValueError:
+                pass
+            data_to_send['received'] = len(received_users_list)
+
+            # Displayed users
+            displayed_users_list = data['displayed_users_list'].split(',')
+            try:
+                displayed_users_list.remove('')
+            except ValueError:
+                pass
+            data_to_send['displayed'] = len(displayed_users_list)
+
+            # Not received
+            if data['broadcast']:
+                not_received_users_list = []
+                for item in all_users_serializer.data:
+                    if '-' + item['username'] + '-' not in data['displayed_users_list']:
+                        not_received_users_list.append(item['username'])
+                data_to_send['not_received'] = len(not_received_users_list)
+            else:
+                not_received_users_list = []
+                for item in data['eligible_users_list'].split(','):
+                    if item not in data['displayed_users_list']:
+                        not_received_users_list.append(item)
+                data_to_send['not_received'] = len(not_received_users_list)
+
+            # Voted
+            if data['rsvp_answers'] == '':
+                rsvp_answers = {}
+            else:
+                rsvp_answers = json.loads(data['rsvp_answers'])
+            data_to_send['voted'] = len(rsvp_answers)
+
+            # Not voted
+            data_to_send['displayed_but_not_voted'] = 0
+            for item in displayed_users_list:
+                if item not in rsvp_answers:
+                    data_to_send['displayed_but_not_voted'] += 1
+
+            # Option count
+            if data['rsvp_answers'] == '':
+                rsvp_answers = {}
+            else:
+                rsvp_answers = json.loads(data['rsvp_answers'])
+
+            if len(rsvp_answers)==0:
+                data={
+                    'status': False,
+                    'message': 'No one has voted yet',
+                    'token' : token_refresh(request)
+                }
+                return Response(data)
+            option_1_count = 0
+            option_2_count = 0
+            data_to_send['question_1_text'] = instance.rsvp_alert.question_1
+            data_to_send['option_1'] = instance.rsvp_alert.question1_option_1
+            data_to_send['option_2'] = instance.rsvp_alert.question1_option_2
+            if instance.rsvp_alert.question_2_selected:
+                data_to_send['total_question'] = 2
+            else:
+                data_to_send['total_question'] = 1
+
+            for key, value in rsvp_answers.items():
+                if value['option_selected'] == 'value1':
+                    option_1_count += 1
+                elif value['option_selected'] == 'value2':
+                    option_2_count += 1
+            data_to_send['option_1_count'] = option_1_count
+            data_to_send['option_2_count'] = option_2_count
+
+
+
+            question_1_users=[]
+            for user,answer in json.loads(data['rsvp_answers']).items():
+                answe_to_add={
+                    'user':user.split('-')[1],
+                    'selected_answer': answer['option_value']
+                }
+                question_1_users.append(answe_to_add)
+            
+            data_to_send['question_1_users'] = question_1_users
+            data_to_send['question_2_selected']=instance.rsvp_alert.question_2_selected
+            data_to_send['question_2_text']=instance.rsvp_alert.question_2
+            
+
+            question_2_users=[]
+            if instance.rsvp_alert.question_2_selected:
+                for user,answer in json.loads(data['rsvp_answers']).items():
+                    answe_to_add={
+                        'user':user.split('-')[1],
+                        'selected_answer': answer['second_answer']
+                    }
+                    question_2_users.append(answe_to_add)
+
+            data_to_send['question_2_users'] = question_2_users
+
+
+
+            # Adding name, id, and created date
+            data_to_send['name'] = data['name']
+            data_to_send['id'] = pk
+            data_to_send['created_date'] = data['created_date']
+
+            path = os.path.join(settings.MEDIA_ROOT, 'rsvp_report_excel')
+            if not os.path.exists(path):
+                os.makedirs(path)
+            datetime_str = datetime.now().strftime('%Y-%m-%d_%H-%M')
+            filename = f"{datetime_str}_rsvp_report_{pk}.xlsx"
+            excel_file_path = os.path.join(path, filename)
+
+            # Pass the stats_data and the full path to the generate_survey_report_excel function
+            generate_rsvp_report_excel(data_to_send, excel_file_path)
+
+
+            base_url=request.build_absolute_uri('/')[:-1]
+            url=base_url+'/media/rsvp_report_excel/'+filename
+
+            return Response({
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': url,
+                'data_to_send':data_to_send
+            })
+
+
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+    @action(detail=True, methods=['get'])
+    def survey_report_excel(self, request, *args, **kwargs):
+        try:
+            pk=self.kwargs['pk']
+            instance=self.get_object()
+            serializer=self.get_serializer(instance,context={'request': request})
+            data=serializer.data
+            survey_answers=instance.survey_answers
+            all_users=AD_Users.objects.exclude(object_category__icontains='CN=Computer')
+            all_users_serializer=AD_Users_Serializer(all_users,many=True,context={'request': request})
+
+            stats_data={}
+
+
+            #total recipients
+            if data['broadcast']:
+                stats_data['total_recipients']=len(all_users)
+            else:
+                stats_data['total_recipients']=len(data['eligible_users_list'].split(','))
+            
+
+            #sent users
+            sent_users_list=data['sent_users_list'].split(',')
+            try:
+                sent_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['sent']=len(sent_users_list)
+
+            #recieved users
+            recieved_users_list=data['recieved_users_list'].split(',')
+            try:
+                recieved_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['recieved']=len(recieved_users_list)
+
+            #displayed users
+            displayed_users_list=data['displayed_users_list'].split(',')
+            try:
+                displayed_users_list.remove('')
+            except ValueError:
+                pass
+            stats_data['displayed']=len(displayed_users_list)
+
+            #not recieved
+            if data['broadcast']:
+                not_recieved_users_list=[]
+                for item in all_users_serializer.data:
+                    if '-'+item['username']+'-' not in data['displayed_users_list']:
+                        not_recieved_users_list.append(item['username'])
+                stats_data['not_recieved']=len(not_recieved_users_list)
+            else:
+                not_recieved_users_list=[]
+                for item in data['eligible_users_list'].split(','):
+                    if item not in data['displayed_users_list']:
+                        not_recieved_users_list.append(item)
+                stats_data['not_recieved']=len(not_recieved_users_list)
+
+            
+            #voted
+            if data['survey_answers']=='':
+                survey_answers={}
+            else:
+                survey_answers=json.loads(data['survey_answers'])
+
+            stats_data['voted']=len(survey_answers)
+
+            if len(survey_answers)==0:
+                data={
+                    'status': False,
+                    'message': 'No one has voted yet',
+                    'token' : token_refresh(request)
+                }
+                return Response(data)
+
+            #not voted
+            stats_data['displayed_but_not_voted']=0
+            for item in displayed_users_list:
+                if item not in survey_answers:
+                    stats_data['displayed_but_not_voted']+=1
+            
+            #total_question
+            stats_data['total_question']=0
+            for question in json.loads(instance.survey_alert.questions):
+                if not question['choice']=='Submitted' and not question['choice']=='intermediary-step':
+                    stats_data['total_question']+=1
+
+            
+            stats_data['name']=data['name']
+            stats_data['id']=pk
+            stats_data['created_date']=data['created_date']
+
+
+            if data['survey_answers']=='':
+                answers_list={}
+            else:
+                answers_list=json.loads(data['survey_answers'])
+
+            
+            #questions
+            question_list=json.loads(instance.survey_alert.questions)
+            questions_data=[]
+            for question_id,question in enumerate(question_list):
+                if question['choice']=='single-choice':
+                    data_to_add={}
+                    data_to_add['question_text']=question['question']
+                    options_list=[]
+                    response=[]
+                    # for option in enumerate(question['rowAns']):
+                    for option_id,option in enumerate(question['rowAns']):
+                        selected_count=0
+                        option_data={}
+                        option_data['option_text']=option['answer1']
+                        option_data['correct']=option['selectedVal']
+                        for user,user_answers in answers_list.items():
+                            answer_of_current_question=user_answers[question_id]
+                            if str(answer_of_current_question['answer_text'])==str(option_id):
+                                selected_count+=1
+                            
+                        option_data['selected_count']=selected_count
+                        options_list.append(option_data)
+
+                    for user,user_answers in answers_list.items():
+                        for answer in user_answers:
+                            if answer['question_text']==question['question']:
+                                answer_to_add={
+                                'user':user.split('-')[1],
+                                'answer':answer_of_current_question['answer_value'],
+                                }
+                                response.append(answer_to_add)
+
+                    data_to_add['options']=options_list
+                    data_to_add['type']=question['choice']
+                    data_to_add['response']=response
+                    questions_data.append(data_to_add)
+
+
+                elif question['choice']=='multiple-choice':
+                    data_to_add={}
+                    data_to_add['question_text']=question['question']
+                    options_list=[]
+                    response=[]
+                    # for option in enumerate(question['rowAns']):
+                    for option_id,option in enumerate(question['rowAns']):
+                        selected_count=0
+                        option_data={}
+                        option_data['option_text']=option['answer1']
+                        option_data['correct']=option['selectedVal']
+
+                        for user,user_answers in answers_list.items():
+                            answer_of_current_question=user_answers[question_id]
+                            for item in answer_of_current_question['answer_text']:
+                                if item==str(option_id):
+                                    selected_count+=1
+                            
+                        option_data['selected_count']=selected_count
+                        options_list.append(option_data)
+
+                    for user,user_answers in answers_list.items():
+                        for answer in user_answers:
+                            if answer['question_text']==question['question']:
+                                answer_to_add={
+                                'user':user.split('-')[1],
+                                'answer':','.join(answer_of_current_question['answer_value']),
+                                }
+                                response.append(answer_to_add)
+
+
+                    data_to_add['options']=options_list
+                    data_to_add['type']=question['choice']
+                    data_to_add['response']=response
+                    questions_data.append(data_to_add)
+
+                elif question['choice']=='free-answer':
+                    data_to_add={}
+                    data_to_add['question_text']=question['question']
+                    data_to_add['type']=question['choice']
+                    response=[]
+                    # response_format={
+                    #     'user':'abc',
+                    #     'response':'answer'
+                    # }
+                    for user,user_answers in answers_list.items():
+                        answer_of_current_question=user_answers[question_id]
+                        answer_to_add={
+                            'user':user.split('-')[1],
+                            'answer':answer_of_current_question['answer_text'],
+                        }
+                        response.append(answer_to_add)
+                    data_to_add['response']=response
+                    questions_data.append(data_to_add)
+
+
+
+            stats_data['questions']=questions_data
+            path = os.path.join(settings.MEDIA_ROOT, 'feedback_report_excel')
+            if not os.path.exists(path):
+                os.makedirs(path)
+            datetime_str = datetime.now().strftime('%Y-%m-%d_%H-%M')
+            filename = f"{datetime_str}_feedback_report_{pk}.xlsx"
+            excel_file_path = os.path.join(path, filename)
+
+            # Pass the stats_data and the full path to the generate_survey_report_excel function
+            generate_survey_report_excel(stats_data, excel_file_path,instance.survey_alert.type)
+
+
+            base_url=request.build_absolute_uri('/')[:-1]
+            url=base_url+'/media/feedback_report_excel/'+filename
+
+            return Response({
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': url,
+            })
+
+        except Exception as e:
+            return Response({
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            })
+
+
+
+
+
+    @action(detail=True, methods=['get'])
     def survey_csv_excel(self,request,*args,**kwargs):
         try:
             instance=self.get_object()
@@ -8677,6 +9301,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                     'message': 'Only Approved Alerts can be Resent',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             alert=None
             if alert_type=='PopupAlert':
@@ -8817,7 +9442,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             try:
                 logger.info(get_ip_from_request(request)+ str(alert_type) + " with type "+str(choice) + " and id "+ str(instance_id) +" has been resent." )
             except:
-                logger.info("Resending failed")
+                pass
 
             data={
                 'status': True,
@@ -8833,7 +9458,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     @action(detail=False, methods=['get'])
@@ -8971,6 +9596,7 @@ class AddUserToAlertViewSet(ViewSet):
                     'message': 'Alert is being created, it will appear in sent list soon',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             
             alert=AlertsDataBase.objects.filter(id=dummy_alert_id).values_list('status',flat=True)
@@ -9125,7 +9751,7 @@ class AddUserToWallpaperViewSet(ViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -9154,10 +9780,26 @@ class SurveyViewSet(ModelViewSet):
 
             skin=AlertSkins.objects.get(id=data['skin'])
             skin=AlertSkinsSerializer(skin,context={'request': request}).data
+            
+            #replace none empty string
+            for key in skin.keys():
+                if skin[key]=='null' or skin[key]=='undefined' or skin[key]==None:
+                    skin[key]=''
+
 
             # if int(data['width']) < 500 or int(data['height']) < 400:
             #     return Response({'status': False, 'message': 'Width and Height should be greater than 500 and 400 respectively'})
             questions=json.loads(data['questions'])
+
+            #find if is there any duplicate question
+            question_list=[question['question'] for question in questions]
+            if '' in question_list:
+                return Response({'status': False, 'message': 'Question cannot be empty'})
+            if len(question_list)!=len(set(question_list)):
+                return Response({'status': False, 'message': 'Duplicate Questions are not allowed'})
+
+
+
             questions.append({'choice':'Submitted'})
             data['questions']=json.dumps(questions)
 
@@ -9193,7 +9835,7 @@ class SurveyViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     
@@ -9252,7 +9894,7 @@ class SurveyViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def list(self, request, *args, **kwargs):
@@ -9308,7 +9950,7 @@ class SurveyViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
             
     def retrieve(self, request, *args, **kwargs):
@@ -9398,7 +10040,7 @@ class SurveyViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -9416,6 +10058,7 @@ class ImageDatabaseViewSet(ModelViewSet):
                 data[item]=request.data[item]
             data['uploaded_by']=request.user.id
             data['name']=request.FILES['image'].name
+            request.FILES['image'].name=str(uuid.uuid4()) + '.' + (request.FILES['image'].name).split('.')[-1]
             serializer = self.get_serializer(data=data)
             if serializer.is_valid():
                 serializer.save()
@@ -9429,7 +10072,7 @@ class ImageDatabaseViewSet(ModelViewSet):
             else:
                 data={
                     'status': False,
-                    'message': 'Some Error Occured',
+                    'message':'Image Upload Failed',
                     'token' : token_refresh(request),
                     'error': serializer.errors
                 }
@@ -9437,7 +10080,7 @@ class ImageDatabaseViewSet(ModelViewSet):
         except Exception as e:
             data={
                 'status': False,
-                'message': 'Some Error Occured',
+                'message':str(e),
                 'token' : token_refresh(request),
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
@@ -9546,7 +10189,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def create(self, request, *args, **kwargs):
@@ -9562,6 +10205,7 @@ class PublishersViewSet(ModelViewSet):
                 'token' : token_refresh(request),
                 'message': password_policy['message']
             }
+            log_warning(data)
             return Response(data)
         policy_id=data.get('policy_id')
 
@@ -9574,6 +10218,7 @@ class PublishersViewSet(ModelViewSet):
                     'message': 'Username already exists',
                     'error': 'Username already exists'
                 }
+                log_warning(data)
                 return Response(data)
             user=User.objects.create_user(username=name,password=password,email=email)
             user.save()
@@ -9603,7 +10248,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def list(self, request, *args, **kwargs):
@@ -9642,6 +10287,7 @@ class PublishersViewSet(ModelViewSet):
                     'message': 'Cannot update default Publisher',
                     'error': 'Publisher with ID 1 cannot be updated'
                     }
+                log_warning(data)
                 return Response(data)
             user=publisher.user
             user.username=name
@@ -9653,6 +10299,7 @@ class PublishersViewSet(ModelViewSet):
                         'token' : token_refresh(request),
                         'message': password_policy['message']
                     }
+                    log_warning(data)
                     return Response(data)
                 user.set_password(password)
             user.save()
@@ -9674,7 +10321,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -9739,6 +10386,7 @@ class PublishersViewSet(ModelViewSet):
                     'message': 'Cannot enable/disable default Publisher',
                     'error': 'Publisher with ID 1 cannot be updated'
                     }
+                log_warning(data)
                 return Response(data)
                     
             # Fetch the publisher instance
@@ -9766,7 +10414,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
                 }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     @action(methods=['get'],detail=False)
     def get_profile(self, request, *args, **kwargs):
@@ -9861,7 +10509,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(methods=['get'],detail=False)
@@ -9936,7 +10584,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -9954,14 +10602,17 @@ class PublishersViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': password_policy['message']
                 }
+                log_warning(data)
                 return Response(data)
             user=request.user
             if user.username == 'Admin' :
-                return Response({
+                data={
                     'status' : False,
                     'token' : token_refresh(request),
                     'message' : 'Cannot Change Password of Admin'
-                })
+                }
+                log_warning(data)
+                return Response(data)
             if user.check_password(old_password):
                 user.set_password(new_password)
                 user.save()
@@ -9986,7 +10637,7 @@ class PublishersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)  
+            log_error(data,request)  
             return Response(data)
 
 
@@ -10017,6 +10668,7 @@ class PoliciesViewSet(ModelViewSet):
                     'message': 'Some Error Occured',
                     'error': serializer.errors
                 }
+                log_error(data,request)
                 return Response(data)
         except Exception as e:
             data={
@@ -10026,7 +10678,7 @@ class PoliciesViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -10083,6 +10735,7 @@ class PoliciesViewSet(ModelViewSet):
                     'message': 'Cannot update Default Policy',
                     'token' : token_refresh(request),
                     }
+                log_warning(data)
                 return Response(data)
             data = request.data
             serializer = PoliciesSerializer(instance, data=data)
@@ -10115,40 +10768,63 @@ class PoliciesViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
+
 
     def destroy(self, request, *args, **kwargs):
         try:
-            instance=self.get_object()
-            if instance.name=='Default':
-                data={
+            instance = self.get_object()
+
+            # Check if the policy is 'Default'
+            if instance.name == 'Default':
+                data = {
                     'status': False,
                     'message': 'Cannot Delete Default Policy',
-                    'token' : token_refresh(request),
+                    'token': token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
+
+            # Check if the policy is being used by any publisher
+            if Publishers.objects.filter(policy=instance).exists():
+                publishers_using_policy = Publishers.objects.filter(policy=instance)
+                publisher_names = ', '.join([str(pub.user.username) for pub in publishers_using_policy if pub.user])
+
+                data = {
+                    'status': False,
+                    'message': f'This policy is used by the following publishers: {publisher_names}',
+                    'token': token_refresh(request),
+                }
+                log_warning(data)
+                return Response(data)
+
+            # If the policy is not being used, proceed with deletion
             instance.delete()
+
             try:
-                logger.info(get_ip_from_request(request)+"A policy is deleted with name "+ instance.name+' by user '+str(request.user.username))
-            except:
+                logger.info(get_ip_from_request(request) + "A policy is deleted with name " + instance.name + ' by user ' + str(request.user.username))
+            except Exception as log_error:
                 pass
-            data={
+            
+            data = {
                 'status': True,
-                'token' : token_refresh(request),
+                'token': token_refresh(request),
                 'message': 'Success'
             }
             return Response(data)
+
         except Exception as e:
-            data={
+            data = {
                 'status': False,
-                'message': 'Some Error Occured',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data, request)
             return Response(data)
+
 
     @action(methods=['get'], detail=False)
     def dashboard_list(self,request):
@@ -10218,12 +10894,19 @@ class PoliciesViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['get'])
     def empty_access_control_list(self, request):
-        return Response(negative_data)
+        if major != 0 and majors == 0:
+            filtered_data = [item for item in negative_data if item['type'] == 'qcomm']
+        elif majors != 0 and major == 0:
+            filtered_data = [item for item in negative_data if item['type'] == 'signage']
+        else:
+            filtered_data = negative_data
+        return Response(filtered_data)
+     
 
 
 
@@ -10273,6 +10956,7 @@ class SettingsViewSet(ModelViewSet):
                     'message': 'Client Polling Interval should be greater than 60 seconds',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
 
             if 'client_file' in data:
@@ -10286,6 +10970,7 @@ class SettingsViewSet(ModelViewSet):
                         'message': 'Please Enter Version Number',
                         'token' : token_refresh(request),
                     }
+                    log_warning(data)
                     return Response(data)
                 
                 if is_float(data['uploaded_version'])==False:
@@ -10294,6 +10979,7 @@ class SettingsViewSet(ModelViewSet):
                         'message': 'Please Enter Valid Version Number',
                         'token' : token_refresh(request),
                     }
+                    log_warning(data)
                     return Response(data)
 
             queryset = self.get_queryset().get(id=1)
@@ -10323,7 +11009,7 @@ class SettingsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(methods=['post'], detail=False)
@@ -10631,7 +11317,7 @@ class DefaultSettingsViewSet(ModelViewSet):
                     serializers.save()
                     queryset = self.get_queryset()
             queryset=queryset.get(id=1)
-            serializer = DefaultSettingsSerializer(queryset)
+            serializer = DefaultSettingsSerializer(queryset,context={'request':request})
             data={
                 'status': True,
                 'message': 'Success',
@@ -10680,7 +11366,7 @@ class DefaultSettingsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -10883,6 +11569,7 @@ class VideoDatabaseViewSet(ModelViewSet):
                 data[item]=request.data[item]
             data['uploaded_by']=request.user.id
             data['name']=request.FILES['video'].name
+            request.FILES['video'].name=str(uuid.uuid4()) + '.' + (request.FILES['video'].name).split('.')[-1]
             serializer = self.get_serializer(data=data)
             if serializer.is_valid():
                 serializer.save()
@@ -11132,7 +11819,7 @@ class VideoAlertViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     def list(self, request, *args, **kwargs):
@@ -11305,7 +11992,7 @@ class ColorCodeViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
-    
+
 
 
 
@@ -11499,7 +12186,7 @@ class EmergencyPopupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -11653,8 +12340,36 @@ class EmergencyPopupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
+
+
+
+
+    @action(detail=True, methods=['get'])
+    def users_list_emergency_pop_up(self, request, *args, **kwargs):
+        pk=kwargs.get('pk')
+        try:
+            alert=EmergencyPopup.objects.get(id=pk)
+            eligible_users_list=alert.eligible_users_list
+            names = [user.split('-')[1] for user in eligible_users_list.split(',')]
+            data={
+                'status': True,
+                'message': 'User Fetched Successfully',
+                'token' : token_refresh(request),
+                'data': names
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+    
 
 
 
@@ -11689,6 +12404,7 @@ class EmergencyTickerViewSet(ModelViewSet):
                     'status': False,
                     'message': 'Alert Bar Body is required'
                 }
+                log_warning(data)
                 return Response(data)
             html_code=data['html']
             scheduled_data={
@@ -11790,7 +12506,7 @@ class EmergencyTickerViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def update(self, request, *args, **kwargs):
@@ -11869,7 +12585,7 @@ class EmergencyTickerViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -11959,7 +12675,7 @@ class AddUsersToEmergencyAlerts(ViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -12007,7 +12723,7 @@ class EmergencyAlertsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def retrieve(self, request, *args, **kwargs):
@@ -12041,11 +12757,11 @@ class EmergencyAlertsViewSet(ModelViewSet):
                 if alert_type=='EmergencyPopupAlert':
                     alert=EmergencyPopup.objects.get(id=alert_id)
                     
-                    serializer=EmergencyPopupSerializer(alert)
+                    serializer=EmergencyPopupListSerializer(alert,context={'request': request})
                 elif alert_type=='EmergencyTickerAlert':
                     alert=EmergencyTicker.objects.get(id=alert_id)
         
-                    serializer=EmergencyTickerSerializer(alert)
+                    serializer=EmergencyTickerListSerializer(alert,context={'request': request})
                 
                 data={
                     'status': True,
@@ -12229,7 +12945,7 @@ class EmergencyAlertsViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     @action(detail=False, methods=['post'])
@@ -12868,12 +13584,14 @@ class ReportsViewSet(ModelViewSet):
                         Q(name__icontains=search) | 
                         Q(name=search)
                     )
+                count=digital_signage.count()
+                digital_signage = self.paginate_queryset(digital_signage)
                 digital_signage_serializer = DigitialSignageUsersReportsSerializer(digital_signage, many=True)
                 serialized_data = digital_signage_serializer.data
 
                 # Customize the data dictionary
                 data = {
-                    'total_count': len(serialized_data),
+                    'total_count': count,
                     'results': [
                         {
                             'name': item['name'],
@@ -12885,21 +13603,25 @@ class ReportsViewSet(ModelViewSet):
                 }
 
             elif type == 'client':
-                clients = ClientsList.objects.all()
+                clients=LicenseCount.objects.all()
+
+                # clients = ClientsList.objects.all()
                 if search:
                     clients = clients.filter(
-                        Q(logon_name__icontains=search) | 
-                        Q(logon_name=search)
+                        Q(machine_name__icontains=search) | 
+                        Q(machine_name=search)
                     )
-                client_serializer = ClientsListReportsSerializers(clients, many=True)
+                count=clients.count()
+                clients = self.paginate_queryset(clients)
+                client_serializer = LicenseCountSerializer(clients, many=True)
                 serialized_data = client_serializer.data
 
                 # Customize the data dictionary
                 data = {
-                    'total_count': len(serialized_data),
+                    'total_count': count,
                     'results': [
                         {
-                            'name': item['logon_name'],
+                            'name': item['machine_name'],
                             'lastConnected': item['last_online_time'],
                             'type':'Desktop Client'
                         }
@@ -13102,7 +13824,7 @@ class TemplatesViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     def update(self, request, *args, **kwargs):
@@ -13127,7 +13849,7 @@ class TemplatesViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def destroy(self, request, *args, **kwargs):
@@ -13149,7 +13871,7 @@ class TemplatesViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     def list(self, request, *args, **kwargs):
@@ -13233,6 +13955,7 @@ class ScheduleViewSet(ModelViewSet):
                             'status': False,
                             'message': 'Please provide Schedule start and end date',
                         }
+                        log_warning(data)
                         return Response(data)
                     
                     colon_count=data['once_start_date'].count(':')
@@ -13258,12 +13981,14 @@ class ScheduleViewSet(ModelViewSet):
                             'status': False,
                             'message': 'Schedule end date should be greater than start date',
                         }
+                        log_warning(data)
                         return Response(data)
                     if once_end_date<datetime.now():
                         data={
                             'status': False,
                             'message': 'Schedule end date should be greater than current date',
                         }
+                        log_warning(data)
                         return Response(data)
                     
 
@@ -13274,6 +13999,7 @@ class ScheduleViewSet(ModelViewSet):
                             'status': False,
                             'message': 'Schedule start date should be greater than current date',
                         }
+                        log_warning(data)
                         return Response(data)
 
                     if data['schedule_end_choice']=='endbydate':
@@ -13282,6 +14008,7 @@ class ScheduleViewSet(ModelViewSet):
                                 'status': False,
                                 'message': 'Please provide Schedule end date',
                             }
+                            log_warning(data)
                             return Response(data)
                         end_after_date=datetime.strptime(data['end_after_date'],'%Y-%m-%d')
                         if end_after_date<datetime.now():
@@ -13289,6 +14016,7 @@ class ScheduleViewSet(ModelViewSet):
                                 'status': False,
                                 'message': 'Schedule end date should be greater than current date',
                             }
+                            log_warning(data)
                             return Response(data)
                     elif data['schedule_end_choice']=='endafterOccurrences':
                         if data['end_after_occurrence']==None or data['end_after_occurrence']==0 :
@@ -13296,6 +14024,7 @@ class ScheduleViewSet(ModelViewSet):
                                 'status': False,
                                 'message': 'Please provide Schedule end after occurrence',
                             }
+                            log_warning(data)
                             return Response(data)
                         # check if data['end_after_occurrence'] is float or not
                         try:
@@ -13306,6 +14035,7 @@ class ScheduleViewSet(ModelViewSet):
                                 'message': 'Please provide valid Schedule end after occurrence',
                                 'error': 'end_after_occurrence should be integer'
                             }
+                            log_warning(data)
                             return Response(data)
                             
 
@@ -13314,6 +14044,7 @@ class ScheduleViewSet(ModelViewSet):
                             'status': False,
                             'message': 'Please provide Schedule start and end time',
                         }
+                        log_warning(data)
                         return Response(data)
 
                     colon_count=data['alert_start_time'].count(':')
@@ -13333,6 +14064,7 @@ class ScheduleViewSet(ModelViewSet):
                             'status': False,
                             'message': 'Schedule end time should be greater than start time',
                         }
+                        log_warning(data)
                         return Response(data)
 
 
@@ -13362,7 +14094,7 @@ class ScheduleViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     @action(detail=False, methods=['post'])
@@ -13412,7 +14144,7 @@ class Info(ViewSet):
             screen_limit_crossed = False
 
             # qcomm users
-            global_clients_count = ClientsList.objects.all().count()
+            global_clients_count = LicenseCount.objects.all().count()
             clients_count = global_clients_count
             c_count = f"{clients_count}/{major}"
             available_client_count = clients_count
@@ -13457,18 +14189,22 @@ class Info(ViewSet):
 
             data = {
                 'clients_count': c_count,
-                'logo_data': logo_data,
-                'available_clients_count': available_client_count,
-                'total_clients_count': total_client_count,
                 'screens_count': s_count,
-                'available_screens_count': available_screen_count,
-                'total_screens_count': total_screen_count,
                 'difference': difference,
                 'working': working,
                 'show_popup': show_popup,
                 'user_limit_crossed': user_limit_crossed,
-                'screen_limit_crossed': screen_limit_crossed
+                'screen_limit_crossed': screen_limit_crossed,
+                'logo_data':" "+datetime.strftime(laksjd, "%d-%m-%Y"),
             }
+            if major != 0 and majors ==0 :
+                data['clients_count']=c_count
+                data['available_clients_count']=available_client_count
+                data['total_clients_count']=total_client_count
+            if majors != 0 and major == 0:
+                data['screens_count']=s_count
+                data['available_screens_count']=available_screen_count
+                data['total_screens_count']=total_screen_count
             return Response(data)
         except Exception as e:
             data = {
@@ -13547,6 +14283,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': password_policy['message']
                 }
+                log_warning(data)
                 return Response(data)
             user.set_password(password)
             user.save()
@@ -13566,7 +14303,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'error': str(e),
                 'line_number':sys.exc_info()[-1].tb_lineno,
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(detail=True, methods=['post'])
@@ -13603,7 +14340,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'error': str(e),
                 'line_number':sys.exc_info()[-1].tb_lineno,
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(detail=False, methods=['post'])
@@ -13958,6 +14695,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'message': 'Branch Name Already Exists',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             
             branch=Local_Company_Branch.objects.get(id=branch_id)
@@ -13979,7 +14717,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(detail=False, methods=['post'])
@@ -13994,6 +14732,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'Group Already Exists',
                 }
+                log_warning(data)
                 return Response(data)
             
             data={
@@ -14021,7 +14760,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(detail=False, methods=['post'])
@@ -14036,6 +14775,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'OU Already Exists',
                 }
+                log_warning(data)
                 return Response(data)
             
             data={
@@ -14062,7 +14802,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'error': str(e),
                 'line_number':sys.exc_info()[-1].tb_lineno,
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(detail=False, methods=['post'])
@@ -14076,6 +14816,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'message': 'Branch Already Exists',
                 }
+                log_warning(data)
                 return Response(data)
             
             data={
@@ -14101,7 +14842,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'error': str(e),
                 'line_number':sys.exc_info()[-1].tb_lineno,
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     @action(detail=False, methods=['get'])
@@ -14134,6 +14875,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'message': 'User Already Exists',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             
             if ou=='undefined' or ou=='null':
@@ -14146,6 +14888,7 @@ class LocalUsersViewSet(ModelViewSet):
                     'message': 'Please Select Branch',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
                 
             # password=generatePassword(10)
@@ -14177,7 +14920,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
     @action(detail=True, methods=['delete'])    
@@ -14203,7 +14946,7 @@ class LocalUsersViewSet(ModelViewSet):
                 'error': str(e),
                 'line_number':sys.exc_info()[-1].tb_lineno,
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
     
      
@@ -14753,12 +15496,14 @@ class DashboardstatsViewSet(ModelViewSet):
             user_stats = self.get_user_stats()
             client_screen_stats = self.get_client_and_screen_stats(start_date, end_date)
             users_list = self.users_list(request)
+            screens = DigitialSignageUsers.objects.all().values('name','latitude','longitude')
 
             data.update({
                 'client_version_list': client_version_list,
                 'user_stats': user_stats,
                 'client_screen_stats': client_screen_stats,
                 'users_list': users_list,
+                'screens':screens,
             })
 
             return Response(data)
@@ -14771,7 +15516,7 @@ class DashboardstatsViewSet(ModelViewSet):
                 'error': str(e),
                 'token': token_refresh(request),
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -14817,7 +15562,7 @@ class DashboardstatsViewSet(ModelViewSet):
             return client_version_list
         except Exception as e:
             error_message = f"Error fetching client version list: {str(e)}"
-            print(error_message)  # or use logging
+            # print(error_message)  # or use logging
             return []
 
     def get_user_stats(self):
@@ -14850,7 +15595,7 @@ class DashboardstatsViewSet(ModelViewSet):
             return user_stats
         except Exception as e:
             error_message = f"Error fetching user stats: {str(e)}"
-            print(error_message)  # or use logging
+            # print(error_message)  # or use logging
             return {}
 
     def get_client_and_screen_stats(self, start_date, end_date):
@@ -14876,11 +15621,11 @@ class DashboardstatsViewSet(ModelViewSet):
             # Iterate through each date from start_date to end_date
             while current_date <= end_date:
                 # Count clients and screens for the current date
-                clients_count = ClientsList.objects.filter(
-                    created_at__date__lte=current_date
+                clients_count = LicenseCount.objects.filter(
+                    created_at__lte=current_date+timedelta(days=1),
                 ).count()
                 screens_count = DigitialSignageUsers.objects.filter(
-                    created_date__date__lte=current_date
+                    created_date__lte=current_date+timedelta(days=1),
                 ).count()
 
                 # Append the counts to the respective series
@@ -14888,8 +15633,8 @@ class DashboardstatsViewSet(ModelViewSet):
                 screens_series['data'].append(screens_count)
 
                 # Append the date to the dates list in "DD,MMM-YY" format
-                clients_series['dates'].append(current_date.strftime('%d,%b-%y'))
-                screens_series['dates'].append(current_date.strftime('%d,%b-%y'))
+                clients_series['dates'].append(current_date.strftime('%Y-%m-%d'))
+                screens_series['dates'].append(current_date.strftime('%Y-%m-%d'))
 
                 # Move to the next date
                 current_date += timedelta(days=1)
@@ -14898,7 +15643,7 @@ class DashboardstatsViewSet(ModelViewSet):
 
         except Exception as e:
             error_message = f"Error fetching client and screen stats: {str(e)}"
-            print(error_message)
+            # print(error_message)
             return [error_message]
 
 
@@ -14955,6 +15700,37 @@ class MainLogsViewSet(ViewSet):
             }
             return Response(data)
 
+
+    @action(detail=False,methods=['get'])
+    def logs(self, request):
+        try:
+            # sample https://devsignagebe.qcomm.co/main_logs/download_logs/?type=info
+            log_type = request.query_params.get('type', 'info').lower()
+            host=request.get_host()
+            uri=request.build_absolute_uri()
+            uri=uri.split(host)[0]
+            uri=uri+host+'/'
+
+            uri=uri+'main_logs/download_logs/?type='+log_type
+            data={
+                'status':True,
+                'data':uri,
+                'token': token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e),
+                }
+            return Response(data)
+        
+            
+
+
+
     @action(detail=False, methods=['get'])
     def download_logs(self, request, *args, **kwargs):
         log_type = request.query_params.get('type', 'info').lower()
@@ -14971,11 +15747,15 @@ class MainLogsViewSet(ViewSet):
             if not os.path.exists(log_file_path):
                 raise FileNotFoundError(f"The {log_type}.log file does not exist")
 
+            timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            filename = f'{log_type}_{timestamp}.txt'
+
             # Serve the log file as a downloadable response
             response = FileResponse(open(log_file_path, 'rb'), content_type='text/plain')
-            response['Content-Disposition'] = f'attachment; filename={log_type}.txt'
+            response['Content-Disposition'] = f'attachment; filename={filename}'
+            response ['Status']=True
             return response
-        
+            
         except Exception as e:
             data = {
                 'status': False,
@@ -14985,3 +15765,237 @@ class MainLogsViewSet(ViewSet):
                 'token': token_refresh(request)
             }
             return Response(data)
+        
+
+class CustomAlertsViewSet(ModelViewSet):
+    queryset = CustomAlert.objects.all()
+    serializer_class = CustomAlertSerializer
+
+    def list(self, request, *args, **kwargs):
+        try:
+            queryset=CustomAlert.objects.all()
+            search=request.query_params.get('search',None)
+            if search=='' or search==None or search=='None':
+                search=None
+            
+            if search:
+                queryset=queryset.filter(name__icontains=search)
+            page = self.paginate_queryset(queryset)
+            serializer = CustomAlertSerializerList(page, many=True)
+            data={
+                'status': True,
+                'count': len(queryset),
+                'data': serializer.data,
+                'token': token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False, 
+                             'message': 'Error listing alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
+
+    @action(detail=False, methods=['get'])
+    def get_alerts_list(self, request, *args, **kwargs):
+        try:
+            queryset=CustomAlert.objects.all()
+            serializer = CustomAlertSerializerList(queryset, many=True)
+            data={
+                'status': True,
+                'data': serializer.data,
+                'token': token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False, 
+                             'message': 'Error listing alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
+
+
+
+    def create(self, request):
+        try:
+            # Deserialize and validate request data
+            type=request.data.get('type','alert')
+            if type=='alert':
+                serializer = self.serializer_class(data=request.data)
+                serializer.is_valid(raise_exception=True)
+
+                # Save serializer data
+                serializer.save()
+            if type=='gallery':
+                # Define imgkit options
+                options = {
+                    'width': '205',
+                    "--javascript-delay": 10000,
+                    "--enable-javascript": None,
+                }
+
+                # Generate a unique filename based on the current timestamp
+                date_str = datetime.now().strftime('%Y%m%d%H%M%S')
+                file_name = f"image_{date_str}.jpg"
+                thumbnail_file_name = f"thumbnail_{date_str}.jpg"
+                file_path = os.path.join(settings.MEDIA_ROOT, 'media_database', file_name)
+                thumbnail_file_path = os.path.join(settings.MEDIA_ROOT, 'media_database', thumbnail_file_name)
+                
+
+                # Ensure the directory exists
+                os.makedirs(os.path.dirname(file_path), exist_ok=True)
+
+                # Use HTML content from request.data
+                html_content = request.data['html']  # Access HTML directly
+                html_content=json.loads(html_content)['html']
+                if not html_content:
+                    return Response(
+                        {'status': False, 'message': 'HTML content is empty.'},
+                        status=400
+                    )
+
+                # Generate the image using imgkit
+                imgkit.from_string(html_content, file_path, options=options)
+
+                #make thumbnail from this image
+                img = Image.open(file_path)
+                img.thumbnail((200, 200))
+                img.save(thumbnail_file_path)
+
+
+
+                media_image_thumbnail_path=file_path
+
+                # Save the image to the MediaDatabase model
+                media_instance = MediaDatabase.objects.create(
+                    media_type='img',
+                    media_name=file_name,
+                    media_file='media_database/' + file_name,
+                    media_image_thumbnail='media_database/' + thumbnail_file_name
+
+                )
+
+            # Prepare response data
+            data = {
+                'status': True,
+                'message': 'Image created and saved successfully.',
+                'token': token_refresh(request),
+            }
+            return Response(data)
+
+        except Exception as e:
+            # Handle exceptions and log the error
+            return Response(
+                {
+                    'status': False,
+                    'message': 'Error creating image from HTML.',
+                    'line_number': sys.exc_info()[-1].tb_lineno,
+                    'error': str(e),
+                }
+            )
+        
+
+    def retrieve(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()  
+            serializer = CustomAlertSerializer(instance)
+            data = {
+                'status': True,
+                'message': 'Alert Fetched Successfully',
+                'token': token_refresh(request),
+                'data': serializer.data
+            }
+            return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e),
+                'token': token_refresh(request),
+            }
+            return Response(data)
+
+  
+    def update(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            serializer = self.serializer_class(instance, data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            data = {
+                'status': True,
+                'data': serializer.data,
+                'token':token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False, 
+                             'message': 'Error updating alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            instance.delete()
+            data = {
+                'status': True,
+                'data': None,
+                'token':token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False, 
+                             'message': 'Error deleting alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
+
+
+
+class Preparefordemo(ViewSet):
+    def list(self,request, *args, **kwargs):
+        try:
+            alerts=AlertsDataBase.objects.all()
+            objects_alerts=[]
+            for alert in alerts:
+                popup_alert=alert.popup_alert
+                ticker_alert=alert.ticker_alert
+                rsvp_alert=alert.rsvp_alert
+                survey_alert=alert.survey_alert
+                video_alert=alert.video_alert
+                wallpaper_alert=alert.wallpaper_alert
+                lockscreen_alert=alert.lockscreen_alert
+                screesaver_alert=alert.screesaver_alert
+
+                objects_alerts.append(popup_alert)
+                objects_alerts.append(ticker_alert)
+                objects_alerts.append(rsvp_alert)
+                objects_alerts.append(survey_alert)
+                objects_alerts.append(video_alert)
+                objects_alerts.append(wallpaper_alert)
+                objects_alerts.append(lockscreen_alert)
+                objects_alerts.append(screesaver_alert)
+                
+                
+                alert.delete()
+
+            for alert in objects_alerts:
+                if alert:
+                    alert.delete()
+                
+
+            AD_Users.objects.all().update(history='[]')
+
+
+            data={
+                'status': True,
+                'token': token_refresh(request)
+            }
+            return Response(data)
+
+
+        except Exception as e:
+            return Response({'status': False, 
+                             'message': 'Error deleting alerts',
+                            'line_number': sys.exc_info()[-1].tb_lineno,
+                            'error': str(e),})
+

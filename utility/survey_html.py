@@ -14,7 +14,20 @@ def generate_survey_html(data,skin,uri):
 
         questions=data['questions']
         questions=questions.encode('unicode_escape').decode()
-        html='''
+        if data['text_align']=='left':
+            html=''
+        else:
+            html='''
+            <style>
+            .right_text{
+                text-align: right;
+                justify-content: end;
+                flex-direction: row-reverse;
+            }
+            </style>
+
+            '''
+        html=html+'''
         <style>
             @import url(http://fonts.cdnfonts.com/css/dubai);
 
@@ -89,25 +102,62 @@ def generate_survey_html(data,skin,uri):
                 <div style="flex:1; display:flex; flex-direction: column; padding: '''+str(skin['border_thickness'])+'''px;">
                     <div style="display:flex;  -webkit-app-region: drag; ">'''
         # if skin['team_image_boolean']:
-        if True:
+        # html+=f'''
+        #     <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-between; flex:1;">
+        #     '''
+        if skin['team_image_align']=='1':
             html+=f'''
             <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-between; flex:1;">
                 <image src="{skin['team_image']}" style="max-width:15rem; max-height:3rem; object-fit: contain;">
                 <h2 title="{skin['header_custom_message']}" style="text-align: center; -webkit-app-region: no-drag; overflow: hidden; width: 50vw; white-space: nowrap; text-overflow: ellipsis; font-size: 1.3rem; margin:0px; color:{skin['header_text_color']};">{skin['header_custom_message']}</h2>
-            
-            '''
-        else:
-            html+='''
-            <div style="display:flex; height:68px; justify-content: '''+skin['team_image_align']+'''; flex:1;">
+                <div style="top:10; right:10; margin-right:10px;">
+                    
+                </div>
+            </div>
             '''
 
-        if data['allow_to_close']=='true' or data['allow_to_close']==True:
-            html+='''
-            <div style="position: fixed; top:10; right:10; margin-right:10px;">
-                            <span style="cursor: pointer;" onclick="close_alert()" class="close">+</span>
-                        </div>
-                        </div>
+        elif skin['team_image_align']=='2':
+            #align image and text in center and cross button on right
+            html+=f'''
+            <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: center; flex:1; flex-direction: column;">
+                <image src="{skin['team_image']}" style="max-width:15rem; max-height:3rem; object-fit: contain;">
+                <h2 title="{skin['header_custom_message']}" style="text-align: center; -webkit-app-region: no-drag; overflow: hidden; width: 50vw; white-space: nowrap; text-overflow: ellipsis; font-size: 1.3rem; margin:0px; color:{skin['header_text_color']};">{skin['header_custom_message']}</h2>
+                <div style="position: fixed; top:10; right:10; margin-right:10px;">
+                    
+                </div>
+            </div>
             '''
+
+        elif skin['team_image_align']=='3':
+            #align image and text in left and cross button on right
+            html+=f'''
+            <div style="display:flex; align-items:center; padding: 0.5vw; background:{skin['header_background_color']}; justify-content: space-between; flex:1;">
+                <div style="top:10; left:10; margin-left:10px;">
+
+                </div>
+                <h2 title="{skin['header_custom_message']}" style="text-align: center; -webkit-app-region: no-drag; overflow: hidden; width: 50vw; white-space: nowrap; text-overflow: ellipsis; font-size: 1.3rem; margin:0px; color:{skin['header_text_color']};">{skin['header_custom_message']}</h2>
+                <image src="{skin['team_image']}" style="max-width:15rem; max-height:3rem; object-fit: contain;">
+            </div>
+            '''
+
+                    # This is cross button replace it on top 
+                    # <span style="cursor: pointer;" onclick="close_alert()" class="close">+</span>
+
+
+
+
+        # else:
+        #     html+='''
+        #     <div style="display:flex; height:68px; justify-content: '''+skin['team_image_align']+'''; flex:1;">
+        #     '''
+
+        # if data['allow_to_close']=='true' or data['allow_to_close']==True:
+        #     html+='''
+        #     <div style="position: fixed; top:10; right:10; margin-right:10px;">
+        #                     <span style="cursor: pointer;" onclick="close_alert()" class="close">+</span>
+        #                 </div>
+        #                 </div>
+        #     '''
         else:
             html+='''
             <div style="top:10; right:10; margin-right:10px;">
@@ -120,23 +170,27 @@ def generate_survey_html(data,skin,uri):
         html+='''              
                     </div>
                     
-                    <div style="margin:5px;  display:flex; justify-content: space-between; -webkit-app-region: drag;">
+                    <div class="right_text" style="margin:5px;  display:flex; justify-content: space-between; -webkit-app-region: drag;">
             '''
 
         html+='''
                         
                     <h2 style="font-size:1.5rem; margin: 0px;"> '''+data['title']+'''</h2>
                     </div>
-                    <div id="body-div"  style="margin: 5px; background: '''+ skin['alert_background_color'] +'''; padding:5px; flex: 1 1 0; min-height:0; overflow-y: scroll;">
+                    <div class="right_text" id="body-div"  style="background: '''+ skin['alert_background_color'] +'''; padding:5px; flex: 1 1 0; min-height:0; overflow-y: auto;">
                         
                     
                 </div>'''
 
-        if skin['show_alert_footer']:
+        if skin['show_footer_logo']:
+            if skin['footer_background_image']:
+                iage_tag=f'''<image src="{skin['footer_background_image']}" style="max-width: 15rem;max-height: 3rem;">'''
+            else:
+                iage_tag=''
             html+='''
-                <div style="padding: 5px; margin:5px; padding-top:0px; margin-top:0px; background: '''+ skin['header_background_color'] +''';  align-items: center; display: flex; justify-content : space-between; background-color:'''+skin['footer_background_color']+'''; ">
+                <div style="padding: 5px; margin:5px; padding-top:0px; margin-top:0px; background-image: url("'''+ skin['footer_image'] +'''");  align-items: center; display: flex; justify-content : space-between; background-color:'''+skin['footer_background_color']+'''; ">
                     <p style=" margin:10px; color: '''+skin['footer_text_color']+'''; font-size:1.3rem">'''+skin['footer_text']+'''</p>
-                    <image src="'''+skin['footer_background_image']+'''" style="max-width: 15rem;max-height: 3rem;">
+                        '''+iage_tag+'''
                 </div>
                 '''
         html+='''
@@ -252,7 +306,8 @@ def generate_survey_html(data,skin,uri):
                     data={
                         question_text: question_text,
                         type:"single-choice",
-                        answer_text: selected_answer,
+                        answer_text: selected_answer.split('-')[0],
+                        answer_value: selected_answer.split('-')[1],
                     }
                     user_response.push(data);
                     console.log(user_response);
@@ -265,17 +320,26 @@ def generate_survey_html(data,skin,uri):
                 {
                     var selected_answers = document.querySelectorAll('.answer_checkbox');
                     var selected_answers_text = [];
+                    var selected_answers_value = [];
                     for(var i=0; i<selected_answers.length; i++)
                     {
                         if (selected_answers[i].checked)
                         {
-                            selected_answers_text.push(selected_answers[i].value);
+                            selected_answers_text.push((selected_answers[i].value).split('-')[0]);
+                        }
+                    }
+                    for(var i=0; i<selected_answers.length; i++)
+                    {
+                        if (selected_answers[i].checked)
+                        {
+                            selected_answers_value.push((selected_answers[i].value).split('-')[1]);
                         }
                     }
                     data={
                         question_text: question_text,
                         type:"multiple-choice",
                         answer_text: selected_answers_text,
+                        answer_value: selected_answers_value,
                     }
                     user_response.push(data);
                     console.log(user_response);
@@ -426,7 +490,7 @@ def generate_survey_html(data,skin,uri):
                     {
                         var question_text=question.question;
                         html_string='';
-                        html_string += `<p style="font-weight:700; font-size:1.3rem;">${question_text}</p>`;
+                        html_string += `<p style="font-weight:500; font-size:1.1rem;margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
 
                         var answers = question.rowAns;
@@ -437,7 +501,7 @@ def generate_survey_html(data,skin,uri):
                             answer_text = first_answer.answer1;
                             answer_id = j.toString();
                             image_url = first_answer.Url;
-                            html_string += `<div style="display:flex; margin:2px;  align-items:center;"><input type="radio" name="answer_radio_buttons" value="${answer_id}"></input> `;
+                            html_string += `<div class="right_text" style="display:flex; margin:2px;  align-items:center;"><input type="radio" name="answer_radio_buttons" value="${answer_id}-${answer_text}"></input> `;
                             if (image_url!='')
                             {
                                 html_string += `<div style="display:flex; gap:5px; align-items:center; font-size:0.9rem;">
@@ -462,7 +526,7 @@ def generate_survey_html(data,skin,uri):
                     {
                         var question_text=question.question;
                         html_string='';
-                        html_string += `<p style="font-weight:700;">${question_text}</p>`;
+                        html_string += `<p style="font-weight:700; margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
 
                         var answers = question.rowAns;
@@ -474,7 +538,7 @@ def generate_survey_html(data,skin,uri):
                             answer_id = j.toString();
                             image_url = first_answer.Url;
                             
-                            html_string += `<div style="display:flex; margin:2px;  align-items:center;"><input type="checkbox" class="answer_checkbox" value="${answer_id}"></input>`;
+                            html_string += `<div class="right_text" style="display:flex; margin:2px;  align-items:center;"><input type="checkbox" class="answer_checkbox" value="${answer_id}-${answer_text}"></input>`;
                             if (image_url!='')
                             {
                                 html_string += `<div style="display:flex; gap:5px; align-items:center;">
@@ -495,7 +559,7 @@ def generate_survey_html(data,skin,uri):
                     {
                         var question_text=question.question;
                         html_string='';
-                        html_string += `<p style="font-weight:700;">${question_text}</p>`;
+                        html_string += `<p style="font-weight:700; margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
                         html_string += `<p>${question.intermAnswer}</p>`;
                         html_string += `<button style="margin:10px;" onclick="next_interm_step('${question_text}')" >Next</button>`;
@@ -505,7 +569,7 @@ def generate_survey_html(data,skin,uri):
                     {
                         var question_text=question.question;
                         html_string='';
-                        html_string += `<p style="font-weight:700;">${question_text}</p>`;
+                        html_string += `<p style="font-weight:700; margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
                         html_string+=`<div class="value" id="range_value_display">${question.minNumber}</div>
                                     <div style="display:flex;"><p>${question.minLabel}</p><input id="range_slider" oninput="showVal(this.value)" onchange="showVal(this.value)" type="range" min="${question.minNumber}" max="${question.maxNumber}" step="1" value="${question.minNumber}"><p>${question.maxLabel}</p></div>`;
@@ -516,9 +580,9 @@ def generate_survey_html(data,skin,uri):
                     {
                         var question_text=question.question;
                         html_string='';
-                        html_string += `<p style="font-weight:700;">${question_text}</p>`;
+                        html_string += `<p style="font-weight:700; margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
-                        html_string += `<textarea rows="5" id="free_answer_input" style="width:100%;"></textarea>`;
+                        html_string += `<textarea class="right_text" rows="5" id="free_answer_input" style="width:100%;"></textarea>`;
                         html_string += `<button style="margin:10px;" onclick="next_free_answer('${question_text}')" >Next</button>`;
                         body_div.innerHTML += html_string;
                     }
@@ -526,7 +590,7 @@ def generate_survey_html(data,skin,uri):
                     {
                         var question_text=question.question;
                         html_string='';
-                        html_string += `<p style="font-weight:700;">${question_text}</p>`;
+                        html_string += `<p style="font-weight:700; margin: 0px ">${question_text}</p>`;
                         html_string += `<hr style="border-top: 3px solid #bbb;">`;
 
                         var answers = question.rowAns;
@@ -543,7 +607,7 @@ def generate_survey_html(data,skin,uri):
                                 exit_answers.push(answer_id);
                             }
                             
-                            html_string += `<div style="display:flex; margin:2px;  align-items:center;"><input type="radio" name="answer_radio_buttons" value="${answer_id}"></input> `;
+                            html_string += `<div style="display:flex; margin:2px;  align-items:center;"><input type="radio" name="answer_radio_buttons" value="${answer_id}-${answer_text}"></input> `;
                             if (image_url!='')
                             {
                                 html_string += `<div style="display:flex; gap:5px; align-items:center;">

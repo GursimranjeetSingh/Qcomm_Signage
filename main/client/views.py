@@ -15,13 +15,42 @@ from datetime import datetime, timedelta
 
 
 
-data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logo.png')), 2)
-logo_data = data
-data = data.split(' ')
-majors = int(data[0])
-major = int(data[1])
-date = data[2].split('-')
-laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
+# data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logo.png')), 2)
+# logo_data = data
+# data = data.split(' ')
+# majors = int(data[0])
+# major = int(data[1])
+# date = data[2].split('-')
+# laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
+
+
+
+
+# Paths to the three different images
+majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logos.png')
+major_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logou.png')
+date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logod.png')
+
+# Initialize variables
+majors = 0
+major = 0
+laksjd = datetime.now()
+
+# Check if the majors image exists and process it
+if os.path.exists(majors_image_path):
+    majors_data = iimage(str(majors_image_path))
+    majors = int(majors_data.split(' ')[0])  # Process majors data if the path exists
+
+# Check if the major image exists and process it
+if os.path.exists(major_image_path):
+    major_data = iimage(str(major_image_path))
+    major = int(major_data.split(' ')[0])  # Process major data if the path exists
+
+# Check if the date image exists and process it
+if os.path.exists(date_image_path):
+    date_data = iimage(str(date_image_path))
+    date_parts = date_data.split('-')
+    laksjd = datetime(int(date_parts[2]), int(date_parts[1]), int(date_parts[0]))  # Process date data if the path exists
 
 
 from logging import getLogger
@@ -429,15 +458,15 @@ class ClientAlertDisplayedViewSet(ViewSet):
                 alert.save()
 
 
-                alerts_for_user=AlertsForUser.objects.filter(username=logon_name)
-                for temp_user in alerts_for_user:
-                    alert_id_list=json.loads(temp_user.alert_id_list)
-                    if alert.id in alert_id_list:
-                        alert_id_list.remove(alert.id)
-                        if len(alert_id_list)==0:
-                            ClientsList.objects.filter(logon_name=logon_name).update(has_alert=False)
-                        temp_user.alert_id_list=json.dumps(alert_id_list)
-                        temp_user.save()
+                # alerts_for_user=AlertsForUser.objects.filter(username=logon_name)
+                # for temp_user in alerts_for_user:
+                #     alert_id_list=json.loads(temp_user.alert_id_list)
+                #     if alert.id in alert_id_list:
+                #         alert_id_list.remove(alert.id)
+                #         if len(alert_id_list)==0:
+                #             ClientsList.objects.filter(logon_name=logon_name).update(has_alert=False)
+                #         temp_user.alert_id_list=json.dumps(alert_id_list)
+                #         temp_user.save()
                         
                     
                 date_time=timezone.localtime(timezone.now())
@@ -852,27 +881,46 @@ class ClientPollingViewSet(ViewSet):
                 return Response({'status': False, 'message': 'Machine name provided instead of logon name'})
             
             selected_language_id=''
-            if len(visibleAlerts)>0:
-                alerts=AlertsDataBase.objects.filter(id__in=visibleAlerts).values_list('id','status')
-                if len(alerts)==0:
-                    pass
-                else:
-                    for alert in alerts:
-                        id=alert[0]
-                        status=alert[1]
-                        if status=='Stopped':
-                            alerts_to_stop.append(id)
+            # if len(visibleAlerts)>0:
+            #     alerts=AlertsDataBase.objects.filter(id__in=visibleAlerts).values_list('id','status')
+            #     if len(alerts)==0:
+            #         pass
+            #     else:
+            #         for alert in alerts:
+            #             id=alert[0]
+            #             status=alert[1]
+            #             if status=='Stopped':
+            #                 alerts_to_stop.append(id)
+            alerts_to_stop=AlertsDataBase.objects.filter(status='Stopped').values_list('id', flat=True)
             
-            if len(alerts_to_stop)>0:
-                data={
-                'status': True,
-                'message': 'Success',
-                'play_sound': play_sound,
-                'alerts_to_stop': alerts_to_stop,
-                'data': data_to_send
-                }
-                return Response(data)
+            # if len(alerts_to_stop)>0:
+            #     data={
+            #     'status': True,
+            #     'message': 'Success',
+            #     'play_sound': play_sound,
+            #     'alerts_to_stop': alerts_to_stop,
+            #     'data': data_to_send
+            #     }
+            #     return Response(data)
 
+            ## find machine name in LicenseCount model
+            license_available=LicenseCount.objects.filter(machine_name=machine_name).exists()
+            total_used_license=int(LicenseCount.objects.all().count())
+            if license_available==False:
+                if total_used_license>=major:
+                    data={
+                        'status': False,
+                        'message': 'No License Available',
+                        'alerts_to_stop': alerts_to_stop,
+                    }
+                    return Response(data)
+
+                license=LicenseCount.objects.create(machine_name=machine_name,last_online_time=timezone.localtime(timezone.now()))
+                license.save()
+            else:
+                license=LicenseCount.objects.filter(machine_name=machine_name).update(last_online_time=timezone.localtime(timezone.now()))
+                
+                
             client=ClientsList.objects.filter(logon_name=logon_name).values_list("id", "has_alert","last_online_time")
             if len(client)>0:
 
@@ -884,32 +932,15 @@ class ClientPollingViewSet(ViewSet):
 
                 if last_online_time==None or timezone.localtime(timezone.now())-last_online_time>timedelta(minutes=4):
                     ClientsList.objects.filter(id=id).update(last_online_time=timezone.localtime(timezone.now()))
-                if has_alert:
-                    pass
-                else:
-                    data={
-                        'status': False,
-                        'message': 'No Alert',
-                        'alerts_to_stop': alerts_to_stop,
-                        'client':client,
-                    }
-                    return Response(data)
+                
         
             else:
-                client=ClientsList.objects.create(logon_name=logon_name,last_online_time=timezone.localtime(timezone.now()),has_alert=False)
+                client=ClientsList.objects.create(logon_name=logon_name,last_online_time=timezone.localtime(timezone.now()))
                 client.save()
 
-        
-                id=ClientsList.objects.filter(logon_name=logon_name).values_list("id", flat=True)
-                id=id[0]
-
-            reg_count=id
-            if reg_count>major or datetime.now()>laksjd:
-                data={
-                    'status': False,
-                    'alerts_to_stop': alerts_to_stop,
-                    }
-                return Response(data)
+            
+            
+            
 
         
             queryset=AlertsDataBase.objects.filter(status__icontains='Distributing',approved_status='Approved')
@@ -920,8 +951,8 @@ class ClientPollingViewSet(ViewSet):
             data_to_send=[]
 
             if len(queryset)==0:
-                ClientsList.objects.filter(logon_name=logon_name).update(has_alert=False)
-                AlertsForUser.objects.filter(username=logon_name).update(alert_id_list='[]')
+                # ClientsList.objects.filter(logon_name=logon_name).update(has_alert=False)
+                # AlertsForUser.objects.filter(username=logon_name).update(alert_id_list='[]')
                 data={
                     'status': False,
                     'message': 'No Alerts',
@@ -1251,16 +1282,16 @@ class ClientUpdate(ViewSet):
 
 
 
-class ChangeTokenViewSet(ViewSet):
-    def create(self, request, *args, **kwargs):
-        user=User.objects.get(username='Admin')
-        token=AccessToken.for_user(user)
-        token.set_exp(lifetime=timedelta(seconds=1))
-        return Response({'token': str(token)})
+# class ChangeTokenViewSet(ViewSet):
+#     def create(self, request, *args, **kwargs):
+#         user=User.objects.get(username='Admin')
+#         token=AccessToken.for_user(user)
+#         token.set_exp(lifetime=timedelta(seconds=1))
+#         return Response({'token': str(token)})
     
-    def list(self, request, *args, **kwargs):
-        token=request.GET.get('token')
-        return Response(validate_token(token))
+#     def list(self, request, *args, **kwargs):
+#         token=request.GET.get('token')
+#         return Response(validate_token(token))
 
 
 
@@ -1359,12 +1390,25 @@ class StatisticDashboard(ViewSet):
             for alert in user_alerts_history:  
                 if alert.get('important', False):
                     important_count += 1
+            
 
-            alert_bar_count = AlertsDataBase.objects.filter(alert_type='PopupAlert', eligible_users_list__icontains=unique_identifier).count()
-            alert_box_count = AlertsDataBase.objects.filter(alert_type='TickerAlert', eligible_users_list__icontains=unique_identifier).count()
-            opinion_alert_count = AlertsDataBase.objects.filter(alert_type='RsvpAlert', eligible_users_list__icontains=unique_identifier).count()
-            feedback_alert_count = AlertsDataBase.objects.filter(alert_type='SurveyAlert', eligible_users_list__icontains=unique_identifier).count()
-            video_alert_count= AlertsDataBase.objects.filter(alert_type='VideoAlert', eligible_users_list__icontains=unique_identifier).count()
+
+            alert_box_count = AlertsDataBase.objects.filter(
+                Q(alert_type='PopupAlert') & 
+                Q(
+                    Q(eligible_users_list__icontains=unique_identifier) | 
+                    Q(broadcast=True)
+                    )
+                    ).count()
+            alert_bar_count = AlertsDataBase.objects.filter(Q(alert_type='TickerAlert') &  Q(Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True))).count()
+            opinion_alert_count = AlertsDataBase.objects.filter(Q(alert_type='RsvpAlert') & Q(Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True))).count()
+            feedback_alert_count = AlertsDataBase.objects.filter(Q(alert_type='SurveyAlert') & Q(Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True))).count()
+            video_alert_count= AlertsDataBase.objects.filter(Q(alert_type='VideoAlert') & Q(Q(eligible_users_list__icontains=unique_identifier) | Q(broadcast=True))).count()
+
+            # alert_box_count = AlertsDataBase.objects.filter(alert_type='TickerAlert', eligible_users_list__icontains=unique_identifier).count()
+            # opinion_alert_count = AlertsDataBase.objects.filter(alert_type='RsvpAlert', eligible_users_list__icontains=unique_identifier).count()
+            # feedback_alert_count = AlertsDataBase.objects.filter(alert_type='SurveyAlert', eligible_users_list__icontains=unique_identifier).count()
+            # video_alert_count= AlertsDataBase.objects.filter(alert_type='VideoAlert', eligible_users_list__icontains=unique_identifier).count()
 
             all_counts = {
                 'sent_count': sent_count,

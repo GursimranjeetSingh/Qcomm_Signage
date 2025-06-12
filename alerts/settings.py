@@ -14,11 +14,13 @@ from datetime import timedelta
 from pathlib import Path
 from django.utils import timezone
 import json
+import logging.config
 
+from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 #from pylogger.pylogger import logger
-
+load_dotenv()
 
 config_path = Path(__file__).resolve().parent / 'mysql_config.json'
 
@@ -67,7 +69,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'api',
     'background_task',
-    'drf_api_logger',  #  Add here
+    'django_extensions',
     # 'versatileimagefield',
 ]
 
@@ -80,7 +82,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'drf_api_logger.middleware.api_logger_middleware.APILoggerMiddleware', # Add here
 
 ]
 
@@ -153,6 +154,9 @@ DATABASES = {
         'HOST': DB_HOST,
         'PORT': DB_PORT,
         'CONN_MAX_AGE': 600,
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+        },
     }
 }
 
@@ -209,8 +213,10 @@ BACKGROUND_TASK_RUN_ASYNC=True
 BACKGROUND_TASK_ASYNC_THREADS = 300
 DATA_UPLOAD_MAX_MEMORY_SIZE=100000000
 
-FILE_UPLOAD_MAX_MEMORY_SIZE = 100 * 1024 * 1024  # 100 MB
-FILE_UPLOAD_MAX_SIZE = 100 * 1024 * 1024  # 100 MB
+
+# Make it 50 gb
+FILE_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024 * 1024  # 50 GB
+FILE_UPLOAD_MAX_SIZE = 50 * 1024 * 1024 * 1024  # 50 GB
 
 
 
@@ -224,7 +230,7 @@ SIMPLE_JWT = {
     'BLACKLIST_AFTER_ROTATION': True,
     'UPDATE_LAST_LOGIN': False,
 
-    'ALGORITHM': 'HS256',
+    'ALGORITHM': 'HS512',
     'SIGNING_KEY': SECRET_KEY,
     'VERIFYING_KEY': None,
     'AUDIENCE': None,
@@ -289,9 +295,6 @@ SIMPLE_JWT = {
 # }
 
 
-
-
-
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -314,6 +317,7 @@ LOGGING = {
             'formatter': 'verbose',
             'backupCount': 10,  # keep at most 10 log files
             'maxBytes': 104857600,  # 100MB
+            'filters': ['info_filter'],
         },
         'warning_file': {
             'level': 'WARNING',
@@ -322,6 +326,7 @@ LOGGING = {
             'formatter': 'verbose',
             'backupCount': 10,
             'maxBytes': 104857600,  # 100MB
+            'filters': ['warning_filter'],
         },
         'error_file': {
             'level': 'ERROR',
@@ -330,82 +335,36 @@ LOGGING = {
             'formatter': 'message_only',
             'backupCount': 10,
             'maxBytes': 104857600,  # 100MB
+            'filters': ['error_filter'],
+        },
+    },
+    'filters': {
+        'info_filter': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda record: record.levelno == logging.INFO,
+        },
+        'warning_filter': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda record: record.levelno == logging.WARNING,
+        },
+        'error_filter': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda record: record.levelno == logging.ERROR,
         },
     },
     'loggers': {
-        'main': {
-            'handlers': ['info_file', 'warning_file', 'error_file'],
-            'level': 'DEBUG',
-            'propagate': True,
-        },
         'main.web': {
             'handlers': ['info_file', 'warning_file', 'error_file'],
             'level': 'DEBUG',
-            'propagate': True,
+            'propagate': False,
         },
         'main.web_signage': {
             'handlers': ['info_file', 'warning_file', 'error_file'],
             'level': 'DEBUG',
-            'propagate': True,
-        },
+            'propagate': False,
+        }
     },
 }
-
-
-
-# LOGGING = {
-#     'version': 1,
-#     'disable_existing_loggers': False,
-#     'formatters': {
-#         'verbose': {
-#             'format': '%(levelname)s %(asctime)s %(message)s'
-#         },
-#         'simple': {
-#             'format': '%(levelname)s %(message)s'
-#         },
-#     },
-#     'handlers': {
-#         # 'file': {
-#         #     'level': 'DEBUG',
-#         #     'class': 'logging.FileHandler',
-#         #     'filename': os.path.join(BASE_DIR, 'logs','django.log'),
-#         #     'formatter': 'verbose',
-#         # },
-#         'debug_file': {
-#             'level': 'DEBUG',
-#             'class': 'logging.handlers.RotatingFileHandler',
-#             'filename': os.path.join(BASE_DIR, 'logs','debug.log'),
-#             'formatter': 'verbose',
-#             'backupCount': 100, # keep at most 10 log files
-#             # 'maxBytes': 1073741824, # 1024*1024*1024 bytes (1024MB)
-#             'maxBytes': 104857600, # 1024*1024*1024 bytes 100mb
-#         },
-#     },
-#     'loggers': {
-#         # 'django': {
-#         #      'handlers': ['file'],
-#         #      'level': 'DEBUG',
-#         #      'propagate': True,
-#         #  },
-#         'main': {
-#             'handlers': ['debug_file'],
-#             'level': 'DEBUG',
-#             'propagate': True,
-#         },
-#          'main.web': {  # Adjusted for the 'web' subfolder inside 'main'
-#             'handlers': ['debug_file'],
-#             'level': 'DEBUG',
-#             'propagate': True,
-#         },
-#         'main.web_signage': { 
-#             'handlers': ['debug_file'],
-#             'level': 'DEBUG',
-#             'propagate': True,
-#         },
-#     },
-# }
-
-
-
+logging.config.dictConfig(LOGGING)
 USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

@@ -1,14 +1,12 @@
 from datetime import timedelta
 import os
-# import datetime
-# from datetime import datetime, timedelta
 from django.http import HttpResponse, StreamingHttpResponse
-import feedparser
 from PIL import Image
 from rest_framework.viewsets import ViewSet,ModelViewSet
 from rest_framework.response import Response
 from alerts.settings import BASE_DIR
 from api.models import *
+from main.signage_v2.serializers import LayoutSerializer
 from utility.signage_utility_functions import *
 from .serializers import *
 from django.contrib.auth.models import User
@@ -20,7 +18,6 @@ from rest_framework.decorators import action
 from django.db.models import Q
 from rest_framework.permissions import IsAuthenticated
 
-# from django.contrib.auth.hashers import make_password
 
 
 import requests
@@ -34,22 +31,53 @@ from background_task.models import Task
 import pytz
 from logging import getLogger
 
-
+from utility.generate_survey_report_pdf import generate_screen_report
 
 logger = getLogger(__name__)
 
 
-data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logo.png')), 2)
-logo_data = data
-data = data.split(' ')
-majors = int(data[0])
-major = int(data[1])
-date = data[2].split('-')
-laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
+# data = iimage(str(os.path.join(BASE_DIR, 'media', 'logos', 'logou.png')))
+# logo_data = data
+# data = data.split(' ')
+# majors = int(data[0])
+# major = int(data[1])
+# date = data[2].split('-')
+# laksjd = datetime(int(date[2]), int(date[1]), int(date[0]))
 
 
 
-def log_error(data):
+
+
+# Paths to the three different images
+majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logos.png')
+major_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logou.png')
+date_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logod.png')
+
+# Initialize variables
+majors = 0
+major = 0
+laksjd = None 
+
+# Check if the majors image exists and process it
+if os.path.exists(majors_image_path):
+    majors_data = iimage(str(majors_image_path))
+    majors = int(majors_data.split(' ')[0])  # Process majors data if the path exists
+
+# Check if the major image exists and process it
+if os.path.exists(major_image_path):
+    major_data = iimage(str(major_image_path))
+    major = int(major_data.split(' ')[0])  # Process major data if the path exists
+    
+
+# Check if the date image exists and process it
+if os.path.exists(date_image_path):
+    date_data = iimage(str(date_image_path))
+    date_parts = date_data.split('-')
+    laksjd = datetime(int(date_parts[2]), int(date_parts[1]), int(date_parts[0]))  # Process date data if the path exists
+    
+
+
+def log_error(data,request):
     try:
         data.pop('token', None)
         json_data = json.dumps(data)
@@ -59,7 +87,7 @@ def log_error(data):
             'message': 'Error logged successfully'
         }
     except Exception as e:
-        print(f'Error logging the message: {e}')
+        # print(f'Error logging the message: {e}')
         return {
             'status': False,
             'message': 'Failed to log the error',
@@ -476,6 +504,8 @@ class DigitialSignageViewSet(ModelViewSet):
     serializer_class = DigitialSignageUsersSerializer
     permission_classes = [IsAuthenticated]
 
+
+
     def list(self, request, *args, **kwargs):
         try:
             search=request.query_params.get('search', None)
@@ -549,10 +579,9 @@ class DigitialSignageViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
-   
     
 
     def create(self, request, *args, **kwargs):
@@ -564,7 +593,36 @@ class DigitialSignageViewSet(ModelViewSet):
                 else:
                     data[item]=request.data[item]
 
-            print(data)
+            
+            user=request.user
+            if DigitialSignageUsers.objects.filter(created_by=user).count() >= 5:
+                data={
+                    'status': False,
+                    'message': 'You can not create more than 5 screens',
+                    'token': token_refresh(request),
+                }
+                return Response(data)
+
+
+            # print(data)
+            # Check if the same name or unique code already exists
+            if DigitialSignageUsers.objects.filter(name=data.get('name')).exists():
+                data = {
+                    'status': False,
+                    'message': f"User with the name '{data.get('name')}' already exists.",
+                    'token': token_refresh(request),
+                }
+                log_warning(data)
+                return Response(data)
+
+            if DigitialSignageUsers.objects.filter(unique_code=data.get('unique_code')).exists():
+                data = {
+                    'status': False,
+                    'message': f"User with the unique code '{data.get('unique_code')}' already exists.",
+                    'token': token_refresh(request),
+                }
+                log_warning(data)
+                return Response(data)
             count = DigitialSignageUsers.objects.all().count()
             if count >= majors:
                 data = {
@@ -572,6 +630,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     'message': 'More screens are not allowed. Please contact admin',
                     'token': token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             serializer = self.get_serializer(data=data)
             if serializer.is_valid():
@@ -600,16 +659,10 @@ class DigitialSignageViewSet(ModelViewSet):
                 'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
-        
-
-
-            
-
-
-
+    
     def retrieve(self, request, *args, **kwargs):
         try:
             instance=self.get_object()
@@ -639,8 +692,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 'logon_name': name,
                 'machine_name': 'Digital Signage',
             }
-            logger.info(get_ip_from_request(request)+"A digital signage user has been deleted with name "+name +"id"+instance.id+ " by "+request.user.username)
-           
+            logger.info(get_ip_from_request(request) + "A digital signage user has been deleted with name " + name + " id " + str(instance.id) + " by " + request.user.username)
             instance.delete()
             data={
                 'status': True,
@@ -656,8 +708,11 @@ class DigitialSignageViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
+        
+
+       
 
 
     @action(detail=False, methods=['get'])
@@ -691,9 +746,22 @@ class DigitialSignageViewSet(ModelViewSet):
             }
             return Response(data)
 
+
+
+    
+    def group_content(self,group):
+        if group:
+            if group.default_playlist:
+                return group.default_playlist
+            if group.parent==None:
+                return None
+            return self.group_content(group.parent)
+        return None
+
     
     @action(detail=False, methods=['get'],permission_classes=[])
     def user_polling_list(self, request, *args, **kwargs):
+        
         try:
             default_data={
                             "id": 0,
@@ -709,60 +777,110 @@ class DigitialSignageViewSet(ModelViewSet):
                             "marquee_content_type": "ticker",
                             # "group_name":DeviceGroup.objects.filter(grid=grid).first().name
                         }
-            
+            combined_media = []
+            default_settings = DefaultSettings.objects.first()
+            signage_background_url = ""
+            if default_settings and default_settings.signage_default_background_image:
+                signage_background_url = request.build_absolute_uri(default_settings.signage_default_background_image.url)
+
             unique_code=request.query_params.get('unique_code', None)
             is_available=DigitialSignageUsers.objects.filter(unique_code=unique_code).exists()
-            if  not is_available:
+            if not is_available:
                 data={
                     'status': False,
-                    'message': 'User not found',
+                    'message': 'Device not registered',
+                    'signage_background_url':signage_background_url
                 }
                 return Response(data)
             user=DigitialSignageUsers.objects.get(unique_code=unique_code)
+            track_inactivity(user)
             user.last_active=timezone.now()
             reload=user.reload
             user.save()
-            group=user.groups.order_by('-grid__last_updated').first()
-            if group==None:
-                data={
-                    'status': False,
-                    'message': 'No content available for this user',
-                }
-                return Response(data)
-            grid=group.grid
-            group_name=group.name
-            orientation=group.orientation
+            group = user.group
+            content_schedule = ContentSchedule.objects.filter(device_group=group).first()
+            
+            current_time = datetime.now(pytz.utc)
+
+            selected_template_id = None
+            if content_schedule:
+                schedule_data = json.loads(content_schedule.schedule_data)
+                
+                for schedule in schedule_data:
+                    date_start = datetime.strptime(schedule['dateStart'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
+                    date_end = datetime.strptime(schedule['dateEnd'], "%Y-%m-%dT%H:%M:%S.%fZ").replace(tzinfo=pytz.UTC)
+                    if date_start <= current_time <= date_end:
+                        selected_template_id = schedule['template']
+                        break
+            if selected_template_id is None:
+                
+                default_playlist=self.group_content(group)
+                if default_playlist:
+                    selected_template_id=default_playlist.id
+                else:
+                    return Response({'status': False, 'message': 'Device Registered, Waiting for content','signage_background_url':signage_background_url})
+            
+            
+            
+            content=ContentPlaylist.objects.filter(id=selected_template_id).first()
+
+            #record history of that
+            record_history(user,content)
+
+            if content is None:
+                return Response({'status': False, 'message': 'Playlist not found','signage_background_url':signage_background_url})
+            
+
+            grid=content.grid
+            zones_data=grid.layout
+            zones_data=LayoutSerializer(zones_data, context={'request': request}).data
+            # group_name=content.name
+            orientation=content.orientation
             refresh_time=group.refresh_time
             refresh_time_choice=group.refresh_time_choice
             refresh_time_seconds=group.refresh_time_seconds
-            widget=group.widget
-            widget_position=group.widget_position
+            widget=grid.widget
+            widget_position=grid.widget_position
+            city=grid.city
             if widget == 'weather_widget':
                 type='weather_widget'
-                city = group.city
-                weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
-                response = requests.get(weather_api_url)
-                weather_data = response.json()
+                weather_record = WeatherData.objects.filter(city=city).first()
+                if weather_record and timezone.now() - weather_record.last_updated < timedelta(minutes=15):
+                        widget_data = {
+                                "temperature": weather_record.temperature,
+                                # "wind_speed": weather_record.wind_speed,
+                                # "humidity": weather_record.humidity,
+                                "city_name": weather_record.city,  # Use 'city' instead of 'city_name'
+                                "weather_icon_url": weather_record.weather_icon_url,
+                            }
+                else:       
+                    url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
+                    response = requests.get(url, timeout=5)
+                    response.raise_for_status()  # Raises an exception for HTTP errors
 
-                # Extracting specific fields from weather data
-                temperature_celsius = int(round(weather_data.get('main', {}).get('temp', 0) - 273.15, 2))  
-                wind_speed = weather_data.get('wind', {}).get('speed', 0)
-                humidity = weather_data.get('main', {}).get('humidity', 0)
-                city_name = weather_data.get('name', '')
-                weather_icon = weather_data.get('weather', [{}])[0].get('icon', '')
-                # print(weather_icon)
+                    weather_data = response.json()
 
-                # Constructing URL for weather icon
-                weather_icon_url = f"http://openweathermap.org/img/wn/{weather_icon}.png"
+                    # Process the data received from the API
+                    widget_data = {
+                        "temperature":int(round(weather_data.get('main', {}).get('temp', 0) - 273.15, 2)),
+                        # "wind_speed": weather_data.get("wind", {}).get("speed", 0),
+                        # "humidity": weather_data.get("main", {}).get("humidity", 0),
+                        "city_name": weather_data.get("name", ""),
+                        "weather_icon_url": f"http://openweathermap.org/img/wn/{weather_data.get('weather', [{}])[0].get('icon', '')}.png",
 
-                # Constructing widget data
-                widget_data = {
-                    'temperature': temperature_celsius,
-                    'wind_speed': wind_speed,
-                    'humidity': humidity,
-                    'city_name': city_name,
-                    'weather_icon_url': weather_icon_url
-                }
+                    }
+
+                    # Store the new data in the database or update the existing data
+                    weather_record, created = WeatherData.objects.update_or_create(
+                        city=city,  # Use 'city' instead of 'city_name'
+                        defaults={
+                            "temperature": widget_data["temperature"],
+                            # "wind_speed": widget_data["wind_speed"],
+                            # "humidity": widget_data["humidity"],
+                            "weather_icon_url": widget_data["weather_icon_url"],
+                            
+                        }
+                    )
 
             elif widget=='clock_widget':
                 type='clock_widget'
@@ -776,6 +894,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 data={
                     'status': False,
                     'message': 'No content available for this user',
+                    'signage_background_url':signage_background_url
                 }
                 return Response(data)
             
@@ -783,6 +902,7 @@ class DigitialSignageViewSet(ModelViewSet):
             content_2=grid.content_2
             content_3=grid.content_3
             content_4=grid.content_4
+            content_5=grid.content_5
 
             if content_1==None:
                 content_1=default_data
@@ -791,9 +911,13 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=content_1['media']
                 media=json.loads(media)
                 media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_1['media']=media
-                content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
+
+                
+                # content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
                 # youtube_video_link=content_1['youtube_video_link']
                 # youtube_video_link=get_embedded_link(youtube_video_link)
@@ -830,9 +954,12 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=content_2['media']
                 media=json.loads(media)
                 media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_2['media']=media
-                content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
+
+                # content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
                 # youtube_video_link=content_2['youtube_video_link']
                 # youtube_video_link=get_embedded_link(youtube_video_link)
@@ -869,9 +996,12 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=content_3['media']
                 media=json.loads(media)
                 media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_3['media']=media
-                content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
+
+                # content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
                 # youtube_video_link=content_3['youtube_video_link']
                 # youtube_video_link=get_embedded_link(youtube_video_link)
@@ -908,9 +1038,12 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=content_4['media']
                 media=json.loads(media)
                 media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_4['media']=media
-                content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
+
+                # content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
                 # youtube_video_link=content_4['youtube_video_link']
                 # youtube_video_link=get_embedded_link(youtube_video_link)
@@ -941,11 +1074,55 @@ class DigitialSignageViewSet(ModelViewSet):
                 content_4['ticker_text']=ticker_text
 
             
+            if content_5==None:
+                content_5=default_data
+            else:
+                content_5=GridContentSerializer(content_5, context={'request': request}).data
+                media=content_5['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_5['media']=media
+
+                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
+
+                # content_5['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+
+                # youtube_video_link=content_5['youtube_video_link']
+                # youtube_video_link=get_embedded_link(youtube_video_link)
+                # content_5['youtube_video_link']=youtube_video_link
+
+                if content_5['rss_feed_link']!='':
+                    rss_feed_content=feedparser.parse(content_5['rss_feed_link'])
+                else:
+                    rss_feed_content={}
+
+                data_to_send=[]
+                for each in rss_feed_content.get('entries',[]):
+                    if each.get('title','')!='':
+                        data_to_send.append(each.get('title',''))
+
+
+                data_to_send=data_to_send[:10]
+                data_to_send='   ◦◦◦   '.join(data_to_send)
+
+
+                marquee_content_type=content_5['marquee_content_type']
+
+                if marquee_content_type=='ticker':
+                    ticker_text=content_5['ticker_text']
+                else:
+                    ticker_text=data_to_send
+
+                content_5['ticker_text']=ticker_text
+
+            
             data={
                 'status': True,
                 'message': 'Success',
                 'data': {
                     'grid_type':grid.type,
+                    'zones_data': zones_data['zones_data'],
                     'orientation':orientation,
                     'refresh_time':refresh_time,
                     'refresh_time_choice':refresh_time_choice,
@@ -954,10 +1131,23 @@ class DigitialSignageViewSet(ModelViewSet):
                     'content_2':content_2,
                     'content_3':content_3,
                     'content_4':content_4,
+                    'content_5':content_5,
+                    'ticker_text':grid.ticker_text,
+                    'ticker_text_color':grid.ticker_text_color,
+                    'ticker_visibility':grid.ticker_visibility,
+                    'ticker_position':grid.ticker_position,
+                    'ticker_font_size':grid.ticker_font_size,
+                    'ticker_background_color':grid.ticker_background_color,
+                    'ticker_font':grid.ticker_font,
+                    'rss_feed_link':grid.rss_feed_link,
+                    'marquee_content_type':grid.marquee_content_type,
                     'type':type,
                     'widget_data':widget_data,
                     'widget_position':widget_position,
                     'reload':reload,
+                    'signage_background_url':signage_background_url,
+                    'combined_media': combined_media,
+
 
                 }
             }
@@ -965,12 +1155,22 @@ class DigitialSignageViewSet(ModelViewSet):
         except Exception as e:
             data={
                 'status': False,
-                'message': 'Some Error Occured',
+                'message': 'Unknown Error',
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
             return Response(data)
 
+
+    @action(detail=False, methods=['get'],permission_classes=[])
+    def test_api(self, request, *args, **kwargs):
+        data={
+            'timezone':timezone.now(),
+            'datetime':datetime.now(),
+            'date_start':timezone.make_aware(datetime.strptime('2024-08-22T11:29:23.965040Z', "%Y-%m-%dT%H:%M:%S.%fZ")),
+            'date_end':datetime.strptime('2024-08-22T11:29:23.965040Z', "%Y-%m-%dT%H:%M:%S.%fZ")
+        }
+        return Response(data)
 
 
     @action(detail=False, methods=['get'])
@@ -1001,6 +1201,45 @@ class DigitialSignageViewSet(ModelViewSet):
             'token' : token_refresh(request),
         }
         return Response(data)
+
+
+    @action(detail=True, methods=['get'])
+    def get_report(self, request, *args, **kwargs):
+        user=self.get_object()
+        history=ScreenContentHistory.objects.filter(user=user)
+        history=self.paginate_queryset(history)
+        history=ScreenContentHistorySerializer(history, many=True,context={'request': request}).data
+        data={
+            'status':True,
+            'data':history,
+            'token':token_refresh(request),
+        }
+        return Response(data)
+    
+
+    @action(detail=True,methods=['get'])
+    def get_inactivity_report(self,request, *args,**kwargs):
+        try:
+            user=self.get_object()
+            screens_inactive=ScreensInactivityPeriod.objects.filter(user=user)
+            serializer = ScreensInactivityPeriodSerializer(screens_inactive, many=True)
+            data={
+                "status": True,
+                "message": "Screens Inactivity Periods Retrieved Successfully",
+                'data':serializer.data
+            }
+            return Response(data)
+
+        except Exception as e:
+            data = {
+                'status': False,
+                'token': token_refresh(request),
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            log_error(data,request)
+            return Response(data)
 
 
 
@@ -1043,48 +1282,46 @@ class ScrollerMediaViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
-
-
-    
+        
     def create(self, request, *args, **kwargs):
         try:
             data = {}
             for item in request.data:
                 data[item] = request.data[item]
             
-            serializer = ScrollerMediaSerializer(data=data, context={'request': request})
+            if data.get('type') == 'apps':
+                app_id = data.get('media')
+                data['app'] = app_id  # store the ID in app field
+                data['media'] = None  # clear media field
+                data['name']=Apps.objects.get(id=app_id).app_name
+
+
+
+            serializer = ScrollerMediaCreateSerializer(data=data, context={'request': request})
             if serializer.is_valid():
                 serializer.save()
                 scroller_media_id = serializer.data['id']
+
+                if serializer.data['type']=='Video':
+                    media=MediaDatabase.objects.filter(id=serializer.data['media']).first()
+                    if media:
+                        scroller_media=ScrollerMedia.objects.get(id=scroller_media_id)
+                        video_length_sec=media.video_length_sec
+                        hours,minutes,seconds=convert_seconds_to_hms(video_length_sec)
+                        scroller_media.hours=hours
+                        scroller_media.minutes=minutes
+                        scroller_media.seconds=seconds
+                        scroller_media.save()
+
+
                 
-                if data['type'] == 'img':
-                    media = ScrollerMedia.objects.get(id=scroller_media_id)
-                    photo_path = media.media_file.path
-                    
-                    # Open the image
-                    image = Image.open(photo_path)
-                    
-                    # Create thumbnail
-                    image.thumbnail((400, 400))
-                    
-                    # Save thumbnail with the same format as original
-                    thumbnail_path = photo_path[:-4] + '_thumbnail.' + image.format.lower()
-                    image.save(thumbnail_path)
-                    
-                    # Update media object with thumbnail path
-                    media_path = media.media_file.url
-                    media.thumbnail = media_path[6:-4] + '_thumbnail.' + image.format.lower()
-                    media.save()
-                    
-                    # Serialize updated media object
-                    serializer = ScrollerMediaSerializer(media, context={'request': request})
-                    data = serializer.data
 
                 grid_id = request.data.get('grid_id', None)
                 quadrant_id = int(request.data.get('qudarant_id', '1'))
                 if grid_id and Grid.objects.filter(id=int(grid_id)).exists():
                     
                     grid = Grid.objects.get(id=int(grid_id))
+                    grid.updated_by = request.user
                     
                     # Update GridContent in the specified quadrant with ScrollerMedia ID
                     if quadrant_id == 1:
@@ -1095,12 +1332,16 @@ class ScrollerMediaViewSet(ModelViewSet):
                         grid_content = grid.content_3
                     elif quadrant_id == 4:
                         grid_content = grid.content_4
+                    elif quadrant_id == 5:
+                        grid_content = grid.content_5
                     
                     if grid_content:
                         media_list = json.loads(grid_content.media)
                         media_list.append(scroller_media_id)
                         grid_content.media = json.dumps(media_list)
                         grid_content.save()
+                        grid.approved_status=False
+                        grid.save()
                     else:
                         grid_content = GridContent.objects.create(media=json.dumps([scroller_media_id]))
                         if quadrant_id == 1:
@@ -1111,15 +1352,30 @@ class ScrollerMediaViewSet(ModelViewSet):
                             grid.content_3 = grid_content
                         elif quadrant_id == 4:
                             grid.content_4 = grid_content
+                        elif quadrant_id == 5:
+                            grid.content_5 = grid_content
+                        grid.approved_status=False
                         grid.save()
                     # grid_content=GridContentSerializer(grid_content, context={'request': request}).data
                 
                 # Return success response
+
+            else:
+                data={
+                    'status': False,
+                    'message': 'Some Error Occured',
+                    'token' : token_refresh(request),
+                    'erorr': str(serializer.errors)
+                }
+                return Response(data)
+
+            scroller=ScrollerMedia.objects.get(id=scroller_media_id)
+            scroller=ScrollerMediaSerializer(scroller, context={'request': request}).data
             response_data = {
                 'status': True,
                 'message': 'ScrollerMedia created and GridContent updated successfully',
                 'token': token_refresh(request),
-                'data': serializer.data,  # Or any other data you want to return
+                'data': scroller,
                 # 'grid_content': grid_content
             }
             return Response(response_data)
@@ -1132,14 +1388,131 @@ class ScrollerMediaViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(response_data)
+    
 
 
+    
+    # def create(self, request, *args, **kwargs):
+    #     try:
+    #         data = {}
+    #         for item in request.data:
+    #             data[item] = request.data[item]
+            
+    #         serializer = ScrollerMediaCreateSerializer(data=data, context={'request': request})
+    #         if serializer.is_valid():
+    #             serializer.save()
+    #             scroller_media_id = serializer.data['id']
+                
+
+    #             grid_id = request.data.get('grid_id', None)
+    #             quadrant_id = int(request.data.get('qudarant_id', '1'))
+    #             if grid_id and Grid.objects.filter(id=int(grid_id)).exists():
+                    
+    #                 grid = Grid.objects.get(id=int(grid_id))
+    #                 grid.updated_by = request.user
+                    
+    #                 # Update GridContent in the specified quadrant with ScrollerMedia ID
+    #                 if quadrant_id == 1:
+    #                     grid_content = grid.unapproved_content_1
+    #                 elif quadrant_id == 2:
+    #                     grid_content = grid.unapproved_content_2
+    #                 elif quadrant_id == 3:
+    #                     grid_content = grid.unapproved_content_3
+    #                 elif quadrant_id == 4:
+    #                     grid_content = grid.unapproved_content_4
+    #                 elif quadrant_id == 5:
+    #                     grid_content = grid.unapproved_content_5
+                    
+    #                 if grid_content:
+    #                     media_list = json.loads(grid_content.media)
+    #                     media_list.append(scroller_media_id)
+    #                     grid_content.media = json.dumps(media_list)
+    #                     grid_content.save()
+    #                     grid.approved_status=False
+    #                     grid.save()
+    #                 else:
+    #                     grid_content = GridContent.objects.create(media=json.dumps([scroller_media_id]))
+    #                     if quadrant_id == 1:
+    #                         grid.unapproved_content_1 = grid_content
+    #                     elif quadrant_id == 2:
+    #                         grid.unapproved_content_2 = grid_content
+    #                     elif quadrant_id == 3:
+    #                         grid.unapproved_content_3 = grid_content
+    #                     elif quadrant_id == 4:
+    #                         grid.unapproved_content_4 = grid_content
+    #                     elif quadrant_id == 5:
+    #                         grid.unapproved_content_5 = grid_content
+    #                     grid.approved_status=False
+    #                     grid.save()
+    #                 # grid_content=GridContentSerializer(grid_content, context={'request': request}).data
+                
+    #             # Return success response
+
+    #         else:
+    #             data={
+    #                 'status': False,
+    #                 'message': 'Some Error Occured',
+    #                 'token' : token_refresh(request),
+    #                 'erorr': str(serializer.errors)
+    #             }
+    #             return Response(data)
+
+    #         scroller=ScrollerMedia.objects.get(id=scroller_media_id)
+    #         scroller=ScrollerMediaSerializer(scroller, context={'request': request}).data
+    #         response_data = {
+    #             'status': True,
+    #             'message': 'ScrollerMedia created and GridContent updated successfully',
+    #             'token': token_refresh(request),
+    #             'data': scroller,
+    #             # 'grid_content': grid_content
+    #         }
+    #         return Response(response_data)
+    #     except Exception as e:
+    #         response_data = {
+    #             'status': False,
+    #             'message': 'Some Error Occurred',
+    #             'token': token_refresh(request),
+    #             'line_number': sys.exc_info()[-1].tb_lineno,
+    #             'error': str(e)
+    #         }
+    #         return Response(response_data)
+        
 
     def destroy(self, request, *args, **kwargs):
         try:
-            instance=self.get_object()
-            instance.media_file.delete()
-            instance.delete()
+            # instance=self.get_object()
+            # instance.media_file.delete()
+            # instance.delete()
+
+            id=self.kwargs['pk']
+            grid_id=request.GET.get('grid_id', None)
+            quadrant_id=request.GET.get('qudarant_id',None)
+
+            if grid_id and quadrant_id:
+                grid=Grid.objects.get(id=grid_id)
+                grid.updated_by=request.user
+
+                # Update GridContent in the specified quadrant with ScrollerMedia ID
+                if int(quadrant_id) == 1:
+                    grid_content = grid.content_1
+                elif int(quadrant_id) == 2:
+                    grid_content = grid.content_2
+                elif int(quadrant_id) == 3:
+                    grid_content = grid.content_3
+                elif int(quadrant_id) == 4:
+                    grid_content = grid.content_4
+                elif int(quadrant_id) == 5:
+                    grid_content = grid.content_5
+
+                if grid_content:
+                    media_list = json.loads(grid_content.media)
+                    media_list.remove(int(id))
+                    grid_content.media = json.dumps(media_list)
+                    grid_content.save()
+                    grid.approved_status=False
+                    grid.save()
+                
+
             data={
                 'status': True,
                 'message': 'Success',
@@ -1155,6 +1528,58 @@ class ScrollerMediaViewSet(ModelViewSet):
                 'error': str(e)
             }
             return Response(data)
+
+
+    # def destroy(self, request, *args, **kwargs):
+    #     try:
+    #         # instance=self.get_object()
+    #         # instance.media_file.delete()
+    #         # instance.delete()
+
+    #         id=self.kwargs['pk']
+    #         grid_id=request.GET.get('grid_id', None)
+    #         quadrant_id=request.GET.get('qudarant_id',None)
+
+    #         if grid_id and quadrant_id:
+    #             grid=Grid.objects.get(id=grid_id)
+    #             grid.updated_by=request.user
+
+    #             # Update GridContent in the specified quadrant with ScrollerMedia ID
+    #             if int(quadrant_id) == 1:
+    #                 grid_content = grid.unapproved_content_1
+    #             elif int(quadrant_id) == 2:
+    #                 grid_content = grid.unapproved_content_2
+    #             elif int(quadrant_id) == 3:
+    #                 grid_content = grid.unapproved_content_3
+    #             elif int(quadrant_id) == 4:
+    #                 grid_content = grid.unapproved_content_4
+    #             elif int(quadrant_id) == 5:
+    #                 grid_content = grid.unapproved_content_5
+
+    #             if grid_content:
+    #                 media_list = json.loads(grid_content.media)
+    #                 media_list.remove(int(id))
+    #                 grid_content.media = json.dumps(media_list)
+    #                 grid_content.save()
+    #                 grid.approved_status=False
+    #                 grid.save()
+                
+
+    #         data={
+    #             'status': True,
+    #             'message': 'Success',
+    #             'token' : token_refresh(request),
+    #         }
+    #         return Response(data)
+    #     except Exception as e:
+    #         data={
+    #             'status': False,
+    #             'message': 'Cannot delete this media.',
+    #             'token' : token_refresh(request),
+    #             'line_number':sys.exc_info()[-1].tb_lineno,
+    #             'error': str(e)
+    #         }
+    #         return Response(data)
 
 
 
@@ -1209,7 +1634,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
     def create(self, request, *args, **kwargs):
@@ -1227,6 +1652,8 @@ class DeviceGroupViewSet(ModelViewSet):
                 data['refresh_time_seconds']=int(data['refresh_time'])*60
             elif data['refresh_time_choice']=='hours' or data['refresh_time_choice']=='hour':
                 data['refresh_time_seconds']=int(data['refresh_time'])*60*60
+
+            data['created_by'] = request.user.id
 
             serializer = DeviceGroupUpdateSerializer(data=data,context={'request': request})
             if serializer.is_valid():
@@ -1256,7 +1683,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     def destroy(self, request, *args, **kwargs):
@@ -1270,14 +1697,16 @@ class DeviceGroupViewSet(ModelViewSet):
                     'message': 'Remove all child groups first.',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
-            exists=DigitialSignageUsers.objects.filter(groups__id=id).exists()
+            exists=DigitialSignageUsers.objects.filter(group__id=id).exists()
             if exists:
                 data={
                     'status': False,
                     'message': 'Remove all screens from this group first.',
                     'token' : token_refresh(request),
                 }
+                log_warning(data)
                 return Response(data)
             instance.delete()
             data={
@@ -1295,7 +1724,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
         
     def list(self, request, *args, **kwargs):
@@ -1601,8 +2030,8 @@ class DeviceGroupViewSet(ModelViewSet):
     def get_users_in_group(self, request, *args, **kwargs):
         try:
             pk=kwargs['pk']
-            instance=DeviceGroup.objects.get(id=int(pk))
-            users=instance.users.all()
+            # instance=DeviceGroup.objects.get(id=int(pk))
+            users=DigitialSignageUsers.objects.filter(group__id=int(pk))
             serializers=DigitialSignageUsersSerializer(users, many=True)
             data={
                 'status': True,
@@ -1624,76 +2053,53 @@ class DeviceGroupViewSet(ModelViewSet):
     @action(detail=True, methods=['post'])
     def add_users_in_group(self, request, *args, **kwargs):
         try:
-            pk=kwargs['pk']
-            # DeviceGroup.users.through.objects.filter(devicegroup_id=int(pk)).delete()
-            DigitialSignageUsers.groups.through.objects.filter(devicegroup_id=int(pk)).delete()
+
+            pk = kwargs['pk']
+            is_all = request.data.get('is_all', False)
+
             instance=DeviceGroup.objects.get(id=int(pk))
-            users=request.data['users']
-            users=json.loads(users)
-            for each in users:
-                id=each['id']
-                user=DigitialSignageUsers.objects.get(id=id)
-                instance.users.add(user)
-            data={
+            if is_all == 'true' or is_all == True:
+                DigitialSignageUsers.objects.all().update(group=instance)
+                data = {
                 'status': True,
                 'message': 'Success',
-                'token' : token_refresh(request),
+                'token': token_refresh(request),
+                }
+                return Response(data)
+            
+            DigitialSignageUsers.objects.filter(group__id=int(pk)).update(group=None)
+
+            #adding users to this group
+            users=request.data['users']
+            users=json.loads(users)
+            user_ids=[each['id'] for each in users]
+            DigitialSignageUsers.objects.filter(id__in=user_ids).update(group=instance)
+
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
             }
             return Response(data)
+
         except Exception as e:
-            data={
+            data = {
                 'status': False,
-                'message': 'Cannot add users in this group.',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
+                'message': 'Cannot add users to this group.',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            return Response(data)
-        
-
-    
-    # @action(detail=True, methods=['post'])
-    # def add_users_in_group(self, request, *args, **kwargs):
-    #     try:
-    #         pk = kwargs['pk']
-    #         users = request.data.getlist('users[]')  # Assuming users are submitted as a list
-    #         DigitialSignageUsers.groups.through.objects.filter(devicegroup_id=int(pk)).delete()
-    #         instance = DeviceGroup.objects.get(id=int(pk))
-    #         for user_id in users:
-    #             user = DigitialSignageUsers.objects.get(id=user_id)
-    #             instance.users.add(user)
-    #         data = {
-    #             'status': True,
-    #             'message': 'Success',
-    #             'token': token_refresh(request),
-    #         }
-    #         return Response(data)
-    #     except Exception as e:
-    #         data = {
-    #             'status': False,
-    #             'message': 'Cannot add users to this group.',
-    #             'token': token_refresh(request),
-    #             'line_number': sys.exc_info()[-1].tb_lineno,
-    #             'error': str(e)
-    #         }
-    #         return Response(data)
-
-
-            
-                
-
-
-
-
+            return Response(data)            
 
     @action(detail=True, methods=['post'])
     def create_grid(self, request, *args, **kwargs):
         try:
             pk=kwargs['pk']
-            type=request.data['type']
+            layout_id=request.data['layout_id']
             instance=DeviceGroup.objects.get(id=int(pk))
             
-            grid=Grid.objects.create(type=int(type))
+            grid=Grid.objects.create(layout=int(layout_id))
             grid.save()
             instance.grid=grid
             instance.save()
@@ -1714,7 +2120,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)
 
 
@@ -1735,10 +2141,11 @@ class DeviceGroupViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'error': 'Please select a grid first.'
                 }
+                log_warning(data)
                 return Response(data)
             qudarant_id=request.data.get('qudarant_id', '1')
             qudarant_id=int(qudarant_id)
-            orientation=DeviceGroup.objects.filter(grid__id=int(grid_id)).first().orientation
+            orientation=ContentPlaylist.objects.filter(grid__id=int(grid_id)).first().orientation
             for item in request.data:
                 data[item]=request.data[item]
 
@@ -1760,6 +2167,8 @@ class DeviceGroupViewSet(ModelViewSet):
                     grid.content_3=GridContent.objects.get(id=int(id))
                 elif qudarant_id==4:
                     grid.content_4=GridContent.objects.get(id=int(id))
+                elif qudarant_id==5:
+                    grid.content_5=GridContent.objects.get(id=int(id))
 
                 grid.save()
 
@@ -1792,47 +2201,10 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
 
             return Response(data)
-    
-
-    # @action(detail=False, methods=['post'])
-    # def add_grid_content(self, request, *args, **kwargs):
-    #     try:
-    #         id=request.data['grid_id']
-    #         grid=Grid.objects.get(id=int(id))
-            
-    #         grid=GridSerializer(grid, data=request.data, partial=True)
-    #         if grid.is_valid():
-    #             grid.save()
-    #             data={
-    #                 'status': True,
-    #                 'message': 'Success',
-    #                 'token' : token_refresh(request),
-    #             }
-    #             return Response(data)
-    #         else:
-    #             data={
-    #                 'status': False,
-    #                 'message': 'Cannot add users in this group.',
-    #                 'token' : token_refresh(request),
-    #                 'error': grid.errors
-    #             }
-    #             return Response(data)
         
-        
-    #     except Exception as e:
-    #         data={
-    #             'status': False,
-    #             'message': 'Cannot add users in this group.',
-    #             'token' : token_refresh(request),
-    #             'line_number':sys.exc_info()[-1].tb_lineno,
-    #             'error': str(e)
-    #         }
-
-    #         return Response(data)
-
 
 
     @action(detail=True, methods=['get'])
@@ -1856,7 +2228,7 @@ class DeviceGroupViewSet(ModelViewSet):
                             "youtube_video_link": "",
                             "rss_feed_link": "",
                             "marquee_content_type": "ticker",
-                            "group_name": DeviceGroup.objects.filter(grid=grid).first().name
+                            "group_name": ContentPlaylist.objects.filter(grid=grid).first().name
                         }
             if qudarant_id==1:
                 grid_content=grid.content_1
@@ -1866,6 +2238,8 @@ class DeviceGroupViewSet(ModelViewSet):
                 grid_content=grid.content_3
             elif qudarant_id==4:
                 grid_content=grid.content_4
+            elif qudarant_id==5:
+                grid_content=grid.content_5
             
             if grid_content==None:
                 data={
@@ -1876,7 +2250,7 @@ class DeviceGroupViewSet(ModelViewSet):
                 }
                 return Response(data)
 
-            print(grid_content)
+            # print(grid_content)
             content=GridContentSerializer(grid_content, context={'request': request}).data
             media=content['media']
             media=json.loads(media)
@@ -1889,7 +2263,7 @@ class DeviceGroupViewSet(ModelViewSet):
 
 
             content['media']=media
-            content['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+            content['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
 
 
 
@@ -1913,73 +2287,7 @@ class DeviceGroupViewSet(ModelViewSet):
             return Response(data)
 
 
-
-
-    # @action(detail=True, methods=['get'])
-    # def get_grid_content_from_template(self, request, *args, **kwargs):
-    #     try:
-    #         id=kwargs['pk']
-    #         qudarant_id=request.GET.get('qudarant_id', '1')
-    #         qudarant_id=int(qudarant_id)
-    #         template_id=request.GET.get('template_id', '1')
-    #         template_id=int(template_id)
-    #         grid=Grid.objects.get(id=int(id))
-    #         template=GridContent.objects.filter(id=template_id)
-    #         grid_content=None
-    #         if qudarant_id==1:
-    #             grid_content=template
-    #         elif qudarant_id==2:
-    #             grid_content=template
-    #         elif qudarant_id==3:
-    #             grid_content=template
-    #         elif qudarant_id==4:
-    #             grid_content=template
-    #         if grid_content==None:
-    #             data={
-    #                 'data':{
-    #                         "id": 0,
-    #                         "media": [],
-    #                         "ticker_text": "",
-    #                         "ticker_text_color": "",
-    #                         "ticker_background_color": "",
-    #                         "youtube_video_link": "",
-    #                         "rss_feed_link": "",
-    #                         'ticker_visibility': 'over',
-    #                         "marquee_content_type": "ticker",
-    #                         "group_name": DeviceGroup.objects.filter(grid=grid).first().name
-    #                     },
-    #                 'status': True,
-    #                 'message': 'No content found',
-    #                 'token' : token_refresh(request),
-    #             }
-    #             return Response(data)
-    #         print(grid_content)
-    #         all_contents=GridContentSerializer(grid_content, context={'request': request},many=True).data
-    #         for content in all_contents:
-    #             media=content['media']
-    #             media=json.loads(media)
-    #             media=ScrollerMedia.objects.filter(id__in=media)
-    #             media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
-    #             content['media']=media
-
-    #         data={
-    #             'status': True,
-    #             'message': 'Success',
-    #             'token' : token_refresh(request),
-    #             'data': all_contents
-    #         }
-    #         return Response(data)
-        
-    #     except Exception as e:
-    #         data={
-    #             'status': False,
-    #             'message': 'Error in getting grid content.',
-    #             'token' : token_refresh(request),
-    #             'line_number':sys.exc_info()[-1].tb_lineno,
-    #             'error': str(e)
-    #         }
-
-    #         return Response(data)  
+ 
 
     @action(detail=True, methods=['get'])
     def set_grid_from_template(self, request, *args, **kwargs):
@@ -1998,6 +2306,7 @@ class DeviceGroupViewSet(ModelViewSet):
                     'token' : token_refresh(request),
                     'error': 'Template ID is required'
                 }
+                log_warning(data)
                 return Response(data)
 
             template_id=int(template_id)
@@ -2020,6 +2329,9 @@ class DeviceGroupViewSet(ModelViewSet):
                 grid.content_3=template
             elif qudarant_id==4:
                 grid.content_4=template
+            elif qudarant_id==5:
+                grid.content_5=template
+
 
             grid.save()
             data={
@@ -2037,87 +2349,165 @@ class DeviceGroupViewSet(ModelViewSet):
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
             return Response(data)       
-    @action(detail=True, methods=['get'])
-    def get_grid_all_content(self, request, *args, **kwargs):
+   
+    @action(detail=True, methods=['post'])
+    def set_schedule_content(self, request, *args, **kwargs):
         try:
-            id=kwargs['pk']
-            grid=Grid.objects.get(id=int(id))
-            content_1=grid.content_1
-            content_2=grid.content_2
-            content_3=grid.content_3
-            content_4=grid.content_4
-            group_name=DeviceGroup.objects.filter(grid=grid).first().name
-            default_data={
-                            "id": 0,
-                            "media": [],
-                            "ticker_text": "",
-                            "ticker_text_color": "",
-                            "ticker_visibility":"",
-                            "ticker_position":"top",
-                            "ticker_font_size":10,
-                            "ticker_background_color": "",
-                            "youtube_video_link": "",
-                            "rss_feed_link": "",
-                            "marquee_content_type": "ticker",
-                            "group_name": group_name
-                        }
-
-            
-            if content_1==None:
-                content_1=default_data
+            pk=kwargs['pk']
+            schedule_data=request.data.get('schedule_data', '[]')
+            parsed_schedule_data=json.loads(schedule_data)
+            for each in parsed_schedule_data:
+                # check template in each dictionary
+                if 'template' in each:
+                    pass
+                else:
+                    data={
+                        'status': False,
+                        'message': 'Schedule Not Correct',
+                        'token' : token_refresh(request),
+                    }
+                    return Response(data)
+            content=ContentSchedule.objects.filter(device_group__id=int(pk)).first()
+            if content==None:
+                data={
+                    'device_group': int(pk),
+                    'schedule_data':schedule_data
+                }
+                serializer=ContentScheduleSerializer(data=data, context={'request': request})
+                if serializer.is_valid():
+                    serializer.save()
+                    data={
+                        'status': True,
+                        'message': 'Success',
+                        'token' : token_refresh(request),
+                        'data': serializer.data
+                    }
+                    return Response(data)
+                else:
+                    data={
+                        'status': False,
+                        'message': 'Some Error Occured',
+                        'token' : token_refresh(request),
+                        'error': serializer.errors
+                    }
+                    return Response(data)
             else:
-                content_1=GridContentSerializer(content_1, context={'request': request}).data
-                media=content_1['media']
-                media=json.loads(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
-                content_1['media']=media
-                content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
+                schedule_data=request.data.get('schedule_data', '[]')
+                # self.process_schedule_data(int(pk), schedule_data)
+                content=ContentSchedule.objects.get(device_group__id=int(pk))
+                content.schedule_data=schedule_data
+                content.save()
+                data={
+                    'status': True,
+                    'message': 'Success',
+                    'token' : token_refresh(request),
+                    'data': ContentScheduleSerializer(content).data
+                }
+                return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Cannot add users in this group.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
 
-            if content_2==None:
-                content_2=default_data
+
+        
+        
+
+    @action(detail=True, methods=['get'])
+    def get_schedule_content(self, request, *args, **kwargs):
+        try:
+            pk=kwargs['pk']
+            content=ContentSchedule.objects.filter(device_group__id=int(pk)).first()
+            if content==None:
+                data={
+                    'status': True,
+                    'message': 'No content found',
+                    'token' : token_refresh(request),
+                    'data': []
+                }
+                return Response(data)
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': json.loads(content.schedule_data)
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Cannot add users in this group.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+                
+
+
+
+    # set default playlist when no schedule is set
+    @action(detail=True, methods=['post'])
+    def set_default_playlist(self, request, *args, **kwargs):
+        try:
+            group=self.get_object()
+            playlist_id=request.data.get('playlist_id', None)
+            playlist=ContentPlaylist.objects.filter(id=int(playlist_id)).first()
+            if playlist==None:
+                data={
+                    'status': False,
+                    'message': 'Playlist not found.',
+                    'token' : token_refresh(request),
+                    'line_number':sys.exc_info()[-1].tb_lineno,
+                    'error': 'Playlist not found.'
+                }
+                return Response(data)
+            group.default_playlist=playlist
+            group.save()
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': ContentPlaylistSerializer(playlist).data
+            }
+            return Response(data)
+        
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Cannot add users in this group.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
+
+    @action(detail=True, methods=['get'])
+    def get_default_playlist(self, request, *args, **kwargs):
+        try:
+            group=self.get_object()
+            playlist=group.default_playlist
+            if playlist:
+                playlist_id=playlist.id
             else:
-                content_2=GridContentSerializer(content_2, context={'request': request}).data
-                media=content_2['media']
-                media=json.loads(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
-                content_2['media']=media
-                content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
-
-            if content_3==None:
-                content_3=default_data
-            else:
-                content_3=GridContentSerializer(content_3, context={'request': request}).data
-                media=content_3['media']
-                media=json.loads(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
-                content_3['media']=media
-                content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
-
-            if content_4==None:
-                content_4=default_data
-            else:
-                content_4=GridContentSerializer(content_4, context={'request': request}).data
-                media=content_4['media']
-                media=json.loads(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaListSerializer(media, many=True,context={'request': request}).data
-                content_4['media']=media
-                content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
-
+                playlist_id=None
             data={
                 'status': True,
                 'message': 'Success',
                 'token' : token_refresh(request),
                 'data': {
-                    'content_1': content_1,
-                    'content_2': content_2,
-                    'content_3': content_3,
-                    'content_4': content_4
+                    'playlist_id': playlist_id,
+                    'playlist_lists': ContentPlaylist.objects.all().order_by('-created_date').values('id', 'name')
                 }
             }
             return Response(data)
@@ -2125,14 +2515,12 @@ class DeviceGroupViewSet(ModelViewSet):
         except Exception as e:
             data={
                 'status': False,
-                'message': 'Error in getting grid content.',
+                'message': 'Cannot add users in this group.',
                 'token' : token_refresh(request),
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-
             return Response(data)
-
 
 
 class VideoStreamViewSet(ViewSet):
@@ -2142,7 +2530,7 @@ class VideoStreamViewSet(ViewSet):
             video_id = request.GET.get('id')
             video = ScrollerMedia.objects.get(id=int(video_id))
             video_link = video.media_file.path
-            print(video_link)
+            # print(video_link)
             def file_iterator(video_path, chunk_size=8192):
                 with open(video_path, 'rb') as f:
                     while True:
@@ -2212,32 +2600,1407 @@ class VideoStreamPage(ViewSet):
 
 
 class PlaylistViewPage(ModelViewSet):
-    queryset=GridContent.objects.all()
-    serializer_class = GridContentSerializer
+    queryset=ContentPlaylist.objects.all()
+    serializer_class = ContentPlaylistSerializer
     permission_classes = [IsAuthenticated]
-    def create(self, request):
+
+
+    def create(self,request):
         try:
             data={}
             for item in request.data:
-                if request.data[item]=='null' or request.data[item]=='undefined' or request.data[item]=='None' or request.data[item]=='none' or request.data[item]=='NULL' or request.data[item]=='UNDEFINED':
-                    data[item]=None
-                else:
-                    data[item]=request.data[item]
+                data[item]=request.data[item]
+            # check if already exists with same name
+            if ContentPlaylist.objects.filter(name=data['name']).exists():
+                data={
+                    'status': False,
+                    'message': 'Playlist with same name already exists.',
+                    'token' : token_refresh(request),
+                    'error': 'Playlist with same name already exists.'
+                }
+                return Response(data)
+            data['created_by']=request.user.id
+            serializer=ContentPlaylistSerializer(data=data, partial=True)
+            if serializer.is_valid():
+                serializer.save()
+                data={
+                    'status': True,
+                    'message': 'Playlist Created Successfully',
+                    'token' : token_refresh(request),
+                    'data': serializer.data
+                }
+                return Response(data)
+            else:
+                data={
+                    'status': False,
+                    'message': 'Some Error Occured',
+                    'token' : token_refresh(request),
+                    'error': serializer.errors
+                }
+                return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Cannot create playlist.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
+
+    def list(self,request):
+        try:
+            search = request.GET.get('search', '')
+            publisher=Publishers.objects.filter(user=request.user).first()
+            role=publisher.policy.role
+            queryset = ContentPlaylist.objects.all()
+            if role!='administrator':
+                queryset=queryset.filter(created_by=request.user)
+            if search != '':
+                queryset = queryset.filter(Q(name__icontains=search) | Q(name=search))
+            count = queryset.count()
+            queryset = self.paginate_queryset(queryset)
+            serializers = ContentPlaylistSerializer(queryset, many=True)
+            data = {
+                'status': True,
+                'message': 'Success',
+                'count': count,
+                'token': token_refresh(request),
+                'data': serializers.data
+            }
+            return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Error Occurred Creating Publisher',
+                'error': str(e),
+                'token': token_refresh(request)
+            }
+            return Response(data)
+        
+
+    def retrieve(self, request, pk=None):
+        try:
+            queryset = ContentPlaylist.objects.get(id=int(pk))
+            serializer = ContentPlaylistSerializer(queryset)
+            data = serializer.data
+            response_data = {
+                'status': True,
+                'message': 'Retrieved Successfully',
+                'data': data,
+                'token': token_refresh(request)
+            }
+            return Response(response_data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'token': token_refresh(request),
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            playlist_id = instance.id
+
+            # Check if the playlist ID is used in any ContentSchedule
+            schedules = ContentSchedule.objects.filter(schedule_data__icontains=f'"{playlist_id}"')
+
+            if schedules.exists():
+                schedule_info = []
+                for schedule in schedules:
+                    device_group = schedule.device_group
+                    if device_group:
+                        screen = DigitialSignageUsers.objects.filter(group=device_group).first()
+                        if screen:
+                            schedule_info.append(f'Group: {device_group.name}, Screen: {screen.name}')
+                        else:
+                            schedule_info.append(f'Group: {device_group.name}, No screen associated')
+                    else:
+                        schedule_info.append('No group associated with this Playlist')
+
+                # Return message with group and screen details
+                return Response({
+                    'status': False,
+                    'message': f'This playlist is currently being used in the : {", ".join(schedule_info)}. Please delete the schedules first.'
+                })
+
+            grid=instance.grid
+            # If no schedules are using this playlist, delete it
+            instance.delete()
+            if grid:
+                grid.delete()
+            return Response({
+                'status': True,
+                'message': 'Playlist deleted successfully.',
+                'token': token_refresh(request)
+            })
+        except Exception as e:
+            return Response({
+                'status': False,
+                'message': 'Cannot delete playlist.',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            })
+
+    @action(detail=False, methods=['get'])
+    def unapproved_playlists(self, request, pk=None):
+        try:
+            queryset = ContentPlaylist.objects.exclude(grid=None)
+            queryset = queryset.exclude(
+                grid__content_1=None,
+                grid__content_2=None,
+                grid__content_3=None,
+                grid__content_4=None,
+                grid__content_5=None,
+                # grid__unapproved_content_1=None,
+                # grid__unapproved_content_2=None,
+                # grid__unapproved_content_3=None,
+                # grid__unapproved_content_4=None,
+                # grid__unapproved_content_5=None,
+            )
+            queryset = queryset.filter(grid__approved_status=False)
+            serializers = ContentPlaylistSerializer(queryset, many=True)
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': serializers.data
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Error while getting unapproved playlists.',
+                'token': token_refresh(request),
+                'error': str(e)
+            }
+            return Response(data)
+        
+    @action(detail=True, methods=['post'])
+    def approve_playlist(self, request, pk=None):
+        try:
+            queryset = ContentPlaylist.objects.get(id=pk)
+            grid = queryset.grid
+            if grid:
+                #make a copy of every unapproved content and save it in content
+                # grid.content_1 = grid.unapproved_content_1
+                # grid.content_2 = grid.unapproved_content_2
+                # grid.content_3 = grid.unapproved_content_3
+                # grid.content_4 = grid.unapproved_content_4
+
+                content_1 = grid.content_1
+                content_2 = grid.content_2
+                content_3 = grid.content_3
+                content_4 = grid.content_4
+                content_5 = grid.content_5
+                if content_1:
+                    content_1.id=None
+                    content_1.save()
+                if content_2:
+                    content_2.id=None
+                    content_2.save()
+                if content_3:
+                    content_3.id=None
+                    content_3.save()
+                if content_4:
+                    content_4.id=None
+                    content_4.save()
+                if content_5:
+                    content_5.id=None
+                    content_5.save()
+
+                grid.content_1 = content_1
+                grid.content_2 = content_2
+                grid.content_3 = content_3
+                grid.content_4 = content_4
+                grid.content_5 = content_5
+                grid.ticker_text=grid.ticker_text
+                grid.ticker_text_color=grid.ticker_text_color
+                grid.ticker_visibility=grid.ticker_visibility
+                grid.ticker_position=grid.ticker_position
+                grid.ticker_font_size=grid.ticker_font_size
+                grid.ticker_background_color=grid.ticker_background_color
+                grid.rss_feed_link=grid.rss_feed_link
+                grid.marquee_content_type=grid.marquee_content_type
+
+                grid.approved_status = True
+                grid_type = grid.type
+                grid.save()
+
+                ContentApprovalHistory.objects.create(
+                    playlist_name=queryset.name,
+                    content_1=content_1,
+                    content_2=content_2,
+                    content_3=content_3,
+                    content_4=content_4,
+                    content_5=content_5,
+                    ticker_text=grid.ticker_text,
+                    ticker_text_color=grid.ticker_text_color,
+                    ticker_visibility=grid.ticker_visibility,
+                    ticker_position=grid.ticker_position,
+                    ticker_font_size=grid.ticker_font_size,
+                    ticker_background_color=grid.ticker_background_color,
+                    rss_feed_link=grid.rss_feed_link,
+                    marquee_content_type=grid.marquee_content_type,
+                    approved_by=request.user,
+                    orientation=queryset.orientation,
+                    grid_type=grid_type,
+
+                )
+                data = {
+                    'status': True,
+                    'message': 'Playlist approved successfully.',
+                    'token': token_refresh(request)
+                }
+                return Response(data)
+            else:
+                data = {
+                    'status': False,
+                    'message': 'No grid associated with this playlist.',
+                    'token': token_refresh(request)
+                }
+                return Response(data)
+        
+        except Exception as e:
+            # Handle any other exceptions
+            data = {
+                'status': False,
+                'message': 'Error while approving the playlist.',
+                'token': token_refresh(request),
+                'error': str(e)
+            }
+            return Response(data)
+        
+
+    
+    # @action(detail=False, methods=['post'])
+    # def save_ticker_content(self, request, *args, **kwargs):
+    #     try:
+    #         # Prepare data
+    #         data = {}
+    #         for item in request.data:
+    #             data[item] = request.data[item]
+
+    #         # Validate grid_id
+    #         grid_id = request.data.get('grid_id', None)
+    #         if grid_id in [None, '', 'null', 'undefined']:
+    #             grid_id = None
+
+    #         if grid_id is None:
+    #             response_data = {
+    #                 'status': False,
+    #                 'message': 'Please select a grid first.',
+    #                 'token': token_refresh(request),
+    #                 'error': 'Please select a grid first.'
+    #             }
+    #             log_warning(response_data)
+    #             return Response(response_data)
+
+    #         # Fetch grid
+    #         grid = Grid.objects.get(id=int(grid_id))
+
+    #         # Update fields
+    #         # grid.unapproved_ticker_text = data.get('ticker_text')
+    #         # grid.unapproved_ticker_text_color = data.get('ticker_text_color')
+    #         # grid.unapproved_ticker_visibility = data.get('ticker_visibility')
+    #         # grid.unapproved_ticker_position = data.get('ticker_position')
+    #         # grid.unapproved_ticker_font_size = data.get('ticker_font_size')
+    #         # grid.unapproved_ticker_background_color = data.get('ticker_background_color')
+    #         # grid.unapproved_rss_feed_link = data.get('rss_feed_link')
+    #         # grid.unapproved_marquee_content_type = data.get('marquee_content_type')
+
+
+    #         grid.ticker_text = data.get('ticker_text')
+    #         grid.ticker_text_color = data.get('ticker_text_color')
+    #         grid.ticker_visibility = data.get('ticker_visibility')
+    #         grid.ticker_position = data.get('ticker_position')
+    #         grid.ticker_font_size = data.get('ticker_font_size')
+    #         grid.ticker_font = data.get('ticker_font')
+    #         grid.ticker_background_color = data.get('ticker_background_color')
+    #         grid.rss_feed_link = data.get('rss_feed_link')
+    #         grid.marquee_content_type = data.get('marquee_content_type')
+    #         grid.widget=data.get('widget')
+    #         weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
+    #         response = requests.get(weather_api_url,timeout=5)
+    #         weather_data = response.json()
+    #         grid.city=data.get('city')
+    #         grid.widget_position=data.get('widget_position')
+    #         grid.approved_status=False
+    #         grid.save()
+            
+
+    #         # Success response
+    #         response_data = {
+    #             'status': True,
+    #             'message': 'Ticker content saved successfully.',
+    #             'token': token_refresh(request),
+    #         }
+    #         logger.info(f"{get_ip_from_request(request)}: Ticker content saved for grid ID {grid_id} by {request.user.username}")
+    #         return Response(response_data)
+
+    #     except Grid.DoesNotExist:
+    #         error_data = {
+    #             'status': False,
+    #             'message': 'Grid not found.',
+    #             'token': token_refresh(request),
+    #             'error': f'Grid with ID {grid_id} does not exist.'
+    #         }
+    #         log_warning(error_data)
+    #         return Response(error_data)
+
+    #     except Exception as e:
+    #         # Error handling
+    #         error_data = {
+    #             'status': False,
+    #             'message': 'An error occurred while saving ticker content.',
+    #             'token': token_refresh(request),
+    #             'line_number': sys.exc_info()[-1].tb_lineno,
+    #             'error': str(e)
+    #         }
+    #         log_error(error_data, request)
+    #         return Response(error_data)
+
+
+    @action(detail=False, methods=['post'])
+    def save_ticker_content(self, request, *args, **kwargs):
+        try:
+            # Prepare data
+            data = {item: request.data[item] for item in request.data}
+
+            # Validate grid_id
+            grid_id = request.data.get('grid_id', None)
+            if grid_id in [None, '', 'null', 'undefined']:
+                grid_id = None
+
+            if grid_id is None:
+                response_data = {
+                    'status': False,
+                    'message': 'Please select a grid first.',
+                    'token': token_refresh(request),
+                    'error': 'Please select a grid first.'
+                }
+                log_warning(response_data)
+                return Response(response_data)
+
+            # Fetch grid
+            grid = Grid.objects.get(id=int(grid_id))
+
+            # Validate city
+            city = data.get('city')
+            if city:
+                weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
+                try:
+                    response = requests.get(weather_api_url, timeout=5)
+                    weather_data = response.json()
+
+                    if weather_data.get("message") == "city not found":
+                        error_data = {
+                            'status': False,
+                            'message': 'Invalid city name. Please enter a valid city.',
+                            'token': token_refresh(request),
+                            'error': f'City "{city}" not found.'
+                        }
+                        log_warning(error_data)
+                        return Response(error_data)
+                except requests.exceptions.RequestException as e:
+                    error_data = {
+                        'status': False,
+                        'message': 'Weather API request failed.',
+                        'token': token_refresh(request),
+                        'error': str(e)
+                    }
+                    log_error(error_data, request)
+                    return Response(error_data)
+
+            # Update fields
+            grid.ticker_text = data.get('ticker_text')
+            grid.ticker_text_color = data.get('ticker_text_color')
+            grid.ticker_visibility = data.get('ticker_visibility')
+            grid.ticker_position = data.get('ticker_position')
+            grid.ticker_font_size = data.get('ticker_font_size')
+            grid.ticker_font = data.get('ticker_font')
+            grid.ticker_background_color = data.get('ticker_background_color')
+            grid.rss_feed_link = data.get('rss_feed_link')
+            grid.marquee_content_type = data.get('marquee_content_type')
+            grid.widget = data.get('widget')
+            grid.city = city
+            grid.widget_position = data.get('widget_position')
+            grid.approved_status = False
+            grid.save()
+
+            # Success response
+            response_data = {
+                'status': True,
+                'message': 'Ticker content saved successfully.',
+                'token': token_refresh(request),
+            }
+            logger.info(f"{get_ip_from_request(request)}: Ticker content saved for grid ID {grid_id} by {request.user.username}")
+            return Response(response_data)
+
+        except Grid.DoesNotExist:
+            error_data = {
+                'status': False,
+                'message': 'Grid not found.',
+                'token': token_refresh(request),
+                'error': f'Grid with ID {grid_id} does not exist.'
+            }
+            log_warning(error_data)
+            return Response(error_data)
+
+        except Exception as e:
+            # Error handling
+            error_data = {
+                'status': False,
+                'message': 'An error occurred while saving ticker content.',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            log_error(error_data, request)
+            return Response(error_data)
+
+
+
+
+
+    # @action(detail=True, methods=['post'])
+    # def approve_playlist(self, request, pk=None):
+    #     try:
+    #         queryset = ContentPlaylist.objects.get(id=pk)
+    #         grid = queryset.grid
+    #         if grid:
+    #             #make a copy of every unapproved content and save it in content
+    #             # grid.content_1 = grid.unapproved_content_1
+    #             # grid.content_2 = grid.unapproved_content_2
+    #             # grid.content_3 = grid.unapproved_content_3
+    #             # grid.content_4 = grid.unapproved_content_4
+    #             # grid.content_5 = grid.unapproved_content_5
+
+    #             unapproved_content_1 = grid.unapproved_content_1
+    #             unapproved_content_2 = grid.unapproved_content_2
+    #             unapproved_content_3 = grid.unapproved_content_3
+    #             unapproved_content_4 = grid.unapproved_content_4
+    #             unapproved_content_5 = grid.unapproved_content_5
+    #             if unapproved_content_1:
+    #                 unapproved_content_1.id=None
+    #                 unapproved_content_1.save()
+    #             if unapproved_content_2:
+    #                 unapproved_content_2.id=None
+    #                 unapproved_content_2.save()
+    #             if unapproved_content_3:
+    #                 unapproved_content_3.id=None
+    #                 unapproved_content_3.save()
+    #             if unapproved_content_4:
+    #                 unapproved_content_4.id=None
+    #                 unapproved_content_4.save()
+    #             if unapproved_content_5:
+    #                 unapproved_content_5.id=None
+    #                 unapproved_content_5.save()
+
+    #             grid.content_1 = unapproved_content_1
+    #             grid.content_2 = unapproved_content_2
+    #             grid.content_3 = unapproved_content_3
+    #             grid.content_4 = unapproved_content_4
+    #             grid.content_5 = unapproved_content_5
+    #             grid.ticker_text=grid.unapproved_ticker_text
+    #             grid.ticker_text_color=grid.unapproved_ticker_text_color
+    #             grid.ticker_visibility=grid.unapproved_ticker_visibility
+    #             grid.ticker_position=grid.unapproved_ticker_position
+    #             grid.ticker_font_size=grid.unapproved_ticker_font_size
+    #             grid.ticker_background_color=grid.unapproved_ticker_background_color
+    #             grid.rss_feed_link=grid.unapproved_rss_feed_link
+    #             grid.marquee_content_type=grid.unapproved_marquee_content_type
+
+    #             grid.approved_status = True
+    #             grid_type = grid.type
+    #             grid.save()
+
+    #             ContentApprovalHistory.objects.create(
+    #                 playlist_name=queryset.name,
+    #                 content_1=unapproved_content_1,
+    #                 content_2=unapproved_content_2,
+    #                 content_3=unapproved_content_3,
+    #                 content_4=unapproved_content_4,
+    #                 ticker_text=grid.unapproved_ticker_text,
+    #                 ticker_text_color=grid.unapproved_ticker_text_color,
+    #                 ticker_visibility=grid.unapproved_ticker_visibility,
+    #                 ticker_position=grid.unapproved_ticker_position,
+    #                 ticker_font_size=grid.unapproved_ticker_font_size,
+    #                 ticker_background_color=grid.unapproved_ticker_background_color,
+    #                 rss_feed_link=grid.unapproved_rss_feed_link,
+    #                 marquee_content_type=grid.unapproved_marquee_content_type,
+    #                 approved_by=request.user,
+    #                 orientation=queryset.orientation,
+    #                 grid_type=grid_type,
+
+    #             )
+    #             data = {
+    #                 'status': True,
+    #                 'message': 'Playlist approved successfully.',
+    #                 'token': token_refresh(request)
+    #             }
+    #             return Response(data)
+    #         else:
+    #             data = {
+    #                 'status': False,
+    #                 'message': 'No grid associated with this playlist.',
+    #                 'token': token_refresh(request)
+    #             }
+    #             return Response(data)
+        
+    #     except Exception as e:
+    #         # Handle any other exceptions
+    #         data = {
+    #             'status': False,
+    #             'message': 'Error while approving the playlist.',
+    #             'token': token_refresh(request),
+    #             'error': str(e)
+    #         }
+    #         return Response(data)
+
+
+    @action(detail=False, methods=['get'])
+    def content_history_approval_list(self, request, *args, **kwargs):
+        try:
+            # Extract the search parameter from the request
+            search = request.GET.get('search', None)
+            if search in ['', None, 'null', 'undefined']:
+                search = None
+
+            # Query the ContentApprovalHistory model
+            queryset = ContentApprovalHistory.objects.all()
+            if search:
+                queryset = queryset.filter(playlist_name__icontains=search)
+
+            # Count total results
+            count = queryset.count()
+
+            # Paginate the queryset
+            page = self.paginate_queryset(queryset)
+            if page is not None:
+                serializer = ContentApprovalHistorySerializer(page, many=True)
+            else:
+                serializer = ContentApprovalHistorySerializer(queryset, many=True)
+
+            # Prepare the response data
+            data = {
+                'status': True,
+                'message': 'Success',
+                'count': count,
+                'token': token_refresh(request),
+                'data': serializer.data
+            }
+            return Response(data)
+        except Exception as e:
+            # Handle any exceptions and return error response
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+    
+
+
+    @action(detail=True, methods=['get'])
+    def content_history_approval_for_preview(self, request, *args, **kwargs):
+        try:
+            id=kwargs['pk']
+            playlist=ContentApprovalHistory.objects.get(id=int(id))
+            content_1=playlist.content_1
+            content_2=playlist.content_2
+            content_3=playlist.content_3
+            content_4=playlist.content_4
+            grid_type=playlist.grid_type
+            group_name=playlist.playlist_name
+            default_data={
+                            "id": 0,
+                            "media": [],
+                            "ticker_text": "",
+                            "ticker_text_color": "",
+                            "ticker_visibility":"",
+                            "ticker_position":"top",
+                            "ticker_font_size":10,
+                            "ticker_background_color": "",
+                            "youtube_video_link": "",
+                            "rss_feed_link": "",
+                            "marquee_content_type": "ticker",
+                            # "group_name": group_name
+                        }
+
+            
+            if content_1==None:
+                content_1=default_data
+            else:
+                content_1=GridContentSerializer(content_1, context={'request': request}).data
+                media=content_1['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_1['media']=media
+                # content_1['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            if content_2==None:
+                content_2=default_data
+            else:
+                content_2=GridContentSerializer(content_2, context={'request': request}).data
+                media=content_2['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_2['media']=media
+                # content_2['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            if content_3==None:
+                content_3=default_data
+            else:
+                content_3=GridContentSerializer(content_3, context={'request': request}).data
+                media=content_3['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_3['media']=media
+                # content_3['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            if content_4==None:
+                content_4=default_data
+            else:
+                content_4=GridContentSerializer(content_4, context={'request': request}).data
+                media=content_4['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_4['media']=media
+                # content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': {
+                    'grid_type': grid_type,
+                    'content_1': content_1,
+                    'content_2': content_2,
+                    'content_3': content_3,
+                    'content_4': content_4,
+                    'ticker_text':playlist.ticker_text,
+                    'ticker_text_color':playlist.ticker_text_color,
+                    'ticker_visibility':playlist.ticker_visibility,
+                    'ticker_position':playlist.ticker_position,
+                    'ticker_font_size':playlist.ticker_font_size,
+                    'ticker_background_color':playlist.ticker_background_color,
+                    'rss_feed_link':playlist.rss_feed_link,
+                    'marquee_content_type':playlist.marquee_content_type,
+                }
+            }
+            return Response(data)
+        
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Error in getting grid content.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+
+            return Response(data)
+        
+
+
+    @action(detail=True, methods=['get'])
+    def unapproved_content_for_preview(self, request, *args, **kwargs):
+        try:
+            id=kwargs['pk']
+            playlist=ContentPlaylist.objects.get(id=int(id))
+            grid=playlist.grid
+            # content_1=grid.unapproved_content_1
+            # content_2=grid.unapproved_content_2
+            # content_3=grid.unapproved_content_3
+            # content_4=grid.unapproved_content_4
+            # content_5=grid.unapproved_content_5
+
+            content_1=grid.content_1
+            content_2=grid.content_2
+            content_3=grid.content_3
+            content_4=grid.content_4
+            content_5=grid.content_5
+
+            grid_type=grid.type
+            group_name=playlist.name
+            default_data={
+                            "id": 0,
+                            "media": [],
+                            "ticker_text": "",
+                            "ticker_text_color": "",
+                            "ticker_visibility":"",
+                            "ticker_position":"top",
+                            "ticker_font_size":10,
+                            "ticker_background_color": "",
+                            "youtube_video_link": "",
+                            "rss_feed_link": "",
+                            "marquee_content_type": "ticker",
+                            "group_name": group_name
+                        }
+
+            
+            if content_1==None:
+                content_1=default_data
+            else:
+                content_1=GridContentSerializer(content_1, context={'request': request}).data
+                media=content_1['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_1['media']=media
+                content_1['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            if content_2==None:
+                content_2=default_data
+            else:
+                content_2=GridContentSerializer(content_2, context={'request': request}).data
+                media=content_2['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_2['media']=media
+                content_2['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            if content_3==None:
+                content_3=default_data
+            else:
+                content_3=GridContentSerializer(content_3, context={'request': request}).data
+                media=content_3['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_3['media']=media
+                content_3['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            if content_4==None:
+                content_4=default_data
+            else:
+                content_4=GridContentSerializer(content_4, context={'request': request}).data
+                media=content_4['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_4['media']=media
+                content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            
+            if content_5==None:
+                content_5=default_data
+            else:
+                content_5=GridContentSerializer(content_5, context={'request': request}).data
+                media=content_5['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_5['media']=media
+                content_5['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': {
+                    'grid_type': grid_type,
+                    'content_1': content_1,
+                    'content_2': content_2,
+                    'content_3': content_3,
+                    'content_4': content_4,
+                    'content_5': content_5,
+                    'ticker_text':grid.ticker_text,
+                    'ticker_text_color':grid.ticker_text_color,
+                    'ticker_visibility':grid.ticker_visibility,
+                    'ticker_position':grid.ticker_position,
+                    'ticker_font_size':grid.ticker_font_size,
+                    'ticker_background_color':grid.ticker_background_color,
+                    'rss_feed_link':grid.rss_feed_link,
+                    'marquee_content_type':grid.marquee_content_type,
+                }
+            }
+            return Response(data)
+        
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Error in getting grid content.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+
+            return Response(data)
+
+
+
+
+
+    #will delete this later
+    @action(detail=False, methods=['get'])
+    def get_template_list(self, request, *args, **kwargs):
+        try:
+            queryset = ContentPlaylist.objects.all()
+            serializers = ContentPlaylistSerializer(queryset, many=True)
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'data': serializers.data
+            }
+            return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Error Occurred Creating Publisher',
+                'error': str(e),
+                'token': token_refresh(request)
+            }
+            return Response(data)
+
+
+
+
+
+    @action(detail=True, methods=['post'])
+    def create_grid(self, request, *args, **kwargs):
+        try:
+            pk=kwargs['pk']
+            layout_id=request.data['layout_id']
+            instance=ContentPlaylist.objects.get(id=int(pk))
+            
+            grid=Grid.objects.create(layout=Layout.objects.get(id=int(layout_id)))
+            grid.updated_by = request.user
+            grid.save()
+            instance.grid=grid
+            instance.save()
+            data={
+                'status': True,
+                'message': 'Success',
+                'grid_id': grid.id,
+                'token' : token_refresh(request),
+            }
+            logger.info(f"{get_ip_from_request(request)}: Grid with ID {grid.id} created  by {request.user.username}")
+            return Response(data)
+        
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Cannot add users in this group.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            log_error(data,request)
+            return Response(data)
+        
+    @action(detail=True, methods=['get'])
+    def get_grid_all_content(self, request, *args, **kwargs):
+        try:
+            id=kwargs['pk']
+            grid=Grid.objects.get(id=int(id))
+            type=request.GET.get('type','approved')
+            # if type=='approved':
+            content_1=grid.content_1
+            content_2=grid.content_2
+            content_3=grid.content_3
+            content_4=grid.content_4
+            content_5=grid.content_5
+            # else:
+            #     content_1=grid.unapproved_content_1
+            #     content_2=grid.unapproved_content_2
+            #     content_3=grid.unapproved_content_3
+            #     content_4=grid.unapproved_content_4
+            #     content_5=grid.unapproved_content_5
+            
+            zones_data=grid.layout
+            zones_data=LayoutSerializer(zones_data, context={'request': request}).data
+            group_name=ContentPlaylist.objects.filter(grid=grid).first().name
+            default_data={
+                            "id": 0,
+                            "media": [],
+                            "ticker_text": "",
+                            "ticker_text_color": "",
+                            "ticker_visibility":"",
+                            "ticker_position":"top",
+                            "ticker_font_size":10,
+                            "ticker_background_color": "",
+                            "youtube_video_link": "",
+                            "rss_feed_link": "",
+                            "marquee_content_type": "ticker",
+                            "group_name": group_name
+                        }
+
+            
+            if content_1==None:
+                content_1=default_data
+            else:
+                content_1=GridContentSerializer(content_1, context={'request': request}).data
+                media=content_1['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_1['media']=media
+                content_1['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            if content_2==None:
+                content_2=default_data
+            else:
+                content_2=GridContentSerializer(content_2, context={'request': request}).data
+                media=content_2['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_2['media']=media
+                content_2['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            if content_3==None:
+                content_3=default_data
+            else:
+                content_3=GridContentSerializer(content_3, context={'request': request}).data
+                media=content_3['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_3['media']=media
+                content_3['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            if content_4==None:
+                content_4=default_data
+            else:
+                content_4=GridContentSerializer(content_4, context={'request': request}).data
+                media=content_4['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_4['media']=media
+                content_4['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+            if content_5==None:
+                content_5=default_data
+            else:
+                content_5=GridContentSerializer(content_5, context={'request': request}).data
+                media=content_5['media']
+                media=json.loads(media)
+                media=ScrollerMedia.objects.filter(id__in=media)
+                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                content_5['media']=media
+                content_5['group_name']=ContentPlaylist.objects.filter(grid=grid).first().name
+
+
+            
+            # if type=='approved':
+            ticker_text=grid.ticker_text
+            ticker_text_color=grid.ticker_text_color
+            ticker_visibility=grid.ticker_visibility
+            ticker_position=grid.ticker_position
+            ticker_font_size=grid.ticker_font_size
+            ticker_background_color=grid.ticker_background_color
+            rss_feed_link=grid.rss_feed_link
+            marquee_content_type=grid.marquee_content_type
+
+            widget=grid.widget
+            city=grid.city
+            widget_position=grid.widget_position
+
+
+            # else:
+
+            #     ticker_text=grid.unapproved_ticker_text
+            #     ticker_text_color=grid.unapproved_ticker_text_color
+            #     ticker_visibility=grid.unapproved_ticker_visibility
+            #     ticker_position=grid.unapproved_ticker_position
+            #     ticker_font_size=grid.unapproved_ticker_font_size
+            #     ticker_background_color=grid.unapproved_ticker_background_color
+            #     rss_feed_link=grid.unapproved_rss_feed_link
+            #     marquee_content_type=grid.unapproved_marquee_content_type
+
+
+            if widget == 'weather_widget':
+                type='weather_widget'
+                weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
+                response = requests.get(weather_api_url,timeout=5)
+                weather_data = response.json()
+
+                # Extracting specific fields from weather data
+                temperature_celsius = int(round(weather_data.get('main', {}).get('temp', 0) - 273.15, 2))  
+                wind_speed = weather_data.get('wind', {}).get('speed', 0)
+                humidity = weather_data.get('main', {}).get('humidity', 0)
+                city_name = weather_data.get('name', '')
+                weather_icon = weather_data.get('weather', [{}])[0].get('icon', '')
+                # print(weather_icon)
+
+                # Constructing URL for weather icon
+                weather_icon_url = f"http://openweathermap.org/img/wn/{weather_icon}.png"
+
+                # Constructing widget data
+                widget_data = {
+                    'temperature': temperature_celsius,
+                    'wind_speed': wind_speed,
+                    'humidity': humidity,
+                    'city_name': city_name,
+                    'weather_icon_url': weather_icon_url,
+                    'weather_data':weather_data
+                }
+
+            elif widget=='clock_widget':
+                type='clock_widget'
+                widget_data= {}
+            else:
+                type='no_widget'
+                widget_data=''
+
+
+
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': {
+                    'zones_data': zones_data['zones_data'],
+                    'content_1': content_1,
+                    'content_2': content_2,
+                    'content_3': content_3,
+                    'content_4': content_4,
+                    'content_5': content_5,
+                    'ticker_text':ticker_text,
+                    'ticker_text_color':ticker_text_color,
+                    'ticker_visibility':ticker_visibility,
+                    'ticker_position':ticker_position,
+                    'ticker_font_size':ticker_font_size,
+                    'ticker_background_color':ticker_background_color,
+                    'ticker_font':grid.ticker_font,
+                    'rss_feed_link':rss_feed_link,
+                    'marquee_content_type':marquee_content_type,
+                    'widget': widget,
+                    'city': city,
+                    'widget_position': grid.widget_position,
+                    'widget_data':widget_data,
+                    'type':type,
+
+                }
+            }
+            return Response(data)
+        
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Error in getting grid content.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+
+            return Response(data)
+
+
+    
+    @action(detail=True, methods=['get'])
+    def get_grid_content(self, request, *args, **kwargs):
+        try:
+           
+            id=kwargs['pk']
+            qudarant_id=request.GET.get('qudarant_id', '1')
+            qudarant_id=int(qudarant_id)
+            grid=Grid.objects.get(id=int(id))
+            grid_content=None
+            default_data={
+                            "id": 0,
+                            "media": [],
+                            "ticker_text": "",
+                            "ticker_text_color": "",
+                            "ticker_visibility":"",
+                            "ticker_position":"top",
+                            "ticker_font_size":10,
+                            "ticker_background_color": "",
+                            "youtube_video_link": "",
+                            "rss_feed_link": "",
+                            "marquee_content_type": "ticker",
+                            "group_name": ContentPlaylist.objects.filter(grid=grid).first().name
+                        }
+            # if qudarant_id==1:
+            #     grid_content=grid.unapproved_content_1
+            # elif qudarant_id==2:
+            #     grid_content=grid.unapproved_content_2
+            # elif qudarant_id==3:
+            #     grid_content=grid.unapproved_content_3
+            # elif qudarant_id==4:
+            #     grid_content=grid.unapproved_content_4
+            # elif qudarant_id==5:
+            #     grid_content=grid.unapproved_content_5
+
+            if qudarant_id==1:
+                grid_content=grid.content_1
+            elif qudarant_id==2:
+                grid_content=grid.content_2
+            elif qudarant_id==3:
+                grid_content=grid.content_3
+            elif qudarant_id==4:
+                grid_content=grid.content_4
+            elif qudarant_id==5:
+                grid_content=grid.content_5
+            
+            if grid_content==None:
+                data={
+                    'data':default_data,
+                    'status': True,
+                    'message': 'No content found',
+                    'token' : token_refresh(request),
+                }
+                return Response(data)
+
+            # print(grid_content)
+            content=GridContentSerializer(grid_content, context={'request': request}).data
+            media=content['media']
+            media=json.loads(media)
+            media=ScrollerMedia.objects.filter(id__in=media)
+            media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+
+            # youtube_video_link=content['youtube_video_link']
+            # youtube_video_link=get_embedded_link(youtube_video_link)
+            # content['youtube_video_link']=youtube_video_link
+
+
+            content['media']=media
+            playlist=ContentPlaylist.objects.filter(grid=grid).first()
+            playlist_name=playlist.name
+            playlist_id=playlist.id
+            playlist_orientation=playlist.orientation
+            content['group_name']=playlist_name
+            content['playlist_id']=playlist_id
+            content['playlist_orientation']=playlist_orientation
+
+
+
+            data={
+                'status': True,
+                'message': 'Success',
+                'token' : token_refresh(request),
+                'data': content
+            }
+            return Response(data)
+        
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Error in getting grid content.',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+
+            return Response(data)
+
+
+    @action(detail=False, methods=['post'])
+    def widget(self, request, *args, **kwargs):
+        try:
+            widget = request.data.get('widget')
+            city = request.data.get('city')
+            widget_position=request.data.get('widget_position')
+            id = request.data.get('id')
+
+            # Check if the city is required based on the widget type
+            if widget == 'weather_widget' and not city:
+                data = {
+                    "status": False,
+                    "message": "City is required for weather widget. Please enter a valid city name."
+                }
+                return Response(data)
+
+            # Check if the city exists using OpenWeather API (only if it's a weather widget)
+            if widget == 'weather_widget':
+                weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
+                response = requests.get(weather_api_url, timeout=5)
+                if response.status_code != 200:
+                    data = {
+                        "status": False,
+                        "message": "City not found. Please enter a valid city name."
+                    }
+                    return Response(data)
+
+            # City exists or not required, proceed to save to the database
+            playlist = ContentPlaylist.objects.filter(grid=id).first()
+            if not playlist:
+                data = {
+                    "status": False,
+                    "message": 'Invalid Device Group ID'
+                }
+                return Response(data)
+
+            playlist.widget = widget
+            playlist.city = city
+            playlist.widget_position = widget_position
+            playlist.save()
+            data = {
+                "status": True,
+                "message": 'Widget Added Successfully',
+                'token' : token_refresh(request)
+            }
+            logger.info(f"{get_ip_from_request(request)} Widget added: {widget},Device Group ID: {id}. User: {request.user.username}")
+            return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'token': token_refresh(request),
+                'message': 'Some Error Occurred',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            log_error(data,request)
+            return Response(data)
+
+    # @action(detail=False, methods=['post'])
+    # def save_content(self, request, *args, **kwargs):
+    #     try:
+            
+    #         data={}
+    #         grid_id=request.data.get('grid_id', None)
+    #         if grid_id=='' or grid_id==None or grid_id=='null' or grid_id=='undefined':
+    #             grid_id=None
+
+    #         if grid_id==None:
+    #             data={
+    #                 'status': False,
+    #                 'message': 'Please select a grid first.',
+    #                 'token' : token_refresh(request),
+    #                 'error': 'Please select a grid first.'
+    #             }
+    #             return Response(data)
+    #         qudarant_id=request.data.get('qudarant_id', '1')
+    #         qudarant_id=int(qudarant_id)
+    #         orientation=ContentPlaylist.objects.filter(grid__id=int(grid_id)).first().orientation
+    #         for item in request.data:
+    #             data[item]=request.data[item]
+
+    #         if 'media' in data:
+    #             data['media']=json.dumps(list(map(lambda x: x['id'], json.loads(data['media']))))
+
+
+    #         serializer=GridContentSerializer(data=data, context={'request': request})
+    #         if serializer.is_valid():
+    #             serializer.save()
+    #             id=serializer.data['id']
+
+    #             grid=Grid.objects.get(id=int(grid_id))
+    #             if qudarant_id==1:
+    #                 grid.unapproved_content_1=GridContent.objects.get(id=int(id))
+    #             elif qudarant_id==2:
+    #                 grid.unapproved_content_2=GridContent.objects.get(id=int(id))
+    #             elif qudarant_id==3:
+    #                 grid.unapproved_content_3=GridContent.objects.get(id=int(id))
+    #             elif qudarant_id==4:
+    #                 grid.unapproved_content_4=GridContent.objects.get(id=int(id))
+    #             elif qudarant_id==5:
+    #                 grid.unapproved_content_5=GridContent.objects.get(id=int(id))
+
+    #             grid.approved_status=False
+    #             grid.updated_by = request.user
+    #             grid.save()
+
+            
+                
+    #             data={
+    #                 'status': True,
+    #                 'message': 'Success',
+    #                 'token' : token_refresh(request),
+    #                 'type':grid.type,
+    #                 'orientation': orientation,
+    #                 'data': serializer.data
+    #             }
+    #             logger.info(f"{get_ip_from_request(request)}: Content with ID {id} saved in quadrant {qudarant_id} of grid with ID {grid_id} by {request.user.username}")
+    #             return Response(data)
+    #         else:
+    #             data={
+    #                 'status': False,
+    #                 'message': 'Some Error Occured',
+    #                 'token' : token_refresh(request),
+    #                 'error': serializer.errors
+    #             }
+    #             return Response(data)
+            
+    #     except Exception as e:
+    #         data={
+    #             'status': False,
+    #             'message': 'Cannot add users in this group.',
+    #             'token' : token_refresh(request),
+    #             'line_number':sys.exc_info()[-1].tb_lineno,
+    #             'error': str(e)
+    #         }
+    #         log_error(data,request)
+
+    #         return Response(data)
+
+    @action(detail=False, methods=['post'])
+    def save_content(self, request, *args, **kwargs):
+        try:
+            
+            data={}
+            grid_id=request.data.get('grid_id', None)
+            if grid_id=='' or grid_id==None or grid_id=='null' or grid_id=='undefined':
+                grid_id=None
+
+            if grid_id==None:
+                data={
+                    'status': False,
+                    'message': 'Please select a grid first.',
+                    'token' : token_refresh(request),
+                    'error': 'Please select a grid first.'
+                }
+                return Response(data)
+            qudarant_id=request.data.get('qudarant_id', '1')
+            qudarant_id=int(qudarant_id)
+            orientation=ContentPlaylist.objects.filter(grid__id=int(grid_id)).first().orientation
+            for item in request.data:
+                data[item]=request.data[item]
 
             if 'media' in data:
                 data['media']=json.dumps(list(map(lambda x: x['id'], json.loads(data['media']))))
-            data['template'] = True   
+
+
             serializer=GridContentSerializer(data=data, context={'request': request})
             if serializer.is_valid():
                 serializer.save()
                 id=serializer.data['id']
+
+                grid=Grid.objects.get(id=int(grid_id))
+                if qudarant_id==1:
+                    grid.content_1=GridContent.objects.get(id=int(id))
+                elif qudarant_id==2:
+                    grid.content_2=GridContent.objects.get(id=int(id))
+                elif qudarant_id==3:
+                    grid.content_3=GridContent.objects.get(id=int(id))
+                elif qudarant_id==4:
+                    grid.content_4=GridContent.objects.get(id=int(id))
+                elif qudarant_id==5:
+                    grid.content_5=GridContent.objects.get(id=int(id))
+
+                grid.approved_status=False
+                grid.updated_by = request.user
+                grid.save()
+
+            
+                
                 data={
                     'status': True,
                     'message': 'Success',
                     'token' : token_refresh(request),
+                    'type':grid.type,
+                    'orientation': orientation,
                     'data': serializer.data
-                    }
-                logger.info(f"{get_ip_from_request(request)}: Playlist created with ID {id} and name '{str(serializer.data.get('name', 'N/A'))}' by {request.user.username}")
+                }
+                logger.info(f"{get_ip_from_request(request)}: Content with ID {id} saved in quadrant {qudarant_id} of grid with ID {grid_id} by {request.user.username}")
                 return Response(data)
             else:
                 data={
@@ -2251,200 +4014,24 @@ class PlaylistViewPage(ModelViewSet):
         except Exception as e:
             data={
                 'status': False,
-                'message': 'Cannot create the  playlist',
+                'message': 'Cannot add users in this group.',
                 'token' : token_refresh(request),
                 'line_number':sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
-            return Response(data)
-        
-
-    def list(self,request):
-        try:
-            search = request.GET.get('search', '')
-            queryset = GridContent.objects.filter(template=True)
-            if search != '':
-                queryset = queryset.filter(name__icontains=search)
-            count = queryset.count()
-            queryset = self.paginate_queryset(queryset)
-            all_contents=GridContentSerializer(queryset, context={'request': request},many=True).data
-            # print(all_contents)
-            for content in all_contents:
-                media=content['media']
-                media=json.loads(media)
-                # print(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
-                content['media']=media
-            # print(all_contents)
-            # content['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
-            data = {
-                'count':count,
-                'status': True,
-                'message': 'Success',
-                'token': token_refresh(request),
-                'data': all_contents
-                }
-            return Response (data)
-
-
-        except Exception as e:
-            data = {
-                'status': False,
-                'message': 'Playlist Not Found',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
+            log_error(data,request)
 
             return Response(data)
-
-    @action(detail=False, methods=['get'])
-    def get_template_list(self, request, *args, **kwargs):
-        try:
-            queryset = GridContent.objects.filter(template=True)
-            all_contents=GridContentSerializer(queryset, context={'request': request},many=True).data
-            for content in all_contents:
-                media=content['media']
-                media=json.loads(media)
-                media=ScrollerMedia.objects.filter(id__in=media)
-                media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
-                content['media']=media
-            data = {
-                'status': True,
-                'message': 'Success',
-                'token': token_refresh(request),
-                'data': all_contents
-                }
-            return Response (data)
-
-        except Exception as e:
-            data = {
-                'status': False,
-                'message': 'Playlist Not Found',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
-        
-
-   
+    
+    
 
 
-
-
-    def retrieve(self, request, *args, **kwargs):
-        try:
-            pk = int(kwargs['pk'])
-            template = GridContent.objects.get(id=pk)
-            
-            # Serialize single object, no need for 'many=True'
-            serialized_template = GridContentSerializer(template, context={'request': request}).data
-            
-            # Process media for the single object
-            media = serialized_template['media']
-            media = json.loads(media)
-            media_objects = ScrollerMedia.objects.filter(id__in=media)
-            serialized_media = ScrollerMediaSerializer(media_objects, many=True, context={'request': request}).data
-            
-            # Update media in the serialized template
-            serialized_template['media'] = serialized_media
-
-            data = {
-                'status': True,
-                'message': 'Success',
-                'token': token_refresh(request),
-                'data': serialized_template
-            }
-            return Response(data)
-        except Exception as e:
-            data = {
-                'status': False,
-                'message': 'Cannot retrieve the playlist',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
-
-        
-    def destroy(self, request, *args, **kwargs):
-        try:
-            id=kwargs['pk']
-            grid_exists=Grid.objects.filter(content_1__id=id).exists() or Grid.objects.filter(content_2__id=id).exists() or Grid.objects.filter(content_3__id=id).exists() or Grid.objects.filter(content_4__id=id).exists()
-            if grid_exists:
-                data={
-                    'status': False,
-                    'message': 'This template is being used . You cannot delete it.',
-                    'token' : token_refresh(request),
-                }
-                return Response(data)
-
-
-            queryset=GridContent.objects.get(id=id)
-            queryset.delete()
-            logger.info(f"{get_ip_from_request(request)}: Playlist with ID {id} deleted by {request.user.username}")
-            data = {
-                'status': True,
-                'message': 'Deleted Successfully',
-                'token' : token_refresh(request)
-            }
-            return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'message': 'Cannot Delete',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            log_error(data)
-            return Response(data)
-
-
-    def partial_update(self, request, *args, **kwargs):
-        try:
-            id=kwargs['pk']
-            queryset=GridContent.objects.get(id=id)
-            data={}
-            for item in request.data:
-                if request.data[item]=='null' or request.data[item]=='undefined' or request.data[item]=='None' or request.data[item]=='none' or request.data[item]=='NULL' or request.data[item]=='UNDEFINED':
-                    data[item]=None
-                else:
-                    data[item]=request.data[item]
-            if 'media' in data:
-                data['media']=json.dumps(list(map(lambda x: x['id'], json.loads(data['media']))))
-            serializer=GridContentSerializer(queryset,data=data,partial=True)
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
-            logger.info(f"{get_ip_from_request(request)}: GridContent with ID {id} updated by {request.user.username}.")
-            data={
-                'status':True,
-                # 'data':serializer.data,
-                'message':'Updated Successfully',
-                'token' : token_refresh(request)
-            }
-            return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'message': 'Cannot create the  playlist',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            log_error(data)
-            return Response(data)
-        
 
 
 
 
 class WeatherWidgetViewSet(ViewSet):
     permission_classes = [IsAuthenticated]
-    API_KEY = '54e936161b7776efef5c73399f516d01'
 
     def list(self, request):
         try:
@@ -2453,10 +4040,10 @@ class WeatherWidgetViewSet(ViewSet):
                 return Response({'error': 'City Name is Missing.'})
 
             base_url = "http://api.openweathermap.org/data/2.5/weather?"
-            complete_url = f"{base_url}q={city}&appid={self.API_KEY}&units=metric"
-            print(complete_url)
+            complete_url = f"{base_url}q={city}&appid=54e936161b7776efef5c73399f516d01&units=metric"
+            # print(complete_url)
 
-            response = requests.get(complete_url)
+            response = requests.get(complete_url,timeout=5)
             weather_data = response.json()
             # print(weather_data)
 
@@ -2493,411 +4080,6 @@ class WeatherWidgetViewSet(ViewSet):
 
 
 
-# class PublisherViewSet(ModelViewSet):
-#     queryset = Publishers.objects.all()
-#     serializer_class=PublisherSerializer
-#     permission_classes = [IsAuthenticated]
-#     def create(self,request):
-#         try:
-#             name = request.data.get('name')
-#             password=request.data.get('password')
-#             email=request.data.get('email')
-#             policy_id=request.data.get('policy_id')
-            
-#             if Publishers.objects.filter(user__username=name).exists():
-#                 data={
-#                     'status':False,
-#                     'message':'Publisher Already Exists'
-#                 }
-#                 return Response(data)
-#             if User.objects.filter(username=name).exists():
-#                 data={
-#                     'status':False,
-#                     'message':'Username not available'
-#                 }
-#                 return Response(data)
-            
-#             user=User.objects.create_user(username=name,password=password,email=email)
-#             user_id=user.id
-            
-#             data={
-#                 'user':user_id,
-#                 'name':name,
-#                 'email':email,
-#                 'policy':policy_id
-#             }
-            
-#             serializer=PublisherSerializer(data=data,partial=True)
-#             serializer.is_valid(raise_exception=True)
-#             serializer.save()
-            
-#             data={
-#                 'status':True,
-#                 'message':'Publisher Created Successfully',
-#                 'token' : token_refresh(request)
-                
-#             }
-#             return Response(data)
-#         except Exception as e:
-#             return Response({
-#                 'status': False,
-#                 'token' : token_refresh(request),
-#                 'message': 'Error Occured Creating  Publisher',
-#                 'error': str(e),
-#             })
-        
-
-
-#     def list(self, request):
-#         try:
-#             search = request.GET.get('search', '')
-#             queryset = Publishers.objects.all()
-            
-#             if search != '':
-#                 queryset = queryset.filter(name__icontains=search)
-                
-#             count = queryset.count()
-#             queryset = self.paginate_queryset(queryset)
-#             serialized_data = []
-#             for publisher in queryset:
-#                 serialized_publisher = PublisherSerializer(publisher).data
-#                 policy_name = publisher.policy.name if publisher.policy else None
-#                 serialized_publisher['policy_name'] = policy_name
-#                 serialized_publisher['email'] = publisher.user.email
-
-#                 serialized_data.append(serialized_publisher)
-                
-#             data = {
-#                 'status': True,
-#                 'data': serialized_data,
-#                 'count': count,
-#                 'token': token_refresh(request)
-#             }
-#             return Response(data)
-#         except Exception as e:
-#             return Response({
-#                 'status': False,
-#                 'message': 'Error Occurred Creating Publisher',
-#                 'error': str(e),
-#                 'token': token_refresh(request)
-#             })
-
-        
-
-#     def retrieve(self, request, pk=None): 
-#         try:
-#             queryset = Publishers.objects.get(id=int(pk))
-#             email = queryset.user.email
-#             serializer = PublisherSerializer(queryset)
-#             data = serializer.data
-#             data['email'] = email
-#             response_data = {
-#                 'status': True,
-#                 'message': 'Retrieved Successfully',
-#                 'data': data,
-#                 'token': token_refresh(request)
-#             }
-#             return Response(response_data)
-#         except Exception as e:
-#             data = {
-#                 'status': False,
-#                 'token': token_refresh(request),
-#                 'message': 'Some Error Occurred',
-#                 'line_number': sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-
-
-#     def partial_update(self, request, pk=None):
-#         try:
-#             name=request.data.get('name')
-#             password=request.data.get('password',None)
-#             email=request.data.get('email')
-#             policy=request.data.get('policy')
-#             if int(pk) == 1:
-#                 policy=Publishers.objects.get(id=int(pk)).policy.id
-#                 name=Publishers.objects.get(id=int(pk)).user.username
-#             publisher=Publishers.objects.get(id=int(pk))
-#             user=publisher.user
-#             user.username=name
-#             user.email=email
-#             if password and password!='':
-#                 password_policy=check_password(password)
-#                 if password_policy['status']==False:
-#                     data={
-#                         'status': False,
-#                         'token' : token_refresh(request),
-#                         'message': password_policy['message']
-#                     }
-#                     return Response(data)
-#                 user.set_password(password)
-#             user.save()
-#             publisher.policy=Policies.objects.get(id=int(policy))
-#             publisher.save()
-#             publisher_data=PublisherSerializer(publisher).data
-#             data={
-#                 'status': True,
-#                 'token' : token_refresh(request),
-#                 'message': 'Success'
-#             }
-#             return Response(data)
-#         except Exception as e:
-#             data={
-#                 'status': False,
-#                 'token' : token_refresh(request),
-#                 'message': 'Some Error Occured',
-#                 'line_number':sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-        
-
-    
-#     @action(methods=['get'], detail=False)
-#     def policies_name_list(self,request):
-#         queryset = Policies.objects.all()
-#         serializer = PoiliciesNamesSerilizers(queryset, many=True)
-#         data={
-#             'status': True,
-#             'token' : token_refresh(request),
-#             'message': 'Success',
-#             'result': serializer.data
-#             }
-#         return Response(data)
-    
-#     @action(methods=['post'], detail=True)
-#     def enable_disable_publisher(self, request, *args, **kwargs):
-#         try:
-#             id=kwargs['pk']
-#             print(id)
-#             if int(id) == 1:
-#                 print("True")
-#                 data = {
-#                     'status': False,
-#                     'message': 'Cannot enable disable default Publisher',
-#                     'error': 'Publisher with ID 1 cannot be updated'
-#                 }
-#                 return Response(data)
-#             publisher=Publishers.objects.get(id=id)
-#             publisher.disabled= not publisher.disabled
-#             publisher.save()
-#             data={
-#                 'status': True,
-#                 'token' : token_refresh(request),
-#                 'message': 'Success'
-#             }
-#             return Response(data)
-#         except Exception as e:
-#             data={
-#                 'status': False,
-#                 'message': 'Some Error Occured',
-#                 'token' : token_refresh(request),
-#                 'line_number':sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-
-# class PoliciesViewSet(ModelViewSet):
-#     queryset = Policies.objects.all()
-#     serializer_class=PolicySerializer
-#     permission_classes = [IsAuthenticated]
-
-#     def create(self, request, *args, **kwargs):
-#         try:
-#             data = request.data
-#             print(data)
-#             serializer = PolicySerializer(data=data)
-#             if serializer.is_valid():
-#                 serializer.save()
-#                 data={
-#                     'status': True,
-#                     'token' : token_refresh(request),
-#                     'message': 'Success'
-#                 }
-#                 return Response(data)
-#             else:
-#                 data={
-#                     'status': False,
-#                     'token' : token_refresh(request),
-#                     'message': 'Some Error Occured',
-#                     'error': serializer.errors
-#                 }
-#                 return Response(data)
-#         except Exception as e:
-#             data={
-#                 'status': False,
-#                 'token' : token_refresh(request),
-#                 'message': 'Some Error Occured',
-#                 'line_number':sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-        
-#     def retrieve(self,request,pk=None): 
-#         try:
-#             queryset=Policies.objects.get(id=int(pk))
-#             serializer=PolicySerializer(queryset)
-#             data = {
-#                         'status': True,
-#                         'message': 'Retrieved Successfully',
-#                         'data':serializer.data,
-#                         'token' : token_refresh(request),
-#                         }
-#             return Response(data)
-#         except Exception as e:
-#             data={
-#                 'status': False,
-#                 'token' : token_refresh(request),
-#                 'message': 'Some Error Occured',
-#                 'line_number':sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-        
-#     def partial_update(self, request, pk=None):
-#         try:
-#             if int(pk) == 1:
-#                 data = {
-#                     'status': False,
-#                     'message': 'Cannot update the default Policy',
-#                     'error': 'Policy with ID 1 cannot be updated'
-#                 }
-#                 return Response(data)
-#             instance = Policies.objects.get(id=int(pk))
-#             serializer = PolicySerializer(instance, data=request.data)
-#             if serializer.is_valid():
-#                 serializer.save()
-#                 data = {
-#                     'status': True,
-#                     'token' : token_refresh(request),
-#                     'message': 'Updated Successfully',
-#                 }
-#                 return Response(data)
-#             else:
-#                 return Response(serializer.errors)
-#         except Policies.DoesNotExist:
-#             data = {
-#                 'status': False,
-#                 'message': 'Policy not found',
-#                 'error': 'Policy with id {} does not exist'.format(pk)
-#             }
-#             return Response(data)
-#         except Exception as e:
-#             data = {
-#                 'status': False,
-#                 'token': token_refresh(request),
-#                 'message': 'Some Error Occurred',
-#                 'line_number': sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-        
-
-#     def destroy(self, request, *args, **kwargs):
-#         try:
-#             id = kwargs['pk']
-#             policy = Policies.objects.get(id=id)
-            
-#             # Check if the policy is the default policy (ID 1)
-#             if policy.id == 1:
-#                 data = {
-#                     'status': False,
-#                     'message': 'Cannot delete default policy',
-#                     'error': 'Default policy (ID 1) cannot be deleted'
-#                 }
-#                 return Response(data)
-            
-#             # Check if any publisher references this policy
-#             if Publishers.objects.filter(policy=policy).exists():
-#                 data = {
-#                     'status': False,
-#                     'message': 'Cannot delete policy because it is referenced by one or more publishers',
-#                     'error': 'Policy is referenced by publisher(s)'
-#                 }
-#                 return Response(data)
-            
-#             # No referencing records found and not default policy, proceed with deletion
-#             policy.delete()
-#             data = {
-#                 'status': True,
-#                 'message': 'Deleted Successfully',
-#                 'token': token_refresh(request)
-#             }
-#             return Response(data)
-            
-#         except Policies.DoesNotExist:
-#             data = {
-#                 'status': False,
-#                 'message': 'Policy not found',
-#                 'token': token_refresh(request)
-#             }
-#             return Response(data)
-        
-#         except Exception as e:
-#             data = {
-#                 'status': False,
-#                 'message': 'Some Error Occurred',
-#                 'token': token_refresh(request),
-#                 'line_number': sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-
-
-#     @action(methods=['get'], detail=False)
-#     def dashboard_list(self,request):
-#         search=request.GET.get('search',None)
-#         if search=='' or search==None:
-#             search=None
-
-#         queryset = self.get_queryset()
-#         if search:
-#             queryset=queryset.filter(name__icontains=search)
-#         count=queryset.count()
-#         queryset=self.paginate_queryset(queryset)
-#         serializer = PoiliciesSerilizersForDashboard(queryset, many=True)
-#         data={
-#             'status': True,
-#             'count': count,
-#             'token' : token_refresh(request),
-#             'message': 'Success',
-#             'result': serializer.data
-#         }
-#         return Response(data)
-    
-#     @action(detail=False, methods=['get'])
-#     def empty_access_control_list(self, request):
-#         return Response(negative_data)
-    
-
-#     @action(detail=False, methods=['get'])
-#     def top_groups_list(self,request):
-#         try:
-#             search=request.GET.get('search','')
-#             queryset = DeviceGroup.objects.all()
-#             if search!='':
-#                 queryset=queryset.filter(name__icontains=search)
-#             count=queryset.count()
-#             queryset=self.paginate_queryset(queryset)
-#             serializer =DeviceGroupsSerializer(queryset,many=True)
-#             data={
-#                     'status':True,
-#                     'data':serializer.data,
-#                     'count':count,
-#                     'token' : token_refresh(request)
-#                     }
-#             return Response(data)
-#         except Exception as e:
-#             data={
-#                 'status': False,
-#                 'token' : token_refresh(request),
-#                 'message': 'Some Error Occured',
-#                 'line_number':sys.exc_info()[-1].tb_lineno,
-#                 'error': str(e)
-#             }
-#             return Response(data)
-
 
 
 class WidgetViewSet(ViewSet):
@@ -2915,17 +4097,19 @@ class WidgetViewSet(ViewSet):
                     "status": False,
                     "message": "City is required for weather widget. Please enter a valid city name."
                 }
+                log_warning(data)
                 return Response(data)
 
             # Check if the city exists using OpenWeather API (only if it's a weather widget)
             if widget == 'weather_widget':
                 weather_api_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid=54e936161b7776efef5c73399f516d01"
-                response = requests.get(weather_api_url)
+                response = requests.get(weather_api_url,timeout=5)
                 if response.status_code != 200:
                     data = {
                         "status": False,
                         "message": "City not found. Please enter a valid city name."
                     }
+                    log_warning(data)
                     return Response(data)
 
             # City exists or not required, proceed to save to the database
@@ -2935,6 +4119,7 @@ class WidgetViewSet(ViewSet):
                     "status": False,
                     "message": 'Invalid Device Group ID'
                 }
+                log_warning(data)
                 return Response(data)
 
             device_group.widget = widget
@@ -2956,7 +4141,219 @@ class WidgetViewSet(ViewSet):
                 'line_number': sys.exc_info()[-1].tb_lineno,
                 'error': str(e)
             }
-            log_error(data)
+            log_error(data,request)
+            return Response(data)
+        
+
+
+class ScreenReporting(ViewSet):
+
+    def get_screen_activity_and_inactivity(self,user, start_date, end_date):
+        start_date = datetime.strptime(start_date, '%Y-%m-%d')
+        end_date = datetime.strptime(end_date, '%Y-%m-%d')
+        end_date=end_date+timedelta(days=1)
+
+        # Fetch content play history within the date range
+        content_history = ScreenContentHistory.objects.filter(
+            Q(content_start_time__gte=start_date) & Q(content_end_time__lte=end_date),
+            user=user
+        ).values('screen_name', 'screen_code', 'content_name', 'content_start_time', 'content_end_time')
+
+        # Fetch inactivity periods within the date range
+        inactivity_period = ScreensInactivityPeriod.objects.filter(
+            Q(inactivity_start__gte=start_date) & Q(inactivity_end__lte=end_date),
+            user=user
+        ).values('screen_name', 'screen_code', 'inactivity_start', 'inactivity_end')
+
+        return content_history, inactivity_period
+    
+    def adjust_content_based_on_inactivity(self,content_history, inactivity_period):
+        adjusted_content = []
+
+        for content in content_history:
+            content_start = content['content_start_time']
+            content_end = content['content_end_time']
+            adjusted_times = []
+
+            # Initially, assume the content plays for the full time
+            current_start = content_start
+
+            # Check for inactivity periods that overlap with this content period
+            for inactivity in inactivity_period:
+                inactivity_start = inactivity['inactivity_start']
+                inactivity_end = inactivity['inactivity_end']
+
+                # Case 1: If inactivity occurs during content playtime
+                if content_start <= inactivity_start <= content_end:
+                    # Add the content period before the screen went off
+                    if current_start < inactivity_start:
+                        adjusted_times.append({
+                            'screen_name': content['screen_name'],
+                            'screen_code': content['screen_code'],
+                            'start_time': current_start,
+                            'end_time': inactivity_start,
+                            'details': content['content_name']
+                        })
+
+                    # Set the new start time to after inactivity ends
+                    current_start = inactivity_end
+
+            # Case 2: If there was still remaining content after the last inactivity
+            if current_start < content_end:
+                adjusted_times.append({
+                    'screen_name': content['screen_name'],
+                    'screen_code': content['screen_code'],
+                    'start_time': current_start,
+                    'end_time': content_end,
+                    'details': content['content_name']
+                })
+
+            adjusted_content.extend(adjusted_times)
+
+        return adjusted_content
+
+    
+
+
+    def combine_and_sort_activities(self,adjusted_content, inactivity_period):
+        combined_list = []
+
+        date_format = '%Y-%m-%d %H:%M:%S'
+
+        # Add adjusted content to the combined list
+        for content in adjusted_content:
+            combined_list.append({
+                'event': 'Screen On',
+                'screen_name': content['screen_name'],
+                'screen_code': content['screen_code'],
+                'start_time': content['start_time'].strftime(date_format),
+                'end_time': content['end_time'].strftime(date_format),
+                'details': content['details']
+            })
+
+        # Add inactivity period entries to the combined list
+        for inactivity in inactivity_period:
+            combined_list.append({
+                'event': 'Screen Off',
+                'screen_name': inactivity['screen_name'],
+                'screen_code': inactivity['screen_code'],
+                'start_time': inactivity['inactivity_start'].strftime(date_format),
+                'end_time': inactivity['inactivity_end'].strftime(date_format),
+                'details': 'Screen Off'
+            })
+
+        # Sort combined list by start_time
+        combined_list.sort(key=lambda x: x['start_time'])
+        
+        return combined_list
+    
+
+    def get_combined_activity(self, user, start_date, end_date):
+        # Get the content history and inactivity periods
+        content_history, inactivity_period = self.get_screen_activity_and_inactivity(user, start_date, end_date)
+        
+        # Adjust content based on inactivity periods
+        adjusted_content = self.adjust_content_based_on_inactivity(content_history, inactivity_period)
+        
+        # Combine and sort the adjusted content and inactivity periods
+        combined_list = self.combine_and_sort_activities(adjusted_content, inactivity_period)
+        
+        return combined_list
+
+
+
+
+
+
+
+    def list(self, request):
+        try:
+            # Get query parameters
+            start_date_str = request.query_params.get("start_date", 'undefined')
+            end_date_str = request.query_params.get("end_date", 'undefined')
+
+            screen_id = request.query_params.get("screen_id", None)
+
+            if start_date_str == 'undefined' or end_date_str == 'undefined':
+                return Response(
+                    {'message': 'start_date and end_date are required',
+                     'status': False,
+                     })
+            
+
+            content_list=self.get_combined_activity(screen_id, start_date_str, end_date_str)
+
+            if content_list == []:
+                return Response({'message': 'No activity found',
+                                 'status': False,
+                                 })
+            try:
+                start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+                end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
+            except ValueError:
+                return Response({'message': 'Invalid date format, should be YYYY-MM-DD',
+                                 'status': False,
+                                 })
+
+            screen_data= {
+                'main_start_time':start_date,
+                'main_end_time':end_date,
+                'content_list':content_list
+            }
+
+            # Generate PDF report
+            path = os.path.join(settings.MEDIA_ROOT, 'screen_report_pdf')
+            if not os.path.exists(path):
+                os.makedirs(path)
+
+            filename = f'screen_report_{screen_id}.pdf'
+            full_path = os.path.join(path, filename)
+            response=generate_screen_report(screen_data, full_path)
+
+            base_url = request.build_absolute_uri('/')
+            url = base_url + 'media/screen_report_pdf/' + filename
+
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+                'url': url,
+                'response':response
+            }
+            return Response(data)
+
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+
+
+
+
+    @action(detail=False, methods=['get'])
+    def clear_history(self, request):
+        try:
+            ScreenContentHistory.objects.all().delete()
+            ScreensInactivityPeriod.objects.all().delete()
+            data = {
+                'status': True,
+                'message': 'Success',
+                'token': token_refresh(request),
+            }
+            return Response(data)
+        except Exception as e:
+            data = {
+                'status': False,
+                'message': 'Some Error Occurred',
+                'token': token_refresh(request),
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
             return Response(data)
         
 

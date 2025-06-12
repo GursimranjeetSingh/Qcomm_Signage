@@ -79,7 +79,7 @@ class AlertSkins(models.Model):
     footer_logo_width=models.IntegerField(default=0, blank=True, null=True)
     footer_font_size=models.IntegerField(default=0, blank=True, null=True)
     footer_align=models.CharField(max_length=50, blank=True, null=True,default='')
-    team_image=models.ImageField(upload_to='alerts/', blank=True, null=True)
+    team_image=models.ImageField(upload_to='alerts/', blank=True, null=True,default='alerts/qcomm.png')
     show_alert_footer=models.BooleanField(default=False)
     enable_custom_header_width=models.BooleanField(default=False)
     enable_custom_header_height=models.BooleanField(default=False)
@@ -99,13 +99,16 @@ class AlertSkins(models.Model):
 
     skin_type=models.CharField(max_length=100, blank=True, null=True, default='PopupAlert')
 
+    footer_image=models.ImageField(upload_to='alerts/', blank=True, null=True)
+
+
     
 
 
 
 
     class Meta:
-            ordering = ['-created_at']
+            ordering = ['created_at']
 
 class Schedule(models.Model):
     enabled=models.BooleanField(default=False)
@@ -523,9 +526,13 @@ class Survey(models.Model):
     fullscreen_or_size=models.CharField(max_length=100, blank=True, null=True, default='size')
     resizable=models.BooleanField(default=False, blank=True, null=True)
     position=models.CharField(max_length=100, blank=True, null=True)
+
+    text_align=models.CharField(max_length=100, blank=True, null=True, default='left')
+
     created_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
+
 
 
     class Meta:
@@ -742,8 +749,8 @@ class DefaultSettings(models.Model):
     sms=models.BooleanField(default=False, blank=True, null=True)
     text_to_call=models.BooleanField(default=False, blank=True, null=True)
     windowed_fullscreen=models.CharField(max_length=100, default='window')
-    width=models.IntegerField(default=50, blank=True, null=True)
-    height=models.IntegerField(default=40, blank=True, null=True)
+    width=models.IntegerField(default=40, blank=True, null=True)
+    height=models.IntegerField(default=50, blank=True, null=True)
     alert_position=models.CharField(max_length=100, default='bottom-right')
     ticker_position=models.CharField(max_length=100, default='bottom')
     high_priority_alert=models.BooleanField(default=True, blank=True, null=True)
@@ -759,6 +766,8 @@ class DefaultSettings(models.Model):
     default_sms_number=models.CharField(max_length=100, default='', blank=True, null=True)
     default_teams_address=models.CharField(max_length=200, default='', blank=True, null=True)
     default_text_to_call_number=models.CharField(max_length=100, default='', blank=True, null=True)
+
+    signage_default_background_image=models.ImageField(upload_to='signage_background_image/', blank=True, null=True,default='alerts/code-screen.jpg')
 
 
 class AlertLanguages(models.Model):
@@ -790,13 +799,15 @@ class AdminProfile(models.Model):
 class ColorCode(models.Model):
     name=models.CharField(max_length=100, default='')
     code=models.CharField(max_length=100, default='')
+    image=models.ImageField(upload_to='alerts/', blank=True, null=True)
     created_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)
     
 
 
 class EmergencyPopup(models.Model):
 
-    color_code = models.CharField(max_length=100, default='', blank=True, null=True)
+    color_code =models.ForeignKey(ColorCode, on_delete=models.DO_NOTHING, blank=True, null=True)
+    # color_code =models.CharField(max_length=200, blank=True, null=True, default=None)
     name= models.CharField(max_length=200, blank=True, null=True, default=None)
     html= models.TextField(blank=True, null=True, default=None)
     body = models.TextField(blank=True, null=True)
@@ -840,7 +851,7 @@ class EmergencyPopup(models.Model):
 
 class EmergencyTicker(models.Model):
 
-    color_code = models.CharField(max_length=100, default='', blank=True, null=True)
+    color_code =models.ForeignKey(ColorCode, on_delete=models.DO_NOTHING, blank=True, null=True)
     name= models.CharField(max_length=200, blank=True, null=True, default=None)
     body = models.TextField(blank=True, null=True)
     body_text= models.TextField(blank=True, null=True)
@@ -909,7 +920,7 @@ class Client(models.Model):
 class ClientsList(models.Model):
     logon_name=models.CharField(max_length=255,db_index=True)
     last_online_time=models.DateTimeField(blank=True, null=True)
-    has_alert=models.BooleanField(default=False)
+    has_alert=models.BooleanField(default=True)
     has_alert_mobile=models.BooleanField(default=False)
     machine_name=models.CharField(max_length=255,blank=True, null=True) #not used
 
@@ -922,6 +933,15 @@ class ClientsList(models.Model):
 class AlertsForUser(models.Model):
     username=models.CharField(max_length=255,db_index=True)
     alert_id_list=models.TextField(blank=True, null=True, default='[]')
+
+
+class LicenseCount(models.Model):
+    machine_name=models.CharField(max_length=255,db_index=True)
+    last_online_time=models.DateTimeField(blank=True, null=True, default=None)
+    created_at= models.DateTimeField(auto_now_add=True)
+    updated_at= models.DateTimeField(auto_now=True)
+    
+    
 
 
 
@@ -943,13 +963,17 @@ class OTPModel(models.Model):
 class GridContent(models.Model):
     name=models.CharField(max_length=100, default='', blank=True, null=True)
     media=models.TextField(default='[]')
-    ticker_text=models.TextField(default='', blank=True, null=True)
+    ticker_text=models.TextField(default='#ffffff', blank=True, null=True)
     ticker_text_color=models.CharField(max_length=100, default='', blank=True, null=True)
     ticker_visibility=models.CharField(max_length=100, default='over', blank=True, null=True)  #over or under
     ticker_position=models.CharField(max_length=100, default='bottom', blank=True, null=True)  #bottom or top
     ticker_font_size=models.IntegerField(default=10, blank=True, null=True)
-    ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    ticker_background_color=models.CharField(max_length=100, default='#000000', blank=True, null=True)
     youtube_video_link=models.CharField(max_length=500, default='', blank=True, null=True)
+
+    iframe_source=models.CharField(max_length=100, default='youtube', blank=True, null=True)
+    # canva_iframe_link=models.CharField(max_length=500, default='', blank=True, null=True)
+    
     rss_feed_link=models.CharField(max_length=500, default='', blank=True, null=True)
     marquee_content_type=models.CharField(max_length=100, default='ticker', blank=True, null=True)
     template=models.BooleanField(default=False,null=True,blank=True)
@@ -960,13 +984,64 @@ class GridContent(models.Model):
 
 
 class Grid(models.Model):
-    type=models.IntegerField(default=1) # 4 grid ids
+    type=models.IntegerField(default=1, blank=True, null=True)  #1=portrait, 2=landscape
     content_1=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_1')
     content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_2')
     content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_3')
     content_4=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_4')
-    last_updated=models.DateTimeField(auto_now=True,null=True,blank=True)
+    content_5=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='content_5')
+    ticker_text=models.TextField(default='', blank=True, null=True)
+    ticker_text_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    ticker_visibility=models.CharField(max_length=100, default='left', blank=True, null=True)  #left or right
+    ticker_position=models.CharField(max_length=100, default='bottom', blank=True, null=True)  #bottom or top
+    ticker_font_size=models.IntegerField(default=10, blank=True, null=True)
+    ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    ticker_font=models.CharField(max_length=100, default='Roboto', blank=True, null=True)
+    rss_feed_link=models.CharField(max_length=500, default='', blank=True, null=True)
+    marquee_content_type=models.CharField(max_length=100, default='ticker', blank=True, null=True)
 
+
+    unapproved_content_1=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_1')
+    unapproved_content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_2')
+    unapproved_content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_3')
+    unapproved_content_4=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_4')
+    unapproved_content_5=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='unapproved_content_5')
+    unapproved_ticker_text=models.TextField(default='', blank=True, null=True)
+    unapproved_ticker_text_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    unapproved_ticker_visibility=models.CharField(max_length=100, default='over', blank=True, null=True)  #over or under
+    unapproved_ticker_position=models.CharField(max_length=100, default='bottom', blank=True, null=True)  #bottom or top
+    unapproved_ticker_font_size=models.IntegerField(default=10, blank=True, null=True)
+    unapproved_ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    unapproved_rss_feed_link=models.CharField(max_length=500, default='', blank=True, null=True)
+    unapproved_marquee_content_type=models.CharField(max_length=100, default='ticker', blank=True, null=True)
+
+
+    widget=models.CharField(max_length=50, default='no_widget')  #clock_widget,weather_widget
+    city=models.CharField(max_length=50,default='',blank=True, null=True)
+    widget_position=models.CharField(max_length=50,default='right')
+
+    layout=models.ForeignKey('Layout', on_delete=models.DO_NOTHING, blank=True, null=True)
+
+
+    approved_status=models.BooleanField(default=False,null=True,blank=True)
+
+
+    last_updated=models.DateTimeField(auto_now=True,null=True,blank=True)
+    updated_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True, default=None)
+
+
+
+class ContentPlaylist(models.Model):
+    name=models.CharField(max_length=200, default='',unique=True)
+    grid=models.ForeignKey(Grid, on_delete=models.DO_NOTHING, blank=True, null=True)
+    orientation=models.CharField(max_length=100, default='portrait')
+
+    created_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_date']
 
 
 class DeviceGroup(models.Model):
@@ -980,9 +1055,8 @@ class DeviceGroup(models.Model):
     refresh_time_choice=models.CharField(max_length=100, default='')
     refresh_time_seconds=models.IntegerField(default=0, blank=True, null=True)
 
-    widget=models.CharField(max_length=50, default='no_widget')  #clock_widget,weather_widget
-    city=models.CharField(max_length=50,default='',blank=True, null=True)
-    widget_position=models.CharField(max_length=50,default='right')
+
+    default_playlist=models.ForeignKey(ContentPlaylist, on_delete=models.DO_NOTHING, blank=True, null=True)
 
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
@@ -994,7 +1068,136 @@ class DigitialSignageUsers(models.Model):
     last_active=models.DateTimeField(null=True,blank=True)
     reload=models.BooleanField(default=False)
 
-    groups=models.ManyToManyField(DeviceGroup, related_name='users',blank=True)
+
+    group = models.ForeignKey(DeviceGroup, related_name='users', blank=True, null=True, on_delete=models.SET_NULL)
+
+    # groups=models.ManyToManyField(DeviceGroup, related_name='users',blank=True)
+
+    latitude=models.CharField(max_length=200, default='')
+    longitude=models.CharField(max_length=200, default='')
+    
+    created_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True, default=None)
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+
+class MediaDatabase(models.Model):
+    media_type = models.CharField(max_length=200, blank=True, null=True, default=None)
+    media_name = models.CharField(max_length=200, blank=True, null=True, default=None)
+    media_file=models.FileField(upload_to='media_database',blank=True, null=True)
+    media_image_thumbnail=models.ImageField(upload_to='media_database_thumbnails', blank=True, null=True)
+    video_length_sec=models.IntegerField(default=0, blank=True, null=True)
+    video_height=models.IntegerField(default=0, blank=True, null=True)
+    video_width=models.IntegerField(default=0, blank=True, null=True)
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+
+
+    class Meta:
+        ordering = ['-created_date']
+
+
+
+
+
+
+class ClientEventDetails(models.Model):
+    alert_id=models.ForeignKey(AlertsDataBase, on_delete=models.CASCADE, blank=True, null=True)
+    logon_name=models.CharField(max_length=200, default='')
+    event_name=models.CharField(max_length=200, default='')
+
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+
+
+
+class ContentSchedule(models.Model):
+    # device_group=models.ForeignKey(DeviceGroup, on_delete=models.DO_NOTHING, blank=True, null=True,unique=True)
+    device_group=models.OneToOneField(DeviceGroup, on_delete=models.CASCADE, blank=True, null=True)
+    schedule_data=models.TextField(blank=True, null=True, default='[]')
+
+
+class ScreensInactivityPeriod(models.Model):
+    user = models.ForeignKey(DigitialSignageUsers, on_delete=models.CASCADE)
+    inactivity_start = models.DateTimeField(null=True,blank=True)
+    inactivity_end = models.DateTimeField(null=True,blank=True)
+    screen_name = models.CharField(max_length=200)
+    screen_code = models.CharField(max_length=200)
+    
+    created_date = models.DateTimeField(auto_now_add=True)
+
+class ScreenContentHistory(models.Model):
+    user = models.ForeignKey(DigitialSignageUsers, on_delete=models.CASCADE)
+    screen_name = models.CharField(max_length=200)
+    screen_code = models.CharField(max_length=200)
+    content_name = models.CharField(max_length=200)
+
+    content_start_time = models.DateTimeField(auto_now_add=True)
+    content_end_time = models.DateTimeField(auto_now=True)
+
+
+# class ScheduleContentActivity(models.Model):
+#     device_group = models.ForeignKey(DeviceGroup, on_delete=models.CASCADE)
+#     # group_name=models.CharField(max_length=200)
+#     template_id=models.ForeignKey(ContentPlaylist, on_delete=models.CASCADE)
+#     template_name=models.CharField(max_length=200)
+#     start_date=models.DateTimeField(blank=True, null=True, default=None)
+#     end_date=models.DateTimeField(blank=True, null=True, default=None)
+
+
+
+class CustomAlert(models.Model):
+    name= models.CharField(max_length=200, blank=True, null=True, default=None)
+    html= models.TextField(blank=True, null=True, default=None)
+
+    created_date = models.DateTimeField(auto_now_add=True)
+
+
+    class Meta:
+        ordering = ['-created_date']
+    
+
+
+
+class Rss(models.Model):
+    name=models.CharField(max_length=200, blank=True, null=True, default=None)
+    description=models.TextField(max_length=200, blank=True, null=True, default=None)
+    feed_url=models.TextField(max_length=200, blank=True, null=True, default=None)
+    no_of_posts=models.IntegerField(default=0, blank=True, null=True)
+    post_duration_sec=models.IntegerField(default=0, blank=True, null=True)
+    refresh_rate_sec=models.IntegerField(default=0, blank=True, null=True)
+    orientation=models.CharField(max_length=200, blank=True, null=True, default=None)
+    show_time=models.BooleanField(default=True,blank=True, null=True)
+    show_qr_code=models.BooleanField(default=True,blank=True, null=True)
+    show_progress_bar=models.BooleanField(default=True,blank=True, null=True)
+    show_image=models.BooleanField(default=True,blank=True, null=True)
+    app_type=models.CharField(max_length=200, blank=True, null=True, default='RSS')
+
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+
+
+class Ppt(models.Model):
+    name=models.CharField(max_length=200, blank=True, null=True, default=None)
+    app_type=models.CharField(max_length=200, blank=True, null=True, default='PPT')
+    description=models.TextField(max_length=200, blank=True, null=True, default=None)
+    ppt_file=models.FileField(upload_to='ppt/', blank=True, null=True)
+    ppt_thumbnail=models.ImageField(upload_to='ppt/thumbnails/', blank=True, null=True)
+    slide_duration_sec=models.IntegerField(default=0, blank=True, null=True)
+
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+
+
+class Apps(models.Model):
+    app_type=models.CharField(max_length=200, blank=True, null=True, default=None)
+    app_name=models.CharField(max_length=200, blank=True, null=True, default=None)
+    rss= models.ForeignKey(Rss, on_delete=models.CASCADE,default=None, blank=True, null=True)
+    ppt= models.ForeignKey(Ppt, on_delete=models.CASCADE,default=None, blank=True, null=True)
 
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
@@ -1002,21 +1205,112 @@ class DigitialSignageUsers(models.Model):
 
 
 class ScrollerMedia(models.Model):
-    name=models.CharField(max_length=200, default='')
+    name=models.CharField(max_length=200, default='',blank=True, null=True)
     media_file=models.FileField(upload_to='scroller_media/', blank=True, null=True)
     thumbnail=models.ImageField(upload_to='scroller_media/thumbnails/', blank=True, null=True)
+    media=models.ForeignKey(MediaDatabase, on_delete=models.DO_NOTHING, blank=True, null=True,default=None)
     type=models.CharField(max_length=100, default='img') #video or img
     hours=models.IntegerField(default=0, blank=True, null=True)
     minutes=models.IntegerField(default=0, blank=True, null=True)
     seconds=models.IntegerField(default=10, blank=True, null=True)
+    object_fit=models.CharField(max_length=100, default='cover') #cover or contain
+
+    #FOR APPS 
+    app=models.ForeignKey(Apps, on_delete=models.DO_NOTHING, blank=True, null=True,default=None)
 
 
+class ContentApprovalHistory(models.Model):
+    playlist_name=models.CharField(max_length=200,blank=True,null=True,default=None)
+
+    content_1=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_1')
+    content_2=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_2')
+    content_3=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_3')
+    content_4=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_4')
+    content_5=models.ForeignKey(GridContent, on_delete=models.DO_NOTHING, blank=True, null=True, related_name='history_content_5')
+    ticker_text=models.TextField(default='', blank=True, null=True)
+    ticker_text_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    ticker_visibility=models.CharField(max_length=100, default='over', blank=True, null=True)  #over or under
+    ticker_position=models.CharField(max_length=100, default='bottom', blank=True, null=True)  #bottom or top
+    ticker_font_size=models.IntegerField(default=10, blank=True, null=True)
+    ticker_background_color=models.CharField(max_length=100, default='', blank=True, null=True)
+    rss_feed_link=models.CharField(max_length=500, default='', blank=True, null=True)
+    marquee_content_type=models.CharField(max_length=100, default='ticker', blank=True, null=True)
+
+    approved_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)
 
 
-class ClientEventDetails(models.Model):
-    alert_id=models.ForeignKey(AlertsDataBase, on_delete=models.DO_NOTHING, blank=True, null=True)
-    logon_name=models.CharField(max_length=200, default='')
-    event_name=models.CharField(max_length=200, default='')
+    grid_type=models.CharField(max_length=200, blank=True, null=True, default=None)
+    orientation=models.CharField(max_length=100, default='portrait')
 
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
+
+
+
+class Layout(models.Model):
+    name=models.CharField(max_length=200, default='')
+    zone_count=models.IntegerField(default=0, blank=True, null=True)
+    type=models.CharField(max_length=100, default='landscape', blank=True, null=True) #landscape or portrait
+    zones_data=models.TextField(blank=True, null=True, default='[]')
+
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_date']
+
+
+
+
+class WeatherData(models.Model):
+    city = models.CharField(max_length=100, unique=True)
+    temperature = models.IntegerField(default=0, blank=True, null=True)
+    wind_speed = models.CharField(max_length=300, blank=True, null=True)
+    humidity =models.IntegerField(default=0, blank=True, null=True)
+    weather_icon_url = models.CharField(max_length=300, blank=True, null=True)
+    last_updated=models.DateTimeField(auto_now=True,null=True,blank=True)
+
+
+class CctvAlerts(models.Model):
+    anpr_frame1 =models.ImageField(upload_to='cctv/', blank=True, null=True)
+    anpr_frame2 =models.ImageField(upload_to='cctv/', blank=True, null=True)
+    reference_img =models.ImageField(upload_to='cctv/', blank=True, null=True)
+    vehicle_number =models.TextField(blank=True, null=True)
+    record_id =models.IntegerField(default=0, blank=True, null=True)
+    plate_crop1 =models.ImageField(upload_to='cctv/', blank=True, null=True)
+    plate_crop2 =models.ImageField(upload_to='cctv/', blank=True, null=True)
+    time_stamp =models.TextField(blank=True, null=True)
+    device_name =models.TextField(blank=True, null=True)
+    location =models.TextField(blank=True, null=True)
+    site_name =models.TextField(blank=True, null=True)
+    device_unique_key =models.TextField(blank=True, null=True)
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+
+class Integration(models.Model):
+    #intozi
+    intozi_api_key=models.CharField(max_length=100, default='', blank=True, null=True)
+    intozi_skin=models.ForeignKey(AlertSkins, on_delete=models.DO_NOTHING, blank=True, null=True)
+    intozi_users_list=models.TextField(default='[]', blank=True, null=True)
+    intozi_groups_list=models.TextField(default='[]', blank=True, null=True)
+    intozi_high_priority_alert=models.BooleanField(default=False, blank=True, null=True)
+    intozi_acknowledgement_required=models.BooleanField(default=False, blank=True, null=True)
+    intozi_self_distructive=models.BooleanField(default=False, blank=True, null=True)
+    intozi_auto_close=models.BooleanField(default=False, blank=True, null=True)
+    intozi_auto_close_time=models.IntegerField(default=0, blank=True, null=True)
+    intozi_allow_manual_close=models.BooleanField(default=False, blank=True, null=True)
+    intozi_lifetime_given=models.BooleanField(default=False, blank=True, null=True)
+    intozi_lifetime=models.IntegerField(default=0, blank=True, null=True)
+    intozi_lifetime_option=models.CharField(max_length=50, blank=True, null=True)
+    intozi_allow_feedback=models.BooleanField(default=False, blank=True, null=True)
+    intozi_width = models.IntegerField(default=0, blank=True, null=True)
+    intozi_height = models.IntegerField(default=0, blank=True, null=True)
+    intozi_position = models.CharField(max_length=50, blank=True, null=True)
+    intozi_fullscreen = models.CharField(max_length=50, blank=True, null=True)
+
+
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)
+
+    

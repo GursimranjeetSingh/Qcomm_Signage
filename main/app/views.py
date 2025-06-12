@@ -51,56 +51,218 @@ logger = getLogger(__name__)
 
 
 
+
+LDAP_SERVER = "ldap://qcomm.lan"
+BIND_USER = "Administrator@qcomm.lan"
+BIND_PASSWORD = "~!Q2w3e0987"
+BASE_DN = "DC=qcomm,DC=lan"
+
+
+# class LDAPAuthViewSet(ViewSet):
+#     def create(self, request):
+#         username = request.data.get("username")
+#         password = request.data.get("password")
+
+#         if not username or not password:
+#             return Response(
+#                 {"status": False,
+#                 "message": "Username and password are required."}
+#             )
+
+#         try:
+#             server = Server(LDAP_SERVER, get_info=ALL)
+
+#             # First bind with admin to search for the user's DN
+#             conn = Connection(server, user=BIND_USER, password=BIND_PASSWORD,auto_bind=True)
+
+#             search_filter = f"(sAMAccountName={username})"
+#             conn.search(
+#                 search_base=BASE_DN,
+#                 search_filter=search_filter,
+#                 search_scope=SUBTREE,
+#                 attributes=["distinguishedName"]
+#             )
+
+#             if not conn.entries:
+#                 return Response({"status": False, 
+#                                  "message": "User not found in LDAP."})
+
+#             user_dn = conn.entries[0].distinguishedName.value
+
+#             # Now try to bind with the user's DN and password
+#             user_conn = Connection(server, user=user_dn, password=password, authentication='SIMPLE')
+
+#             if user_conn.bind():
+#                 # Create/get Django user
+#                 django_username = f"{username}_aduser"
+#                 user= User.objects.create(username=django_username)
+
+
+#                 # Generate JWT token
+#                 token = AccessToken.for_user(user)
+
+#                 return Response({
+#                     "status": True,
+#                     "token": str(token),
+#                     "username": django_username
+#                 })
+#             else:
+#                 return Response({"status": False, 
+#                                  "message": "Invalid credentials."})
+
+#         except Exception as e:
+#             return Response({"status": False,
+#                             "message": str(e)})
+
+
+
+# class LoginViewSet(ViewSet):
+#     def create(self, request, *args, **kwargs):
+#         try:
+#             username=request.data['username']
+#             password=request.data['password']
+#             device_id=request.data['device_id']
+#             use_ad_auth=request.data.get('ad_user',False)
+#             if use_ad_auth:
+#                 server = Server(LDAP_SERVER, get_info=ALL)
+
+#                 # First bind with admin to search for the user's DN
+#                 conn = Connection(server, user=BIND_USER, password=BIND_PASSWORD,auto_bind=True)
+
+#                 search_filter = f"(sAMAccountName={username})"
+#                 conn.search(
+#                     search_base=BASE_DN,
+#                     search_filter=search_filter,
+#                     search_scope=SUBTREE,
+#                     attributes=["distinguishedName"]
+#                 )
+
+#                 if not conn.entries:
+#                     return Response({"status": False, 
+#                                     "message": "User not found in LDAP."})
+
+#                 user_dn = conn.entries[0].distinguishedName.value
+
+#                 # Now try to bind with the user's DN and password
+#                 user_conn = Connection(server, user=user_dn, password=password, authentication='SIMPLE')
+
+#                 if user_conn.bind():
+#                     # Create/get Django user
+#                     django_username = f"{username}_aduser"
+#                     user= User.objects.get_or_create(username=django_username)
+#             else:
+#                 # check if user exists in local database
+#                 user_exists=User.objects.filter(username=username).exists()
+#                 if not user_exists:
+#                     return Response({'status':False,'message':'User does not exist in local database.'})
+                
+#                 #check password
+#                 user=User.objects.get(username=username)
+#                 if not user.check_password(password):
+#                     return Response({'status':False,'message':'Password is incorrect.'})
+#                 #update device id
+#                 local_user=Local_Users.objects.filter(username=username).exists()
+#                 if not local_user:
+#                     return Response({'status':False,'message':'User does not exist in local database.'})
+                
+#                 local_user=Local_Users.objects.get(username=username)
+#                 local_user.device_id=device_id
+#                 local_user.save()
+                
+#             #generate token
+#             token=AccessToken.for_user(user)
+#             data={
+#                 'status':True,
+#                 'message':'Login successful.',
+#                 'token':str(token),
+#                 'username':username
+#             }
+#             return Response(data)
+#         except Exception as e:
+#             data={
+#                 'status':False,
+#                 'message':'Something went wrong.',
+#                 'error': str(e),
+#                 'line_no': sys.exc_info()[-1].tb_lineno
+#             }
+#             logger.error(data)
+#             return Response(data)
+
+
+
 class LoginViewSet(ViewSet):
     def create(self, request, *args, **kwargs):
         try:
-            username=request.data['username']
-            password=request.data['password']
-            device_id=request.data['device_id']
+            username = request.data['username']
+            password = request.data['password']
+            device_id = request.data['device_id']
+            use_ad_auth = request.data.get('use_ad_auth', False)
 
-            # check if user exists in local database
-            user_exists=User.objects.filter(username=username).exists()
-            if not user_exists:
-                return Response({'status':False,'message':'User does not exist in local database.'})
-            
-            #check password
-            user=User.objects.get(username=username)
-            if not user.check_password(password):
-                return Response({'status':False,'message':'Password is incorrect.'})
-            
+            if use_ad_auth == True or use_ad_auth == 'true':
+                server = Server(LDAP_SERVER, get_info=ALL)
+                conn = Connection(server, user=BIND_USER, password=BIND_PASSWORD, auto_bind=True)
+
+                conn.search(
+                    search_base=BASE_DN,
+                    search_filter=f"(sAMAccountName={username})",
+                    search_scope=SUBTREE,
+                    attributes=["distinguishedName"]
+                )
+
+                if not conn.entries:
+                    return Response({"status": False, "message": "User not found in LDAP."})
+
+                user_dn = conn.entries[0].distinguishedName.value
+                user_conn = Connection(server, user=user_dn, password=password, authentication='SIMPLE')
+
+                if user_conn.bind():
+                    django_username = f"{username}_aduser"
+                    user, _ = User.objects.get_or_create(username=django_username)
+
+            else:
+                # check if user exists in local database
+                user_exists=User.objects.filter(username=username).exists()
+                if not user_exists:
+                    return Response({'status':False,'message':'User does not exist in local database.'})
+                
+                #check password
+                user=User.objects.get(username=username)
+                if not user.check_password(password):
+                    return Response({'status':False,'message':'Password is incorrect.'})
+                #update device id
+                local_user=Local_Users.objects.filter(username=username).exists()
+                if not local_user:
+                    return Response({'status':False,'message':'User does not exist in local database.'})
+                
+                local_user=Local_Users.objects.get(username=username)
+                local_user.device_id=device_id
+                local_user.save()
+                
             #generate token
             token=AccessToken.for_user(user)
+            return Response({
+                'status': True,
+                'message': 'Login successful.',
+                'token': str(token),
+                'username': username
+            })
 
-            #update device id
-            local_user=Local_Users.objects.filter(username=username).exists()
-            if not local_user:
-                return Response({'status':False,'message':'User does not exist in local database.'})
-            
-            local_user=Local_Users.objects.get(username=username)
-            local_user.device_id=device_id
-            local_user.save()
-
-            data={
-                'status':True,
-                'message':'Login successful.',
-                'token':str(token),
-                'username':username
-            }
-            return Response(data)
         except Exception as e:
-            logger.error(e)
-            data={
-                'status':False,
-                'message':'Something went wrong.',
+            error_data = {
+                'status': False,
+                'message': 'Something went wrong.',
                 'error': str(e),
                 'line_no': sys.exc_info()[-1].tb_lineno
             }
-            return Response(data)
+            logger.error(error_data)
+            return Response(error_data)
+
         
 
 class LogoutViewSet(ViewSet):
     def create(self, request, *args, **kwargs):
         try:
+
             local_user=Local_Users.objects.filter(user=request.user).exists()
             if not local_user:
                 return Response({'status':False,'message':'User does not exist in local database.'})
@@ -116,8 +278,13 @@ class LogoutViewSet(ViewSet):
             }
             return Response(data)
         except Exception as e:
-            logger.error(e)
-            return Response({'status':False,'message':'Something went wrong.'})
+            data={
+                'status':False,
+                'error': str(e),
+                'message':'Something went wrong.'
+            }
+            logger.error(data)
+            return Response(data)
         
 
 
@@ -127,8 +294,14 @@ class ClientPollingViewSet(ViewSet):
     def create(self, request):
         try:
             logon_name=request.user.username
-            local_user=Local_Users.objects.get(username=logon_name)
-            unobtrusive_mode=local_user.unobtrusive_mode
+            if logon_name.endswith('_aduser'):
+                logon_name = logon_name[:-7]
+                ad_user=AD_Users.objects.get(username=logon_name)
+                unobtrusive_mode=ad_user.unobtrusive_mode
+            else:
+                local_user=Local_Users.objects.get(username=logon_name)
+                unobtrusive_mode=local_user.unobtrusive_mode
+
             polling_time=100
             if Settings.objects.filter(id=1).exists():
                 polling_time=Settings.objects.get(id=1).client_polling_interval
@@ -148,7 +321,7 @@ class ClientPollingViewSet(ViewSet):
                 return Response({'status': False, 'message': 'Machine name provided instead of logon name'})
             
 
-            client=ClientsList.objects.filter(logon_name=logon_name).values_list("id", "has_alert_mobile","last_online_time")
+            client=ClientsList.objects.filter(logon_name=logon_name).values_list("id", "has_alert","last_online_time")
             if len(client)>0:
 
                 id_has_alert=client[0]
@@ -159,49 +332,30 @@ class ClientPollingViewSet(ViewSet):
 
                 if last_online_time==None or timezone.localtime(timezone.now())-last_online_time>timedelta(minutes=4):
                     ClientsList.objects.filter(id=id).update(last_online_time=timezone.localtime(timezone.now()))
-                if has_alert:
-                    pass
-                else:
-                    data={
-                        'status': False,
-                        'message': 'No Alert',
-                        # 'alerts_to_stop': alerts_to_stop,
-                        'client':client,
-                        'polling_time':polling_time,
-                    }
-                    return Response(data)
+                
         
             else:
-                client=ClientsList.objects.create(logon_name=logon_name,last_online_time=timezone.localtime(timezone.now()),has_alert=False,has_alert_mobile=False)
+                client=ClientsList.objects.create(logon_name=logon_name,last_online_time=timezone.localtime(timezone.now()))
                 client.save()
-
-        
-                id=ClientsList.objects.filter(logon_name=logon_name).values_list("id", flat=True)
-                id=id[0]
-
-            reg_count=id
-            if reg_count>major or datetime.now()>laksjd:
-                data={
-                    'status': False,
-                    'polling_time':polling_time,
-                    # 'alerts_to_stop': alerts_to_stop,
-                    }
-                return Response(data)
             
 
-            #checking postpone_alerts
-            postpone_alerts=PostponeAlerts.objects.filter(username=logon_name,postpone_upto__lte=timezone.localtime(timezone.now()))
-            if len(postpone_alerts)>0:
-                alert_id=postpone_alerts[0].alert_id
-                postpone_alerts[0].delete()
-                queryset=AlertsDataBase.objects.filter(id=alert_id)
+            # #checking postpone_alerts
+            # postpone_alerts=PostponeAlerts.objects.filter(username=logon_name,postpone_upto__lte=timezone.localtime(timezone.now()))
+            # if len(postpone_alerts)>0:
+            #     alert_id=postpone_alerts[0].alert_id
+            #     postpone_alerts[0].delete()
+            #     queryset=AlertsDataBase.objects.filter(id=alert_id)
 
-            else:
-                queryset=AlertsDataBase.objects.filter(status__icontains='Distributing',approved_status='Approved')
-                queryset=queryset.filter(Q(eligible_users_list__contains='-'+logon_name+'-') | Q(eligible_users_list__contains='-'+'Mobile Device'+'-') | Q(broadcast=True)).exclude(displayed_users_list__contains='-'+logon_name+'-'+'Mobile Device'+'-')
-                queryset=queryset.filter(Q(once_start_date=None,once_end_date=None) | Q(once_start_date__lte=timezone.localtime(timezone.now()),once_end_date__gte=timezone.localtime(timezone.now())))
+            # else:
+            #     queryset=AlertsDataBase.objects.filter(status__icontains='Distributing',approved_status='Approved')
+            #     queryset=queryset.filter(Q(eligible_users_list__contains='-'+logon_name+'-') | Q(eligible_users_list__contains='-'+'Mobile Device'+'-') | Q(broadcast=True)).exclude(displayed_users_list__contains='-'+logon_name+'-'+'Mobile Device'+'-')
+            #     queryset=queryset.filter(Q(once_start_date=None,once_end_date=None) | Q(once_start_date__lte=timezone.localtime(timezone.now()),once_end_date__gte=timezone.localtime(timezone.now())))
 
             count=''
+
+            queryset=AlertsDataBase.objects.filter(status__icontains='Distributing',approved_status='Approved')
+            queryset=queryset.filter(Q(eligible_users_list__contains='-'+logon_name+'-') | Q(eligible_users_list__contains='-'+'Mobile Device'+'-') | Q(broadcast=True)).exclude(displayed_users_list__contains='-'+logon_name+'-'+'Mobile Device'+'-')
+            queryset=queryset.filter(Q(once_start_date=None,once_end_date=None) | Q(once_start_date__lte=timezone.localtime(timezone.now()),once_end_date__gte=timezone.localtime(timezone.now())))
             data_to_send=[]
 
             postpone_alert_exists=PostponeAlerts.objects.filter(username=logon_name).exists()
@@ -388,8 +542,17 @@ class ClientHistoryViewSet(ViewSet):
             type=request.GET.get('type','All')
             important=request.GET.get('important','false')
             page_size=10
-            
-            user=Local_Users.objects.get(user=request.user)
+
+            logged_in_user=request.user
+            username=logged_in_user.username
+
+            if username.endswith('_aduser'):
+                username = username[:-7]
+                user=AD_Users.objects.get(username=username)
+                # return  Response(logged_in_user)
+            else:
+                user=Local_Users.objects.get(user=logged_in_user)
+
             if user.history=="":
                 data={
                     'status': True,
@@ -567,13 +730,22 @@ class ClientAlertDisplayedViewSet(ViewSet):
         try:
             alert_id=request.data.get('alert_id')
             username=request.user.username
+
+
+            if username.endswith('_aduser'):
+                username = username[:-7]
+                user=AD_Users.objects.get(username=username)
+            else:
+                user=Local_Users.objects.get(user=request.user)
+                # return  Response(logged_in_user)
+
             # if username=='Gurpreet':
             #     return Response({'status': False, 'message': 'User not allowed to display alerts'})
 
             machine_name='Mobile Device'
             alert=AlertsDataBase.objects.get(id=int(alert_id))
 
-            user=Local_Users.objects.get(user=request.user)
+            # user=Local_Users.objects.get(user=request.user)
             alert_type=alert.alert_type
             if alert_type=='PopupAlert':
                 self_distructive=alert.popup_alert.self_distructive
@@ -1129,9 +1301,18 @@ class StatisticDashboard(ViewSet):
     def list(self, request, *args, **kwargs):
         try:
             logged_in_user = request.user.username 
+
+            if logged_in_user.endswith('_aduser'):
+                logged_in_user = logged_in_user[:-7]
+                # return  Response(logged_in_user)
+                ad_user = AD_Users.objects.get(username=logged_in_user)
+                user_alerts_history = json.loads(ad_user.history)
+            else:
+                local_user = Local_Users.objects.get(user=request.user)
+                user_alerts_history = json.loads(local_user.history)
+
             unique_identifier = '-' + logged_in_user + '-' 
-            local_user = Local_Users.objects.get(user=request.user)
-            user_alerts_history = json.loads(local_user.history)
+            
 
             sent_count = AlertsDataBase.objects.filter(eligible_users_list__icontains=unique_identifier).count()
             like_count = AlertsDataBase.objects.filter(liked_users_list__icontains=unique_identifier).count()
@@ -1144,8 +1325,8 @@ class StatisticDashboard(ViewSet):
                 if alert.get('important', False):
                     important_count += 1
 
-            alert_bar_count = AlertsDataBase.objects.filter(alert_type='PopupAlert', eligible_users_list__icontains=unique_identifier).count()
-            alert_box_count = AlertsDataBase.objects.filter(alert_type='TickerAlert', eligible_users_list__icontains=unique_identifier).count()
+            alert_box_count = AlertsDataBase.objects.filter(alert_type='PopupAlert', eligible_users_list__icontains=unique_identifier).count()
+            alert_bar_count = AlertsDataBase.objects.filter(alert_type='TickerAlert', eligible_users_list__icontains=unique_identifier).count()
             opinion_alert_count = AlertsDataBase.objects.filter(alert_type='RsvpAlert', eligible_users_list__icontains=unique_identifier).count()
             feedback_alert_count = AlertsDataBase.objects.filter(alert_type='SurveyAlert', eligible_users_list__icontains=unique_identifier).count()
 
