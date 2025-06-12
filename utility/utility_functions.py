@@ -21,6 +21,7 @@ from main.web.serializers import AlertSkinsSerializer,PoliciesSerializer,ImportL
 import os
 from django.conf import settings
 from django.utils.dateparse import parse_datetime
+from bs4 import BeautifulSoup
 
 
 # from alerts.settings import EMAIL_PASSWORD,API_PASSWORD
@@ -29,7 +30,6 @@ from django.utils.dateparse import parse_datetime
 
 def add_audio_tag_in_body(html,path):
     # use beuatiful soup to add audio tag in div with id body-text 
-    from bs4 import BeautifulSoup
     soup = BeautifulSoup(html, 'html.parser')
     body_div = soup.find('div', {'id': 'body-text'})
     if body_div:
