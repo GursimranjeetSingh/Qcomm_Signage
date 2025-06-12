@@ -1405,6 +1405,8 @@ class PopupAlertViewSet(ModelViewSet):
             if data['body_text']:
                 try:
                     audio_text = data['body_text']
+                    # remove &#10; from audio_text
+                    audio_text = audio_text.replace('&#10;', ' ')
                     audio_file_path = f'alerts/audio/{name}.mp3'
                     full_path = os.path.join(settings.BASE_DIR, 'media', audio_file_path)
                     tts = gTTS(text=audio_text, lang='en')
