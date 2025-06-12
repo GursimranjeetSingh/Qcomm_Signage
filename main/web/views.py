@@ -1399,6 +1399,7 @@ class PopupAlertViewSet(ModelViewSet):
                 os.makedirs('media/alerts/audio')
             name = str(uuid.uuid4())
             
+            audio_file_url=''
                 
             # generate audio from body text and save it in body_audio_file variable using pyttsx3
             if data['body_text']:
@@ -1414,6 +1415,16 @@ class PopupAlertViewSet(ModelViewSet):
                         'message': 'Error generating audio from body text with gTTS',
                         'error': str(e)
                     })
+                audio_file_url =''
+                base_url= request.build_absolute_uri('/media/')
+                if base_url.endswith('/'):
+                    audio_file_url = base_url + audio_file_path
+                else:
+                    audio_file_url = base_url + '/' + audio_file_path
+            else:
+                audio_file_path = ''
+                    
+                    
                 
                 
 
@@ -1548,6 +1559,7 @@ class PopupAlertViewSet(ModelViewSet):
                 }
             </script>'''
             data['html']=data['html']+script_code
+            data['html']=add_audio_tag_in_body(data['html'], audio_file_url)
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
