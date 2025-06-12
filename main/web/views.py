@@ -1400,12 +1400,13 @@ class PopupAlertViewSet(ModelViewSet):
                 #genrate folder if not exists
                 if not os.path.exists('media/alerts/audio'):
                     os.makedirs('media/alerts/audio')
+                name = str(uuid.uuid4())
                 try:
                     engine = pyttsx3.init()
                     engine.setProperty('rate', 150)  # Speed of speech
                     engine.setProperty('volume', 1)  # Volume level (0.0 to 1.0)
                     # Save the audio to a file
-                    audio_file_path = f'media/alerts/audio/{data["name"]}.mp3'
+                    audio_file_path = f'media/alerts/audio/{name}.mp3'
                     engine.save_to_file(data['body_text'], audio_file_path)
                     engine.runAndWait()
                 except Exception as e:
@@ -1556,6 +1557,7 @@ class PopupAlertViewSet(ModelViewSet):
             
             object=serializer.instance
             object.body_audio_file=audio_file_path
+            object.save()
             
             logger.info(get_ip_from_request(request)+"Popup Alert Created by "+str(request.user.username)+' with id: '+ str(serializer.data['id'])+' and name'+str(serializer.data['name']) )
             data={
