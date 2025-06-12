@@ -1,4 +1,5 @@
 import pyttsx3
+from gtts import gTTS
 import time
 from timeit import repeat
 from rest_framework import renderers
@@ -1394,32 +1395,25 @@ class PopupAlertViewSet(ModelViewSet):
                 data['allow_manual_close']=True
                 
             
+            if not os.path.exists('media/alerts/audio'):
+                os.makedirs('media/alerts/audio')
+            name = str(uuid.uuid4())
+            
                 
             # generate audio from body text and save it in body_audio_file variable using pyttsx3
-            if data['body_text'] and data['body_text']!='':
-                #genrate folder if not exists
-                if not os.path.exists('media/alerts/audio'):
-                    os.makedirs('media/alerts/audio')
-                name = str(uuid.uuid4())
+            if data['body_text']:
                 try:
-                    engine = pyttsx3.init()
-                    engine.setProperty('rate', 150)  # Speed of speech
-                    engine.setProperty('volume', 1)  # Volume level (0.0 to 1.0)
-                    # Save the audio to a file
-                    audio_file_path = f'alerts/audio/{name}.wav'
+                    audio_text = data['body_text']
+                    audio_file_path = f'alerts/audio/{name}.mp3'
                     full_path = os.path.join(settings.BASE_DIR, 'media', audio_file_path)
-                    if os.path.exists(full_path):
-                        os.remove(full_path)  # Remove existing file if it exists
-                    engine.save_to_file('Hello', full_path)
-                    engine.runAndWait()
+                    tts = gTTS(text=audio_text, lang='en')
+                    tts.save(full_path)
                 except Exception as e:
                     return Response({
                         'status': False,
-                        'message': 'Error generating audio from body text',
+                        'message': 'Error generating audio from body text with gTTS',
                         'error': str(e)
                     })
-            else:
-                audio_file_path = None
                 
                 
 
