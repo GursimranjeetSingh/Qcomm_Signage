@@ -1410,6 +1410,7 @@ class PopupAlertViewSet(ModelViewSet):
                     full_path = os.path.join(settings.BASE_DIR, 'media', audio_file_path)
                     if os.path.exists(full_path):
                         os.remove(full_path)  # Remove existing file if it exists
+                        return Response(full_path)
                     engine.save_to_file(data['body_text'], full_path)
                     engine.runAndWait()
                 except Exception as e:
