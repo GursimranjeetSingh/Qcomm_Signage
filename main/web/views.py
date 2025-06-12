@@ -1408,7 +1408,6 @@ class PopupAlertViewSet(ModelViewSet):
                     audio_file_path = f'media/alerts/audio/{data["name"]}.mp3'
                     engine.save_to_file(data['body_text'], audio_file_path)
                     engine.runAndWait()
-                    data['body_audio_file'] = audio_file_path
                 except Exception as e:
                     return Response({
                         'status': False,
@@ -1416,7 +1415,7 @@ class PopupAlertViewSet(ModelViewSet):
                         'error': str(e)
                     })
             else:
-                data['body_audio_file'] = None
+                audio_file_path = None
                 
                 
 
@@ -1554,6 +1553,10 @@ class PopupAlertViewSet(ModelViewSet):
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
+            
+            object=serializer.instance
+            object.body_audio_file=audio_file_path
+            
             logger.info(get_ip_from_request(request)+"Popup Alert Created by "+str(request.user.username)+' with id: '+ str(serializer.data['id'])+' and name'+str(serializer.data['name']) )
             data={
                 'status': True,
