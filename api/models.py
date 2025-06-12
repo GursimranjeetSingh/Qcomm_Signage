@@ -152,6 +152,7 @@ class PopupAlert(models.Model):
     html= models.TextField(blank=True, null=True, default=None)
     body = models.TextField(blank=True, null=True)
     body_text= models.TextField(blank=True, null=True)
+    body_audio_file= models.FileField(upload_to='alerts/audio/', blank=True, null=True, default=None)
     high_priority = models.BooleanField(default=False,blank=True, null=True)
     acknowledgement_required = models.BooleanField(default=False,blank=True, null=True)
     unobtrusive = models.BooleanField(default=False,blank=True, null=True)

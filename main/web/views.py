@@ -1,3 +1,4 @@
+import pyttsx3
 import time
 from timeit import repeat
 from rest_framework import renderers
@@ -1391,6 +1392,25 @@ class PopupAlertViewSet(ModelViewSet):
                 data['auto_close']=True
                 data['auto_close_time']=5
                 data['allow_manual_close']=True
+                
+                
+            # generate audio from body text and save it in body_audio_file variable using pyttsx3
+            if data['body_text'] and data['body_text']!='':
+                try:
+                    engine = pyttsx3.init()
+                    engine.setProperty('rate', 150)  # Speed of speech
+                    engine.setProperty('volume', 1)  # Volume level (0.0 to 1.0)
+                    # Save the audio to a file
+                    audio_file_path = f'media/alerts/audio/{data["name"]}.mp3'
+                    engine.save_to_file(data['body_text'], audio_file_path)
+                    engine.runAndWait()
+                    data['body_audio_file'] = audio_file_path
+                except Exception as e:
+                    data['body_audio_file'] = None
+            else:
+                data['body_audio_file'] = None
+                
+                
 
 
 
