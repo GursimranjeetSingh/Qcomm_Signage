@@ -1406,11 +1406,10 @@ class PopupAlertViewSet(ModelViewSet):
                     engine.setProperty('rate', 150)  # Speed of speech
                     engine.setProperty('volume', 1)  # Volume level (0.0 to 1.0)
                     # Save the audio to a file
-                    audio_file_path = f'alerts/audio/{name}.mp3'
+                    audio_file_path = f'alerts/audio/{name}.wav'
                     full_path = os.path.join(settings.BASE_DIR, 'media', audio_file_path)
                     if os.path.exists(full_path):
                         os.remove(full_path)  # Remove existing file if it exists
-                    return Response(full_path)
                     engine.save_to_file(data['body_text'], full_path)
                     engine.runAndWait()
                 except Exception as e:
