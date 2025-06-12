@@ -15,8 +15,6 @@ from main.screen.urls import router as screen_router
 
 from main.signage_v2.urls import router as signage_v2_router
 
-from main.Integrations.urls import router as integrations_router
-
 
 
 urlpatterns = [
@@ -29,8 +27,6 @@ urlpatterns = [
     path('', include(screen_router.urls),name='screen side urls'),
 
     path('signage/', include(signage_v2_router.urls),name='signage v2 side urls'),
-
-    path('intozi/', include(integrations_router.urls),name='integration side urls'),
     
     path('vmMRFvLhAd/', admin.site.urls),
     

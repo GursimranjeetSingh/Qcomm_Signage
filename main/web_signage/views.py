@@ -777,7 +777,7 @@ class DigitialSignageViewSet(ModelViewSet):
                             "marquee_content_type": "ticker",
                             # "group_name":DeviceGroup.objects.filter(grid=grid).first().name
                         }
-            combined_media = []
+            
             default_settings = DefaultSettings.objects.first()
             signage_background_url = ""
             if default_settings and default_settings.signage_default_background_image:
@@ -914,7 +914,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_1['media']=media
 
-                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
+                
 
                 
                 # content_1['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
@@ -957,7 +957,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_2['media']=media
 
-                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
+                
 
                 # content_2['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
@@ -999,7 +999,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_3['media']=media
 
-                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
+                
 
                 # content_3['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
@@ -1041,7 +1041,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_4['media']=media
 
-                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
+                
 
                 # content_4['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
@@ -1084,7 +1084,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
                 content_5['media']=media
 
-                combined_media.extend([item['media_file'] for item in media if 'media_file' in item])
+                
 
                 # content_5['group_name']=DeviceGroup.objects.filter(grid=grid).first().name
 
@@ -1146,7 +1146,7 @@ class DigitialSignageViewSet(ModelViewSet):
                     'widget_position':widget_position,
                     'reload':reload,
                     'signage_background_url':signage_background_url,
-                    'combined_media': combined_media,
+                    '
 
 
                 }
@@ -1289,13 +1289,6 @@ class ScrollerMediaViewSet(ModelViewSet):
             for item in request.data:
                 data[item] = request.data[item]
             
-            if data.get('type') == 'apps':
-                app_id = data.get('media')
-                data['app'] = app_id  # store the ID in app field
-                data['media'] = None  # clear media field
-                data['name']=Apps.objects.get(id=app_id).app_name
-
-
 
             serializer = ScrollerMediaCreateSerializer(data=data, context={'request': request})
             if serializer.is_valid():

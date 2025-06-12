@@ -219,34 +219,22 @@ class MediaDatabaseViewPage(ModelViewSet):
             media_type = request.query_params.get('media_type', None)
 
             # Normalize empty or invalid inputs
-            # if search in ['', None, 'null', 'undefined']:
-            #     search = None
-            # if media_type in ['', None, 'null', 'undefined']:
-            #     media_type = None
+            if search in ['', None, 'null', 'undefined']:
+                search = None
+            if media_type in ['', None, 'null', 'undefined']:
+                media_type = None
+            queryset = MediaDatabase.objects.all()
+            # if search:
+            #     queryset = queryset.filter(Q(name__icontains=search))
+            if media_type!='all':
+                queryset = queryset.filter(media_type=media_type)
 
-
-            if media_type == 'apps':
-                queryset = Apps.objects.all()
-                count = queryset.count()
-                paginator=pagination.PageNumberPagination()
-                paginator.page_size=12
-                queryset=paginator.paginate_queryset(queryset, request)
-                serializer = AppsSerializer(queryset, many=True, context={'request': request})
-
-
-            else:
-                queryset = MediaDatabase.objects.all()
-                # if search:
-                #     queryset = queryset.filter(Q(name__icontains=search))
-                if media_type!='all':
-                    queryset = queryset.filter(media_type=media_type)
-
-                # Pagination and serialization
-                count = queryset.count()
-                paginator=pagination.PageNumberPagination()
-                paginator.page_size=12
-                queryset=paginator.paginate_queryset(queryset, request)
-                serializer = self.get_serializer(queryset, many=True, context={'request': request})
+            # Pagination and serialization
+            count = queryset.count()
+            paginator=pagination.PageNumberPagination()
+            paginator.page_size=12
+            queryset=paginator.paginate_queryset(queryset, request)
+            serializer = self.get_serializer(queryset, many=True, context={'request': request})
 
             # Success response
             data = {
@@ -359,183 +347,6 @@ class MediaDatabaseViewPage(ModelViewSet):
             }
             return Response(data)
         
-
-
-class AppViewSet(ModelViewSet):
-    queryset = Apps.objects.all()
-    serializer_class =AppsSerializer
-
-    permission_classes = [IsAuthenticated]
-
-    @action(detail=False, methods=['post'])
-    def rss(self, request):        
-        try:
-            data = {}
-            for item in request.data:
-                if request.data[item] in ['', None, 'null', 'undefined']:
-                    data[item] = None
-                else:
-                    data[item] = request.data[item]
-
-            serializer = RssSerializer(data=data)
-            if serializer.is_valid():
-                rss_instance = serializer.save()
-
-                # Create an entry in Apps model
-                Apps.objects.create(
-                    app_type=rss_instance.app_type,
-                    app_name=rss_instance.name,
-                    rss=rss_instance
-                )
-
-                # Success response
-                data = {
-                    'status': True,
-                    'message': 'Success',
-                    'token': token_refresh(request),
-                    'data': serializer.data
-                }
-                return Response(data)
-            else:
-                # Validation error response
-                data = {
-                    'status': False,
-                    'message': 'Some Error Occurred',
-                    'token': token_refresh(request),
-                    'error': serializer.errors
-                }
-                return Response(data)
-        except Exception as e:
-            # Exception handling response
-            data = {
-                'status': False,
-                'message': 'Some Error Occurred',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
-        
-    @action(detail=False, methods=['post'])
-    def ppt(self, request):
-        try:
-            data = {}
-            for item in request.data:
-                if request.data[item] in ['', None, 'null', 'undefined']:
-                    data[item] = None
-                else:
-                    data[item] = request.data[item]
-
-            serializer = PptSerializer(data=data)
-            if serializer.is_valid():
-                ppt_instance = serializer.save()
-
-                file=ppt_instance.ppt_file
-                # Create thumbnail for this file
-        
-
-                # Create an entry in Apps model
-                Apps.objects.create(
-                    app_type=ppt_instance.app_type,
-                    app_name=ppt_instance.name,
-                    ppt=ppt_instance
-                )
-
-                # Success response
-                data = {
-                    'status': True,
-                    'message': 'Success',
-                    'token': token_refresh(request),
-                    'data': serializer.data
-                }
-                return Response(data)
-            else:
-                # Validation error response
-                data = {
-                    'status': False,
-                    'message': 'Some Error Occurred',
-                    'token': token_refresh(request),
-                    'error': serializer.errors
-                }
-                return Response(data)
-        except Exception as e:
-            # Exception handling response
-            data = {
-                'status': False,
-                'message': 'Some Error Occurred',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
-
-
-
-
-    @action(detail=False, methods=['get'])
-    def basic_details(self, request):
-        """
-        Custom action to provide basic details of the RSS app.
-        """
-        return Response({"status": True, "data": list_details})
-    
-
-    @action(detail=False, methods=['get'])
-    def apps_list(self, request):
-        try:
-            queryset=self.get_queryset()
-            search=request.query_params.get('search',None)
-            type=request.query_params.get('type','all')
-            if type!='all':
-                queryset=queryset.filter(app_type=type)
-
-            if search=='' or search==None or search=='None':
-                search=None
-            
-            if search:
-                queryset=queryset.filter(app_name__icontains=search)
-            page = self.paginate_queryset(queryset)
-            serializer = self.get_serializer(page, many=True)
-            count=queryset.count()
-
-            data={
-                'status': True,
-                'message': 'Success',
-                'token': token_refresh(request),
-                'data': serializer.data,
-                'count': count,
-            }
-            return Response(data)
-        except Exception as e:
-            # Handle any unexpected errors
-            return Response({
-                "status": False,
-                "message": "Some error occurred.",
-                "error": str(e),
-                "line_number": sys.exc_info()[-1].tb_lineno
-            })
-        
-    def destroy(self, request, *args, **kwargs):
-        try:
-            instance=self.get_object()
-            instance.delete()
-            data={
-                'status': True,
-                'token' : token_refresh(request),
-                'message': 'Success',
-            }
-            return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'token' : token_refresh(request),
-                'message': 'Some Error Occured',
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
-
-    
 
 
 
