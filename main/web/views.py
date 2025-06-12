@@ -1393,9 +1393,13 @@ class PopupAlertViewSet(ModelViewSet):
                 data['auto_close_time']=5
                 data['allow_manual_close']=True
                 
+            
                 
             # generate audio from body text and save it in body_audio_file variable using pyttsx3
             if data['body_text'] and data['body_text']!='':
+                #genrate folder if not exists
+                if not os.path.exists('media/alerts/audio'):
+                    os.makedirs('media/alerts/audio')
                 try:
                     engine = pyttsx3.init()
                     engine.setProperty('rate', 150)  # Speed of speech
@@ -1406,7 +1410,11 @@ class PopupAlertViewSet(ModelViewSet):
                     engine.runAndWait()
                     data['body_audio_file'] = audio_file_path
                 except Exception as e:
-                    data['body_audio_file'] = None
+                    return Response({
+                        'status': False,
+                        'message': 'Error generating audio from body text',
+                        'error': str(e)
+                    })
             else:
                 data['body_audio_file'] = None
                 
