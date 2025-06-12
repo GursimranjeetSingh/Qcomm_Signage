@@ -36,6 +36,8 @@ def add_audio_tag_in_body(html,path):
         audio_tag = soup.new_tag('audio', controls=True)
         audio_tag['src'] = path
         #autoplay 
+        #margin top 10 px
+        audio_tag['style'] = 'margin-top: 10px;'
         audio_tag['autoplay'] = True
         body_div.append(audio_tag)
     
