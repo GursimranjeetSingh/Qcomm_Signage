@@ -1401,30 +1401,30 @@ class PopupAlertViewSet(ModelViewSet):
             
             audio_file_url=''
                 
-            # generate audio from body text and save it in body_audio_file variable using pyttsx3
-            if data['body_text']:
-                try:
-                    audio_text = data['body_text']
-                    # remove &#10; from audio_text
-                    audio_text = audio_text.replace('&#10;', ' ')
-                    audio_file_path = f'alerts/audio/{name}.mp3'
-                    full_path = os.path.join(settings.BASE_DIR, 'media', audio_file_path)
-                    tts = gTTS(text=audio_text, lang='en')
-                    tts.save(full_path)
-                except Exception as e:
-                    return Response({
-                        'status': False,
-                        'message': 'Error generating audio from body text with gTTS',
-                        'error': str(e)
-                    })
-                audio_file_url =''
-                base_url= request.build_absolute_uri('/media/')
-                if base_url.endswith('/'):
-                    audio_file_url = base_url + audio_file_path
-                else:
-                    audio_file_url = base_url + '/' + audio_file_path
-            else:
-                audio_file_path = ''
+            # # generate audio from body text and save it in body_audio_file variable using pyttsx3
+            # if data['body_text']:
+            #     try:
+            #         audio_text = data['body_text']
+            #         # remove &#10; from audio_text
+            #         audio_text = audio_text.replace('&#10;', ' ')
+            #         audio_file_path = f'alerts/audio/{name}.mp3'
+            #         full_path = os.path.join(settings.BASE_DIR, 'media', audio_file_path)
+            #         tts = gTTS(text=audio_text, lang='en')
+            #         tts.save(full_path)
+            #     except Exception as e:
+            #         return Response({
+            #             'status': False,
+            #             'message': 'Error generating audio from body text with gTTS',
+            #             'error': str(e)
+            #         })
+            #     audio_file_url =''
+            #     base_url= request.build_absolute_uri('/media/')
+            #     if base_url.endswith('/'):
+            #         audio_file_url = base_url + audio_file_path
+            #     else:
+            #         audio_file_url = base_url + '/' + audio_file_path
+            # else:
+            #     audio_file_path = ''
                     
                     
                 
@@ -1561,14 +1561,14 @@ class PopupAlertViewSet(ModelViewSet):
                 }
             </script>'''
             data['html']=data['html']+script_code
-            data['html']=add_audio_tag_in_body(data['html'], audio_file_url)
+            # data['html']=add_audio_tag_in_body(data['html'], audio_file_url)
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
             
-            object=serializer.instance
-            object.body_audio_file=audio_file_path
-            object.save()
+            # object=serializer.instance
+            # object.body_audio_file=audio_file_path
+            # object.save()
             
             logger.info(get_ip_from_request(request)+"Popup Alert Created by "+str(request.user.username)+' with id: '+ str(serializer.data['id'])+' and name'+str(serializer.data['name']) )
             data={
