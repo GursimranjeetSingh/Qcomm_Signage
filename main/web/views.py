@@ -3836,7 +3836,7 @@ class OrganizationViewSet(ModelViewSet):
             id= request.data.get('id',None)
             phone= request.data.get('phone',None)
             
-            AD_Users.objects.filter(id=id).first().update(phone=phone)
+            AD_Users.objects.filter(id=id).update(phone=phone)
             data={
                 'status': True,
                 'token' : token_refresh(request),
