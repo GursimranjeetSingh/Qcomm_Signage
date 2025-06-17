@@ -1315,3 +1315,13 @@ class Integration(models.Model):
     updated_date = models.DateTimeField(auto_now=True)
 
     
+    
+    
+
+
+class DltTemplates(models.Model):
+    name= models.CharField(max_length=200, default='', unique=True)
+    template= models.TextField(blank=True, null=True, default=None)
+    
+    created_date = models.DateTimeField(auto_now_add=True)
+    updated_date = models.DateTimeField(auto_now=True)

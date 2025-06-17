@@ -2570,3 +2570,10 @@ class CustomAlertSerializerList(serializers.ModelSerializer):
     class Meta:
         model = CustomAlert  # Replace with your actual model
         fields = ['id', 'name','created_date']  # Only include 'id' and 'name'
+
+
+
+class DltTemplatesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DltTemplates
+        fields = '__all__'

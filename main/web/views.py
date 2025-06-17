@@ -16090,3 +16090,38 @@ class Preparefordemo(ViewSet):
                             'line_number': sys.exc_info()[-1].tb_lineno,
                             'error': str(e),})
 
+
+
+
+class DltTemplatesViewSet(ModelViewSet):
+    queryset = DltTemplates.objects.all()
+    serializer_class = DltTemplatesSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def list(self, request, *args, **kwargs):
+        try:
+            queryset = DltTemplates.objects.all()
+            search = request.query_params.get('search', None)
+            if search == '' or search is None or search == 'None':
+                search = None
+            if search:
+                queryset = queryset.filter(template_name__icontains=search)
+            page = self.paginate_queryset(queryset)
+            serializer = DltTemplatesSerializer(page, many=True)
+            data = {
+                'status': True,
+                'count': len(queryset),
+                'data': serializer.data
+                'token': token_refresh(request)
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({
+                'status': False,
+                'message': 'Error listing DLT templates',
+                'line_number': sys.exc_info()[-1].tb_lineno,
+                'error': str(e),
+            })
+            
+
+                
