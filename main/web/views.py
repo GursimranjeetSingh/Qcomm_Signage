@@ -3830,6 +3830,53 @@ class OrganizationViewSet(ModelViewSet):
             return Response(data)
 
 
+    @action(detail=False, methods=['post'])
+    def update_phone(self, request):
+        try:
+            id= request.data.get('id',None)
+            phone= request.data.get('phone',None)
+            
+            AD_Users.objects.filter(id=id).first().update(phone=phone)
+            data={
+                'status': True,
+                'token' : token_refresh(request),
+                'message': 'Success'
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
+    @action(detail=False, methods=['get'])
+    def get_phone(self, request):
+        try:
+            id= request.query_params.get('id',None)
+            phone= AD_Users.objects.filter(id=id).first().phone
+            if phone is None:
+                phone = ''
+            data={
+                'status': True,
+                'token' : token_refresh(request),
+                'message': 'Success',
+                'data': phone
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+    
 
 
 class SkinsViewSet(ModelViewSet):
