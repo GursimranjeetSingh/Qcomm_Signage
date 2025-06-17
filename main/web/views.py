@@ -16111,7 +16111,7 @@ class DltTemplatesViewSet(ModelViewSet):
             data = {
                 'status': True,
                 'count': len(queryset),
-                'data': serializer.data
+                'data': serializer.data,
                 'token': token_refresh(request)
             }
             return Response(data)
