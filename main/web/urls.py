@@ -38,6 +38,7 @@ router.register(r'local_import',LocalImportViewSet)
 
 router.register(r'add_users_to_alert_page_list',AddUserToAlertPageListViewSet)
 router.register(r'organization',OrganizationViewSet)
+router.register(r'dlt_templates',DltTemplatesViewSet)
 
 
 

@@ -16106,7 +16106,7 @@ class DltTemplatesViewSet(ModelViewSet):
                 search = None
             if search:
                 queryset = queryset.filter(template_name__icontains=search)
-            page = self.paginate_queryset(queryset)
+            # page = self.paginate_queryset(queryset)
             serializer = DltTemplatesSerializer(page, many=True)
             data = {
                 'status': True,
