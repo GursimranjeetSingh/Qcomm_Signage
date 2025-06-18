@@ -1380,6 +1380,7 @@ class PopupAlertViewSet(ModelViewSet):
                 'device_type' : data.get('device_type',None),
                 'skin' : data.get('skin',None),
                 'draft' : True,
+                'whatsapp_alert' : data.get('whatsapp_alert',None),'
                 'email_alert' : data.get('email_alert',None),
                 'sms_alert' : data.get('sms_alert',None),
                 'call_alert' : data.get('call_alert',None),
@@ -12135,6 +12136,11 @@ class EmergencyPopupViewSet(ModelViewSet):
                 'device_type' : data.get('device_type',None),
                 'skin' : data.get('skin',None),
                 'html' : data.get('html',None),
+                'whatsapp_alert' : data.get('whatsapp_alert',None),'
+                'email_alert' : data.get('email_alert',None),
+                'sms_alert' : data.get('sms_alert',None),
+                'call_alert' : data.get('call_alert',None),
+                'teams_alert' : data.get('teams_alert',None),
                 'created_by' : request.user.id,
             }
 
@@ -12931,7 +12937,12 @@ class EmergencyAlertsViewSet(ModelViewSet):
                     'fullscreen' : alert['fullscreen'],
                     'device_type' : alert['device_type'],
                     'skin' : alert['skin'],
-                    'draft' : False
+                    'draft' : False,
+                    'whatsapp_alert' : alert['whatsapp_alert'],
+                    'email_alert' : alert['email_alert'],
+                    'sms_alert' : alert['sms_alert'],
+                    'call_alert' : alert['call_alert'],
+                    'teams_alert' : alert['teams_alert'],
                     }
                 popup_alert=PopupAlertSerializer(data=data)
                 if popup_alert.is_valid():
