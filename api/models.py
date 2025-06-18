@@ -1166,47 +1166,6 @@ class CustomAlert(models.Model):
 
 
 
-class Rss(models.Model):
-    name=models.CharField(max_length=200, blank=True, null=True, default=None)
-    description=models.TextField(max_length=200, blank=True, null=True, default=None)
-    feed_url=models.TextField(max_length=200, blank=True, null=True, default=None)
-    no_of_posts=models.IntegerField(default=0, blank=True, null=True)
-    post_duration_sec=models.IntegerField(default=0, blank=True, null=True)
-    refresh_rate_sec=models.IntegerField(default=0, blank=True, null=True)
-    orientation=models.CharField(max_length=200, blank=True, null=True, default=None)
-    show_time=models.BooleanField(default=True,blank=True, null=True)
-    show_qr_code=models.BooleanField(default=True,blank=True, null=True)
-    show_progress_bar=models.BooleanField(default=True,blank=True, null=True)
-    show_image=models.BooleanField(default=True,blank=True, null=True)
-    app_type=models.CharField(max_length=200, blank=True, null=True, default='RSS')
-
-    created_date = models.DateTimeField(auto_now_add=True)
-    updated_date = models.DateTimeField(auto_now=True)
-
-
-
-class Ppt(models.Model):
-    name=models.CharField(max_length=200, blank=True, null=True, default=None)
-    app_type=models.CharField(max_length=200, blank=True, null=True, default='PPT')
-    description=models.TextField(max_length=200, blank=True, null=True, default=None)
-    ppt_file=models.FileField(upload_to='ppt/', blank=True, null=True)
-    ppt_thumbnail=models.ImageField(upload_to='ppt/thumbnails/', blank=True, null=True)
-    slide_duration_sec=models.IntegerField(default=0, blank=True, null=True)
-
-    created_date = models.DateTimeField(auto_now_add=True)
-    updated_date = models.DateTimeField(auto_now=True)
-
-
-
-class Apps(models.Model):
-    app_type=models.CharField(max_length=200, blank=True, null=True, default=None)
-    app_name=models.CharField(max_length=200, blank=True, null=True, default=None)
-    rss= models.ForeignKey(Rss, on_delete=models.CASCADE,default=None, blank=True, null=True)
-    ppt= models.ForeignKey(Ppt, on_delete=models.CASCADE,default=None, blank=True, null=True)
-
-    created_date = models.DateTimeField(auto_now_add=True)
-    updated_date = models.DateTimeField(auto_now=True)
-
 
 
 class ScrollerMedia(models.Model):
@@ -1219,9 +1178,6 @@ class ScrollerMedia(models.Model):
     minutes=models.IntegerField(default=0, blank=True, null=True)
     seconds=models.IntegerField(default=10, blank=True, null=True)
     object_fit=models.CharField(max_length=100, default='cover') #cover or contain
-
-    #FOR APPS 
-    app=models.ForeignKey(Apps, on_delete=models.DO_NOTHING, blank=True, null=True,default=None)
 
 
 class ContentApprovalHistory(models.Model):
@@ -1275,47 +1231,3 @@ class WeatherData(models.Model):
     weather_icon_url = models.CharField(max_length=300, blank=True, null=True)
     last_updated=models.DateTimeField(auto_now=True,null=True,blank=True)
 
-
-class CctvAlerts(models.Model):
-    anpr_frame1 =models.ImageField(upload_to='cctv/', blank=True, null=True)
-    anpr_frame2 =models.ImageField(upload_to='cctv/', blank=True, null=True)
-    reference_img =models.ImageField(upload_to='cctv/', blank=True, null=True)
-    vehicle_number =models.TextField(blank=True, null=True)
-    record_id =models.IntegerField(default=0, blank=True, null=True)
-    plate_crop1 =models.ImageField(upload_to='cctv/', blank=True, null=True)
-    plate_crop2 =models.ImageField(upload_to='cctv/', blank=True, null=True)
-    time_stamp =models.TextField(blank=True, null=True)
-    device_name =models.TextField(blank=True, null=True)
-    location =models.TextField(blank=True, null=True)
-    site_name =models.TextField(blank=True, null=True)
-    device_unique_key =models.TextField(blank=True, null=True)
-    created_date = models.DateTimeField(auto_now_add=True)
-    updated_date = models.DateTimeField(auto_now=True)
-
-
-class Integration(models.Model):
-    #intozi
-    intozi_api_key=models.CharField(max_length=100, default='', blank=True, null=True)
-    intozi_skin=models.ForeignKey(AlertSkins, on_delete=models.DO_NOTHING, blank=True, null=True)
-    intozi_users_list=models.TextField(default='[]', blank=True, null=True)
-    intozi_groups_list=models.TextField(default='[]', blank=True, null=True)
-    intozi_high_priority_alert=models.BooleanField(default=False, blank=True, null=True)
-    intozi_acknowledgement_required=models.BooleanField(default=False, blank=True, null=True)
-    intozi_self_distructive=models.BooleanField(default=False, blank=True, null=True)
-    intozi_auto_close=models.BooleanField(default=False, blank=True, null=True)
-    intozi_auto_close_time=models.IntegerField(default=0, blank=True, null=True)
-    intozi_allow_manual_close=models.BooleanField(default=False, blank=True, null=True)
-    intozi_lifetime_given=models.BooleanField(default=False, blank=True, null=True)
-    intozi_lifetime=models.IntegerField(default=0, blank=True, null=True)
-    intozi_lifetime_option=models.CharField(max_length=50, blank=True, null=True)
-    intozi_allow_feedback=models.BooleanField(default=False, blank=True, null=True)
-    intozi_width = models.IntegerField(default=0, blank=True, null=True)
-    intozi_height = models.IntegerField(default=0, blank=True, null=True)
-    intozi_position = models.CharField(max_length=50, blank=True, null=True)
-    intozi_fullscreen = models.CharField(max_length=50, blank=True, null=True)
-
-
-    created_date = models.DateTimeField(auto_now_add=True)
-    updated_date = models.DateTimeField(auto_now=True)
-
-    

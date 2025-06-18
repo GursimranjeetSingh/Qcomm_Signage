@@ -102,11 +102,7 @@ class ScrollerMediaSerializer(serializers.ModelSerializer):
             data=None
         return data
     
-    def get_media_file(self,obj):
-        if obj.app and obj.app.app_type == 'RSS':
-            return RssSerializer(obj.app.rss,context=self.context).data
-        if obj.app and obj.app.app_type == 'PPT':
-            return PptSerializer(obj.app.ppt , context=self.context).data    
+    def get_media_file(self,obj):   
         if obj.media:
             data=MediaDatabaseSerializer(obj.media,context=self.context).data['media_file']
         else:
