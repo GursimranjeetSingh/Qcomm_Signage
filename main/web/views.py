@@ -12136,7 +12136,7 @@ class EmergencyPopupViewSet(ModelViewSet):
                 'device_type' : data.get('device_type',None),
                 'skin' : data.get('skin',None),
                 'html' : data.get('html',None),
-                'whatsapp_alert' : data.get('whatsapp_alert',None),'
+                'whatsapp_alert' : data.get('whatsapp_alert',None),
                 'email_alert' : data.get('email_alert',None),
                 'sms_alert' : data.get('sms_alert',None),
                 'call_alert' : data.get('call_alert',None),
