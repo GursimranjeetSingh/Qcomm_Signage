@@ -846,6 +846,7 @@ class EmergencyPopup(models.Model):
     call_alert= models.BooleanField(default=False,blank=True, null=True)
     sms_alert= models.BooleanField(default=False,blank=True, null=True)
     email_alert= models.BooleanField(default=False,blank=True, null=True)
+    teams_alert = models.BooleanField(default=False,blank=True, null=True)
     created_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
