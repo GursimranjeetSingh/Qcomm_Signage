@@ -13357,6 +13357,8 @@ class ReportsViewSet(ModelViewSet):
             json_data=df.to_json(orient='records', lines=True)
             #covert to list of dicts
             data = [json.loads(line) for line in json_data.splitlines()]
+            for item in data:
+                item['call_time'] = item['Call Time']
             
             data={
                 'status': True,
