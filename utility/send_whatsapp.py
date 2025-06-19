@@ -12,13 +12,13 @@ payload = json.dumps({
     "messages": [
     {
         "coding": 1,
-        "id": "424a483bb860423c1642515478795-61e6cc139a95743a838949f1",
+        "id": "424a483bb860423c1642515478795-61e6cc139a95743a838949f129",
         "msgtype": 1,
         "templateid": 1585370,
         "text": "Alert! A fire has been reported in Block B, 3rd Floor at 2:45 PM. Please evacuate immediately and follow safety protocols. Help is on the way. For assistance, contact 1800-123-4567.",
         "addresses": [
         {
-            "seq": "61e6cc139a95743a838949f1-20220118",
+            "seq": "61e6cc139a95743a838949f1-2022011dfg8",
             "to": "919878447129",
             "from": "917428923651",
             "tag": ""
@@ -35,3 +35,4 @@ headers = {
 print(url)
 response = requests.request("POST", url, headers=headers, data=payload)
 print(response.text)
+
