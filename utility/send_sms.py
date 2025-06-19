@@ -7,7 +7,7 @@ url = "https://cerf.cerfgs.com/cpaas"
 params = {
     "unicode": "false",
     "from": "CERFGS",
-    "to": "919878447129",
+    "to": "919915351012",
     "dltContentId": "1507166245188685280",
     "text": "456123 is the Onetime password (OTP) for your transaction at 789456 for 456123. Do not share this. If not requested, contact Bank Customer Care. CERF."
 }
