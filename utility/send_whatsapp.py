@@ -2,7 +2,7 @@ import requests
 import json
 url = f"https://103.229.250.150/unified/v2/send"
 authorization='eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJJbmZpbml0byIsImlhdCI6MTc1MDE0NzgzMiwic3ViIjoiY2VyZndhaW5mNGM0MDAzMzcyMDNraTk0In0.hDwQMbuJaEU1DAVh6DSmdVi2p_a0-wBGqcRVqJrzvM4'
-payload = json.dumps({
+payload = {
 "apiver": "1.0",
 "whatsapp": {
     "ver": "2.0",
@@ -27,7 +27,7 @@ payload = json.dumps({
     }
     ]
 }
-})
+}
 headers = {
 'Authorization': '{authorization}',
 'Content-Type': 'application/json'
