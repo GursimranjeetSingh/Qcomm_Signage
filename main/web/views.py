@@ -41,7 +41,7 @@ from utility.generate_survey_report_pdf import generate_report,generate_alert_re
 import ast
 from rest_framework.pagination import PageNumberPagination
 from PIL import Image
-
+import pandas as pd
 import ssl
 from background_task.models import Task
 import pytz
@@ -13344,6 +13344,36 @@ class ReportsViewSet(ModelViewSet):
             'data': serializer.data
         }
         return Response(data)
+        
+    @action(detail=False, methods=['get'])
+    def call_reports(self, request, *args, **kwargs):
+        try:
+            sheet_id = "13jVR_Q_w_jP5W1s2tVnkCfSv1HXT0FKKcIa_h6x1RKU"
+            gid = "954971853"  # usually 0 for the first sheet
+
+            csv_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&gid={gid}"
+
+            df = pd.read_csv(csv_url)
+            json_data=df.to_json(orient='records', lines=True)
+            #covert to list of dicts
+            data = [json.loads(line) for line in json_data.splitlines()]
+            
+            data={
+                'status': True,
+                'token' : token_refresh(request),
+                'message': 'Success',
+                'data': data
+            }
+            return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'token' : token_refresh(request),
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
 
 
     @action(detail=False, methods=['get'])
