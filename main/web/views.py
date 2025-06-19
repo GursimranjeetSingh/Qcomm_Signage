@@ -1562,14 +1562,14 @@ class PopupAlertViewSet(ModelViewSet):
                 }
             </script>'''
             data['html']=data['html']+script_code
-            # data['html']=add_audio_tag_in_body(data['html'], audio_file_url)
+            data['html']=add_audio_tag_in_body(data['html'], audio_file_url)
             serializer = self.get_serializer(data=data)
             serializer.is_valid(raise_exception=True)
             self.perform_create(serializer)
             
-            # object=serializer.instance
-            # object.body_audio_file=audio_file_path
-            # object.save()
+            object=serializer.instance
+            object.body_audio_file=audio_file_path
+            object.save()
             
             logger.info(get_ip_from_request(request)+"Popup Alert Created by "+str(request.user.username)+' with id: '+ str(serializer.data['id'])+' and name'+str(serializer.data['name']) )
             data={
