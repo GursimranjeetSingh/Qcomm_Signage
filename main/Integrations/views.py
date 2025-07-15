@@ -126,8 +126,7 @@ class SecurityAlertsViewSet(ViewSet):
         try:
             # id=request.data.get('id')
             data = request.data
-            id=data['id']
-            body=data['body']
+            body = data.get('body')
             admin_user_id=Publishers.objects.filter(id=1)
             if admin_user_id.exists():
                 admin_user_id=admin_user_id.first().user.id
