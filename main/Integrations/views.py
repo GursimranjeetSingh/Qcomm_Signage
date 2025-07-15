@@ -13,7 +13,7 @@ from django.db.models import Q
 from alerts.settings import BASE_DIR
 from datetime import datetime, timedelta
 from main.web.views import token_refresh
-from .intozi_integration_utilities import send_cctv_alerts
+from .intozi_integration_utilities import send_cctv_alerts,send_security_alerts
 
 
 
@@ -22,13 +22,13 @@ class CctvAlertsViewSet(ModelViewSet):
     serializer_class = CctvAlertsSerializer
     def create(self, request):
         try:
-            id=request.data.get('id')
-            # data = request.data
-            # serializer = self.get_serializer(data=data)
-            # serializer.is_valid(raise_exception=True)
-            # serializer.save()
-            # data = serializer.data
-            # id=data['id']
+            # id=request.data.get('id')
+            data = request.data
+            serializer = self.get_serializer(data=data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            data = serializer.data
+            id=data['id']
             admin_user_id=Publishers.objects.filter(id=1)
             if admin_user_id.exists():
                 admin_user_id=admin_user_id.first().user.id
@@ -111,6 +111,51 @@ class IntegrationAlertsViewSet(ModelViewSet):
                     'message': 'Integration Alert Created Successfully',
                 }
                 return Response(data)
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
+
+class SecurityAlertsViewSet(ViewSet):
+    def create(self, request):
+        try:
+            # id=request.data.get('id')
+            data = request.data
+            id=data['id']
+            body=data['body']
+            admin_user_id=Publishers.objects.filter(id=1)
+            if admin_user_id.exists():
+                admin_user_id=admin_user_id.first().user.id
+            else:
+                admin_user_id=None
+            return Response(send_security_alerts(body,request,admin_user_id))
+        except Exception as e:
+            data={
+                'status': False,
+                'message': 'Some Error Occured',
+                'line_number':sys.exc_info()[-1].tb_lineno,
+                'error': str(e)
+            }
+            return Response(data)
+        
+    def list(self, request, *args, **kwargs):
+        try:
+            queryset = self.get_queryset()
+            count=queryset.count()
+            queryset= self.paginate_queryset(queryset)
+            serializer = self.get_serializer(queryset, many=True)
+            data={
+                'status': 'True',
+                'count': count,
+                'message': 'Cctv Alert Fetched Successfully',
+                'data': serializer.data
+            }
+            return Response(data)
         except Exception as e:
             data={
                 'status': False,
