@@ -653,7 +653,7 @@ def send_security_alerts(body,request,admin_user_id):
     
         data={
             'status': True,
-            'message': 'Cctv Alert Created Successfully',
+            'message': 'Security Alert Created Successfully',
 
         }
         return data
