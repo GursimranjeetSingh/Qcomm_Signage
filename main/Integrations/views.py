@@ -152,8 +152,7 @@ class SecurityAlertsViewSet(ViewSet):
             data={
                 'status': 'True',
                 'count': count,
-                'message': 'Cctv Alert Fetched Successfully',
-                'data': serializer.data
+                'message': 'Security Alert Fetched Successfully',
             }
             return Response(data)
         except Exception as e:
