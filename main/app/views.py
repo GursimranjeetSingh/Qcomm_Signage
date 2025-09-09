@@ -750,10 +750,12 @@ class ClientAlertDisplayedViewSet(ViewSet):
             if alert_type=='PopupAlert':
                 self_distructive=alert.popup_alert.self_distructive
                 body_text=alert.popup_alert.body_text
+                body=alert.popup_alert.body
                 
             elif alert_type=='TickerAlert':
                 self_distructive=alert.ticker_alert.self_distructive
                 body_text=alert.ticker_alert.body_text
+                body=alert.ticker_alert.body
                 
             elif alert_type=='RsvpAlert':
                 # self_distructive=alert.rsvp_alert.self_distructive
@@ -810,6 +812,7 @@ class ClientAlertDisplayedViewSet(ViewSet):
                         'alert_name': alert.name,
                         'alert_type': alert.alert_type,
                         'body_text': body_text,
+                        'body': body,
                         'machine_name': machine_name,
                         'time' : str(date_time),
                         'important': False,
