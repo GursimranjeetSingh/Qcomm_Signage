@@ -805,7 +805,7 @@ class ClientAlertDisplayedViewSet(ViewSet):
                         
                     
                 date_time=timezone.localtime(timezone.now())
-                date_time=date_time.strftime("%d/%m/%y")
+                date_time=date_time.strftime("%d/%m/%y %H:%M")
                 if self_distructive==False:
                     data={
                         'alert_id': alert_id,
