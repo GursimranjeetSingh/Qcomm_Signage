@@ -16084,6 +16084,33 @@ class CustomAlertsViewSet(ModelViewSet):
                             'error': str(e),})
 
 
+    @action(detail=False, methods=['get'])
+    def send_message(self, request, *args, **kwargs):
+        try:
+            phone=request.query_params.get('phone',None)
+            
+            #create cutom alert
+            data={
+                'name': 'Test Alert',
+                'html': phone,
+            }
+            serializer = self.serializer_class(data=data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            
+            data={
+                'status': True,
+                'message': 'Alert Sent Successfully',
+            }
+            return Response(data)
+        except Exception as e:
+            return Response({'status': False,
+                                'message': 'Error sending alert',
+                                'line_number': sys.exc_info()[-1].tb_lineno,
+                                'error': str(e),})
+            
+            
+            
 
 class Preparefordemo(ViewSet):
     def list(self,request, *args, **kwargs):
