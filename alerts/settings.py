@@ -90,7 +90,7 @@ MIDDLEWARE = [
 
 #logger.config(log_dir=BASE_DIR, log_file='debug.log', rotate_max_byte=1024*1024*512, rotate_backup_count=20)
 DRF_LOGGER_QUEUE_MAX_SIZE = 1
-DRF_LOGGER_INTERVAL = 0
+DRF_LOGGER_INTERVAL = 1
 DRF_API_LOGGER_DATABASE = True
 DRF_API_LOGGER_DEFAULT_DATABASE = 'default'
 # DRF_API_LOGGER_EXCLUDE_KEYS = ['password', 'token', 'access', 'refresh']
