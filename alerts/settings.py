@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'corsheaders',
+    'drf_api_logger',
     'api',
     'background_task',
     'django_extensions',
@@ -75,6 +76,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
+    'drf_api_logger.middleware.api_logger_middleware.APILoggerMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -87,9 +89,11 @@ MIDDLEWARE = [
 
 
 #logger.config(log_dir=BASE_DIR, log_file='debug.log', rotate_max_byte=1024*1024*512, rotate_backup_count=20)
-DRF_LOGGER_QUEUE_MAX_SIZE = 5
-DRF_LOGGER_INTERVAL = 1
+DRF_LOGGER_QUEUE_MAX_SIZE = 1
+DRF_LOGGER_INTERVAL = 0
 DRF_API_LOGGER_DATABASE = True
+DRF_API_LOGGER_DEFAULT_DATABASE = 'default'
+# DRF_API_LOGGER_EXCLUDE_KEYS = ['password', 'token', 'access', 'refresh']
 ROOT_URLCONF = 'alerts.urls'
 CORS_ORIGIN_ALLOW_ALL = True
 REST_FRAMEWORK = {
