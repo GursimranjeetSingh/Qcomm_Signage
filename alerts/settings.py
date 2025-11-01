@@ -95,7 +95,13 @@ DRF_API_LOGGER_DATABASE = True
 DRF_API_LOGGER_DEFAULT_DATABASE = 'default'
 # DRF_API_LOGGER_EXCLUDE_KEYS = ['password', 'token', 'access', 'refresh']
 # settings.py
-DRF_API_LOGGER_SKIP_URL_NAME  = ["client_polling",'download_wallpaper']
+DRF_API_LOGGER_SKIP_URL_NAME  = [
+    "client_polling-list",
+    "download_wallpaper-list",
+    # Optionally also skip detail routes if ever used:
+    # "client_polling-detail",
+    # "download_wallpaper-detail",
+]
 ROOT_URLCONF = 'alerts.urls'
 CORS_ORIGIN_ALLOW_ALL = True
 REST_FRAMEWORK = {
