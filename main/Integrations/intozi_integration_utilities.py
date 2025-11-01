@@ -381,7 +381,7 @@ def generate_full_html(body,skin_to_use,request):
 
         #show_alert_footer
         if show_alert_footer:
-            dummy_html = dummy_html.replace('replacable_show_footer_boolean', 'block')
+            dummy_html = dummy_html.replace('replacable_show_footer_boolean', 'flex')
         else:
             dummy_html = dummy_html.replace('replacable_show_footer_boolean', 'none')
 
