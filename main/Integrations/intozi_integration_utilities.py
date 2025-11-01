@@ -452,7 +452,6 @@ def send_security_alerts(body,request,admin_user_id,severity):
             else:
                 skin_to_use=integration_data.intozi_skin.id
 
-            return {'skin_to_use': skin_to_use, 'severity': severity}
                 
 
             intozi_users_list=integration_data.intozi_users_list
