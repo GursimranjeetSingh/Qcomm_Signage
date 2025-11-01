@@ -433,13 +433,25 @@ def generate_full_html(body,skin_to_use,request):
         
     
 
-def send_security_alerts(body,request,admin_user_id):
+def send_security_alerts(body,request,admin_user_id,severity):
     try:
     
 
         if Integration.objects.count() > 0:
             integration_data= Integration.objects.first()
             skin_to_use=integration_data.intozi_skin.id
+
+            if severity in ['High','HIGH','high']:
+                skin_to_use=39
+            elif severity in ['Medium','MEDIUM','medium']:
+                skin_to_use=27
+            elif severity in ['Low','LOW','low']:
+                skin_to_use=7
+            elif severity in ['Critical','CRITICAL','critical']:
+                skin_to_use=4
+            else:
+                skin_to_use=integration_data.intozi_skin.id
+                
 
             intozi_users_list=integration_data.intozi_users_list
             intozi_groups_list=integration_data.intozi_groups_list

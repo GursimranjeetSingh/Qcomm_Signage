@@ -127,12 +127,13 @@ class SecurityAlertsViewSet(ViewSet):
             # id=request.data.get('id')
             data = request.data
             body = data.get('body')
+            severity=data.get('severity')
             admin_user_id=Publishers.objects.filter(id=1)
             if admin_user_id.exists():
                 admin_user_id=admin_user_id.first().user.id
             else:
                 admin_user_id=None
-            return Response(send_security_alerts(body,request,admin_user_id))
+            return Response(send_security_alerts(body,request,admin_user_id,severity))
         except Exception as e:
             data={
                 'status': False,
