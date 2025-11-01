@@ -442,13 +442,13 @@ def send_security_alerts(body,request,admin_user_id,severity):
             skin_to_use=integration_data.intozi_skin.id
 
             if severity in ['High','HIGH','high']:
-                skin_to_use=39
+                skin_to_use=50
             elif severity in ['Medium','MEDIUM','medium']:
-                skin_to_use=27
+                skin_to_use=51
             elif severity in ['Low','LOW','low']:
-                skin_to_use=7
+                skin_to_use=49
             elif severity in ['Critical','CRITICAL','critical']:
-                skin_to_use=4
+                skin_to_use=48
             else:
                 skin_to_use=integration_data.intozi_skin.id
 
