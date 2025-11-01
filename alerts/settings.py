@@ -87,6 +87,9 @@ MIDDLEWARE = [
 
 ]
 
+#allow deletion in admin in bulk
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 10000  # or higher, as needed
+
 
 #logger.config(log_dir=BASE_DIR, log_file='debug.log', rotate_max_byte=1024*1024*512, rotate_backup_count=20)
 DRF_LOGGER_QUEUE_MAX_SIZE = 1
