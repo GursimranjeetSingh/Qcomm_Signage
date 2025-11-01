@@ -379,8 +379,8 @@ def generate_full_html(body,skin_to_use,request):
         #header_logo_height
         dummy_html = dummy_html.replace('replacable_header_logo_height', str(header_logo_height))
 
-        #show_footer_logo
-        if show_footer_logo:
+        #show_alert_footer
+        if show_alert_footer:
             dummy_html = dummy_html.replace('replacable_show_footer_boolean', 'block')
         else:
             dummy_html = dummy_html.replace('replacable_show_footer_boolean', 'none')
