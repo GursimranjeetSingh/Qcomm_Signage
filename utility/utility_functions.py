@@ -928,7 +928,7 @@ def generate_otp():
 def send_otp_email(email, otp):
     FROM = 'support@2binnovations.com'
     user = 'support@2binnovations.com'
-    pwd=os.getenv('EMAIL_PASSWORD','')
+    pwd='nrytjhrmwznjghlp'
     server_address = 'smtp.office365.com'
     port = 587
     smtp_use_ssl = False
