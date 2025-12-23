@@ -76,6 +76,7 @@ class MediaDatabaseViewPage(ModelViewSet):
     serializer_class = MediaDatabaseSerializer
     permission_classes = [IsAuthenticated]
 
+
     def create(self, request):
         try:
             data = {}
@@ -83,133 +84,314 @@ class MediaDatabaseViewPage(ModelViewSet):
             # Check if 'media_type' is provided in the request
             if 'media_type' in request.data:
                 data['media_type'] = request.data['media_type']
-                
             
             # Check if 'media_file' is provided in the request
             if 'media_file' in request.FILES:
                 media_file = request.FILES['media_file']
                 file_name = os.path.basename(media_file.name)
+                file_extension = os.path.splitext(file_name)[1].lower()
 
-                #check if image is png, jpg, jpeg
+                # Check file types based on media_type
                 if data['media_type'] == 'img':
-                    if not file_name.lower().endswith(('.png', '.jpg', '.jpeg')):
-                        response_data = {
+                    if not file_extension in ['.png', '.jpg', '.jpeg', '.gif']:
+                        return Response({
                             'status': False,
                             'message': 'Invalid image format. Only PNG, JPG, and JPEG are allowed.',
                             'token': token_refresh(request)
-                        }
-                        return Response(response_data)
+                        })
                 
-                #check if video is mp4
-                if data['media_type'] == 'Video':
-                    if not file_name.lower().endswith(('.mp4')):
-                        response_data = {
+                elif data['media_type'] == 'Video':
+                    if not file_extension == '.mp4':
+                        return Response({
                             'status': False,
                             'message': 'Invalid video format. Only MP4 is allowed.',
                             'token': token_refresh(request)
-                        }
-                        return Response(response_data)
-                    
-            
+                        })
+                
+                # Add PDF support
+                elif data['media_type'] == 'document':
+                    if not file_extension == '.pdf':
+                        return Response({
+                            'status': False,
+                            'message': 'Invalid document format. Only PDF is allowed.',
+                            'token': token_refresh(request)
+                        })
 
-
-
-                #change media file name to randoimly generated name
-                media_file.name = str(uuid.uuid4()) + '.' + file_name.split('.')[-1]
+                # Generate unique filename
+                unique_filename = f"{uuid.uuid4()}{file_extension}"
+                media_file.name = unique_filename
 
                 if len(file_name) > 100:
-                    response_data = {
+                    return Response({
                         'status': False,
                         'message': 'File name is too long',
                         'token': token_refresh(request)
-                    }
-                    return Response(response_data)
+                    })
                 
-                # Save the file name to 'media_name'
-                data['media_name'] = file_name
-                data['media_file'] = media_file
-                
-                # Save the file temporarily for processing
+                # Prepare data for saving
+                data.update({
+                    'media_name': file_name,
+                    'media_file': media_file
+                })
+
+                # Process the file based on type
                 with NamedTemporaryFile(delete=True) as temp_file:
                     for chunk in media_file.chunks():
                         temp_file.write(chunk)
                     temp_file.flush()
-                    
-                    # Check MIME type and process if it's a video
-                    mime_type, _ = mimetypes.guess_type(file_name)
-                    if mime_type and mime_type.startswith('video'):
+
+                    # Handle video processing
+                    if data['media_type'] == 'Video':
                         try:
-                            # Get the video length in seconds
                             video_clip = VideoFileClip(temp_file.name)
                             data['video_length_sec'] = int(video_clip.duration)
                             video_clip.close()
                             
-                            # Get video dimensions
                             vid = cv2.VideoCapture(temp_file.name)
                             data['video_height'] = int(vid.get(cv2.CAP_PROP_FRAME_HEIGHT))
                             data['video_width'] = int(vid.get(cv2.CAP_PROP_FRAME_WIDTH))
                             vid.release()
                         except Exception as video_error:
-                            data['video_length_sec'] = 0
-                            data['video_height'] = 0
-                            data['video_width'] = 0
+                            data.update({
+                                'video_length_sec': 0,
+                                'video_height': 0,
+                                'video_width': 0
+                            })
 
-            else:
-                response_data = {
-                    'status': False,
-                    'message': 'Upload a file',
-                    'token': token_refresh(request)
-                }
-                return Response(response_data)
-            
-            serializer = MediaDatabaseSerializer(data=data)
-            if serializer.is_valid():
-                serializer.save()
-                media_id = serializer.data['id']
+                # Save the media object
+                serializer = MediaDatabaseSerializer(data=data)
+                if not serializer.is_valid():
+                    return Response({
+                        'status': False,
+                        'message': 'Validation error',
+                        'errors': serializer.errors,
+                        'token': token_refresh(request)
+                    })
 
+                media_instance = serializer.save()
+
+                # Handle image thumbnail generation
                 if data['media_type'] == 'img':
-                    media = MediaDatabase.objects.get(id=media_id)
-                    photo_path = media.media_file.path
-                    
-                    # Open the image
-                    image = Image.open(photo_path)
-                    
-                    # Create thumbnail
-                    image.thumbnail((400, 400))
-                    
-                    # Save thumbnail with the same format as original
-                    thumbnail_path = photo_path[:-4] + '_thumbnail.' + image.format.lower()
-                    image.save(thumbnail_path)
-                    
-                    # Update media object with thumbnail path
-                    media_path = media.media_file.url
-                    media.media_image_thumbnail = media_path[6:-4] + '_thumbnail.' + image.format.lower()
-                    media.save()
+                    try:
+                        media = MediaDatabase.objects.get(id=media_instance.id)
+                        with Image.open(media.media_file.path) as img:
+                            img.thumbnail((400, 400))
+                            thumbnail_path = f"{media.media_file.path}_thumbnail{file_extension}"
+                            img.save(thumbnail_path)
+                            media.media_image_thumbnail = f"{media.media_file.name}_thumbnail{file_extension}"
+                            media.save()
+                    except Exception as img_error:
+                        print(f"Error generating thumbnail: {str(img_error)}")
 
-                response_data = {
+                # Handle PDF to image conversion
+                elif data['media_type'] == 'pdf':
+                    try:
+                        from pdf2image import convert_from_path
+                        import tempfile
+                        import shutil
+
+                        # Create a temporary directory for PDF processing
+                        with tempfile.TemporaryDirectory() as temp_dir:
+                            # Convert PDF to images
+                            images = convert_from_path(
+                                media_instance.media_file.path,
+                                output_folder=temp_dir,
+                                fmt='jpeg',
+                                dpi=200
+                            )
+
+                            # Save each page as a slide image
+                            for i, image in enumerate(images, 1):
+                                # Create a unique filename for each page
+                                page_filename = f"page_{i}_{media_instance.id}.jpg"
+                                page_path = os.path.join(settings.MEDIA_ROOT, 'pdf_pages', page_filename)
+                                
+                                # Ensure the directory exists
+                                os.makedirs(os.path.dirname(page_path), exist_ok=True)
+                                
+                                # Save the image
+                                image.save(page_path, 'JPEG', quality=85)
+                                
+                                # Create SlidesImages entry
+                                SlidesImages.objects.create(
+                                    media_parent=media_instance,
+                                    image=os.path.join('pdf_pages', page_filename)
+                                )
+
+                            # Set first page as thumbnail if available
+                            if images:
+                                first_page_path = os.path.join('pdf_pages', f"page_1_{media_instance.id}.jpg")
+                                media_instance.media_image_thumbnail = first_page_path
+                                media_instance.save()
+
+                    except Exception as pdf_error:
+                        print(f"Error processing PDF: {str(pdf_error)}")
+                        # Optionally, you might want to delete the media instance if PDF processing fails
+                        # media_instance.delete()
+                        # return Response({
+                        #     'status': False,
+                        #     'message': 'Error processing PDF',
+                        #     'token': token_refresh(request)
+                        # })
+
+                return Response({
                     'status': True,
-                    'message': 'Media Saved',
-                    'token': token_refresh(request),
-                    'data': serializer.data
-                }
-                return Response(response_data)
+                    'message': 'Media saved successfully',
+                    'data': MediaDatabaseSerializer(media_instance).data,
+                    'token': token_refresh(request)
+                })
+
             else:
-                response_data = {
+                return Response({
                     'status': False,
-                    'message': 'Some Error Occurred',
-                    'token': token_refresh(request),
-                    'error': serializer.errors
-                }
-                return Response(response_data)
+                    'message': 'No file provided',
+                    'token': token_refresh(request)
+                })
+
         except Exception as e:
-            response_data = {
+            error_data = {
                 'status': False,
-                'message': 'Cannot Save Media',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
+                'message': 'An error occurred',
+                'error': str(e),
+                'line': str(sys.exc_info()[-1].tb_lineno),
+                'token': token_refresh(request)
             }
-            return Response(response_data)
+            return Response(error_data, status=500)
+
+    # def create(self, request):
+    #     try:
+    #         data = {}
+            
+    #         # Check if 'media_type' is provided in the request
+    #         if 'media_type' in request.data:
+    #             data['media_type'] = request.data['media_type']
+                
+            
+    #         # Check if 'media_file' is provided in the request
+    #         if 'media_file' in request.FILES:
+    #             media_file = request.FILES['media_file']
+    #             file_name = os.path.basename(media_file.name)
+
+    #             #check if image is png, jpg, jpeg
+    #             if data['media_type'] == 'img':
+    #                 if not file_name.lower().endswith(('.png', '.jpg', '.jpeg')):
+    #                     response_data = {
+    #                         'status': False,
+    #                         'message': 'Invalid image format. Only PNG, JPG, and JPEG are allowed.',
+    #                         'token': token_refresh(request)
+    #                     }
+    #                     return Response(response_data)
+                
+    #             #check if video is mp4
+    #             if data['media_type'] == 'Video':
+    #                 if not file_name.lower().endswith(('.mp4')):
+    #                     response_data = {
+    #                         'status': False,
+    #                         'message': 'Invalid video format. Only MP4 is allowed.',
+    #                         'token': token_refresh(request)
+    #                     }
+    #                     return Response(response_data)
+                    
+            
+
+
+
+    #             #change media file name to randoimly generated name
+    #             media_file.name = str(uuid.uuid4()) + '.' + file_name.split('.')[-1]
+
+    #             if len(file_name) > 100:
+    #                 response_data = {
+    #                     'status': False,
+    #                     'message': 'File name is too long',
+    #                     'token': token_refresh(request)
+    #                 }
+    #                 return Response(response_data)
+                
+    #             # Save the file name to 'media_name'
+    #             data['media_name'] = file_name
+    #             data['media_file'] = media_file
+                
+    #             # Save the file temporarily for processing
+    #             with NamedTemporaryFile(delete=True) as temp_file:
+    #                 for chunk in media_file.chunks():
+    #                     temp_file.write(chunk)
+    #                 temp_file.flush()
+                    
+    #                 # Check MIME type and process if it's a video
+    #                 mime_type, _ = mimetypes.guess_type(file_name)
+    #                 if mime_type and mime_type.startswith('video'):
+    #                     try:
+    #                         # Get the video length in seconds
+    #                         video_clip = VideoFileClip(temp_file.name)
+    #                         data['video_length_sec'] = int(video_clip.duration)
+    #                         video_clip.close()
+                            
+    #                         # Get video dimensions
+    #                         vid = cv2.VideoCapture(temp_file.name)
+    #                         data['video_height'] = int(vid.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    #                         data['video_width'] = int(vid.get(cv2.CAP_PROP_FRAME_WIDTH))
+    #                         vid.release()
+    #                     except Exception as video_error:
+    #                         data['video_length_sec'] = 0
+    #                         data['video_height'] = 0
+    #                         data['video_width'] = 0
+
+    #         else:
+    #             response_data = {
+    #                 'status': False,
+    #                 'message': 'Upload a file',
+    #                 'token': token_refresh(request)
+    #             }
+    #             return Response(response_data)
+            
+    #         serializer = MediaDatabaseSerializer(data=data)
+    #         if serializer.is_valid():
+    #             serializer.save()
+    #             media_id = serializer.data['id']
+
+    #             if data['media_type'] == 'img':
+    #                 media = MediaDatabase.objects.get(id=media_id)
+    #                 photo_path = media.media_file.path
+                    
+    #                 # Open the image
+    #                 image = Image.open(photo_path)
+                    
+    #                 # Create thumbnail
+    #                 image.thumbnail((400, 400))
+                    
+    #                 # Save thumbnail with the same format as original
+    #                 thumbnail_path = photo_path[:-4] + '_thumbnail.' + image.format.lower()
+    #                 image.save(thumbnail_path)
+                    
+    #                 # Update media object with thumbnail path
+    #                 media_path = media.media_file.url
+    #                 media.media_image_thumbnail = media_path[6:-4] + '_thumbnail.' + image.format.lower()
+    #                 media.save()
+
+    #             response_data = {
+    #                 'status': True,
+    #                 'message': 'Media Saved',
+    #                 'token': token_refresh(request),
+    #                 'data': serializer.data
+    #             }
+    #             return Response(response_data)
+    #         else:
+    #             response_data = {
+    #                 'status': False,
+    #                 'message': 'Some Error Occurred',
+    #                 'token': token_refresh(request),
+    #                 'error': serializer.errors
+    #             }
+    #             return Response(response_data)
+    #     except Exception as e:
+    #         response_data = {
+    #             'status': False,
+    #             'message': 'Cannot Save Media',
+    #             'token': token_refresh(request),
+    #             'line_number': sys.exc_info()[-1].tb_lineno,
+    #             'error': str(e)
+    #         }
+    #         return Response(response_data)
         
         
     def list(self, request, *args, **kwargs):

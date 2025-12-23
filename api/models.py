@@ -1099,10 +1099,12 @@ class MediaDatabase(models.Model):
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
 
-
-
     class Meta:
         ordering = ['-created_date']
+
+class SlidesImages(models.Model):
+    media_parent=models.ForeignKey(MediaDatabase,on_delete=models.CASCADE,blank=True, null=True, default=None)
+    image=models.FileField(upload_to='slide_images',blank=True, null=True)
 
 
 
