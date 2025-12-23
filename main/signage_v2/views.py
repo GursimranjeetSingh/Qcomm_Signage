@@ -224,8 +224,16 @@ class MediaDatabaseViewPage(ModelViewSet):
                                 media_instance.media_image_thumbnail = first_page_path
                                 media_instance.save()
 
-                    except Exception as pdf_error:
-                        print(f"Error processing PDF: {str(pdf_error)}")
+                    except Exception as e:
+                        # print(f"Error processing PDF: {str(pdf_error)}")
+                        error_data = {
+                            'status': False,
+                            'message': 'An error occurred',
+                            'error': str(e),
+                            'line': str(sys.exc_info()[-1].tb_lineno),
+                            'token': token_refresh(request)
+                        }
+                        return Response(error_data) 
                         # Optionally, you might want to delete the media instance if PDF processing fails
                         # media_instance.delete()
                         # return Response({
