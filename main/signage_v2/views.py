@@ -254,6 +254,7 @@ class MediaDatabaseViewPage(ModelViewSet):
                         
                         # Run the conversion command
                         result = subprocess.run(cmd, capture_output=True, text=True)
+                        return Response(result)
                         
                         if result.returncode != 0:
                             raise Exception(f"LibreOffice conversion failed: {result.stderr}")
