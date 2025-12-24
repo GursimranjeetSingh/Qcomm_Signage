@@ -113,7 +113,8 @@ class ScrollerMediaSerializer(serializers.ModelSerializer):
         if obj.type=='pdf':
             slides=SlidesImages.objects.filter(media_parent=obj.media)
             slides=SlidesImagesSerializer(slides, many=True,context=self.context).data
-            return slides
+            images_urls_list=[slide['image'] for slide in slides]
+            return images_urls_list
 
 
         if obj.app and obj.app.app_type == 'RSS':
