@@ -109,11 +109,20 @@ class MediaDatabaseViewPage(ModelViewSet):
                         })
                 
                 # Add PDF support
-                elif data['media_type'] == 'document':
+                elif data['media_type'] == 'pdf':
                     if not file_extension == '.pdf':
                         return Response({
                             'status': False,
                             'message': 'Invalid document format. Only PDF is allowed.',
+                            'token': token_refresh(request)
+                        })
+                
+                # Add PPT/PPTX support
+                elif data['media_type'] == 'ppt':
+                    if not file_extension in ['.ppt', '.pptx']:
+                        return Response({
+                            'status': False,
+                            'message': 'Invalid presentation format. Only PPT and PPTX are allowed.',
                             'token': token_refresh(request)
                         })
 
@@ -185,44 +194,95 @@ class MediaDatabaseViewPage(ModelViewSet):
 
                 # Handle PDF to image conversion
                 elif data['media_type'] == 'pdf':
-                    try:
-                        from pdf2image import convert_from_path
-                        import tempfile
-                        import shutil
+                    from pdf2image import convert_from_path
+                    import tempfile
+                    import shutil
 
-                        # Create a temporary directory for PDF processing
-                        with tempfile.TemporaryDirectory() as temp_dir:
-                            # Convert PDF to images
-                            images = convert_from_path(
-                                media_instance.media_file.path,
-                                output_folder=temp_dir,
-                                fmt='jpeg',
-                                dpi=200
+                    # Create a temporary directory for PDF processing
+                    with tempfile.TemporaryDirectory() as temp_dir:
+                        # Convert PDF to images
+                        images = convert_from_path(
+                            media_instance.media_file.path,
+                            output_folder=temp_dir,
+                            fmt='jpeg',
+                            dpi=200
+                        )
+
+                        # Save each page as a slide image
+                        for i, image in enumerate(images, 1):
+                            # Create a unique filename for each page
+                            page_filename = f"page_{i}_{media_instance.id}.jpg"
+                            page_path = os.path.join(settings.MEDIA_ROOT, 'pdf_pages', page_filename)
+                            
+                            # Ensure the directory exists
+                            os.makedirs(os.path.dirname(page_path), exist_ok=True)
+                            
+                            # Save the image
+                            image.save(page_path, 'JPEG', quality=85)
+                            
+                            # Create SlidesImages entry
+                            SlidesImages.objects.create(
+                                media_parent=media_instance,
+                                image=os.path.join('pdf_pages', page_filename)
                             )
 
-                            # Save each page as a slide image
-                            for i, image in enumerate(images, 1):
-                                # Create a unique filename for each page
-                                page_filename = f"page_{i}_{media_instance.id}.jpg"
-                                page_path = os.path.join(settings.MEDIA_ROOT, 'pdf_pages', page_filename)
+                        # Set first page as thumbnail if available
+                        if images:
+                            first_page_path = os.path.join('pdf_pages', f"page_1_{media_instance.id}.jpg")
+                            media_instance.media_image_thumbnail = first_page_path
+                            media_instance.save()
+                
+                # Handle PPT/PPTX to image conversion
+                elif data['media_type'] == 'ppt':
+                    try:
+                        import tempfile
+                        import shutil
+                        import subprocess
+
+                        # Create output directory for converted images
+                        output_dir = os.path.join(settings.MEDIA_ROOT, 'ppt_slides')
+                        os.makedirs(output_dir, exist_ok=True)
+                        
+                        # Convert PPT/PPTX to images using LibreOffice
+                        cmd = [
+                            "libreoffice",
+                            "--headless",
+                            "--convert-to", "png",
+                            "--outdir", output_dir,
+                            media_instance.media_file.path
+                        ]
+                        
+                        # Run the conversion command
+                        result = subprocess.run(cmd, capture_output=True, text=True)
+                        
+                        if result.returncode != 0:
+                            raise Exception(f"LibreOffice conversion failed: {result.stderr}")
+                        
+                        # Get the base filename without extension
+                        base_name = os.path.splitext(os.path.basename(media_instance.media_file.path))[0]
+                        
+                        # Find all generated PNG files and rename them
+                        for i, img_file in enumerate(sorted(os.listdir(output_dir)), 1):
+                            if img_file.startswith(base_name) and img_file.endswith('.png'):
+                                # New filename with ID and page number
+                                new_filename = f"slide_{i}_{media_instance.id}.png"
+                                old_path = os.path.join(output_dir, img_file)
+                                new_path = os.path.join(output_dir, new_filename)
                                 
-                                # Ensure the directory exists
-                                os.makedirs(os.path.dirname(page_path), exist_ok=True)
-                                
-                                # Save the image
-                                image.save(page_path, 'JPEG', quality=85)
+                                # Rename the file
+                                os.rename(old_path, new_path)
                                 
                                 # Create SlidesImages entry
                                 SlidesImages.objects.create(
                                     media_parent=media_instance,
-                                    image=os.path.join('pdf_pages', page_filename)
+                                    image=os.path.join('ppt_slides', new_filename)
                                 )
-
-                            # Set first page as thumbnail if available
-                            if images:
-                                first_page_path = os.path.join('pdf_pages', f"page_1_{media_instance.id}.jpg")
-                                media_instance.media_image_thumbnail = first_page_path
-                                media_instance.save()
+                        
+                        # Set first slide as thumbnail if available
+                        first_slide = os.path.join('ppt_slides', f"slide_1_{media_instance.id}.png")
+                        if os.path.exists(os.path.join(settings.MEDIA_ROOT, first_slide)):
+                            media_instance.media_image_thumbnail = first_slide
+                            media_instance.save()
 
                     except Exception as e:
                         # print(f"Error processing PDF: {str(pdf_error)}")
