@@ -239,88 +239,50 @@ class MediaDatabaseViewPage(ModelViewSet):
                         import shutil
                         import subprocess
 
-                        # Create a temporary directory for processing
-                        with tempfile.TemporaryDirectory() as temp_dir:
-                            # Set up output directory
-                            output_dir = os.path.join(settings.MEDIA_ROOT, 'ppt_slides')
-                            os.makedirs(output_dir, exist_ok=True)
-                            
-                            # Set up environment
-                            env = os.environ.copy()
-                            env['HOME'] = temp_dir  # Use temp dir as HOME to avoid permission issues
-                            env['TMPDIR'] = temp_dir
-                            
-                            # Create a copy of the file in the temp directory to avoid path issues
-                            temp_ppt = os.path.join(temp_dir, os.path.basename(media_instance.media_file.path))
-                            shutil.copy2(media_instance.media_file.path, temp_ppt)
-                            
-                            # Convert PPT/PPTX to images using LibreOffice
-                            cmd = [
-                                "libreoffice",
-                                "--headless",
-                                "--norestore",
-                                "--nofirststartwizard",
-                                "--nologo",
-                                "--convert-to", "png",
-                                "--outdir", temp_dir,
-                                temp_ppt
-                            ]
-                            
-                            # Run the conversion command
-                            result = subprocess.run(
-                                cmd,
-                                capture_output=True,
-                                text=True,
-                                env=env,
-                                timeout=60  # 60 second timeout
-                            )
-                            
-                            # Debug information
-                            print("Command:", ' '.join(cmd))
-                            print("Return code:", result.returncode)
-                            print("STDOUT:", result.stdout)
-                            print("STDERR:", result.stderr)
-                            
-                            if result.returncode != 0:
-                                raise Exception(f"LibreOffice conversion failed: {result.stderr}")
-                            
-                            # Find and process generated files
-                            base_name = os.path.splitext(os.path.basename(temp_ppt))[0]
-                            png_files = [f for f in os.listdir(temp_dir) 
-                                      if f.startswith(base_name) and f.endswith('.png')]
-                            
-                            for i, img_file in enumerate(sorted(png_files), 1):
-                                # Create new filename with ID
+                        # Create output directory for converted images
+                        output_dir = os.path.join(settings.MEDIA_ROOT, 'ppt_slides')
+                        os.makedirs(output_dir, exist_ok=True)
+                        
+                        # Convert PPT/PPTX to images using LibreOffice
+                        cmd = [
+                            "libreoffice",
+                            "--headless",
+                            "--convert-to", "png",
+                            "--outdir", output_dir,
+                            media_instance.media_file.path
+                        ]
+                        
+                        # Run the conversion command
+                        result = subprocess.run(cmd, capture_output=True, text=True)
+                        
+                        if result.returncode != 0:
+                            raise Exception(f"LibreOffice conversion failed: {result.stderr}")
+                        
+                        # Get the base filename without extension
+                        base_name = os.path.splitext(os.path.basename(media_instance.media_file.path))[0]
+                        
+                        # Find all generated PNG files and rename them
+                        for i, img_file in enumerate(sorted(os.listdir(output_dir)), 1):
+                            if img_file.startswith(base_name) and img_file.endswith('.png'):
+                                # New filename with ID and page number
                                 new_filename = f"slide_{i}_{media_instance.id}.png"
-                                old_path = os.path.join(temp_dir, img_file)
+                                old_path = os.path.join(output_dir, img_file)
                                 new_path = os.path.join(output_dir, new_filename)
                                 
-                                # Move and set permissions
-                                shutil.move(old_path, new_path)
-                                os.chmod(new_path, 0o644)
+                                # Rename the file
+                                os.rename(old_path, new_path)
                                 
                                 # Create SlidesImages entry
                                 SlidesImages.objects.create(
                                     media_parent=media_instance,
                                     image=os.path.join('ppt_slides', new_filename)
                                 )
-                            
-                            # Set first slide as thumbnail if available
-                            if png_files:
-                                first_slide = f"slide_1_{media_instance.id}.png"
-                                first_slide_path = os.path.join('ppt_slides', first_slide)
-                                if os.path.exists(os.path.join(output_dir, first_slide)):
-                                    media_instance.media_image_thumbnail = first_slide_path
-                                    media_instance.save()
-                    
-                    except Exception as e:
-                        error_msg = f"Error processing PPT: {str(e)}"
-                        print(error_msg)
-                        return Response({
-                            'status': False,
-                            'message': error_msg,
-                            'token': token_refresh(request)
-                        })
+                        
+                        # Set first slide as thumbnail if available
+                        first_slide = os.path.join('ppt_slides', f"slide_1_{media_instance.id}.png")
+                        if os.path.exists(os.path.join(settings.MEDIA_ROOT, first_slide)):
+                            media_instance.media_image_thumbnail = first_slide
+                            media_instance.save()
 
                     except Exception as e:
                         # print(f"Error processing PDF: {str(pdf_error)}")
