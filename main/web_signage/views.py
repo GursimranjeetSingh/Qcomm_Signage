@@ -955,6 +955,7 @@ class DigitialSignageViewSet(ModelViewSet):
                 media=json.loads(media)
                 media=ScrollerMedia.objects.filter(id__in=media)
                 media=ScrollerMediaSerializer(media, many=True,context={'request': request}).data
+                
                 content_2['media']=media
 
                 combined_media.extend([item['media_file'] for item in media if 'media_file' in item])

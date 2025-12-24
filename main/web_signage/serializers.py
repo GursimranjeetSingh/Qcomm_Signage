@@ -70,6 +70,12 @@ class ScrollerMediaCreateSerializer(serializers.ModelSerializer):
         fields='__all__'
 
 
+class SlidesImagesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SlidesImages
+        fields='__all__'
+
+
 class ScrollerMediaSerializer(serializers.ModelSerializer):
     media=serializers.SerializerMethodField(read_only=True)
     thumbnail=serializers.SerializerMethodField(read_only=True)
@@ -103,6 +109,13 @@ class ScrollerMediaSerializer(serializers.ModelSerializer):
         return data
     
     def get_media_file(self,obj):
+
+        if obj.type=='pdf':
+            slides=SlidesImages.objects.filter(media_parent=obj.media)
+            slides=SlidesImagesSerializer(slides, many=True,context=self.context).data
+            return slides
+
+
         if obj.app and obj.app.app_type == 'RSS':
             return RssSerializer(obj.app.rss,context=self.context).data
         if obj.app and obj.app.app_type == 'PPT':
