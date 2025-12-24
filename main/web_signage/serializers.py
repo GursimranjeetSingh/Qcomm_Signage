@@ -110,7 +110,7 @@ class ScrollerMediaSerializer(serializers.ModelSerializer):
     
     def get_media_file(self,obj):
 
-        if obj.type=='pdf':
+        if obj.type=='pdf' or obj.type=='ppt':
             slides=SlidesImages.objects.filter(media_parent=obj.media)
             slides=SlidesImagesSerializer(slides, many=True,context=self.context).data
             images_urls_list=[slide['image'] for slide in slides]
