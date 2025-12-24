@@ -119,10 +119,10 @@ class MediaDatabaseViewPage(ModelViewSet):
                 
                 # Add PPT/PPTX support
                 elif data['media_type'] == 'ppt':
-                    if not file_extension in ['.ppt', '.pptx']:
+                    if not file_extension in ['.pptx']:
                         return Response({
                             'status': False,
-                            'message': 'Invalid presentation format. Only PPT and PPTX are allowed.',
+                            'message': 'Invalid presentation format. Only PPTX are allowed.',
                             'token': token_refresh(request)
                         })
 
