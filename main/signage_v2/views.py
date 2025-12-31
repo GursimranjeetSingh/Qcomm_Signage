@@ -247,8 +247,8 @@ class MediaDatabaseViewPage(ModelViewSet):
                                     "libreoffice",
                                     "--headless",
                                     "--convert-to",
-                                    'pdf:writer_pdf_Export:'
-                                    '{"ReduceImageResolution":true,"MaxImageResolution":600}',
+                                    'pdf:impress_pdf_Export:'
+                                    '{"Quality":100,"UseLosslessCompression":true}',
                                     "--outdir",
                                     temp_dir,
                                     media_instance.media_file.path
