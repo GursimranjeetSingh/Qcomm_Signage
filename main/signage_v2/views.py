@@ -244,12 +244,15 @@ class MediaDatabaseViewPage(ModelViewSet):
                             # Convert PPT/PPTX to PDF using LibreOffice
                             pdf_path = os.path.join(temp_dir, f"converted_{media_instance.id}.pdf")
                             cmd = [
-                                "libreoffice",
-                                "--headless",
-                                "--convert-to", "pdf",
-                                "--outdir", temp_dir,
-                                media_instance.media_file.path
-                            ]
+                                    "libreoffice",
+                                    "--headless",
+                                    "--convert-to",
+                                    'pdf:writer_pdf_Export:'
+                                    '{"ReduceImageResolution":true,"MaxImageResolution":600}',
+                                    "--outdir",
+                                    temp_dir,
+                                    media_instance.media_file.path
+                                ]
                             
                             # Run the conversion command
                             result = subprocess.run(cmd, capture_output=True, text=True)
