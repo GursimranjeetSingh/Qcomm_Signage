@@ -248,7 +248,7 @@ class MediaDatabaseViewPage(ModelViewSet):
                                 "--headless",
                                 "--convert-to",
                                 # Using your validated format for Writer documents
-                                'pdf:writer_pdf_Export:{"ReduceImageResolution":{"type":"boolean","value":"true"},"MaxImageResolution":{"type":"long","value":"1200"}}',
+                                'pdf:impress_pdf_Export:{"ReduceImageResolution":false,"MaxImageResolution":600}',
                                 "--outdir",
                                 temp_dir,
                                 media_instance.media_file.path
