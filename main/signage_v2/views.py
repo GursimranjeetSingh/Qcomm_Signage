@@ -237,15 +237,17 @@ class MediaDatabaseViewPage(ModelViewSet):
                     try:
                         import tempfile
                         import subprocess
+                        from pdf2image import convert_from_path
 
                         with tempfile.TemporaryDirectory() as temp_dir:
 
+                            # ✅ Correct way to pass DPI
                             env = os.environ.copy()
                             env["SAL_USE_VCLPLUGIN"] = "gen"
-                            env["SAL_FORCEDPI"] = "192"   # fixes text scaling
+                            env["SAL_FORCEDPI"] = "192"   # change to 240 if slides are 4K-designed
 
                             cmd = [
-                                "libreoffice",
+                                "/usr/bin/libreoffice",
                                 "--headless",
                                 "--nologo",
                                 "--nofirststartwizard",
@@ -265,17 +267,15 @@ class MediaDatabaseViewPage(ModelViewSet):
                             )
 
                             if result.returncode != 0:
-                                raise Exception(f"LibreOffice failed: {result.stderr}")
+                                raise Exception(result.stderr)
 
                             pdf_files = [f for f in os.listdir(temp_dir) if f.endswith(".pdf")]
                             if not pdf_files:
-                                raise Exception("No PDF generated")
+                                raise Exception("LibreOffice ran but no PDF was produced")
 
                             temp_pdf_path = os.path.join(temp_dir, pdf_files[0])
 
                             # PDF → images
-                            from pdf2image import convert_from_path
-
                             images = convert_from_path(
                                 temp_pdf_path,
                                 dpi=200,
@@ -283,14 +283,14 @@ class MediaDatabaseViewPage(ModelViewSet):
                             )
 
                             for i, image in enumerate(images, 1):
-                                page_filename = f"slide_{i}_{media_instance.id}.jpg"
-                                page_path = os.path.join(settings.MEDIA_ROOT, "ppt_slides", page_filename)
-                                os.makedirs(os.path.dirname(page_path), exist_ok=True)
-                                image.save(page_path, "JPEG", quality=85)
+                                filename = f"slide_{i}_{media_instance.id}.jpg"
+                                out_path = os.path.join(settings.MEDIA_ROOT, "ppt_slides", filename)
+                                os.makedirs(os.path.dirname(out_path), exist_ok=True)
+                                image.save(out_path, "JPEG", quality=85)
 
                                 SlidesImages.objects.create(
                                     media_parent=media_instance,
-                                    image=os.path.join("ppt_slides", page_filename)
+                                    image=os.path.join("ppt_slides", filename)
                                 )
 
                             if images:
@@ -307,6 +307,7 @@ class MediaDatabaseViewPage(ModelViewSet):
                             "line": sys.exc_info()[-1].tb_lineno,
                             "token": token_refresh(request)
                         })
+
                         # Optionally, you might want to delete the media instance if PDF processing fails
                         # media_instance.delete()
                         # return Response({
