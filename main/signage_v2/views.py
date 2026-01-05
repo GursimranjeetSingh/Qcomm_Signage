@@ -236,78 +236,83 @@ class MediaDatabaseViewPage(ModelViewSet):
                 elif data['media_type'] == 'ppt':
                     try:
                         import tempfile
+                        import shutil
                         import subprocess
-                        from pdf2image import convert_from_path
 
+                        # Create a temporary directory for processing
                         with tempfile.TemporaryDirectory() as temp_dir:
-
-                            # ✅ Correct way to pass DPI
-                            env = os.environ.copy()
-                            env["SAL_USE_VCLPLUGIN"] = "gen"
-                            env["SAL_FORCEDPI"] = "192"   # change to 240 if slides are 4K-designed
-
+                            # Convert PPT/PPTX to PDF using LibreOffice
+                            pdf_path = os.path.join(temp_dir, f"converted_{media_instance.id}.pdf")
                             cmd = [
-                                "/usr/bin/libreoffice",
+                                "libreoffice",
                                 "--headless",
-                                "--nologo",
-                                "--nofirststartwizard",
                                 "--convert-to",
-                                "pdf:impress_pdf_Export",
+                                # Using your validated format for Writer documents
+                                'pdf:writer_pdf_Export:{"ReduceImageResolution":{"type":"boolean","value":"true"},"MaxImageResolution":{"type":"long","value":"1200"}}',
                                 "--outdir",
                                 temp_dir,
                                 media_instance.media_file.path
                             ]
-
-                            result = subprocess.run(
-                                cmd,
-                                env=env,
-                                stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE,
-                                text=True
-                            )
-
+                            
+                            # Run the conversion command
+                            result = subprocess.run(cmd, capture_output=True, text=True)
+                            
                             if result.returncode != 0:
-                                raise Exception(result.stderr)
-
-                            pdf_files = [f for f in os.listdir(temp_dir) if f.endswith(".pdf")]
+                                raise Exception(f"LibreOffice PDF conversion failed: {result.stderr}")
+                            
+                            # Find the generated PDF file
+                            pdf_files = [f for f in os.listdir(temp_dir) if f.endswith('.pdf')]
                             if not pdf_files:
-                                raise Exception("LibreOffice ran but no PDF was produced")
-
+                                raise Exception("No PDF file was generated from the PPT/PPTX conversion")
+                            
+                            # Get the first PDF file (should be only one)
                             temp_pdf_path = os.path.join(temp_dir, pdf_files[0])
-
-                            # PDF → images
+                            
+                            # Now use the existing PDF to image conversion logic
+                            from pdf2image import convert_from_path
+                            
+                            # Convert PDF to images
                             images = convert_from_path(
                                 temp_pdf_path,
-                                dpi=200,
-                                fmt="jpeg"
+                                output_folder=temp_dir,
+                                fmt='jpeg',
+                                dpi=200
                             )
 
+                            # Save each page as a slide image
                             for i, image in enumerate(images, 1):
-                                filename = f"slide_{i}_{media_instance.id}.jpg"
-                                out_path = os.path.join(settings.MEDIA_ROOT, "ppt_slides", filename)
-                                os.makedirs(os.path.dirname(out_path), exist_ok=True)
-                                image.save(out_path, "JPEG", quality=85)
-
+                                # Create a unique filename for each page
+                                page_filename = f"slide_{i}_{media_instance.id}.jpg"
+                                page_path = os.path.join(settings.MEDIA_ROOT, 'ppt_slides', page_filename)
+                                
+                                # Ensure the directory exists
+                                os.makedirs(os.path.dirname(page_path), exist_ok=True) 
+                                
+                                # Save the image
+                                image.save(page_path, 'JPEG', quality=85)
+                                
+                                # Create SlidesImages entry
                                 SlidesImages.objects.create(
                                     media_parent=media_instance,
-                                    image=os.path.join("ppt_slides", filename)
+                                    image=os.path.join('ppt_slides', page_filename)
                                 )
 
+                            # Set first page as thumbnail if available
                             if images:
-                                media_instance.media_image_thumbnail = os.path.join(
-                                    "ppt_slides", f"slide_1_{media_instance.id}.jpg"
-                                )
+                                first_slide = os.path.join('ppt_slides', f"slide_1_{media_instance.id}.jpg")
+                                media_instance.media_image_thumbnail = first_slide
                                 media_instance.save()
 
                     except Exception as e:
-                        return Response({
-                            "status": False,
-                            "message": "PPT processing failed",
-                            "error": str(e),
-                            "line": sys.exc_info()[-1].tb_lineno,
-                            "token": token_refresh(request)
-                        })
-
+                        # print(f"Error processing PDF: {str(pdf_error)}")
+                        error_data = {
+                            'status': False,
+                            'message': 'An error occurred',
+                            'error': str(e),
+                            'line': str(sys.exc_info()[-1].tb_lineno),
+                            'token': token_refresh(request)
+                        }
+                        return Response(error_data) 
                         # Optionally, you might want to delete the media instance if PDF processing fails
                         # media_instance.delete()
                         # return Response({
