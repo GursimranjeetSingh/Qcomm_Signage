@@ -238,8 +238,6 @@ class MediaDatabaseViewPage(ModelViewSet):
                         import tempfile
                         import shutil
                         import subprocess
-                        import os
-
                         # Create a temporary directory for processing
                         with tempfile.TemporaryDirectory() as temp_dir:
 
