@@ -238,9 +238,15 @@ class MediaDatabaseViewPage(ModelViewSet):
                         import tempfile
                         import shutil
                         import subprocess
+                        import os
 
                         # Create a temporary directory for processing
                         with tempfile.TemporaryDirectory() as temp_dir:
+
+                            env = os.environ.copy()
+                            env["SAL_USE_VCLPLUGIN"] = "gen"
+                            env["SAL_FORCE_HIDPI_SCALING"] = "1"
+                            env["SAL_FORCEDPI"] = "192"   # TRY 144 or 192
                             # Convert PPT/PPTX to PDF using LibreOffice
                             pdf_path = os.path.join(temp_dir, f"converted_{media_instance.id}.pdf")
                             cmd = [
@@ -255,7 +261,7 @@ class MediaDatabaseViewPage(ModelViewSet):
                             ]
                             
                             # Run the conversion command
-                            result = subprocess.run(cmd, capture_output=True, text=True)
+                            result = subprocess.run(cmd, env=env, capture_output=True, text=True)
                             
                             if result.returncode != 0:
                                 raise Exception(f"LibreOffice PDF conversion failed: {result.stderr}")
