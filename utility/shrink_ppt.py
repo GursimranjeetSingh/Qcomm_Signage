@@ -23,4 +23,4 @@ def shrink_ppt_text(input_file, output_file, scale=0.8):
     print(f"Shrinking done! Created {output_file}")
 
 # Usage example:
-shrink_ppt_text("test.pptx", "test_small.pptx", scale=0.8)
+# shrink_ppt_text("test.pptx", "test_small.pptx", scale=0.8)
