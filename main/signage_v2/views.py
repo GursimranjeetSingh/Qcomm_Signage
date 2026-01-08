@@ -18,6 +18,7 @@ from django.core.files.temp import NamedTemporaryFile
 
 from rest_framework.decorators import action
 from utility.signage_utility_functions import list_details
+from utility.shrink_ppt import shrink_ppt_text
 
 # Paths to the three different images
 majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logos.png')
@@ -195,6 +196,11 @@ class MediaDatabaseViewPage(ModelViewSet):
                 # Handle PDF to image conversion
                 elif data['media_type'] == 'pdf':
                     from pdf2image import convert_from_path
+                    #sudo apt update
+                    #sudo apt install poppler-utils
+                    #sudo apt update
+                    #sudo apt install libreoffice -y
+
                     import tempfile
                     import shutil
 
@@ -242,7 +248,9 @@ class MediaDatabaseViewPage(ModelViewSet):
                         # Create a temporary directory for processing
                         with tempfile.TemporaryDirectory() as temp_dir:
                             # Convert PPT/PPTX to PDF using LibreOffice
-                            pdf_path = os.path.join(temp_dir, f"converted_{media_instance.id}.pdf")
+                            
+                            shrunk_ppt_path = os.path.join(temp_dir, f"shrunk_{media_instance.id}.pptx")
+                            shrink_ppt_text(media_instance.media_file.path, shrunk_ppt_path, scale=0.8)
                             cmd = [
                                 "libreoffice",
                                 "--headless",
@@ -251,7 +259,7 @@ class MediaDatabaseViewPage(ModelViewSet):
                                 'pdf:writer_pdf_Export:{"ReduceImageResolution":{"type":"boolean","value":"true"},"MaxImageResolution":{"type":"long","value":"1200"}}',
                                 "--outdir",
                                 temp_dir,
-                                media_instance.media_file.path
+                                shrunk_ppt_path
                             ]
                             
                             # Run the conversion command
