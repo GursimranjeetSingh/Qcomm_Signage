@@ -738,11 +738,12 @@ def generate_alert_report(data, output_path):
             tmp_image = "/tmp/alert_preview.png"
             options = {
                 "enable-local-file-access": "",
-                "width": 1400,
-                "height": 1100,
-                "quality": 100,
+                "width": 900,          # was 1400–1920, reduced for lower resolution
+                "disable-smart-width": "",
+                "quality": 80,         # 0-100, controls JPEG quality (if jpg)
                 "zoom": 1,
             }
+
             imgkit.from_string(html, tmp_image, options=options)
             tmp_image = "/tmp/alert_preview.png"
             preview = Image(tmp_image, width=3.5*inch, height=6.5*inch, kind='proportional')
