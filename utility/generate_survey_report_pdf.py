@@ -739,7 +739,7 @@ def generate_alert_report(data, output_path):
             options = {
                 "enable-local-file-access": "",
                 "width": 900,          # was 1400–1920, reduced for lower resolution
-                "disable-smart-width": "",
+                "height": 900, 
                 "quality": 80,         # 0-100, controls JPEG quality (if jpg)
                 "zoom": 1,
             }
