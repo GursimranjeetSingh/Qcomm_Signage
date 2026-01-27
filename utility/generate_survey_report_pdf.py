@@ -1,3 +1,4 @@
+import imgkit
 import matplotlib.pyplot as plt
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
@@ -733,11 +734,9 @@ def generate_alert_report(data, output_path):
         story.append(Spacer(1, 10))
         html = data.get('html', None)
         if html:
-            import imgkit
-            from reportlab.lib.units import inch
+            
             tmp_image = "/tmp/alert_preview.png"
             imgkit.from_string(html, tmp_image)
-
             preview = Image(tmp_image, width=6.5*inch, kind='proportional')
             story.append(Spacer(1, 10))
             story.append(Paragraph("Alert Preview:", styles['Heading3']))
