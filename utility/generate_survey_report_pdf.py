@@ -736,10 +736,15 @@ def generate_alert_report(data, output_path):
         story.append(Spacer(1, 10))
         html = data.get('html', None)
         if html:
+            # Read bootstrap.css content
+            with open('utility/bootstrap.css', 'r') as f:
+                bootstrap_css = f.read()
+            
             html_wrapped = f"""
             <html>
             <head>
             <style>
+            {bootstrap_css}
             html, body {{
                 margin: 0;
                 padding: 0;
