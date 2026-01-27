@@ -8691,7 +8691,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             stats_data['created_date'] = data['created_date']
             if data['alert_type'] == 'PopupAlert':
                 popup_alert_id=data['popup_alert']
-                html=PopupAlert.objects.filter(id=popup_alert_id).value('html')
+                html = PopupAlert.objects.filter(id=popup_alert_id).values_list('html', flat=True).first()
                 stats_data=html
             elif data['alert_type'] == 'TickerAlert':
                 pass
