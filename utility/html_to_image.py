@@ -1,24 +1,41 @@
 import asyncio
-from playwright.sync_api import sync_playwright
+from playwright.async_api import async_playwright
 
-def html_to_image(html_content: str, output_path: str,
-                  width: int = 1200, height: int = 900,
-                  device_scale: float = 1.5):
-
-    # 🔹 FIX: ensure a valid event loop exists (thread-safe)
-    try:
-        asyncio.get_event_loop()
-    except RuntimeError:
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
-
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page(
+async def _html_to_image_async(html_content, output_path,
+                               width=1200, height=900,
+                               device_scale=1.5):
+    async with async_playwright() as p:
+        browser = await p.chromium.launch()
+        page = await browser.new_page(
             viewport={"width": width, "height": height},
             device_scale_factor=device_scale
         )
+        await page.set_content(html_content, wait_until="networkidle")
+        await page.screenshot(path=output_path, full_page=True)
+        await browser.close()
 
-        page.set_content(html_content, wait_until="networkidle")
-        page.screenshot(path=output_path, full_page=True)
-        browser.close()
+def html_to_image(html_content, output_path,
+                  width=1200, height=900,
+                  device_scale=1.5):
+    try:
+        loop = asyncio.get_event_loop()
+        if loop.is_running():
+            # Running inside async context -> schedule
+            return asyncio.create_task(
+                _html_to_image_async(html_content, output_path,
+                                     width, height, device_scale)
+            )
+        else:
+            # Normal synchronous call
+            return loop.run_until_complete(
+                _html_to_image_async(html_content, output_path,
+                                     width, height, device_scale)
+            )
+    except RuntimeError:
+        # No loop in this thread, create one:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        return loop.run_until_complete(
+            _html_to_image_async(html_content, output_path,
+                                 width, height, device_scale)
+        )
