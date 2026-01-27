@@ -734,12 +734,31 @@ def generate_alert_report(data, output_path):
         story.append(Spacer(1, 10))
         html = data.get('html', None)
         if html:
+            html_wrapped = f"""
+            <html>
+            <head>
+            <style>
+            html, body {{
+                margin: 0;
+                padding: 0;
+                height: 100%;
+            }}
+            .parent_div {{
+                height: 100% !important;
+            }}
+            </style>
+            </head>
+            <body>
+            {html}
+            </body>
+            </html>
+            """
 
             tmp_image = "/tmp/alert_preview.png"
             options = {
                 "enable-local-file-access": "",
                 "width": 900,          # was 1400–1920, reduced for lower resolution
-                "height": 900, 
+                "height": 600, 
                 "quality": 80,         # 0-100, controls JPEG quality (if jpg)
                 "zoom": 1,
             }
