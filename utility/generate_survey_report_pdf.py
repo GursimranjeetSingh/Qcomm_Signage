@@ -763,7 +763,7 @@ def generate_alert_report(data, output_path):
                 "zoom": 1,
             }
 
-            imgkit.from_string(html, tmp_image, options=options)
+            imgkit.from_string(html_wrapped, tmp_image, options=options)
             tmp_image = "/tmp/alert_preview.png"
             preview = Image(tmp_image, width=3.5*inch, height=6.5*inch, kind='proportional')
             story.append(Spacer(1, 10))
