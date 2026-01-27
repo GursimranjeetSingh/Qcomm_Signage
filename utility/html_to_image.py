@@ -1,41 +1,31 @@
-import asyncio
-from playwright.async_api import async_playwright
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.chrome.options import Options
+from webdriver_manager.chrome import ChromeDriverManager
+import base64, time
 
-async def _html_to_image_async(html_content, output_path,
-                               width=1200, height=900,
-                               device_scale=1.5):
-    async with async_playwright() as p:
-        browser = await p.chromium.launch()
-        page = await browser.new_page(
-            viewport={"width": width, "height": height},
-            device_scale_factor=device_scale
-        )
-        await page.set_content(html_content, wait_until="networkidle")
-        await page.screenshot(path=output_path, full_page=True)
-        await browser.close()
+def html_to_image(html_string, output_path, width=1000, height=800):
+    # Setup Chrome headless
+    options = Options()
+    options.add_argument("--headless")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument(f"--window-size={width},{height}")
+    options.add_argument("--hide-scrollbars")
 
-def html_to_image(html_content, output_path,
-                  width=1200, height=900,
-                  device_scale=1.5):
-    try:
-        loop = asyncio.get_event_loop()
-        if loop.is_running():
-            # Running inside async context -> schedule
-            return asyncio.create_task(
-                _html_to_image_async(html_content, output_path,
-                                     width, height, device_scale)
-            )
-        else:
-            # Normal synchronous call
-            return loop.run_until_complete(
-                _html_to_image_async(html_content, output_path,
-                                     width, height, device_scale)
-            )
-    except RuntimeError:
-        # No loop in this thread, create one:
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
-        return loop.run_until_complete(
-            _html_to_image_async(html_content, output_path,
-                                 width, height, device_scale)
-        )
+    service = Service(ChromeDriverManager().install())
+    driver = webdriver.Chrome(service=service, options=options)
+
+    # Encode HTML as base64
+    encoded_html = base64.b64encode(html_string.encode('utf-8')).decode('utf-8')
+    driver.get("data:text/html;base64," + encoded_html)
+
+    # Let JS render if needed
+    time.sleep(0.8)
+
+    # Save screenshot
+    driver.save_screenshot(output_path)
+
+    driver.quit()
+    return output_path
