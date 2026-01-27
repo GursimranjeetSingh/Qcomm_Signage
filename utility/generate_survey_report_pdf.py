@@ -752,9 +752,6 @@ def generate_alert_report(data, output_path):
                 padding: 0;
                 height: 100% !important;
             }}
-            .parent_div {{
-                height: 100% !important;
-            }}
             </style>
             </head>
             <body>
