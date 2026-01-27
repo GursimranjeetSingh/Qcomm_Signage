@@ -732,32 +732,16 @@ def generate_alert_report(data, output_path):
             alert_table.setStyle(TableStyle([('BACKGROUND', (0, i), (-1, i), bg_color)]))
         story.append(alert_table)
         story.append(Spacer(1, 10))
-        # try:
-        #     html = data.get('html')
-        #     if html:
-        #         import imgkit
-        #         tmp_image = "/tmp/alert_preview.png"
-
-        #         # Convert HTML → Image
-        #         imgkit.from_string(html, tmp_image)
-
-        #         # Validate image existence
-        #         if not os.path.isfile(tmp_image):
-        #             raise Exception("Image generation failed: tmp_image not created")
-
-        #         # Validate image dimensions
-        #         from PIL import Image as PILImage
-        #         pil_img = PILImage.open(tmp_image)
-        #         w, h = pil_img.size
-        #         if not w or not h:
-        #             raise Exception(f"Invalid image dimensions: {w}x{h}")
-
-        #         preview = Image(tmp_image, width=6.5*inch, kind='proportional')
-        #         story.append(preview)
-
-        # except Exception as ex:
-        #     return("Error generating preview:", str(ex), 'Line', str(sys.exc_info()[-1].tb_lineno))
-
+        html = data.get('html', None)
+        if html:
+            
+            tmp_image = "/tmp/alert_preview.png"
+            imgkit.from_string(html, tmp_image)
+            preview = Image(tmp_image, width=6.5*inch, kind='proportional')
+            # story.append(Spacer(1, 10))
+            # story.append(Paragraph("Alert Preview:", styles['Heading3']))
+            # story.append(Spacer(1, 5))
+            story.append(preview)
         pdf.build(story)
 
     except Exception as e:
