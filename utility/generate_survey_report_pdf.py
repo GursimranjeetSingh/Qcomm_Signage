@@ -752,10 +752,6 @@ def generate_alert_report(data, output_path):
                 if not w or not h:
                     raise Exception(f"Invalid image dimensions: {w}x{h}")
 
-                # Insert into PDF
-                from reportlab.platypus import Image
-                from reportlab.lib.units import inch
-
                 preview = Image(tmp_image, width=6.5*inch, kind='proportional')
                 story.append(preview)
 
