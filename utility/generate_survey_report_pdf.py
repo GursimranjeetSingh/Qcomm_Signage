@@ -745,6 +745,8 @@ def generate_alert_report(data, output_path):
             <head>
             <style>
             {bootstrap_css}
+            </style>
+            <style>
             html, body {{
                 margin: 0;
                 padding: 0;
