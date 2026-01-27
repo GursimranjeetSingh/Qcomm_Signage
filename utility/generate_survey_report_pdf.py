@@ -762,6 +762,8 @@ def generate_alert_report(data, output_path):
             </body>
             </html>
             """
+
+            return html_wrapped
             tmp_image = "/tmp/alert_preview.png"
             html_to_image(html_wrapped, tmp_image,
                   width=900, height=800)
