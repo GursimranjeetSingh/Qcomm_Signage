@@ -8698,7 +8698,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 html = TickerAlert.objects.filter(id=ticker_alert_id).values_list('html', flat=True).first()
                 html = html.replace("<marquee", "<div").replace("</marquee>", "</div>")
                 stats_data['html']=html
-                stats_data['height']=500
+                stats_data['height']=200
                 
                 
 
