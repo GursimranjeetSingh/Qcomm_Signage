@@ -734,6 +734,7 @@ def generate_alert_report(data, output_path):
         html = data.get('html', None)
         if html:
             import imgkit
+            from reportlab.lib.units import inch
             tmp_image = "/tmp/alert_preview.png"
             imgkit.from_string(html, tmp_image)
 
