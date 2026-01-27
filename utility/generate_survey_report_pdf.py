@@ -732,31 +732,31 @@ def generate_alert_report(data, output_path):
             alert_table.setStyle(TableStyle([('BACKGROUND', (0, i), (-1, i), bg_color)]))
         story.append(alert_table)
         story.append(Spacer(1, 10))
-        try:
-            html = data.get('html')
-            if html:
-                import imgkit
-                tmp_image = "/tmp/alert_preview.png"
+        # try:
+        #     html = data.get('html')
+        #     if html:
+        #         import imgkit
+        #         tmp_image = "/tmp/alert_preview.png"
 
-                # Convert HTML → Image
-                imgkit.from_string(html, tmp_image)
+        #         # Convert HTML → Image
+        #         imgkit.from_string(html, tmp_image)
 
-                # Validate image existence
-                if not os.path.isfile(tmp_image):
-                    raise Exception("Image generation failed: tmp_image not created")
+        #         # Validate image existence
+        #         if not os.path.isfile(tmp_image):
+        #             raise Exception("Image generation failed: tmp_image not created")
 
-                # Validate image dimensions
-                from PIL import Image as PILImage
-                pil_img = PILImage.open(tmp_image)
-                w, h = pil_img.size
-                if not w or not h:
-                    raise Exception(f"Invalid image dimensions: {w}x{h}")
+        #         # Validate image dimensions
+        #         from PIL import Image as PILImage
+        #         pil_img = PILImage.open(tmp_image)
+        #         w, h = pil_img.size
+        #         if not w or not h:
+        #             raise Exception(f"Invalid image dimensions: {w}x{h}")
 
-                preview = Image(tmp_image, width=6.5*inch, kind='proportional')
-                story.append(preview)
+        #         preview = Image(tmp_image, width=6.5*inch, kind='proportional')
+        #         story.append(preview)
 
-        except Exception as ex:
-            return("Error generating preview:", str(ex), 'Line', str(sys.exc_info()[-1].tb_lineno))
+        # except Exception as ex:
+        #     return("Error generating preview:", str(ex), 'Line', str(sys.exc_info()[-1].tb_lineno))
 
         pdf.build(story)
 
