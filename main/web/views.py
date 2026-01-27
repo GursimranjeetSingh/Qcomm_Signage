@@ -8690,44 +8690,13 @@ class AlertsDatabaseViewSet(ModelViewSet):
             stats_data['id'] = pk
             stats_data['created_date'] = data['created_date']
             if data['alert_type'] == 'PopupAlert':
-                pass
+                popup_alert_id=data=['popup_alert']
+                html=PopupAlert.object.filter(id=popup_alert_id).value('html')
+                stats_data=html
             elif data['alert_type'] == 'TickerAlert':
                 pass
             else:
                 pass
-
-            stats_data['html']='''
-                <body style="background-color: #f0f4ff; margin:0; font-family: Arial, sans-serif;">
-                    <header style="padding: 20px; background:#ffffff;">
-                        <h1>Welcome to My Website</h1>
-                        <nav>
-                        <a href="#about">About</a> |
-                        <a href="#services">Services</a> |
-                        <a href="#contact">Contact</a>
-                        </nav>
-                    </header>
-
-                    <main style="padding: 20px;">
-                        <section id="about">
-                        <h2>About</h2>
-                        <p>This is a sample webpage body section describing the purpose of the site.</p>
-                        </section>
-
-                        <section id="services">
-                        <h2>Services</h2>
-                        <ul>
-                            <li>Web Development</li>
-                            <li>UI/UX Design</li>
-                            <li>Consulting</li>
-                        </ul>
-                        </section>
-                    </main>
-
-                    <footer style="padding: 10px; background:#ffffff; text-align:center;">
-                        <p>© 2026 My Website. All rights reserved.</p>
-                    </footer>
-                </body>
-                '''
                 
 
             # Create PDF
