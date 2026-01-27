@@ -8702,8 +8702,6 @@ class AlertsDatabaseViewSet(ModelViewSet):
 
                 stats_data['html']=html
                 
-                
-
             # Create PDF
             path = os.path.join(settings.MEDIA_ROOT, 'alert_report_pdf')
             if not os.path.exists(path):

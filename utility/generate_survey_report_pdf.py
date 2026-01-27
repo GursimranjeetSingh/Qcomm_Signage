@@ -760,7 +760,7 @@ def generate_alert_report(data, output_path):
             html_to_image(html_wrapped, tmp_image,
                   width=900, height=800)
             tmp_image = "/tmp/alert_preview.png"
-            preview = Image(tmp_image, width=5.5*inch, height=6.5*inch, kind='proportional')
+            preview = Image(tmp_image, width=6*inch, height=6.5*inch, kind='proportional')
             story.append(Spacer(1, 10))
             story.append(Paragraph("Alert Preview:", styles['Heading3']))
             story.append(Spacer(1, 5))
