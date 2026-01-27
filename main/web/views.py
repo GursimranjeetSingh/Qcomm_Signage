@@ -8694,9 +8694,11 @@ class AlertsDatabaseViewSet(ModelViewSet):
                 html = PopupAlert.objects.filter(id=popup_alert_id).values_list('html', flat=True).first()
                 stats_data['html']=html
             elif data['alert_type'] == 'TickerAlert':
-                pass
-            else:
-                pass
+                ticker_alert_id=data['ticker_alert']
+                html = TickerAlert.objects.filter(id=ticker_alert_id).values_list('html', flat=True).first()
+                stats_data['html']=html
+                stats_data['height']=100
+                
                 
 
             # Create PDF

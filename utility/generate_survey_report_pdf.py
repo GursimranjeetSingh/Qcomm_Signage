@@ -757,17 +757,8 @@ def generate_alert_report(data, output_path):
             """
 
             tmp_image = "/tmp/alert_preview.png"
-            # options = {
-            #     "enable-local-file-access": "",
-            #     "width": 900,          # was 1400–1920, reduced for lower resolution
-            #     "height": 600, 
-            #     "quality": 80,         # 0-100, controls JPEG quality (if jpg)
-            #     "zoom": 1,
-            # }
-
-            # imgkit.from_string(html_wrapped, tmp_image, options=options)
             html_to_image(html_wrapped, tmp_image,
-                  width=900, height=800)
+                  width=900, height=data.get('height',800))
             tmp_image = "/tmp/alert_preview.png"
             preview = Image(tmp_image, width=5.5*inch, height=6.5*inch, kind='proportional')
             story.append(Spacer(1, 10))
