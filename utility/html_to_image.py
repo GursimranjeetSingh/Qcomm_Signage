@@ -3,7 +3,7 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 import base64, time
 
-def html_to_png(html_string, output_path, width=1000, height=900):
+def html_to_image(html_string, output_path, width=1000, height=900):
     # Automatically install & match chromedriver
     chromedriver_autoinstaller.install()
 
