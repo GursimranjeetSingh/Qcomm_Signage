@@ -1,4 +1,3 @@
-from docutils.nodes import option
 import imgkit
 import matplotlib.pyplot as plt
 from reportlab.lib.pagesizes import letter
