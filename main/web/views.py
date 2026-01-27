@@ -8696,6 +8696,7 @@ class AlertsDatabaseViewSet(ModelViewSet):
             elif data['alert_type'] == 'TickerAlert':
                 ticker_alert_id=data['ticker_alert']
                 html = TickerAlert.objects.filter(id=ticker_alert_id).values_list('html', flat=True).first()
+                html = html.replace("<marquee", "<div").replace("</marquee>", "</div>")
                 stats_data['html']=html
                 stats_data['height']=500
                 
