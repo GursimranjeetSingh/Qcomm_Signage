@@ -767,7 +767,7 @@ def generate_alert_report(data, output_path):
 
             # imgkit.from_string(html_wrapped, tmp_image, options=options)
             html_to_image(html_wrapped, tmp_image,
-                  width=900, height=600)
+                  width=900, height=800)
             tmp_image = "/tmp/alert_preview.png"
             preview = Image(tmp_image, width=5.5*inch, height=6.5*inch, kind='proportional')
             story.append(Spacer(1, 10))
