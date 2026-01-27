@@ -30,6 +30,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfbase.pdfmetrics import registerFont
 
+from utility.html_to_image import html_to_image
+
 
 
 # NotoNaskhArabic-Bold.ttf  NotoNaskhArabic-Medium.ttf  NotoNaskhArabic-Regular.ttf  NotoNaskhArabic-SemiBold.ttf
@@ -755,15 +757,18 @@ def generate_alert_report(data, output_path):
             """
 
             tmp_image = "/tmp/alert_preview.png"
-            options = {
-                "enable-local-file-access": "",
-                "width": 900,          # was 1400–1920, reduced for lower resolution
-                "height": 600, 
-                "quality": 80,         # 0-100, controls JPEG quality (if jpg)
-                "zoom": 1,
-            }
+            # options = {
+            #     "enable-local-file-access": "",
+            #     "width": 900,          # was 1400–1920, reduced for lower resolution
+            #     "height": 600, 
+            #     "quality": 80,         # 0-100, controls JPEG quality (if jpg)
+            #     "zoom": 1,
+            # }
 
-            imgkit.from_string(html_wrapped, tmp_image, options=options)
+            # imgkit.from_string(html_wrapped, tmp_image, options=options)
+            html_to_image(html_wrapped, tmp_image,
+                  width=900, height=600,
+                  device_scale=1)
             tmp_image = "/tmp/alert_preview.png"
             preview = Image(tmp_image, width=3.5*inch, height=6.5*inch, kind='proportional')
             story.append(Spacer(1, 10))
