@@ -731,6 +731,17 @@ def generate_alert_report(data, output_path):
             alert_table.setStyle(TableStyle([('BACKGROUND', (0, i), (-1, i), bg_color)]))
         story.append(alert_table)
         story.append(Spacer(1, 10))
+        html = data.get('html', None)
+        if html:
+            import imgkit
+            tmp_image = "/tmp/alert_preview.png"
+            imgkit.from_string(html, tmp_image)
+
+            preview = Image(tmp_image, width=6.5*inch, preserveAspectRatio=True)
+            story.append(Spacer(1, 10))
+            story.append(Paragraph("Alert Preview:", styles['Heading3']))
+            story.append(Spacer(1, 5))
+            story.append(preview)
         pdf.build(story)
 
     except Exception as e:
