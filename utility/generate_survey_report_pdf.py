@@ -1,3 +1,4 @@
+from docutils.nodes import option
 import imgkit
 import matplotlib.pyplot as plt
 from reportlab.lib.pagesizes import letter
@@ -736,12 +737,19 @@ def generate_alert_report(data, output_path):
         if html:
 
             tmp_image = "/tmp/alert_preview.png"
-            imgkit.from_string(html, tmp_image)
+            options = {
+                "enable-local-file-access": "",
+                "width": 1400,
+                "height": 1100,
+                "quality": 100,
+                "zoom": 1,
+            }
+            imgkit.from_string(html, tmp_image, options=options)
             tmp_image = "/tmp/alert_preview.png"
             preview = Image(tmp_image, width=3.5*inch, height=6.5*inch, kind='proportional')
-            # story.append(Spacer(1, 10))
-            # story.append(Paragraph("Alert Preview:", styles['Heading3']))
-            # story.append(Spacer(1, 5))
+            story.append(Spacer(1, 10))
+            story.append(Paragraph("Alert Preview:", styles['Heading3']))
+            story.append(Spacer(1, 5))
             story.append(preview)
         pdf.build(story)
 
