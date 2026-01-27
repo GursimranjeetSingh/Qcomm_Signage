@@ -748,7 +748,7 @@ def generate_alert_report(data, output_path):
             html, body {{
                 margin: 0;
                 padding: 0;
-                height: 100%;
+                height: 100% !important;
             }}
             .parent_div {{
                 height: 100% !important;
