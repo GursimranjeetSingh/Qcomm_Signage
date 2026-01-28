@@ -743,6 +743,7 @@ def generate_alert_report(data, output_path):
             html_wrapped = f"""
             <html>
             <head>
+            <meta charset="UTF-8">
             <style>
             {bootstrap_css}
             </style>
