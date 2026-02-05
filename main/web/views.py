@@ -14116,7 +14116,7 @@ class ScheduleViewSet(ModelViewSet):
                         format_to_use='%Y-%m-%dT%H:%M:%S'
                     elif colon_count==3:
                         format_to_use='%Y-%m-%dT%H:%M:%S%z'
-                    once_start_date=datetime.strptime(data['once_start_date'],format_to_use)
+                    once_start_date=timezone.make_aware(datetime.strptime(data['once_start_date'],format_to_use))
                     
                     
                     colon_count=data['once_end_date'].count(':')
@@ -14126,7 +14126,7 @@ class ScheduleViewSet(ModelViewSet):
                         format_to_use='%Y-%m-%dT%H:%M:%S'
                     elif colon_count==3:
                         format_to_use='%Y-%m-%dT%H:%M:%S%z'
-                    once_end_date=datetime.strptime(data['once_end_date'],format_to_use)
+                    once_end_date=timezone.make_aware(datetime.strptime(data['once_end_date'],format_to_use))
                     if once_start_date>once_end_date:
                         data={
                             'status': False,
@@ -14134,7 +14134,7 @@ class ScheduleViewSet(ModelViewSet):
                         }
                         log_warning(data)
                         return Response(data)
-                    if once_end_date<datetime.now():
+                    if once_end_date<timezone.now():
                         data={
                             'status': False,
                             'message': 'Schedule end date should be greater than current date',
@@ -14144,7 +14144,7 @@ class ScheduleViewSet(ModelViewSet):
                     
 
                 elif data['schedule_choice']=='daily' or data['schedule_choice']=='weekly' or data['schedule_choice']=='monthly':
-                    schedule_date_start=datetime.strptime(data['schedule_date_start'],'%Y-%m-%d')
+                    schedule_date_start=timezone.make_aware(datetime.strptime(data['schedule_date_start'],'%Y-%m-%d'))
                     if schedule_date_start.date()<timezone.localtime(timezone.now()).date():
                         data={
                             'status': False,
@@ -14161,8 +14161,8 @@ class ScheduleViewSet(ModelViewSet):
                             }
                             log_warning(data)
                             return Response(data)
-                        end_after_date=datetime.strptime(data['end_after_date'],'%Y-%m-%d')
-                        if end_after_date<datetime.now():
+                        end_after_date=timezone.make_aware(datetime.strptime(data['end_after_date'],'%Y-%m-%d'))
+                        if end_after_date<timezone.now():
                             data={
                                 'status': False,
                                 'message': 'Schedule end date should be greater than current date',
@@ -14203,13 +14203,13 @@ class ScheduleViewSet(ModelViewSet):
                         format_to_use='%H:%M'
                     elif colon_count==2:
                         format_to_use='%H:%M:%S'
-                    alert_start_time=datetime.strptime(data['alert_start_time'],format_to_use)
+                    alert_start_time=timezone.make_aware(datetime.strptime(data['alert_start_time'],format_to_use))
                     colon_count=data['alert_end_time'].count(':')
                     if colon_count==1:
                         format_to_use='%H:%M'
                     elif colon_count==2:
                         format_to_use='%H:%M:%S'
-                    alert_end_time=datetime.strptime(data['alert_end_time'],format_to_use)
+                    alert_end_time=timezone.make_aware(datetime.strptime(data['alert_end_time'],format_to_use))
                     if alert_start_time>alert_end_time:
                         data={
                             'status': False,
