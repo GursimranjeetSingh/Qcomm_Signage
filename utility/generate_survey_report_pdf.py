@@ -662,118 +662,120 @@ def generate_alert_report(data, output_path):
 
         # Header and Footer
         def header_footer(canvas, doc):
-          width, height = letter
+            width, height = letter
+            left_margin = 0.20 * inch
+            right_margin = 0.20 * inch
+            top_margin = 0.10 * inch
+            header_height = 0.75 * inch
 
-          # Define margins for the top border
-          left_margin = 0.20 * inch
-          right_margin = 0.20 * inch
-          top_margin = 0.10 * inch  # Margin from the top
-          header_height = 0.75* inch
-          
-          # Calculate the width available for the top border
-          border_width = width - left_margin - right_margin
+            border_width = width - left_margin - right_margin
 
-          canvas.saveState()
-          
-          # Draw top border with margins
-          canvas.setFillColor(HexColor('#264653'))  # Color for the top border
-          canvas.rect(left_margin, height - header_height - top_margin, border_width, header_height, stroke=0, fill=1)
+            canvas.saveState()
+            canvas.setFillColor(HexColor('#264653'))
+            canvas.rect(
+                left_margin,
+                height - header_height - top_margin,
+                border_width,
+                header_height,
+                stroke=0,
+                fill=1
+            )
 
-          title_text = "Alert Report"
-          canvas.setFillColor('white')
-          canvas.setFont('NotoNaskhArabic-Bold', 16)  # Use the same font and size as in styles
-          canvas.drawString(left_margin + 0.2 * inch, height - header_height - top_margin + 0.3 * inch, title_text)
+            canvas.setFillColor('white')
+            canvas.setFont('NotoNaskhArabic-Bold', 16)
+            canvas.drawString(
+                left_margin + 0.2 * inch,
+                height - header_height - top_margin + 0.3 * inch,
+                "Alert Report"
+            )
 
-          # Draw logo inside the top border
-          logo_width = 0.8 * inch
-          logo_height = 0.75 * inch
-          logo_x_position = width - right_margin - logo_width  # Position logo to the extreme right
-          header_logo = Image(logo_path, width=logo_width, height=logo_height)
-          header_logo.drawOn(canvas, logo_x_position, height - header_height - top_margin + 0.02 * inch)  # Position logo within the border
-          
-          # Footer
-          page_num_text = "Page %d" % (doc.page)
-          text_width = canvas.stringWidth(page_num_text, 'NotoNaskhArabic-Regular', 8)  # Page number font size
-          canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)  # Centered page number
+            logo_width = 0.8 * inch
+            logo_height = 0.75 * inch
+            logo_x_position = width - right_margin - logo_width
+            header_logo = Image(logo_path, width=logo_width, height=logo_height)
+            header_logo.drawOn(
+                canvas,
+                logo_x_position,
+                height - header_height - top_margin + 0.02 * inch
+            )
 
-          canvas.restoreState()
-        # PageTemplate for header/footer
+            page_num_text = "Page %d" % doc.page
+            text_width = canvas.stringWidth(page_num_text, 'NotoNaskhArabic-Regular', 8)
+            canvas.drawString((width - text_width) / 2, 0.75 * inch, page_num_text)
+
+            canvas.restoreState()
+
         frame = Frame(inch, inch, letter[0] - 2 * inch, letter[1] - 2 * inch, id='normal')
         template = PageTemplate(id='header_footer', frames=[frame], onPage=header_footer)
         pdf.addPageTemplates([template])
 
-        styles['Heading3'].fontName = 'NotoNaskhArabic-Bold' 
+        styles['Heading3'].fontName = 'NotoNaskhArabic-Bold'
 
-        # Report title and date
-        name=process_text(data['name'])
-        story.append(Paragraph(f"Alert Name: {name}", styles['Heading3']))
-        story.append(Spacer(1, 5))
-        story.append(Paragraph(f"Sent Date: {datetime.strptime(data['created_date'], '%Y-%m-%d %H:%M:%S').strftime('%Y-%m-%d %H:%M:%S')}", styles['Heading3']))
+        # -------- FIXED PART (IMPORTANT) --------
+
+        # Alert Name (FULL STRING → process_text)
+        alert_name_text = process_text("Alert Name: " + data['name'])
+        story.append(Paragraph(alert_name_text, styles['Heading3']))
         story.append(Spacer(1, 5))
 
-        # Table of Alert Stats
-        alert_stats = [['Alert Stats', 'Count'],
-                       ['Recipients', data['total_recipients']],
-                       ['Sent', data['sent']],
-                       ['Received', data['received']],
-                       ['Displayed', data['displayed']],
-                       ['Acknowledged', data['acknowledged']],
-                       ['Liked', data['liked']],
-                       ['Not Received', data['not_received']],
-                       ]
-        alert_table = Table(alert_stats, colWidths=[(letter[0] - 2 * inch) / 2.0] * 2)
-        alert_table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#f2f0f5')),
-                                         ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-                                         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                                         ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskhArabic-Bold'),
-                                         ('FONTNAME', (0, 1), (-1, -1), 'NotoNaskhArabic-Regular'),      # Body font (add this line)
-                                         ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
-                                         ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#d6d6d6'))]))
+        # ❌ Date stays English
+        sent_date = datetime.strptime(
+            data['created_date'],
+            '%Y-%m-%d %H:%M:%S'
+        ).strftime('%Y-%m-%d %H:%M:%S')
+
+        story.append(
+            Paragraph(f"Sent Date: {sent_date}", styles['Heading3'])
+        )
+        story.append(Spacer(1, 5))
+
+        # ---------------------------------------
+
+        # Table of Alert Stats (unchanged)
+        alert_stats = [
+            ['Alert Stats', 'Count'],
+            ['Recipients', data['total_recipients']],
+            ['Sent', data['sent']],
+            ['Received', data['received']],
+            ['Displayed', data['displayed']],
+            ['Acknowledged', data['acknowledged']],
+            ['Liked', data['liked']],
+            ['Not Received', data['not_received']],
+        ]
+
+        alert_table = Table(
+            alert_stats,
+            colWidths=[(letter[0] - 2 * inch) / 2.0] * 2
+        )
+
+        alert_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#f2f0f5')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'NotoNaskhArabic-Bold'),
+            ('FONTNAME', (0, 1), (-1, -1), 'NotoNaskhArabic-Regular'),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#d6d6d6')),
+        ]))
+
         for i in range(1, len(alert_stats)):
             bg_color = colors.HexColor('#f4f5f7') if i % 2 == 0 else None
-            alert_table.setStyle(TableStyle([('BACKGROUND', (0, i), (-1, i), bg_color)]))
+            alert_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, i), (-1, i), bg_color)
+            ]))
+
         story.append(alert_table)
         story.append(Spacer(1, 10))
-        html = data.get('html', None)
-        if html:
-            # Read bootstrap.css content
-            with open('utility/bootstrap.css', 'r') as f:
-                bootstrap_css = f.read()
-            
-            html_wrapped = f"""
-            <html>
-            <head>
-            <meta charset="UTF-8">
-            <style>
-            {bootstrap_css}
-            </style>
-            <style>
-            html, body {{
-                margin: 0;
-                padding: 0;
-                height: 100% !important;
-            }}
-            </style>
-            </head>
-            <body>
-            {html}
-            </body>
-            </html>
-            """
-            tmp_image = "/tmp/alert_preview.png"
-            html_to_image(html_wrapped, tmp_image,
-                  width=900, height=800)
-                  
-            tmp_image = "/tmp/alert_preview.png"
-            preview = Image(tmp_image, width=6*inch, height=6.5*inch, kind='proportional')
-            story.append(Spacer(1, 10))
-            story.append(Paragraph("Alert Preview:", styles['Heading3']))
-            story.append(Spacer(1, 5))
-            story.append(preview)
+
         pdf.build(story)
 
     except Exception as e:
-        return ("Error generating report:", str(e), 'Line', str(sys.exc_info()[-1].tb_lineno))
+        return (
+            "Error generating report:",
+            str(e),
+            "Line",
+            str(sys.exc_info()[-1].tb_lineno)
+        )
 
 
 color_list = [
