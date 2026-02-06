@@ -714,20 +714,19 @@ def generate_alert_report(data, output_path):
         # -------- FIXED PART (IMPORTANT) --------
 
         # Alert Name (FULL STRING → process_text)
-        alert_name_text = "Alert Name: " + data['name']
-        alert_name_text = process_text(alert_name_text)
+        alert_name_text = process_text("Alert Name: " + data['name'])
         story.append(Paragraph(alert_name_text, styles['Heading3']))
         story.append(Spacer(1, 5))
 
-        # Sent Date (ENGLISH stays ENGLISH, BiDi fixed)
-        sent_date_value = datetime.strptime(
+        # ❌ Date stays English
+        sent_date = datetime.strptime(
             data['created_date'],
             '%Y-%m-%d %H:%M:%S'
         ).strftime('%Y-%m-%d %H:%M:%S')
 
-        sent_date_text = "Sent Date: " + sent_date_value
-        sent_date_text = process_text(sent_date_text)
-        story.append(Paragraph(sent_date_text, styles['Heading3']))
+        story.append(
+            Paragraph(f"Sent Date: {sent_date}", styles['Heading3'])
+        )
         story.append(Spacer(1, 5))
 
         # ---------------------------------------
