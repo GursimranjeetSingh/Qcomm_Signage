@@ -705,8 +705,12 @@ def generate_alert_report(data, output_path):
         styles['Heading3'].fontName = 'NotoNaskhArabic-Bold' 
 
         # Report title and date
-        name=process_text(data['name'])
-        story.append(Paragraph(f"Alert Name: {name}", styles['Heading3']))
+        story.append(
+            Paragraph(
+                process_text(f"Alert Name: {data['name']}"),
+                styles['Heading3']
+            )
+        )
         story.append(Spacer(1, 5))
         story.append(Paragraph(f"Sent Date: {datetime.strptime(data['created_date'], '%Y-%m-%d %H:%M:%S').strftime('%Y-%m-%d %H:%M:%S')}", styles['Heading3']))
         story.append(Spacer(1, 5))
