@@ -63,19 +63,11 @@ registerFontFamily(
 import arabic_reshaper
 from bidi.algorithm import get_display
 
-ARABIC_RE = re.compile(r'[\u0600-\u06FF]')
-
 def process_text(text):
     try:
-        # 1️⃣ Always decode HTML entities (safe for all text)
-        text = html.unescape(text)
-
-        # 2️⃣ Only reshape if Arabic exists
-        if ARABIC_RE.search(text):
-            text = arabic_reshaper.reshape(text)
-            text = get_display(text)
-
-        return text
+        reshaped = arabic_reshaper.reshape(text)
+        bidi_text = get_display(reshaped)
+        return bidi_text
     except Exception:
         return text
 
