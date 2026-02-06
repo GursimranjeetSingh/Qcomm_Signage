@@ -715,7 +715,9 @@ def generate_alert_report(data, output_path):
 
         # Alert Name (FULL STRING → process_text)
         alert_name_text = process_text("Alert Name: " + data['name'])
+        alert_name = process_text("Alert Name: " + data['name'])
         story.append(Paragraph(alert_name_text, styles['Heading3']))
+        story.append(Paragraph(alert_name, styles['Heading3']))
         story.append(Spacer(1, 5))
 
         # ❌ Date stays English
