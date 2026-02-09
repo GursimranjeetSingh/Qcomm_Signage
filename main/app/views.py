@@ -193,6 +193,7 @@ BASE_DN = "DC=qcomm,DC=lan"
 class LoginViewSet(ViewSet):
     def create(self, request, *args, **kwargs):
         try:
+            
             username = request.data['username']
             password = request.data['password']
             device_id = request.data['device_id']

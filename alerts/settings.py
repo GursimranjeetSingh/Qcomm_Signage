@@ -152,35 +152,13 @@ import os
 # }
 
 
-# Access the values
-DB_NAME = mysql_config.get('NAME')
-DB_USER = mysql_config.get('USER')
-DB_PASSWORD = mysql_config.get('PASSWORD')
-DB_HOST = mysql_config.get('HOST')
-DB_PORT = mysql_config.get('PORT')
-
-# Database configuration
+# Use SQLite for local development
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': DB_NAME,
-        'USER': DB_USER,
-        'PASSWORD': DB_PASSWORD,
-        'HOST': DB_HOST,
-        'PORT': DB_PORT,
-        'CONN_MAX_AGE': 600,
-        'OPTIONS': {
-            'charset': 'utf8mb4',
-        },
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
     }
 }
-
-# DATABASES = {
-#     "default": {
-#         "ENGINE": "django.db.backends.sqlite3",
-#         "NAME": BASE_DIR / "db.sqlite3",
-#     }
-# }
 
 # Password validation
 # https://docs.djangoproject.com/en/4.0/ref/settings/#auth-password-validators

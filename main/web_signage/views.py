@@ -1,7 +1,7 @@
 from datetime import timedelta
 import os
 from django.http import HttpResponse, StreamingHttpResponse
-from PIL import Image
+# from PIL import Image
 from rest_framework.viewsets import ViewSet,ModelViewSet
 from rest_framework.response import Response
 from alerts.settings import BASE_DIR
@@ -27,11 +27,11 @@ from utility.access_control_list import positive_data, negative_data, positive_d
 from django.utils import timezone
 
 import ssl
-from background_task.models import Task
+# from background_task.models import Task
 import pytz
 from logging import getLogger
 
-from utility.generate_survey_report_pdf import generate_screen_report
+# from utility.generate_survey_report_pdf import generate_screen_report
 
 logger = getLogger(__name__)
 
@@ -1798,7 +1798,8 @@ class DeviceGroupViewSet(ModelViewSet):
             if role != 'administrator':
                 device_groups = json.loads(publisher.policy.device_group)
                 ids_list = [item["id"] for item in device_groups]
-                queryset = queryset.filter(id__in=ids_list)
+                # queryset = queryset.filter(id__in=ids_list)
+                queryset=queryset.filter(Q(id__in=ids_list) | Q(created_by=request.user.id))
 
             # Sort queryset to have parents first, then children
             queryset = queryset.order_by('parent', 'id')
@@ -1835,7 +1836,7 @@ class DeviceGroupViewSet(ModelViewSet):
             if role!='administrator':
                 device_groups=json.loads(publisher.policy.device_group)
                 ids_list = [item["id"] for item in device_groups]
-                queryset=queryset.filter(id__in=ids_list)
+                queryset=queryset.filter(Q(id__in=ids_list) | Q(created_by=request.user.id))
             serializers=DeviceGroupSerializer(queryset, many=True)
             data={
                 'status': True,

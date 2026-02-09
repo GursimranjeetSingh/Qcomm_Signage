@@ -4,7 +4,7 @@ import re
 import pandas as pd
 from background_task.models import Task
 import json
-from .survey_html import generate_survey_html
+# from .survey_html import generate_survey_html
 import base64
 from alerts.settings import SECRET_KEY,BASE_DIR
 import sys
@@ -206,45 +206,45 @@ def find_nth(haystack, needle, n):
         n -= 1
     return start
 
-def resolve_html_image_click_issue(html,href_count=3):
-    replace_marquee=False
-    html_splt=html.split('href=')
-    new_html=''
-    for count,item in enumerate(html_splt):
-        if count<href_count:
-            if count==0:
-                new_html=item
-            else:
-                new_html=new_html+'href='+item
-            continue
-        double_qoute_index=find_nth(item, '"' , 2)
-        url=item[1:double_qoute_index]
-        # print(url)
-        item=item[double_qoute_index:]
-        if href_count==2 or href_count==1: 
-            # new_html=new_html+'style="cursor:pointer; text-decoration: underline;" onclick="url_connect(\\\''+url+'\\\')'+item
-            new_html=new_html+'style="cursor:pointer;" onclick=\\'+chr(39)+'url_connect("'+url+'")\\'+chr(39)+item
-            replace_marquee=True
-        else:
-            new_html=new_html+'style="cursor:pointer;" onclick="url_connect('+chr(39)+url+chr(39)+')'+item
+# def resolve_html_image_click_issue(html,href_count=3):
+#     replace_marquee=False
+#     html_splt=html.split('href=')
+#     new_html=''
+#     for count,item in enumerate(html_splt):
+#         if count<href_count:
+#             if count==0:
+#                 new_html=item
+#             else:
+#                 new_html=new_html+'href='+item
+#             continue
+#         double_qoute_index=find_nth(item, '"' , 2)
+#         url=item[1:double_qoute_index]
+#         # print(url)
+#         item=item[double_qoute_index:]
+#         if href_count==2 or href_count==1: 
+#             # new_html=new_html+'style="cursor:pointer; text-decoration: underline;" onclick="url_connect(\\\''+url+'\\\')'+item
+#             new_html=new_html+'style="cursor:pointer;" onclick=\\'+chr(39)+'url_connect("'+url+'")\\'+chr(39)+item
+#             replace_marquee=True
+#         else:
+#             new_html=new_html+'style="cursor:pointer;" onclick="url_connect('+chr(39)+url+chr(39)+')'+item
 
-    new_html=new_html.replace('<marquee','<marquee onmouseover="this.stop();" onmouseout="this.start();" ')
+#     new_html=new_html.replace('<marquee','<marquee onmouseover="this.stop();" onmouseout="this.start();" ')
     
     
-    new_html=re.sub(" width: \d*vw; height: \d*vh"," width: 100vw; height: 100vh",new_html)
+#     new_html=re.sub(" width: \d*vw; height: \d*vh"," width: 100vw; height: 100vh",new_html)
 
-    return new_html 
+#     return new_html 
 
 
 
-def get_checked_tree(tree):
-    checked = []
-    for item in tree:
-        if item.get('internalChecked', False):
-            checked.append(item['value'])
-        if 'internalChildren' in item:
-            checked.extend(get_checked_tree(item['internalChildren']))
-    return checked
+# def get_checked_tree(tree):
+#     checked = []
+#     for item in tree:
+#         if item.get('internalChecked', False):
+#             checked.append(item['value'])
+#         if 'internalChildren' in item:
+#             checked.extend(get_checked_tree(item['internalChildren']))
+#     return checked
 
 
 

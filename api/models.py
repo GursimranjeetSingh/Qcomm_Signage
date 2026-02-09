@@ -640,7 +640,7 @@ class Publishers(models.Model):
     policy=models.ForeignKey(Policies, on_delete=models.DO_NOTHING, blank=True, null=True)
     enabled=models.BooleanField(default=True, blank=True, null=True)
     interface_language=models.CharField(max_length=100, default='en', blank=True, null=True)
-    start_page=models.CharField(max_length=100, default='dashboard', blank=True, null=True)
+    start_page=models.CharField(max_length=100, default='device', blank=True, null=True)
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
     logins= models.TextField(blank=True, null=True, default='[]')
@@ -1063,10 +1063,13 @@ class DeviceGroup(models.Model):
     refresh_time_seconds=models.IntegerField(default=0, blank=True, null=True)
 
 
+
     default_playlist=models.ForeignKey(ContentPlaylist, on_delete=models.DO_NOTHING, blank=True, null=True)
 
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
+
+    created_by = models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True)
 
 
 class DigitialSignageUsers(models.Model):
@@ -1098,6 +1101,8 @@ class MediaDatabase(models.Model):
     video_width=models.IntegerField(default=0, blank=True, null=True)
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
+
+    created_by=models.ForeignKey(User, on_delete=models.DO_NOTHING, blank=True, null=True, default=None)
 
     class Meta:
         ordering = ['-created_date']

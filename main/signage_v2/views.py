@@ -2,7 +2,7 @@ from datetime import timedelta
 import os
 import uuid
 from PIL import Image
-from rest_framework.viewsets import ViewSet,ModelViewSet
+from rest_framework.viewsets import ModelViewSet
 from rest_framework.response import Response
 from rest_framework import pagination
 from alerts.settings import BASE_DIR
@@ -10,15 +10,17 @@ from api.models import *
 from rest_framework.permissions import IsAuthenticated
 from main.signage_v2.serializers import *
 from rest_framework_simplejwt.tokens import AccessToken
-from django.db.models import Q
+# from django.db.models import Q
 from utility.signage_utility_functions import *
 from moviepy.editor import VideoFileClip
-import mimetypes
-from django.core.files.temp import NamedTemporaryFile
+# import mimetypes
+from tempfile import NamedTemporaryFile
 
 from rest_framework.decorators import action
-from utility.signage_utility_functions import list_details
+# from utility.signage_utility_functions import list_details
 from utility.shrink_ppt import shrink_ppt_text
+from django.db.models import Q
+
 
 # Paths to the three different images
 majors_image_path = os.path.join(BASE_DIR, 'media', 'logos', 'logos.png')
@@ -145,28 +147,37 @@ class MediaDatabaseViewPage(ModelViewSet):
                 })
 
                 # Process the file based on type
-                with NamedTemporaryFile(delete=True) as temp_file:
-                    for chunk in media_file.chunks():
-                        temp_file.write(chunk)
-                    temp_file.flush()
+                temp_path = None
+                try:
+                    with NamedTemporaryFile(delete=False) as temp_file:
+                        temp_path = temp_file.name
+                        for chunk in media_file.chunks():
+                            temp_file.write(chunk)
+                        temp_file.flush()
 
-                    # Handle video processing
-                    if data['media_type'] == 'Video':
+                        # Handle video processing
+                        if data['media_type'] == 'Video':
+                            try:
+                                video_clip = VideoFileClip(temp_file.name)
+                                data['video_length_sec'] = int(video_clip.duration)
+                                video_clip.close()
+                                
+                                vid = cv2.VideoCapture(temp_file.name)
+                                data['video_height'] = int(vid.get(cv2.CAP_PROP_FRAME_HEIGHT))
+                                data['video_width'] = int(vid.get(cv2.CAP_PROP_FRAME_WIDTH))
+                                vid.release()
+                            except Exception as video_error:
+                                data.update({
+                                    'video_length_sec': 0,
+                                    'video_height': 0,
+                                    'video_width': 0
+                                })
+                finally:
+                    if temp_path and os.path.exists(temp_path):
                         try:
-                            video_clip = VideoFileClip(temp_file.name)
-                            data['video_length_sec'] = int(video_clip.duration)
-                            video_clip.close()
-                            
-                            vid = cv2.VideoCapture(temp_file.name)
-                            data['video_height'] = int(vid.get(cv2.CAP_PROP_FRAME_HEIGHT))
-                            data['video_width'] = int(vid.get(cv2.CAP_PROP_FRAME_WIDTH))
-                            vid.release()
-                        except Exception as video_error:
-                            data.update({
-                                'video_length_sec': 0,
-                                'video_height': 0,
-                                'video_width': 0
-                            })
+                            os.remove(temp_path)
+                        except Exception:
+                            pass
 
                 # Save the media object
                 serializer = MediaDatabaseSerializer(data=data)
@@ -512,11 +523,16 @@ class MediaDatabaseViewPage(ModelViewSet):
 
 
             else:
+                publisher=Publishers.objects.filter(user=request.user).first()
+                policy_choice=publisher.policy.publisher_view_rights_choice
                 queryset = MediaDatabase.objects.all()
+                if policy_choice!='all':
+                    queryset = queryset.filter(created_by=request.user.id)
                 # if search:
                 #     queryset = queryset.filter(Q(name__icontains=search))
                 if media_type!='all':
                     queryset = queryset.filter(media_type=media_type)
+
 
                 # Pagination and serialization
                 count = queryset.count()
@@ -638,179 +654,179 @@ class MediaDatabaseViewPage(ModelViewSet):
         
 
 
-class AppViewSet(ModelViewSet):
-    queryset = Apps.objects.all()
-    serializer_class =AppsSerializer
+# class AppViewSet(ModelViewSet):
+#     queryset = Apps.objects.all()
+#     serializer_class =AppsSerializer
 
-    permission_classes = [IsAuthenticated]
+#     permission_classes = [IsAuthenticated]
 
-    @action(detail=False, methods=['post'])
-    def rss(self, request):        
-        try:
-            data = {}
-            for item in request.data:
-                if request.data[item] in ['', None, 'null', 'undefined']:
-                    data[item] = None
-                else:
-                    data[item] = request.data[item]
+#     @action(detail=False, methods=['post'])
+#     def rss(self, request):        
+#         try:
+#             data = {}
+#             for item in request.data:
+#                 if request.data[item] in ['', None, 'null', 'undefined']:
+#                     data[item] = None
+#                 else:
+#                     data[item] = request.data[item]
 
-            serializer = RssSerializer(data=data)
-            if serializer.is_valid():
-                rss_instance = serializer.save()
+#             serializer = RssSerializer(data=data)
+#             if serializer.is_valid():
+#                 rss_instance = serializer.save()
 
-                # Create an entry in Apps model
-                Apps.objects.create(
-                    app_type=rss_instance.app_type,
-                    app_name=rss_instance.name,
-                    rss=rss_instance
-                )
+#                 # Create an entry in Apps model
+#                 Apps.objects.create(
+#                     app_type=rss_instance.app_type,
+#                     app_name=rss_instance.name,
+#                     rss=rss_instance
+#                 )
 
-                # Success response
-                data = {
-                    'status': True,
-                    'message': 'Success',
-                    'token': token_refresh(request),
-                    'data': serializer.data
-                }
-                return Response(data)
-            else:
-                # Validation error response
-                data = {
-                    'status': False,
-                    'message': 'Some Error Occurred',
-                    'token': token_refresh(request),
-                    'error': serializer.errors
-                }
-                return Response(data)
-        except Exception as e:
-            # Exception handling response
-            data = {
-                'status': False,
-                'message': 'Some Error Occurred',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
+#                 # Success response
+#                 data = {
+#                     'status': True,
+#                     'message': 'Success',
+#                     'token': token_refresh(request),
+#                     'data': serializer.data
+#                 }
+#                 return Response(data)
+#             else:
+#                 # Validation error response
+#                 data = {
+#                     'status': False,
+#                     'message': 'Some Error Occurred',
+#                     'token': token_refresh(request),
+#                     'error': serializer.errors
+#                 }
+#                 return Response(data)
+#         except Exception as e:
+#             # Exception handling response
+#             data = {
+#                 'status': False,
+#                 'message': 'Some Error Occurred',
+#                 'token': token_refresh(request),
+#                 'line_number': sys.exc_info()[-1].tb_lineno,
+#                 'error': str(e)
+#             }
+#             return Response(data)
         
-    @action(detail=False, methods=['post'])
-    def ppt(self, request):
-        try:
-            data = {}
-            for item in request.data:
-                if request.data[item] in ['', None, 'null', 'undefined']:
-                    data[item] = None
-                else:
-                    data[item] = request.data[item]
+#     @action(detail=False, methods=['post'])
+#     def ppt(self, request):
+#         try:
+#             data = {}
+#             for item in request.data:
+#                 if request.data[item] in ['', None, 'null', 'undefined']:
+#                     data[item] = None
+#                 else:
+#                     data[item] = request.data[item]
 
-            serializer = PptSerializer(data=data)
-            if serializer.is_valid():
-                ppt_instance = serializer.save()
+#             serializer = PptSerializer(data=data)
+#             if serializer.is_valid():
+#                 ppt_instance = serializer.save()
 
-                file=ppt_instance.ppt_file
-                # Create thumbnail for this file
+#                 file=ppt_instance.ppt_file
+#                 # Create thumbnail for this file
         
 
-                # Create an entry in Apps model
-                Apps.objects.create(
-                    app_type=ppt_instance.app_type,
-                    app_name=ppt_instance.name,
-                    ppt=ppt_instance
-                )
+#                 # Create an entry in Apps model
+#                 Apps.objects.create(
+#                     app_type=ppt_instance.app_type,
+#                     app_name=ppt_instance.name,
+#                     ppt=ppt_instance
+#                 )
 
-                # Success response
-                data = {
-                    'status': True,
-                    'message': 'Success',
-                    'token': token_refresh(request),
-                    'data': serializer.data
-                }
-                return Response(data)
-            else:
-                # Validation error response
-                data = {
-                    'status': False,
-                    'message': 'Some Error Occurred',
-                    'token': token_refresh(request),
-                    'error': serializer.errors
-                }
-                return Response(data)
-        except Exception as e:
-            # Exception handling response
-            data = {
-                'status': False,
-                'message': 'Some Error Occurred',
-                'token': token_refresh(request),
-                'line_number': sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
-
-
+#                 # Success response
+#                 data = {
+#                     'status': True,
+#                     'message': 'Success',
+#                     'token': token_refresh(request),
+#                     'data': serializer.data
+#                 }
+#                 return Response(data)
+#             else:
+#                 # Validation error response
+#                 data = {
+#                     'status': False,
+#                     'message': 'Some Error Occurred',
+#                     'token': token_refresh(request),
+#                     'error': serializer.errors
+#                 }
+#                 return Response(data)
+#         except Exception as e:
+#             # Exception handling response
+#             data = {
+#                 'status': False,
+#                 'message': 'Some Error Occurred',
+#                 'token': token_refresh(request),
+#                 'line_number': sys.exc_info()[-1].tb_lineno,
+#                 'error': str(e)
+#             }
+#             return Response(data)
 
 
-    @action(detail=False, methods=['get'])
-    def basic_details(self, request):
-        """
-        Custom action to provide basic details of the RSS app.
-        """
-        return Response({"status": True, "data": list_details})
+
+
+#     @action(detail=False, methods=['get'])
+#     def basic_details(self, request):
+#         """
+#         Custom action to provide basic details of the RSS app.
+#         """
+#         return Response({"status": True, "data": list_details})
     
 
-    @action(detail=False, methods=['get'])
-    def apps_list(self, request):
-        try:
-            queryset=self.get_queryset()
-            search=request.query_params.get('search',None)
-            type=request.query_params.get('type','all')
-            if type!='all':
-                queryset=queryset.filter(app_type=type)
+#     @action(detail=False, methods=['get'])
+#     def apps_list(self, request):
+#         try:
+#             queryset=self.get_queryset()
+#             search=request.query_params.get('search',None)
+#             type=request.query_params.get('type','all')
+#             if type!='all':
+#                 queryset=queryset.filter(app_type=type)
 
-            if search=='' or search==None or search=='None':
-                search=None
+#             if search=='' or search==None or search=='None':
+#                 search=None
             
-            if search:
-                queryset=queryset.filter(app_name__icontains=search)
-            page = self.paginate_queryset(queryset)
-            serializer = self.get_serializer(page, many=True)
-            count=queryset.count()
+#             if search:
+#                 queryset=queryset.filter(app_name__icontains=search)
+#             page = self.paginate_queryset(queryset)
+#             serializer = self.get_serializer(page, many=True)
+#             count=queryset.count()
 
-            data={
-                'status': True,
-                'message': 'Success',
-                'token': token_refresh(request),
-                'data': serializer.data,
-                'count': count,
-            }
-            return Response(data)
-        except Exception as e:
-            # Handle any unexpected errors
-            return Response({
-                "status": False,
-                "message": "Some error occurred.",
-                "error": str(e),
-                "line_number": sys.exc_info()[-1].tb_lineno
-            })
+#             data={
+#                 'status': True,
+#                 'message': 'Success',
+#                 'token': token_refresh(request),
+#                 'data': serializer.data,
+#                 'count': count,
+#             }
+#             return Response(data)
+#         except Exception as e:
+#             # Handle any unexpected errors
+#             return Response({
+#                 "status": False,
+#                 "message": "Some error occurred.",
+#                 "error": str(e),
+#                 "line_number": sys.exc_info()[-1].tb_lineno
+#             })
         
-    def destroy(self, request, *args, **kwargs):
-        try:
-            instance=self.get_object()
-            instance.delete()
-            data={
-                'status': True,
-                'token' : token_refresh(request),
-                'message': 'Success',
-            }
-            return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'token' : token_refresh(request),
-                'message': 'Some Error Occured',
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
+#     def destroy(self, request, *args, **kwargs):
+#         try:
+#             instance=self.get_object()
+#             instance.delete()
+#             data={
+#                 'status': True,
+#                 'token' : token_refresh(request),
+#                 'message': 'Success',
+#             }
+#             return Response(data)
+#         except Exception as e:
+#             data={
+#                 'status': False,
+#                 'token' : token_refresh(request),
+#                 'message': 'Some Error Occured',
+#                 'line_number':sys.exc_info()[-1].tb_lineno,
+#                 'error': str(e)
+#             }
+#             return Response(data)
 
     
 

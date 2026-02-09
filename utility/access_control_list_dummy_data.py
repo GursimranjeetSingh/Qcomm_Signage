@@ -212,7 +212,7 @@ negative_data_original=[
         ]
 
 
-negative_data=[
+negative_data_old=[
             {
                 'name' : 'Alerts',
                 'value' : 'alerts_',
@@ -674,7 +674,7 @@ positive_data=[
 
         ]
 
-positive_data_modified = [
+positive_data_modified_old = [
     {
         'name': 'Alerts',
         'value': 'alerts_',
@@ -867,4 +867,92 @@ positive_data_modified = [
         'approve': True,
         'type':'signage',
     }
+]
+
+
+
+
+
+
+
+negative_data=[
+    {
+        'name' : 'Groups',
+        'value' : 'device_groups',
+        'create': False,
+        'edit': False,
+        'delete': False,
+        'view': False,
+        'type':'signage',
+    },
+    {
+        'name' : 'Playlist',
+        'value' : 'playlist',
+        'create': False,
+        'edit': False,
+        'delete': False,
+        'view': False,
+        'type':'signage',
+    },
+    {
+        'name' : 'Devices',
+        'value' : 'devices',
+        'create': False,
+        'edit': False,
+        'delete': False,
+        'view': False,
+        'type':'signage',
+    },
+    {
+        'name' : 'Zones',
+        'value' : 'zones',
+        'create': False,
+        'edit': False,
+        'delete': False,
+        'view': False,
+        'type':'signage',
+    },            
+
+]
+
+
+
+positive_data_modified=[
+    {
+        'name' : 'Groups',
+        'value' : 'device_groups',
+        'create': True,
+        'edit': True,
+        'delete': True,
+        'view': True,
+        'type':'signage',
+    },
+    {
+        'name' : 'Playlist',
+        'value' : 'playlist',
+        'create': True,
+        'edit': True,
+        'delete': True,
+        'view': True,
+        'type':'signage',
+    },
+    {
+        'name' : 'Devices',
+        'value' : 'devices',
+        'create': True,
+        'edit': True,
+        'delete': True,
+        'view': True,
+        'type':'signage',
+    },
+    {
+        'name' : 'Zones',
+        'value' : 'zones',
+        'create': True,
+        'edit': True,
+        'delete': True,
+        'view': True,
+        'type':'signage',
+    },            
+
 ]
