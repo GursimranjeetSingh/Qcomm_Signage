@@ -1,6 +1,6 @@
 from email.message import EmailMessage
 import random
-import re
+# import re
 import pandas as pd
 # from background_task.models import Task
 import json
@@ -15,13 +15,13 @@ from api.models import *
 from rest_framework import serializers
 from datetime import datetime,timedelta
 import numpy as np
-import requests
+# import requests
 from utility.background_tasks import *
 from main.web.serializers import AlertSkinsSerializer,PoliciesSerializer,ImportLocalUsersSerializer, Local_Company_Branch_Serializer
 import os
 from django.conf import settings
-from django.utils.dateparse import parse_datetime
-from bs4 import BeautifulSoup
+# from django.utils.dateparse import parse_datetime
+# from bs4 import BeautifulSoup
 
 
 # from alerts.settings import EMAIL_PASSWORD,API_PASSWORD
