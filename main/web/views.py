@@ -27,20 +27,20 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 # import operator
 from django.db.models import Q
 from django.utils import timezone
-from django.core.cache import cache
+# from django.core.cache import cache
 from utility.access_control_list_dummy_data import positive_data, negative_data, positive_data_modified
 # from rest_framework import pagination
 # import math
-from pathlib import Path
+# from pathlib import Path
 # import shutil
 import requests
 import smtplib
 # import jwt
-import clicksend_client
-from clicksend_client import VoiceMessage
+# import clicksend_client
+# from clicksend_client import VoiceMessage
 from utility.utility_functions import *
 # from utility.generate_survey_report_pdf import generate_report,generate_alert_report,generate_rsvp_report,generate_survey_report_excel,generate_rsvp_report_excel
-import ast
+# import ast
 # from rest_framework.pagination import PageNumberPagination
 # from PIL import Image
 import pandas as pd
@@ -297,736 +297,6 @@ class LogoutViewSet(ViewSet):
             return Response(data)
 
 
-            
-data_list=[{
-  "name": "Urgent Message",
-  "header_bar_height": 10,
-  "footer_text": "Effective Communications, Simplified",
-  "show_alert_title": True,
-  "created_at": "2024-07-12T11:41:33.125133+04:00",
-  "footer_text_color": "#000000",
-  "header_background_color": "#fbb74b",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "LEADERSHIP COMMUNICATION",
-  "new_footer_image": "https://devsignagebe.qcomm.co/media/alerts/footer_frame.png",
-  "alert_background_image": "https://devsignagebe.qcomm.co/media/alerts/dubai-water_XozLqwN.png",
-  "footer_background_color": "#ffffff",
-  "header_text_color": "#ffffff",
-  "header_logo_height": 10,
-  "alternate_footer_image": "https://devsignagebe.qcomm.co/media/alerts/Product-Regular_AZdIm7Y.png",
-  "footer_logo_height": 7,
-  "team_image_boolean": True,
-  "header_custom_message_font_color": "14",
-  "border_thickness": 0,
-  "info_logo": "https://devsignagebe.qcomm.co/media/alerts/emergency.png",
-  "footer_bar_height": 10,
-  "alert_background_color": "#ffffff",
-  "show_footer_logo": True,
-  "team_image_align": "header-top-left",
-  "new_logo": "https://devsignagebe.qcomm.co/media/alerts/Dewa_round_logo.jpg",
-  "border_color": "#fbb74b",
-  "footer_background_image": "https://devsignagebe.qcomm.co/media/alerts/qcomm.new-removebg-preview_1_bFXIlIE.png",
-  "updated_at": "2024-08-02T13:40:54.330702+04:00",
-  "header_logo_width": 10,
-  "footer_logo_width": 10,
-  "footer_font_size": 12,
-  "footer_align": "left",
-  "team_image": "https://devsignagebe.qcomm.co/media/alerts/userss.png",
-  "show_alert_footer": False,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": False,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "50",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": None,
-  "ticker_border_thickness": 0,
-  "ticker_border_color": None,
-  "ticker_header_logo": None,
-  "ticker_background_color": None,
-  "ticker_body_text_color": None,
-  "skin_type": "PopupAlert"
-},
-{
-  "name": "Default",
-  "header_bar_height": 10,
-  "footer_text": "Effective Communications, Simplified",
-  "show_alert_title": False,
-  "created_at": "2024-07-12T11:41:33.226609+04:00",
-  "footer_text_color": "#000000",
-  "header_background_color": "#48cef0",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "EMPLOYEE MILESTONES",
-  "new_footer_image": "https://devsignagebe.qcomm.co/media/alerts/footer_frame.png",
-  "alert_background_image": "https://devsignagebe.qcomm.co/media/alerts/2_be_innovations_logo-removebg-preview_1euZwFG.png",
-  "footer_background_color": "#ffffff00",
-  "header_text_color": "#ffffff",
-  "header_logo_height": 10,
-  "alternate_footer_image": "https://devsignagebe.qcomm.co/media/alerts/dewa_white_lines.png",
-  "footer_logo_height": 0,
-  "team_image_boolean": False,
-  "header_custom_message_font_color": "12",
-  "border_thickness": 0,
-  "info_logo": "https://devsignagebe.qcomm.co/media/alerts/send.png",
-  "footer_bar_height": 10,
-  "alert_background_color": "#ffffff",
-  "show_footer_logo": True,
-  "team_image_align": "header-top-left",
-  "new_logo": "https://devsignagebe.qcomm.co/media/alerts/new_logo.png",
-  "border_color": "#48cef0",
-  "footer_background_image": "https://devsignagebe.qcomm.co/media/alerts/qcomm-logo_Mvvuzx5.jpg",
-  "updated_at": "2024-08-01T12:23:58.222741+04:00",
-  "header_logo_width": 10,
-  "footer_logo_width": 10,
-  "footer_font_size": 14,
-  "footer_align": "right",
-  "team_image": "https://devsignagebe.qcomm.co/media/alerts/user1-alert.png",
-  "show_alert_footer": True,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": False,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "45",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": None,
-  "ticker_border_thickness": 0,
-  "ticker_border_color": None,
-  "ticker_header_logo": None,
-  "ticker_background_color": None,
-  "ticker_body_text_color": None,
-  "skin_type": "PopupAlert"
-},
-{
-  "name": "Blue",
-  "header_bar_height": 10,
-  "footer_text": "Effective Communications, Simplified",
-  "show_alert_title": False,
-  "created_at": "2024-07-12T11:41:33.250482+04:00",
-  "footer_text_color": "#000000",
-  "header_background_color": "#4886f0",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "IMPORTANT ALERT",
-  "new_footer_image": "https://devsignagebe.qcomm.co/media/alerts/footer_frame.png",
-  "alert_background_image": "https://devsignagebe.qcomm.co/media/alerts/2blogo_gy6Dsg5.png",
-  "footer_background_color": "#ffffff00",
-  "header_text_color": "#ffffff",
-  "header_logo_height": 10,
-  "alternate_footer_image": "https://devsignagebe.qcomm.co/media/alerts/dewa_white_lines.png",
-  "footer_logo_height": 0,
-  "team_image_boolean": False,
-  "header_custom_message_font_color": "12",
-  "border_thickness": 0,
-  "info_logo": "https://devsignagebe.qcomm.co/media/alerts/warning.png",
-  "footer_bar_height": 10,
-  "alert_background_color": "#ffffff",
-  "show_footer_logo": True,
-  "team_image_align": "header-top-left",
-  "new_logo": "https://devsignagebe.qcomm.co/media/alerts/new_logo.png",
-  "border_color": "#4886f0",
-  "footer_background_image": "https://devsignagebe.qcomm.co/media/alerts/qcomm.new-removebg-preview_1_GraRyMh.png",
-  "updated_at": "2024-08-01T12:23:54.442991+04:00",
-  "header_logo_width": 10,
-  "footer_logo_width": 10,
-  "footer_font_size": 14,
-  "footer_align": "right",
-  "team_image": "https://devsignagebe.qcomm.co/media/alerts/bulb-alert.png",
-  "show_alert_footer": True,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": False,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "45",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": None,
-  "ticker_border_thickness": 0,
-  "ticker_border_color": None,
-  "ticker_header_logo": None,
-  "ticker_background_color": None,
-  "ticker_body_text_color": None,
-  "skin_type": "PopupAlert"
-},
-{
-  "name": "White",
-  "header_bar_height": 10,
-  "footer_text": "Effective Communications, Simplified",
-  "show_alert_title": False,
-  "created_at": "2024-07-12T11:41:33.274407+04:00",
-  "footer_text_color": "#000000",
-  "header_background_color": "#fb4b4b",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "CRITICAL ALERT",
-  "new_footer_image": "https://devsignagebe.qcomm.co/media/alerts/footer_frame.png",
-  "alert_background_image": "https://devsignagebe.qcomm.co/media/alerts/dubai-bg-remv_66lpMjz.png",
-  "footer_background_color": "#ffffff00",
-  "header_text_color": "#ffffff",
-  "header_logo_height": 10,
-  "alternate_footer_image": "https://devsignagebe.qcomm.co/media/alerts/transparent-DW_9idkOoI.png",
-  "footer_logo_height": 0,
-  "team_image_boolean": False,
-  "header_custom_message_font_color": "#ffffff00",
-  "border_thickness": 0,
-  "info_logo": "https://devsignagebe.qcomm.co/media/alerts/checked.png",
-  "footer_bar_height": 10,
-  "alert_background_color": "#ffffff",
-  "show_footer_logo": True,
-  "team_image_align": "header-top-left",
-  "new_logo": "https://devsignagebe.qcomm.co/media/alerts/new_logo.png",
-  "border_color": "#00838f",
-  "footer_background_image": "https://devsignagebe.qcomm.co/media/alerts/qcomm.new-removebg-preview_1_tNphNEB.png",
-  "updated_at": "2024-08-01T12:23:49.461854+04:00",
-  "header_logo_width": 10,
-  "footer_logo_width": 10,
-  "footer_font_size": 14,
-  "footer_align": "right",
-  "team_image": "https://devsignagebe.qcomm.co/media/alerts/exclamation_Alert.png",
-  "show_alert_footer": True,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": False,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "45",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": "#000000",
-  "ticker_border_thickness": 0,
-  "ticker_border_color": None,
-  "ticker_header_logo": None,
-  "ticker_background_color": None,
-  "ticker_body_text_color": None,
-  "skin_type": "PopupAlert"
-},
-{
-  "name": "HR Message",
-  "header_bar_height": 10,
-  "footer_text": "Regards, HR Director",
-  "show_alert_title": False,
-  "created_at": "2024-07-12T11:41:33.297361+04:00",
-  "footer_text_color": "#0c0c0c",
-  "header_background_color": "#5b5b5b",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "Message from HR",
-  "new_footer_image": None,
-  "alert_background_image": None,
-  "footer_background_color": "#ffffff",
-  "header_text_color": "#ffffff",
-  "header_logo_height": 10,
-  "alternate_footer_image": None,
-  "footer_logo_height": 10,
-  "team_image_boolean": False,
-  "header_custom_message_font_color": "16",
-  "border_thickness": 0,
-  "info_logo": None,
-  "footer_bar_height": 10,
-  "alert_background_color": "#fff",
-  "show_footer_logo": True,
-  "team_image_align": "header-top-left",
-  "new_logo": None,
-  "border_color": "#5b5b5b",
-  "footer_background_image": "https://devsignagebe.qcomm.co/media/alerts/qcomm.new-removebg-preview_1_nhr3IjN.png",
-  "updated_at": "2024-07-30T09:25:02.617784+04:00",
-  "header_logo_width": 10,
-  "footer_logo_width": 10,
-  "footer_font_size": 12,
-  "footer_align": "left",
-  "team_image": "https://devsignagebe.qcomm.co/media/alerts/lock-alert.png",
-  "show_alert_footer": False,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": False,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "45",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": "#000000",
-  "ticker_border_thickness": 0,
-  "ticker_border_color": None,
-  "ticker_header_logo": None,
-  "ticker_background_color": None,
-  "ticker_body_text_color": None,
-  "skin_type": "PopupAlert"
-},
-{
-  "name": "Cyber Security",
-  "header_bar_height": 10,
-  "footer_text": "Test",
-  "show_alert_title": False,
-  "created_at": "2024-07-14T15:12:32.276316+04:00",
-  "footer_text_color": "#eae2e2",
-  "header_background_color": "#cbcbce",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "Cyber Thought of the Day",
-  "new_footer_image": None,
-  "alert_background_image": None,
-  "footer_background_color": "#ecb3b3",
-  "header_text_color": "#0c0c0c",
-  "header_logo_height": 5,
-  "alternate_footer_image": None,
-  "footer_logo_height": 5,
-  "team_image_boolean": False,
-  "header_custom_message_font_color": "16",
-  "border_thickness": 0,
-  "info_logo": None,
-  "footer_bar_height": 10,
-  "alert_background_color": "#fff",
-  "show_footer_logo": False,
-  "team_image_align": "header-top-left",
-  "new_logo": None,
-  "border_color": "#17d6e7",
-  "footer_background_image": "https://devsignagebe.qcomm.co/media/alerts/qcomm.new-removebg-preview_1_EF35Jxu.png",
-  "updated_at": "2024-08-01T12:23:37.444737+04:00",
-  "header_logo_width": 9,
-  "footer_logo_width": 10,
-  "footer_font_size": 12,
-  "footer_align": "left",
-  "team_image": "https://devsignagebe.qcomm.co/media/alerts/modern-technology-cybersecurity-icon-pack-free-png.webp",
-  "show_alert_footer": False,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": True,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "45",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": "#000000",
-  "ticker_border_thickness": 0,
-  "ticker_border_color": None,
-  "ticker_header_logo": None,
-  "ticker_background_color": None,
-  "ticker_body_text_color": None,
-  "skin_type": "PopupAlert"
-},
-{
-  "name": "IT infra",
-  "header_bar_height": 10,
-  "footer_text": None,
-  "show_alert_title": False,
-  "created_at": "2024-07-14T16:22:51.684365+04:00",
-  "footer_text_color": "#0c0c0c",
-  "header_background_color": "#44ceb2",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "IT Infra Maintenance",
-  "new_footer_image": None,
-  "alert_background_image": None,
-  "footer_background_color": "#ffffff",
-  "header_text_color": "#0c0c0c",
-  "header_logo_height": 10,
-  "alternate_footer_image": None,
-  "footer_logo_height": 10,
-  "team_image_boolean": False,
-  "header_custom_message_font_color": "16",
-  "border_thickness": 0,
-  "info_logo": None,
-  "footer_bar_height": 10,
-  "alert_background_color": "#fff",
-  "show_footer_logo": False,
-  "team_image_align": "header-top-left",
-  "new_logo": None,
-  "border_color": "#00838f",
-  "footer_background_image": None,
-  "updated_at": "2024-08-01T12:23:41.345208+04:00",
-  "header_logo_width": 10,
-  "footer_logo_width": 10,
-  "footer_font_size": 12,
-  "footer_align": "left",
-  "team_image": "https://devsignagebe.qcomm.co/media/alerts/331923-P9V2QO-670-removebg-preview.png",
-  "show_alert_footer": False,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": False,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "45",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": "#000000",
-  "ticker_border_thickness": 0,
-  "ticker_border_color": None,
-  "ticker_header_logo": None,
-  "ticker_background_color": None,
-  "ticker_body_text_color": None,
-  "skin_type": "PopupAlert"
-},
-{
-  "name": "IT infra Ticker",
-  "header_bar_height": 10,
-  "footer_text": "",
-  "show_alert_title": False,
-  "created_at": "2024-07-24T16:06:50.414366+04:00",
-  "footer_text_color": "#0c0c0c",
-  "header_background_color": "#00838f",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "",
-  "new_footer_image": None,
-  "alert_background_image": None,
-  "footer_background_color": "#ffffff",
-  "header_text_color": "#0c0c0c",
-  "header_logo_height": 10,
-  "alternate_footer_image": None,
-  "footer_logo_height": 10,
-  "team_image_boolean": False,
-  "header_custom_message_font_color": "",
-  "border_thickness": 5,
-  "info_logo": None,
-  "footer_bar_height": 10,
-  "alert_background_color": "#fff",
-  "show_footer_logo": True,
-  "team_image_align": "header-top-left",
-  "new_logo": None,
-  "border_color": "#00838f",
-  "footer_background_image": None,
-  "updated_at": "2024-07-25T08:09:15.747264+04:00",
-  "header_logo_width": 10,
-  "footer_logo_width": 10,
-  "footer_font_size": 10,
-  "footer_align": "left",
-  "team_image": None,
-  "show_alert_footer": False,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": False,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "50",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": "#000000",
-  "ticker_border_thickness": 0,
-  "ticker_border_color": "",
-  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/331923-P9V2QO-670-removebg-preview_CxqAwKH.png",
-  "ticker_background_color": "#44ceb2",
-  "ticker_body_text_color": "#ffffff",
-  "skin_type": "TickerAlert"
-},
-{
-  "name": "Cyber Security Ticker",
-  "header_bar_height": 10,
-  "footer_text": "",
-  "show_alert_title": False,
-  "created_at": "2024-07-24T16:09:38.274470+04:00",
-  "footer_text_color": "#0c0c0c",
-  "header_background_color": "#00838f",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "",
-  "new_footer_image": None,
-  "alert_background_image": None,
-  "footer_background_color": "#ffffff",
-  "header_text_color": "#0c0c0c",
-  "header_logo_height": 10,
-  "alternate_footer_image": None,
-  "footer_logo_height": 10,
-  "team_image_boolean": False,
-  "header_custom_message_font_color": "",
-  "border_thickness": 5,
-  "info_logo": None,
-  "footer_bar_height": 10,
-  "alert_background_color": "#fff",
-  "show_footer_logo": True,
-  "team_image_align": "header-top-left",
-  "new_logo": None,
-  "border_color": "#00838f",
-  "footer_background_image": None,
-  "updated_at": "2024-08-01T14:29:30.021121+04:00",
-  "header_logo_width": 10,
-  "footer_logo_width": 10,
-  "footer_font_size": 10,
-  "footer_align": "left",
-  "team_image": None,
-  "show_alert_footer": False,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": False,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "50",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": "#000000",
-  "ticker_border_thickness": 0,
-  "ticker_border_color": "",
-  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/modern-technology-cybersecurity-icon-pack-free-png_ZpK7K4f.webp",
-  "ticker_background_color": "#cbcbce",
-  "ticker_body_text_color": "#000000",
-  "skin_type": "TickerAlert"
-},
-{
-  "name": "HR Message Ticker",
-  "header_bar_height": 10,
-  "footer_text": "",
-  "show_alert_title": False,
-  "created_at": "2024-07-24T16:10:38.567396+04:00",
-  "footer_text_color": "#0c0c0c",
-  "header_background_color": "#00838f",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "",
-  "new_footer_image": None,
-  "alert_background_image": None,
-  "footer_background_color": "#ffffff",
-  "header_text_color": "#0c0c0c",
-  "header_logo_height": 10,
-  "alternate_footer_image": None,
-  "footer_logo_height": 10,
-  "team_image_boolean": False,
-  "header_custom_message_font_color": "",
-  "border_thickness": 5,
-  "info_logo": None,
-  "footer_bar_height": 10,
-  "alert_background_color": "#fff",
-  "show_footer_logo": True,
-  "team_image_align": "header-top-left",
-  "new_logo": None,
-  "border_color": "#00838f",
-  "footer_background_image": None,
-  "updated_at": "2024-07-25T08:09:31.395295+04:00",
-  "header_logo_width": 10,
-  "footer_logo_width": 10,
-  "footer_font_size": 10,
-  "footer_align": "left",
-  "team_image": None,
-  "show_alert_footer": False,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": False,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "50",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": "#000000",
-  "ticker_border_thickness": 0,
-  "ticker_border_color": "",
-  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/lock-alert_dSIIw1B.png",
-  "ticker_background_color": "#5b5b5b",
-  "ticker_body_text_color": "#ffffff",
-  "skin_type": "TickerAlert"
-},
-{
-  "name": "Critical Alert Ticker",
-  "header_bar_height": 10,
-  "footer_text": "",
-  "show_alert_title": False,
-  "created_at": "2024-07-24T16:12:22.803579+04:00",
-  "footer_text_color": "#0c0c0c",
-  "header_background_color": "#00838f",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "",
-  "new_footer_image": None,
-  "alert_background_image": None,
-  "footer_background_color": "#ffffff",
-  "header_text_color": "#0c0c0c",
-  "header_logo_height": 10,
-  "alternate_footer_image": None,
-  "footer_logo_height": 10,
-  "team_image_boolean": False,
-  "header_custom_message_font_color": "",
-  "border_thickness": 5,
-  "info_logo": None,
-  "footer_bar_height": 10,
-  "alert_background_color": "#fff",
-  "show_footer_logo": True,
-  "team_image_align": "header-top-left",
-  "new_logo": None,
-  "border_color": "#00838f",
-  "footer_background_image": None,
-  "updated_at": "2024-08-02T11:57:22.199295+04:00",
-  "header_logo_width": 10,
-  "footer_logo_width": 10,
-  "footer_font_size": 10,
-  "footer_align": "left",
-  "team_image": None,
-  "show_alert_footer": False,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": False,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "50",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": "#000000",
-  "ticker_border_thickness": 0,
-  "ticker_border_color": "",
-  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/exclamation_Alert_XQpZ12b.png",
-  "ticker_background_color": "#fb4b4b",
-  "ticker_body_text_color": "#ffffff",
-  "skin_type": "TickerAlert"
-},
-{
-  "name": "Important Alert Ticker",
-  "header_bar_height": 10,
-  "footer_text": "",
-  "show_alert_title": False,
-  "created_at": "2024-07-24T16:12:57.098260+04:00",
-  "footer_text_color": "#0c0c0c",
-  "header_background_color": "#00838f",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "",
-  "new_footer_image": None,
-  "alert_background_image": None,
-  "footer_background_color": "#ffffff",
-  "header_text_color": "#0c0c0c",
-  "header_logo_height": 10,
-  "alternate_footer_image": None,
-  "footer_logo_height": 10,
-  "team_image_boolean": False,
-  "header_custom_message_font_color": "",
-  "border_thickness": 5,
-  "info_logo": None,
-  "footer_bar_height": 10,
-  "alert_background_color": "#fff",
-  "show_footer_logo": True,
-  "team_image_align": "header-top-left",
-  "new_logo": None,
-  "border_color": "#00838f",
-  "footer_background_image": None,
-  "updated_at": "2024-07-25T08:09:07.528882+04:00",
-  "header_logo_width": 10,
-  "footer_logo_width": 10,
-  "footer_font_size": 10,
-  "footer_align": "left",
-  "team_image": None,
-  "show_alert_footer": False,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": False,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "50",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": "#000000",
-  "ticker_border_thickness": 0,
-  "ticker_border_color": "",
-  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/bulb-alert_6kT7qof.png",
-  "ticker_background_color": "#4886f0",
-  "ticker_body_text_color": "#ffffff",
-  "skin_type": "TickerAlert"
-},
-{
-  "name": "Employee Milestone Ticker",
-  "header_bar_height": 10,
-  "footer_text": "",
-  "show_alert_title": False,
-  "created_at": "2024-07-24T16:13:36.454792+04:00",
-  "footer_text_color": "#0c0c0c",
-  "header_background_color": "#00838f",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "",
-  "new_footer_image": None,
-  "alert_background_image": None,
-  "footer_background_color": "#ffffff",
-  "header_text_color": "#0c0c0c",
-  "header_logo_height": 10,
-  "alternate_footer_image": None,
-  "footer_logo_height": 10,
-  "team_image_boolean": False,
-  "header_custom_message_font_color": "",
-  "border_thickness": 5,
-  "info_logo": None,
-  "footer_bar_height": 10,
-  "alert_background_color": "#fff",
-  "show_footer_logo": True,
-  "team_image_align": "header-top-left",
-  "new_logo": None,
-  "border_color": "#00838f",
-  "footer_background_image": None,
-  "updated_at": "2024-07-24T16:13:54.072067+04:00",
-  "header_logo_width": 10,
-  "footer_logo_width": 10,
-  "footer_font_size": 10,
-  "footer_align": "left",
-  "team_image": None,
-  "show_alert_footer": False,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": False,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "50",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": "#000000",
-  "ticker_border_thickness": 0,
-  "ticker_border_color": "",
-  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/user1-alert_FmS33Gb.png",
-  "ticker_background_color": "#48cef0",
-  "ticker_body_text_color": "#ffffff",
-  "skin_type": "TickerAlert"
-},
-{
-  "name": "Leader Communication Ticker",
-  "header_bar_height": 10,
-  "footer_text": "",
-  "show_alert_title": False,
-  "created_at": "2024-07-24T16:14:26.743789+04:00",
-  "footer_text_color": "#0c0c0c",
-  "header_background_color": "#00838f",
-  "show_header_logo": True,
-  "created_by": None,
-  "header_custom_message": "",
-  "new_footer_image": None,
-  "alert_background_image": None,
-  "footer_background_color": "#ffffff",
-  "header_text_color": "#0c0c0c",
-  "header_logo_height": 10,
-  "alternate_footer_image": None,
-  "footer_logo_height": 10,
-  "team_image_boolean": False,
-  "header_custom_message_font_color": "",
-  "border_thickness": 5,
-  "info_logo": None,
-  "footer_bar_height": 10,
-  "alert_background_color": "#fff",
-  "show_footer_logo": True,
-  "team_image_align": "header-top-left",
-  "new_logo": None,
-  "border_color": "#00838f",
-  "footer_background_image": None,
-  "updated_at": "2024-07-25T10:06:40.492814+04:00",
-  "header_logo_width": 10,
-  "footer_logo_width": 10,
-  "footer_font_size": 10,
-  "footer_align": "left",
-  "team_image": None,
-  "show_alert_footer": False,
-  "enable_custom_header_width": True,
-  "enable_custom_header_height": False,
-  "enable_custom_footer_width": True,
-  "enable_custom_footer_height": False,
-  "enable_ticker_custom_header_width": True,
-  "enable_ticker_custom_header_height": True,
-  "enable_ticker_custom_width": "50",
-  "enable_ticker_custom_height": "50",
-  "body_text_color": "#000000",
-  "ticker_border_thickness": 0,
-  "ticker_border_color": "#81e8f2",
-  "ticker_header_logo": "https://devsignagebe.qcomm.co/media/alerts/userss_a8oL1z2.png",
-  "ticker_background_color": "#fbb74b",
-  "ticker_body_text_color": "#ffffff",
-  "skin_type": "TickerAlert"
-}]
-
 
 
 class LoginViewSet(ViewSet):
@@ -1082,9 +352,9 @@ class LoginViewSet(ViewSet):
 
 
     def create(self, request):
-        background_tasks=background_tasks_check()
+        # background_tasks=background_tasks_check()
         check_for_empty_database()
-        check_for_empty_skins(data_list)
+        # check_for_empty_skins(data_list)
         show_info=False
         try:
             username = request.data.get('username')
@@ -1197,24 +467,24 @@ class LoginViewSet(ViewSet):
                 policy['access_control_list'] = json.dumps(filtered_data)
 
 
-            alert_skin_choice=policy['alert_skin_choice']
-            alert_skin_id_list=policy['alert_skin_id_list']
+            # alert_skin_choice=policy['alert_skin_choice']
+            # alert_skin_id_list=policy['alert_skin_id_list']
 
-            if policy['role']=='publisher':
-                if alert_skin_choice=='selected':
-                    id_list=[]
-                    skins_list=alert_skin_id_list
-                    if skins_list=='' or skins_list==None or skins_list=='[]' or skins_list=='undefined':
-                        skins_list=[]
-                    else:
-                        skins_list=json.loads(alert_skin_id_list)
-                    for skin in skins_list:
-                        if skin.get('selected',False):
-                            id_list.append(skin.get('id',0))
-                else:
-                    id_list=[5,4,3,2,1]
-            else:
-                id_list=[5,4,3,2,1]
+            # if policy['role']=='publisher':
+            #     if alert_skin_choice=='selected':
+            #         id_list=[]
+            #         skins_list=alert_skin_id_list
+            #         if skins_list=='' or skins_list==None or skins_list=='[]' or skins_list=='undefined':
+            #             skins_list=[]
+            #         else:
+            #             skins_list=json.loads(alert_skin_id_list)
+            #         for skin in skins_list:
+            #             if skin.get('selected',False):
+            #                 id_list.append(skin.get('id',0))
+            #     else:
+            #         id_list=[5,4,3,2,1]
+            # else:
+            #     id_list=[5,4,3,2,1]
             
 
     
@@ -1293,8 +563,8 @@ class LoginViewSet(ViewSet):
                     'show_info':show_info,
                     'policy': policy,
                     'settings' : SettingsSerializer(settings).data,
-                    'skin_id_lists':id_list,
-                    'background_tasks': background_tasks,
+                    # 'skin_id_lists':id_list,
+                    # 'background_tasks': background_tasks,
                     'default_settings' : default_settings,
                     'user': {
                         'id': user.id,
@@ -1304,7 +574,7 @@ class LoginViewSet(ViewSet):
                         'interface_language': interface_language,
                     },
                 }
-            print("hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",data)
+            # print("hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",data)
             return Response(data)
         
         except Exception as e:
@@ -10400,58 +9670,7 @@ class SettingsViewSet(ModelViewSet):
             }
             return Response(data)
 
-    @action(methods=['post'], detail=False)
-    def send_test_voice_message(self,request):
-        try:
-            data=request.data
-
-            settings=DefaultSettings.objects.get(id=1)
-            default_text_to_call_number=settings.default_text_to_call_number
-
-            configuration = clicksend_client.Configuration()
-            configuration.username = data.get('username','')
-            configuration.password = data.get('api-key','')
-
-            
-            api_instance = clicksend_client.VoiceApi(clicksend_client.ApiClient(configuration))
-            
-            voice_message=VoiceMessage(
-                        body='Hi, This is a test message to check voice call alerts functionality in DeskNotify. Thank you, Have a good day',
-                        to=default_text_to_call_number,
-                        lang="en-us",
-                        voice="female",
-                        custom_string="Desk Notify",
-                        require_input=1,
-                        country="india")
-                
-            voice_messages = clicksend_client.VoiceMessageCollection(messages=[voice_message]) 
-            api_response = api_instance.voice_send_post(voice_messages)
-            dc=ast.literal_eval(api_response)
-            response=dc['data']['messages'][0]['status']
-            data={
-                'status': True,
-                'token' : token_refresh(request),
-                'message': response
-            }
-            return Response(data)
-        
-        except Exception as e:
-            if 'Reason: Unauthorized' in str(e):
-                data={
-                    'status': True,
-                    'token' : token_refresh(request),
-                    'message': 'Unauthorized'
-
-                }
-                return Response(data)
-            data={
-                'status': False,
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'message': 'Voice Message Request Failed',
-                'error': str(e)
-            }
-            return Response(data)
+    
 
     @action(methods=['post'], detail=False)
     def delete_client_auto_update_file(self,request):
@@ -12483,37 +11702,37 @@ class ReportsViewSet(ModelViewSet):
         }
         return Response(data)
         
-    @action(detail=False, methods=['get'])
-    def call_reports(self, request, *args, **kwargs):
-        try:
-            sheet_id = "13jVR_Q_w_jP5W1s2tVnkCfSv1HXT0FKKcIa_h6x1RKU"
-            gid = "954971853"  # usually 0 for the first sheet
+    # @action(detail=False, methods=['get'])
+    # def call_reports(self, request, *args, **kwargs):
+    #     try:
+    #         sheet_id = "13jVR_Q_w_jP5W1s2tVnkCfSv1HXT0FKKcIa_h6x1RKU"
+    #         gid = "954971853"  # usually 0 for the first sheet
 
-            csv_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&gid={gid}"
+    #         csv_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&gid={gid}"
 
-            df = pd.read_csv(csv_url)
-            json_data=df.to_json(orient='records', lines=True)
-            #covert to list of dicts
-            data = [json.loads(line) for line in json_data.splitlines()]
-            for item in data:
-                item['call_time'] = item['Call Time']
+    #         df = pd.read_csv(csv_url)
+    #         json_data=df.to_json(orient='records', lines=True)
+    #         #covert to list of dicts
+    #         data = [json.loads(line) for line in json_data.splitlines()]
+    #         for item in data:
+    #             item['call_time'] = item['Call Time']
             
-            data={
-                'status': True,
-                'token' : token_refresh(request),
-                'message': 'Success',
-                'data': data
-            }
-            return Response(data)
-        except Exception as e:
-            data={
-                'status': False,
-                'message': 'Some Error Occured',
-                'token' : token_refresh(request),
-                'line_number':sys.exc_info()[-1].tb_lineno,
-                'error': str(e)
-            }
-            return Response(data)
+    #         data={
+    #             'status': True,
+    #             'token' : token_refresh(request),
+    #             'message': 'Success',
+    #             'data': data
+    #         }
+    #         return Response(data)
+    #     except Exception as e:
+    #         data={
+    #             'status': False,
+    #             'message': 'Some Error Occured',
+    #             'token' : token_refresh(request),
+    #             'line_number':sys.exc_info()[-1].tb_lineno,
+    #             'error': str(e)
+    #         }
+    #         return Response(data)
 
 
     @action(detail=False, methods=['get'])
