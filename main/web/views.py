@@ -45,7 +45,7 @@ from utility.utility_functions import *
 # from PIL import Image
 import pandas as pd
 # import ssl
-from background_task.models import Task
+# from background_task.models import Task
 # import pytz
 from logging import getLogger
 
@@ -12712,10 +12712,10 @@ class Info(ViewSet):
 
 from rest_framework import serializers
 
-class TaskSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Task
-        fields = '__all__'
+# class TaskSerializer(serializers.ModelSerializer):
+#     class Meta:
+#         model = Task
+#         fields = '__all__'
 
 
 class Hello(APIView):
