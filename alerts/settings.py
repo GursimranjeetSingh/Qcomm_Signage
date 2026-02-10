@@ -69,7 +69,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'drf_api_logger',
     'api',
-    'django_extensions',
+    # 'django_extensions',
     # 'versatileimagefield',
 ]
 
