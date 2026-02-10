@@ -18,10 +18,10 @@ from api.models import *
 from .serializers import *
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, AllowAny
-from django.utils.decorators import method_decorator
-from django.views.decorators.csrf import csrf_exempt
-from alerts.settings import BASE_DIR, get_org_tree, set_org_tree
-from ldap3 import Server, Connection, ALL, SUBTREE, ALL_ATTRIBUTES, Tls
+# from django.utils.decorators import method_decorator
+# from django.views.decorators.csrf import csrf_exempt
+# from alerts.settings import BASE_DIR, get_org_tree, set_org_tree
+# from ldap3 import Server, Connection, ALL, SUBTREE, ALL_ATTRIBUTES, Tls
 # from utility.background_tasks import create_alert,set_available_alerts_in_alerts_for_users_boolean_list,run_sync, schedule_alert_initiater, send_mail, send_message, send_voice_call, expire_alerts, make_user_online, update_alerts_for_user_table
 # from functools import reduce
 # import operator

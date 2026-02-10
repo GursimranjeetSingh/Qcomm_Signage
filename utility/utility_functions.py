@@ -2,7 +2,7 @@ from email.message import EmailMessage
 import random
 import re
 import pandas as pd
-from background_task.models import Task
+# from background_task.models import Task
 import json
 # from .survey_html import generate_survey_html
 import base64
@@ -28,22 +28,22 @@ from bs4 import BeautifulSoup
 
 
 
-def add_audio_tag_in_body(html,path):
-    # use beuatiful soup to add audio tag in div with id body-text 
-    soup = BeautifulSoup(html, 'html.parser')
-    body_div = soup.find('div', {'id': 'body-text'})
-    if body_div:
-        audio_tag = soup.new_tag('audio', controls=True)
-        audio_tag['src'] = path
-        #autoplay 
-        #margin top 10 px
-        audio_tag['style'] = 'margin-top: 10px;'
-        audio_tag['autoplay'] = True
-        #loop 
-        audio_tag['loop'] = True
-        body_div.append(audio_tag)
+# def add_audio_tag_in_body(html,path):
+#     # use beuatiful soup to add audio tag in div with id body-text 
+#     soup = BeautifulSoup(html, 'html.parser')
+#     body_div = soup.find('div', {'id': 'body-text'})
+#     if body_div:
+#         audio_tag = soup.new_tag('audio', controls=True)
+#         audio_tag['src'] = path
+#         #autoplay 
+#         #margin top 10 px
+#         audio_tag['style'] = 'margin-top: 10px;'
+#         audio_tag['autoplay'] = True
+#         #loop 
+#         audio_tag['loop'] = True
+#         body_div.append(audio_tag)
     
-    return str(soup)
+#     return str(soup)
         
         
     
@@ -282,194 +282,194 @@ def convert_time(from_date, to_date):
     
 
 
-def add_alertid_to_alerts_for_users_boolean_list(alert_id, eligible_users,broadcast):
-    # alerts_for_users=AlertsForUser.objects.all()
-    usernames_to_update=[]
-    user_objects_to_update=[]
-    if broadcast:
-        usernames_with_alert_id_list=AlertsForUser.objects.all().values_list('username','alert_id_list')
-        users=AlertsForUser.objects.all()
+# def add_alertid_to_alerts_for_users_boolean_list(alert_id, eligible_users,broadcast):
+#     # alerts_for_users=AlertsForUser.objects.all()
+#     usernames_to_update=[]
+#     user_objects_to_update=[]
+#     if broadcast:
+#         usernames_with_alert_id_list=AlertsForUser.objects.all().values_list('username','alert_id_list')
+#         users=AlertsForUser.objects.all()
         
-        for index,user in enumerate(users):
-            alert_id_list=usernames_with_alert_id_list[index][1]
-            alert_id_list=json.loads(alert_id_list)
-            if alert_id not in alert_id_list:
-                alert_id_list.append(alert_id)
-                user.alert_id_list=json.dumps(alert_id_list)
-                usernames_to_update.append(usernames_with_alert_id_list[index][0])
-                user_objects_to_update.append(user)
+#         for index,user in enumerate(users):
+#             alert_id_list=usernames_with_alert_id_list[index][1]
+#             alert_id_list=json.loads(alert_id_list)
+#             if alert_id not in alert_id_list:
+#                 alert_id_list.append(alert_id)
+#                 user.alert_id_list=json.dumps(alert_id_list)
+#                 usernames_to_update.append(usernames_with_alert_id_list[index][0])
+#                 user_objects_to_update.append(user)
         
-        AlertsForUser.objects.bulk_update(user_objects_to_update,['alert_id_list'])
-        ClientsList.objects.filter(logon_name__in=usernames_to_update).update(has_alert=True,has_alert_mobile=True)
+#         AlertsForUser.objects.bulk_update(user_objects_to_update,['alert_id_list'])
+#         ClientsList.objects.filter(logon_name__in=usernames_to_update).update(has_alert=True,has_alert_mobile=True)
             
-    else:
-        stripped_usernames=[]
-        for user in eligible_users:
-            user=user.strip('-')
-            stripped_usernames.append(user)
+#     else:
+#         stripped_usernames=[]
+#         for user in eligible_users:
+#             user=user.strip('-')
+#             stripped_usernames.append(user)
 
-        filter_users=AlertsForUser.objects.filter(username__in=stripped_usernames).values_list('username','alert_id_list')
-        user_objects=AlertsForUser.objects.filter(username__in=stripped_usernames)
+#         filter_users=AlertsForUser.objects.filter(username__in=stripped_usernames).values_list('username','alert_id_list')
+#         user_objects=AlertsForUser.objects.filter(username__in=stripped_usernames)
 
-        usernames_to_update=[]
-        user_objects_to_update=[]
-
-
-        for index,user in enumerate(user_objects):
-            alert_id_list=filter_users[index][1]
-            alert_id_list=json.loads(alert_id_list)
-            if alert_id not in alert_id_list:
-                alert_id_list.append(alert_id)
-                user.alert_id_list=json.dumps(alert_id_list)
-                usernames_to_update.append(filter_users[index][0])
-                user_objects_to_update.append(user)
-
-        AlertsForUser.objects.bulk_update(user_objects_to_update,['alert_id_list'])
-        ClientsList.objects.filter(logon_name__in=usernames_to_update).update(has_alert=True,has_alert_mobile=True)
+#         usernames_to_update=[]
+#         user_objects_to_update=[]
 
 
+#         for index,user in enumerate(user_objects):
+#             alert_id_list=filter_users[index][1]
+#             alert_id_list=json.loads(alert_id_list)
+#             if alert_id not in alert_id_list:
+#                 alert_id_list.append(alert_id)
+#                 user.alert_id_list=json.dumps(alert_id_list)
+#                 usernames_to_update.append(filter_users[index][0])
+#                 user_objects_to_update.append(user)
+
+#         AlertsForUser.objects.bulk_update(user_objects_to_update,['alert_id_list'])
+#         ClientsList.objects.filter(logon_name__in=usernames_to_update).update(has_alert=True,has_alert_mobile=True)
 
 
 
 
 
-def check_password(password):
-    settings=Settings.objects.get(id=1)
-    if settings.password_policy_enabled:
-        if len(password)<settings.password_policy_min_length:
-            return {'status': False, 'message': 'Password must be at least '+str(settings.password_policy_min_length)+' characters long'}
+
+
+# def check_password(password):
+#     settings=Settings.objects.get(id=1)
+#     if settings.password_policy_enabled:
+#         if len(password)<settings.password_policy_min_length:
+#             return {'status': False, 'message': 'Password must be at least '+str(settings.password_policy_min_length)+' characters long'}
         
 
-        if len(password)>settings.password_policy_max_length:
-            return {'status': False, 'message': 'Password must be less than '+str(settings.password_policy_max_length)+' characters long'}
+#         if len(password)>settings.password_policy_max_length:
+#             return {'status': False, 'message': 'Password must be less than '+str(settings.password_policy_max_length)+' characters long'}
 
-        digits_count=0
-        lower_count=0
-        upper_count=0
-        symbol_count=0
-        for char in password:
-            if char.isdigit():
-                digits_count+=1
-            elif char.islower():
-                lower_count+=1
-            elif char.isupper():
-                upper_count+=1
-            else:
-                symbol_count+=1
+#         digits_count=0
+#         lower_count=0
+#         upper_count=0
+#         symbol_count=0
+#         for char in password:
+#             if char.isdigit():
+#                 digits_count+=1
+#             elif char.islower():
+#                 lower_count+=1
+#             elif char.isupper():
+#                 upper_count+=1
+#             else:
+#                 symbol_count+=1
             
 
-        if digits_count<settings.password_policy_min_digit:
-            return {'status': False, 'message': 'Password must contain at least '+str(settings.password_policy_min_digit)+' digits'}
+#         if digits_count<settings.password_policy_min_digit:
+#             return {'status': False, 'message': 'Password must contain at least '+str(settings.password_policy_min_digit)+' digits'}
         
-        if upper_count<settings.password_policy_min_upper_case:
-            return {'status': False, 'message': 'Password must contain at least '+str(settings.password_policy_min_upper_case)+' uppercase letters'}
+#         if upper_count<settings.password_policy_min_upper_case:
+#             return {'status': False, 'message': 'Password must contain at least '+str(settings.password_policy_min_upper_case)+' uppercase letters'}
         
-        if lower_count<settings.password_policy_min_lower_case:
-            return {'status': False, 'message': 'Password must contain at least '+str(settings.password_policy_min_lower_case)+' lowercase letters'}
+#         if lower_count<settings.password_policy_min_lower_case:
+#             return {'status': False, 'message': 'Password must contain at least '+str(settings.password_policy_min_lower_case)+' lowercase letters'}
         
-        if symbol_count<settings.password_policy_min_symbol:
-            return {'status': False, 'message': 'Password must contain at least '+str(settings.password_policy_min_symbol)+' symbols'}
+#         if symbol_count<settings.password_policy_min_symbol:
+#             return {'status': False, 'message': 'Password must contain at least '+str(settings.password_policy_min_symbol)+' symbols'}
         
-        return {'status': True, 'message': 'Password is valid'}
+#         return {'status': True, 'message': 'Password is valid'}
 
-    else:
-        return {'status':True,'message':'Password policy is not enabled'}
-
-
+#     else:
+#         return {'status':True,'message':'Password policy is not enabled'}
 
 
-def background_tasks_check():
-    tasks=Task.objects.all()
-    background_tasks=[]
 
-    if not tasks.filter(Q(verbose_name="schedule_alert_initiater") | Q(task_name__icontains="schedule_alert_initiater")).exists():
-        schedule_alert_initiater(repeat=600, priority=5, repeat_until=None, verbose_name="schedule_alert_initiater")
-        background_tasks.append("schedule_alert_initiater")
+
+# def background_tasks_check():
+#     tasks=Task.objects.all()
+#     background_tasks=[]
+
+#     if not tasks.filter(Q(verbose_name="schedule_alert_initiater") | Q(task_name__icontains="schedule_alert_initiater")).exists():
+#         schedule_alert_initiater(repeat=600, priority=5, repeat_until=None, verbose_name="schedule_alert_initiater")
+#         background_tasks.append("schedule_alert_initiater")
     
 
-    if not tasks.filter(Q(verbose_name="expire_alerts")|Q(task_name__icontains="expire_alerts")).exists():
-        expire_alerts(repeat=600, priority=5 ,repeat_until=None, verbose_name="expire_alerts")
-        background_tasks.append("expire_alerts")
+#     if not tasks.filter(Q(verbose_name="expire_alerts")|Q(task_name__icontains="expire_alerts")).exists():
+#         expire_alerts(repeat=600, priority=5 ,repeat_until=None, verbose_name="expire_alerts")
+#         background_tasks.append("expire_alerts")
     
-    if not tasks.filter(Q(verbose_name="update_alerts_for_user_table")| Q(task_name__icontains="update_alerts_for_user_table")).exists():
-        update_alerts_for_user_table(repeat=1800, priority=5 ,repeat_until=None, verbose_name="update_alerts_for_user_table")
-        background_tasks.append("update_alerts_for_user_table")
-
-    
-    if not tasks.filter(Q(verbose_name="set_available_alerts_in_alerts_for_users_boolean_list")|Q(task_name__icontains="set_available_alerts_in_alerts_for_users_boolean_list")).exists():
-        set_available_alerts_in_alerts_for_users_boolean_list(repeat=240, priority=5 ,repeat_until=None, verbose_name="set_available_alerts_in_alerts_for_users_boolean_list")
-        background_tasks.append("set_available_alerts_in_alerts_for_users_boolean_list")
+#     if not tasks.filter(Q(verbose_name="update_alerts_for_user_table")| Q(task_name__icontains="update_alerts_for_user_table")).exists():
+#         update_alerts_for_user_table(repeat=1800, priority=5 ,repeat_until=None, verbose_name="update_alerts_for_user_table")
+#         background_tasks.append("update_alerts_for_user_table")
 
     
-    if not tasks.filter(Q(verbose_name="postponed_alerts_notification_sender")|Q(task_name__icontains="postponed_alerts_notification_sender")).exists():
-        postponed_alerts_notification_sender(repeat=120, priority=5 ,repeat_until=None, verbose_name="postponed_alerts_notification_sender")
-        background_tasks.append("postponed_alerts_notification_sender")
+#     if not tasks.filter(Q(verbose_name="set_available_alerts_in_alerts_for_users_boolean_list")|Q(task_name__icontains="set_available_alerts_in_alerts_for_users_boolean_list")).exists():
+#         set_available_alerts_in_alerts_for_users_boolean_list(repeat=240, priority=5 ,repeat_until=None, verbose_name="set_available_alerts_in_alerts_for_users_boolean_list")
+#         background_tasks.append("set_available_alerts_in_alerts_for_users_boolean_list")
 
-    # reset_license_count run daily 
-    if not tasks.filter(Q(verbose_name="reset_license_count")|Q(task_name__icontains="reset_license_count")).exists():
-        reset_license_count(repeat=86400, priority=5 ,repeat_until=None, verbose_name="reset_license_count")
-        background_tasks.append("reset_license_count")
     
-    return background_tasks
+#     if not tasks.filter(Q(verbose_name="postponed_alerts_notification_sender")|Q(task_name__icontains="postponed_alerts_notification_sender")).exists():
+#         postponed_alerts_notification_sender(repeat=120, priority=5 ,repeat_until=None, verbose_name="postponed_alerts_notification_sender")
+#         background_tasks.append("postponed_alerts_notification_sender")
+
+#     # reset_license_count run daily 
+#     if not tasks.filter(Q(verbose_name="reset_license_count")|Q(task_name__icontains="reset_license_count")).exists():
+#         reset_license_count(repeat=86400, priority=5 ,repeat_until=None, verbose_name="reset_license_count")
+#         background_tasks.append("reset_license_count")
+    
+#     return background_tasks
 
 
 
-def check_for_empty_skins(data_list):
-    queryset = AlertSkins.objects.all()
-    if queryset.count() < 1:
-        for data in data_list:        
-            alert_skin = AlertSkins(
-                name=data.get('name'),
-                header_bar_height=data.get('header_bar_height'),
-                footer_text=data.get('footer_text'),
-                show_alert_title=data.get('show_alert_title'),
-                created_at=parse_datetime(data.get('created_at')),
-                footer_text_color=data.get('footer_text_color'),
-                header_background_color=data.get('header_background_color'),
-                show_header_logo=data.get('show_header_logo'),
-                created_by=data.get('created_by'),
-                header_custom_message=data.get('header_custom_message'),
-                new_footer_image=data.get('new_footer_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('new_footer_image') else None,
-                alert_background_image=data.get('alert_background_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('alert_background_image') else None,
-                footer_background_color=data.get('footer_background_color'),
-                header_text_color=data.get('header_text_color'),
-                header_logo_height=data.get('header_logo_height'),
-                alternate_footer_image=data.get('alternate_footer_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('alternate_footer_image') else None,
-                footer_logo_height=data.get('footer_logo_height'),
-                team_image_boolean=data.get('team_image_boolean'),
-                header_custom_message_font_color=data.get('header_custom_message_font_color'),
-                border_thickness=data.get('border_thickness'),
-                info_logo=data.get('info_logo').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('info_logo') else None,
-                footer_bar_height=data.get('footer_bar_height'),
-                alert_background_color=data.get('alert_background_color'),
-                show_footer_logo=data.get('show_footer_logo'),
-                team_image_align=data.get('team_image_align'),
-                new_logo=data.get('new_logo').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('new_logo') else None,
-                border_color=data.get('border_color'),
-                footer_background_image=data.get('footer_background_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('footer_background_image') else None,
-                updated_at=parse_datetime(data.get('updated_at')),
-                header_logo_width=data.get('header_logo_width'),
-                footer_logo_width=data.get('footer_logo_width'),
-                footer_font_size=data.get('footer_font_size'),
-                footer_align=data.get('footer_align'),
-                team_image=data.get('team_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('team_image') else None,
-                show_alert_footer=data.get('show_alert_footer'),
-                enable_custom_header_width=data.get('enable_custom_header_width'),
-                enable_custom_header_height=data.get('enable_custom_header_height'),
-                enable_custom_footer_width=data.get('enable_custom_footer_width'),
-                enable_custom_footer_height=data.get('enable_custom_footer_height'),
-                enable_ticker_custom_header_width=data.get('enable_ticker_custom_header_width'),
-                enable_ticker_custom_header_height=data.get('enable_ticker_custom_header_height'),
-                enable_ticker_custom_width=data.get('enable_ticker_custom_width'),
-                enable_ticker_custom_height=data.get('enable_ticker_custom_height'),
-                body_text_color=data.get('body_text_color'),
-                ticker_border_thickness=data.get('ticker_border_thickness'),
-                ticker_border_color=data.get('ticker_border_color'),
-                ticker_header_logo=data.get('ticker_header_logo').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('ticker_header_logo') else None,
-                ticker_background_color=data.get('ticker_background_color'),
-                ticker_body_text_color=data.get('ticker_body_text_color'),
-                skin_type=data.get('skin_type'))
-            alert_skin.save()
+# def check_for_empty_skins(data_list):
+#     queryset = AlertSkins.objects.all()
+#     if queryset.count() < 1:
+#         for data in data_list:        
+#             alert_skin = AlertSkins(
+#                 name=data.get('name'),
+#                 header_bar_height=data.get('header_bar_height'),
+#                 footer_text=data.get('footer_text'),
+#                 show_alert_title=data.get('show_alert_title'),
+#                 created_at=parse_datetime(data.get('created_at')),
+#                 footer_text_color=data.get('footer_text_color'),
+#                 header_background_color=data.get('header_background_color'),
+#                 show_header_logo=data.get('show_header_logo'),
+#                 created_by=data.get('created_by'),
+#                 header_custom_message=data.get('header_custom_message'),
+#                 new_footer_image=data.get('new_footer_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('new_footer_image') else None,
+#                 alert_background_image=data.get('alert_background_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('alert_background_image') else None,
+#                 footer_background_color=data.get('footer_background_color'),
+#                 header_text_color=data.get('header_text_color'),
+#                 header_logo_height=data.get('header_logo_height'),
+#                 alternate_footer_image=data.get('alternate_footer_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('alternate_footer_image') else None,
+#                 footer_logo_height=data.get('footer_logo_height'),
+#                 team_image_boolean=data.get('team_image_boolean'),
+#                 header_custom_message_font_color=data.get('header_custom_message_font_color'),
+#                 border_thickness=data.get('border_thickness'),
+#                 info_logo=data.get('info_logo').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('info_logo') else None,
+#                 footer_bar_height=data.get('footer_bar_height'),
+#                 alert_background_color=data.get('alert_background_color'),
+#                 show_footer_logo=data.get('show_footer_logo'),
+#                 team_image_align=data.get('team_image_align'),
+#                 new_logo=data.get('new_logo').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('new_logo') else None,
+#                 border_color=data.get('border_color'),
+#                 footer_background_image=data.get('footer_background_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('footer_background_image') else None,
+#                 updated_at=parse_datetime(data.get('updated_at')),
+#                 header_logo_width=data.get('header_logo_width'),
+#                 footer_logo_width=data.get('footer_logo_width'),
+#                 footer_font_size=data.get('footer_font_size'),
+#                 footer_align=data.get('footer_align'),
+#                 team_image=data.get('team_image').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('team_image') else None,
+#                 show_alert_footer=data.get('show_alert_footer'),
+#                 enable_custom_header_width=data.get('enable_custom_header_width'),
+#                 enable_custom_header_height=data.get('enable_custom_header_height'),
+#                 enable_custom_footer_width=data.get('enable_custom_footer_width'),
+#                 enable_custom_footer_height=data.get('enable_custom_footer_height'),
+#                 enable_ticker_custom_header_width=data.get('enable_ticker_custom_header_width'),
+#                 enable_ticker_custom_header_height=data.get('enable_ticker_custom_header_height'),
+#                 enable_ticker_custom_width=data.get('enable_ticker_custom_width'),
+#                 enable_ticker_custom_height=data.get('enable_ticker_custom_height'),
+#                 body_text_color=data.get('body_text_color'),
+#                 ticker_border_thickness=data.get('ticker_border_thickness'),
+#                 ticker_border_color=data.get('ticker_border_color'),
+#                 ticker_header_logo=data.get('ticker_header_logo').replace("https://devsignagebe.qcomm.co/media/", "") if data.get('ticker_header_logo') else None,
+#                 ticker_background_color=data.get('ticker_background_color'),
+#                 ticker_body_text_color=data.get('ticker_body_text_color'),
+#                 skin_type=data.get('skin_type'))
+#             alert_skin.save()
 
 
 
