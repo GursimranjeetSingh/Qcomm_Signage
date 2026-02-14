@@ -457,7 +457,7 @@ def send_security_alerts(body,request,admin_user_id,severity):
             intozi_users_list=integration_data.intozi_users_list
             intozi_groups_list=integration_data.intozi_groups_list
             intozi_high_priority_alert=integration_data.intozi_high_priority_alert
-            intozi_acknowledgement_required=integration_data.intozi_acknowledgement_required
+            intozi_acknowledgement_required=False
             intozi_self_distructive=integration_data.intozi_self_distructive
             intozi_auto_close=integration_data.intozi_auto_close
             intozi_auto_close_time=integration_data.intozi_auto_close_time
@@ -465,7 +465,7 @@ def send_security_alerts(body,request,admin_user_id,severity):
             intozi_lifetime_given=integration_data.intozi_lifetime_given
             intozi_lifetime=integration_data.intozi_lifetime
             intozi_lifetime_option=integration_data.intozi_lifetime_option
-            intozi_allow_feedback=integration_data.intozi_allow_feedback
+            intozi_allow_feedback=False
             intozi_width=integration_data.intozi_width
             intozi_height=integration_data.intozi_height
             intozi_position=integration_data.intozi_position
