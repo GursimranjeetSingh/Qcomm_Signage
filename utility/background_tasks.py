@@ -2869,7 +2869,7 @@ def run_sync(id):
         if queryset.add_new_items_only:
             # Get all current AD entries before processing
             ad_ou_names = {entry.entry_attributes_as_dict['distinguishedName'][0] for entry in ou_entries}
-            ad_group_names = {entry.entry_attributes_as_dict['name'][0] for entry in group_entries}
+            ad_group_names = {entry.entry_attributes_as_dict['name'][0] for entry in groups_entries}
             
             # Get users after filtering (will be populated later)
             # We'll handle user deletion after user filtering is done
