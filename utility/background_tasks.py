@@ -2867,18 +2867,24 @@ def run_sync(id):
         
         # Resolving User Based Filters
         if queryset.add_new_items_only:
-            temp=AD_Groups.objects.filter(domain=pure_domain).delete()
-            # for item in temp:
-            #     item.delete()
+            # Get all current AD entries before processing
+            ad_ou_names = {entry.entry_attributes_as_dict['distinguishedName'][0] for entry in ou_entries}
+            ad_group_names = {entry.entry_attributes_as_dict['name'][0] for entry in group_entries}
             
-            temp=AD_Users.objects.filter(domain=pure_domain).delete()
-            # for item in temp:
-            #     item.delete()
-
-            temp=AD_OU.objects.filter(domain=pure_domain).delete()
-            # for item in temp:
-            #     item.delete()
-        
+            # Get users after filtering (will be populated later)
+            # We'll handle user deletion after user filtering is done
+            
+            # Delete OUs that no longer exist in AD
+            existing_ous = AD_OU.objects.filter(domain=pure_domain)
+            for ou in existing_ous:
+                if ou.distinguished_name not in ad_ou_names:
+                    ou.delete()
+            
+            # Delete Groups that no longer exist in AD
+            existing_groups = AD_Groups.objects.filter(domain=pure_domain)
+            for group in existing_groups:
+                if group.group_name not in ad_group_names:
+                    group.delete()
 
         queryset=Synchronization.objects.get(id=id)
         queryset.status='Saving Ous in database, Running'
@@ -3045,6 +3051,17 @@ def run_sync(id):
         queryset.status='Saving Users in Database, Running'
         # queryset.running_time=timezone.localtime(timezone.now())
         queryset.save()
+
+        # Handle user deletion for add_new_items_only mode
+        if queryset.add_new_items_only:
+            # Get usernames of filtered users that should exist
+            filtered_usernames = {user['attributes']['sAMAccountName'][0] for user in users}
+            
+            # Delete users that no longer exist in filtered AD results
+            existing_users = AD_Users.objects.filter(domain=pure_domain)
+            for user in existing_users:
+                if user.username not in filtered_usernames:
+                    user.delete()
 
         for user in users:
             try:
