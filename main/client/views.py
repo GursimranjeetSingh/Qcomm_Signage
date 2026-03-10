@@ -12,6 +12,7 @@ import sys
 from django.db.models import Q
 from alerts.settings import BASE_DIR
 from datetime import datetime, timedelta
+from django.utils import timezone
 
 
 
@@ -868,7 +869,7 @@ class ClientPollingViewSet(ViewSet):
             visibleAlerts=request.data.get('visibleAlerts',[])
             alerts_to_stop=[]
             data_to_send=[]
-
+            current_time = timezone.localtime(timezone.now())
 
             if logon_name==None or machine_name==None:
                 data={
@@ -880,79 +881,74 @@ class ClientPollingViewSet(ViewSet):
             if logon_name.endswith('$'):
                 return Response({'status': False, 'message': 'Machine name provided instead of logon name'})
             
-            selected_language_id=''
-            # if len(visibleAlerts)>0:
-            #     alerts=AlertsDataBase.objects.filter(id__in=visibleAlerts).values_list('id','status')
-            #     if len(alerts)==0:
-            #         pass
-            #     else:
-            #         for alert in alerts:
-            #             id=alert[0]
-            #             status=alert[1]
-            #             if status=='Stopped':
-            #                 alerts_to_stop.append(id)
-            alerts_to_stop=AlertsDataBase.objects.filter(status='Stopped').values_list('id', flat=True)
+            # Get stopped alerts (optimized query)
+            alerts_to_stop=list(AlertsDataBase.objects.filter(status='Stopped').values_list('id', flat=True))
             
-            # if len(alerts_to_stop)>0:
-            #     data={
-            #     'status': True,
-            #     'message': 'Success',
-            #     'play_sound': play_sound,
-            #     'alerts_to_stop': alerts_to_stop,
-            #     'data': data_to_send
-            #     }
-            #     return Response(data)
+            # Cache settings to avoid repeated database calls
+            settings_obj = Settings.objects.filter(id=1).first()
+            polling_interval_seconds = settings_obj.client_polling_interval if settings_obj else 180
 
-            ## find machine name in LicenseCount model
-            license_available=LicenseCount.objects.filter(machine_name=machine_name).exists()
-            total_used_license=int(LicenseCount.objects.all().count())
-            if license_available==False:
-                if total_used_license>=major:
+            ## Optimize license check and update
+            license_count = LicenseCount.objects.filter(machine_name=machine_name)
+            license_exists = license_count.exists()
+            
+            if not license_exists:
+                total_used_license = LicenseCount.objects.count()
+                if total_used_license >= major:
                     data={
                         'status': False,
                         'message': 'No License Available',
                         'alerts_to_stop': alerts_to_stop,
                     }
                     return Response(data)
-
-                license=LicenseCount.objects.create(machine_name=machine_name,last_online_time=timezone.localtime(timezone.now()))
-                license.save()
+                LicenseCount.objects.create(machine_name=machine_name, last_online_time=current_time)
             else:
-                license=LicenseCount.objects.filter(machine_name=machine_name).update(last_online_time=timezone.localtime(timezone.now()))
+                license_count.update(last_online_time=current_time)
                 
                 
-            client=ClientsList.objects.filter(logon_name=logon_name).values_list("id", "has_alert","last_online_time")
-            if len(client)>0:
-
-                id_has_alert=client[0]
-                id=id_has_alert[0]
-                has_alert=id_has_alert[1]
-                last_online_time=id_has_alert[2]
-
-
-                if last_online_time==None or timezone.localtime(timezone.now())-last_online_time>timedelta(minutes=4):
-                    ClientsList.objects.filter(id=id).update(last_online_time=timezone.localtime(timezone.now()))
-                
-        
-            else:
-                client=ClientsList.objects.create(logon_name=logon_name,last_online_time=timezone.localtime(timezone.now()))
-                client.save()
+            # Convert to timedelta for comparison
+            polling_interval = timedelta(seconds=polling_interval_seconds)
+            
+            # Check if client exists and update last online time if needed
+            client, created = ClientsList.objects.get_or_create(
+                logon_name=logon_name,
+                defaults={'last_online_time': current_time}
+            )
+            
+            if not created:
+                # Only update if last_online_time is None or older than polling interval
+                if (client.last_online_time is None or 
+                    current_time - client.last_online_time > polling_interval):
+                    client.last_online_time = current_time
+                    client.save(update_fields=['last_online_time'])
 
             
             
             
 
         
-            queryset=AlertsDataBase.objects.filter(status__icontains='Distributing',approved_status='Approved')
-            queryset=queryset.filter(Q(eligible_users_list__contains='-'+logon_name+'-') | Q(eligible_users_list__contains='-'+machine_name+'-') | Q(broadcast=True)).exclude(displayed_users_list__contains='-'+logon_name+'-'+machine_name+'-')
-            queryset=queryset.filter(Q(once_start_date=None,once_end_date=None) | Q(once_start_date__lte=timezone.localtime(timezone.now()),once_end_date__gte=timezone.localtime(timezone.now())))
+            # Optimized query to get only 1 alert with proper ordering and prefetching
+            alert = AlertsDataBase.objects.filter(
+                status__icontains='Distributing',
+                approved_status='Approved'
+            ).filter(
+                Q(eligible_users_list__contains=f'-{logon_name}-') | 
+                Q(eligible_users_list__contains=f'-{machine_name}-') | 
+                Q(broadcast=True)
+            ).exclude(
+                displayed_users_list__contains=f'-{logon_name}-{machine_name}-'
+            ).filter(
+                Q(once_start_date=None, once_end_date=None) | 
+                Q(once_start_date__lte=current_time, once_end_date__gte=current_time)
+            ).select_related(
+                'popup_alert', 'ticker_alert', 'rsvp_alert', 'survey_alert', 'video_alert'
+            ).prefetch_related(
+                'popup_alert__scheduled_data',
+                'ticker_alert__scheduled_data', 
+                'rsvp_alert__scheduled_data'
+            ).first()
 
-            count=''
-            data_to_send=[]
-
-            if len(queryset)==0:
-                # ClientsList.objects.filter(logon_name=logon_name).update(has_alert=False)
-                # AlertsForUser.objects.filter(username=logon_name).update(alert_id_list='[]')
+            if not alert:
                 data={
                     'status': False,
                     'message': 'No Alerts',
@@ -961,129 +957,89 @@ class ClientPollingViewSet(ViewSet):
                 return Response(data)
             
 
-            alert_ids=[]
-            for item in queryset:
-                alert_ids.append(item.id)
-                count=str(item.id)
+            # Helper function to check scheduled data validity
+            def is_scheduled_alert_valid(scheduled_data):
+                if not scheduled_data or scheduled_data == 'null':
+                    return True
+                if not scheduled_data.enabled:
+                    return True
+                if scheduled_data.schedule_choice == 'once':
+                    if scheduled_data.once_start_date and scheduled_data.once_end_date:
+                        return (scheduled_data.once_start_date <= current_time and 
+                               scheduled_data.once_end_date >= current_time)
+                return False
 
-                if item.popup_alert:
-                    serializer=PopupAlertSerializerForClient(item.popup_alert,context={'request': request})
-                    serializer_data=serializer.data
-                    
-                    if serializer_data['high_priority']==False:
-                        if unobtrusive_mode==True:
-                            continue
-                    
-                    if item.popup_alert.scheduled_data==None or item.popup_alert.scheduled_data=='null':
-                        pass
-                    else:
-                        if item.popup_alert.scheduled_data.enabled:
-                            if item.popup_alert.scheduled_data.schedule_choice=='once':
-                                if item.popup_alert.scheduled_data.once_start_date and item.popup_alert.scheduled_data.once_end_date:
-                                    if item.popup_alert.scheduled_data.once_start_date>timezone.localtime(timezone.now()):
-                                        continue
-                                    if item.popup_alert.scheduled_data.once_end_date<timezone.localtime(timezone.now()):
-                                        continue
-                                else:
-                                    continue
-
-                    serializer_data['html']='<script> var logon_name="{}"; var alert_id="{}"; var machine_name="{}"; </script>'.format(logon_name,str(item.id),machine_name)+'''<style>
-                    body {
-                        margin:0px;
-                        }                                                                                                                                                             
-                    </style>'''+serializer_data['html']
+            # Process the single alert
+            alert_ids = [alert.id]
+            serializer_data = None
+            skip_alert = False
+            
+            # Handle different alert types
+            if alert.popup_alert:
+                serializer = PopupAlertSerializerForClient(alert.popup_alert, context={'request': request})
+                serializer_data = serializer.data
+                if serializer_data['high_priority'] == False and unobtrusive_mode == True:
+                    skip_alert = True
+                elif not is_scheduled_alert_valid(alert.popup_alert.scheduled_data):
+                    skip_alert = True
                 
-                elif item.ticker_alert:
+            elif alert.ticker_alert:
+                serializer = TickerAlertForClientSerializer(alert.ticker_alert, context={'request': request})
+                serializer_data = serializer.data
+                if serializer_data['high_priority'] == False and unobtrusive_mode == True:
+                    skip_alert = True
+                elif not is_scheduled_alert_valid(alert.ticker_alert.scheduled_data):
+                    skip_alert = True
                     
-                    serializer=TickerAlertForClientSerializer(item.ticker_alert,context={'request': request})
-                    serializer_data=serializer.data
-                    if serializer_data['high_priority']==False:
-                        if unobtrusive_mode==True:
-                            continue
+            elif alert.rsvp_alert:
+                serializer = RsvpAlertForClientSerializer(alert.rsvp_alert, context={'request': request})
+                serializer_data = serializer.data
+                if serializer_data['high_priority'] == False and unobtrusive_mode == True:
+                    skip_alert = True
+                elif not is_scheduled_alert_valid(alert.rsvp_alert.scheduled_data):
+                    skip_alert = True
                     
-                    if item.ticker_alert.scheduled_data==None or item.ticker_alert.scheduled_data=='null':
-                        pass
-                    else:
-                        if item.ticker_alert.scheduled_data.enabled:
-                            if item.ticker_alert.scheduled_data.schedule_choice=='once':
-                                if item.ticker_alert.scheduled_data.once_start_date and item.ticker_alert.scheduled_data.once_end_date:
-                                    if item.ticker_alert.scheduled_data.once_start_date>timezone.localtime(timezone.now()):
-                                        continue
-                                    if item.ticker_alert.scheduled_data.once_end_date<timezone.localtime(timezone.now()):
-                                        continue
-                                else:
-                                    continue
-
-                    serializer_data['html']='<script> var logon_name="{}"; var alert_id="{}"; var machine_name="{}"; </script>'.format(logon_name,str(item.id),machine_name)+'''<style>
-                    body {
-                        margin:0px;
-                        }                                                                                                                                                        
-                    </style>'''+serializer_data['html']
-                    
-                elif item.rsvp_alert:
-                    
-                    serializer=RsvpAlertForClientSerializer(item.rsvp_alert,context={'request': request})
-                    serializer_data=serializer.data
-                    if serializer_data['high_priority']==False:
-                        if unobtrusive_mode==True:
-                            continue
-
-                    if item.rsvp_alert.scheduled_data==None or item.rsvp_alert.scheduled_data=='null':
-                        pass
-                    else:
-                        if item.rsvp_alert.scheduled_data.enabled:
-                            if item.rsvp_alert.scheduled_data.schedule_choice=='once':
-                                if item.rsvp_alert.scheduled_data.once_start_date and item.rsvp_alert.scheduled_data.once_end_date:
-                                    if item.rsvp_alert.scheduled_data.once_start_date>timezone.localtime(timezone.now()):
-                                        continue
-                                    if item.rsvp_alert.scheduled_data.once_end_date<timezone.localtime(timezone.now()):
-                                        continue
-                                else:
-                                    continue
-                                    
-                    serializer_data['html']='<script> var logon_name="{}"; var alert_id="{}"; var machine_name="{}"; </script>'.format(logon_name,str(item.id),machine_name)+'''<style>
-                    body {
-                        margin:0px;
-                        }                                                                                                                                                        
-                    </style>'''+serializer_data['html']
-                    
-                elif item.survey_alert:
-                    
-                    serializer=SurveyAlertForClientSerializer(item.survey_alert,context={'request': request})
-                    serializer_data=serializer.data
-                    if item.survey_alert.scheduled==True:
-                        if item.survey_alert.schedule_start_date and item.survey_alert.schedule_end_date:
-                            if item.survey_alert.schedule_start_date>timezone.localtime(timezone.now()):
-                                continue
-                            if item.survey_alert.schedule_end_date<timezone.localtime(timezone.now()):
-                                continue
-
-                    serializer_data['html']='<script> var logon_name="{}"; var alert_id="{}"; var machine_name="{}"; </script>'.format(logon_name,str(item.id),machine_name)+serializer_data['html']
-
-                elif item.video_alert:
-                    
-                    serializer=VideoAlertForClientSerializer(item.video_alert,context={'request': request})
-                    serializer_data=serializer.data
-                    if serializer_data['high_priority']==False:
-                        if unobtrusive_mode==True:
-                            continue
-                    serializer_data['html']='<script> var logon_name="{}"; var alert_id="{}"; var machine_name="{}"; </script>'.format(logon_name,str(item.id),machine_name)+'''<style>
-                    body {
-                        margin:0px;
-                        }                                                                                                                                                        
-                    </style>'''+serializer_data['html']
-                
-                
+            elif alert.survey_alert:
+                serializer = SurveyAlertForClientSerializer(alert.survey_alert, context={'request': request})
+                serializer_data = serializer.data
+                if alert.survey_alert.scheduled == True:
+                    if alert.survey_alert.schedule_start_date and alert.survey_alert.schedule_end_date:
+                        if (alert.survey_alert.schedule_start_date > current_time or 
+                           alert.survey_alert.schedule_end_date < current_time):
+                            skip_alert = True
+                            
+            elif alert.video_alert:
+                serializer = VideoAlertForClientSerializer(alert.video_alert, context={'request': request})
+                serializer_data = serializer.data
+                if serializer_data['high_priority'] == False and unobtrusive_mode == True:
+                    skip_alert = True
+            
+            # Return no alerts if we need to skip this alert
+            if skip_alert or not serializer_data:
                 data={
-                    'alert_id': item.id,
-                    'alert_details': serializer_data,
-                    }
-                count=data
-                data_to_send.append(data)
-
-
-                if len(data_to_send)>0:
-                    break
+                    'status': False,
+                    'message': 'No Alerts',
+                    'alerts_to_stop': alerts_to_stop
+                }
+                return Response(data)
+            
+            # Add script and styling to HTML
+            if alert.popup_alert or alert.ticker_alert or alert.video_alert:
+                serializer_data['html'] = (
+                    f'<script> var logon_name="{logon_name}"; var alert_id="{alert.id}"; '
+                    f'var machine_name="{machine_name}"; </script>'
+                    '<style>body { margin:0px; }</style>' + serializer_data['html']
+                )
+            elif alert.survey_alert:
+                serializer_data['html'] = (
+                    f'<script> var logon_name="{logon_name}"; var alert_id="{alert.id}"; '
+                    f'var machine_name="{machine_name}"; </script>' + serializer_data['html']
+                )
+            
+            data_to_send = [{
+                'alert_id': alert.id,
+                'alert_details': serializer_data,
+            }]
 
             
             
