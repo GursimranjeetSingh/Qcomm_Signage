@@ -31,7 +31,7 @@ import ssl
 import pytz
 from logging import getLogger
 
-# from utility.generate_survey_report_pdf import generate_screen_report
+from utility.generate_survey_report_pdf import generate_screen_report
 
 logger = getLogger(__name__)
 

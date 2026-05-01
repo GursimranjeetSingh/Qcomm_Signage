@@ -12176,6 +12176,7 @@ class ReportsViewSet(ModelViewSet):
                 'Type',
             ]
             data=[]
+            previous_sr_no = 0  # Initialize to avoid reference before assignment
             for i,client in enumerate(serializer.data):
                 sr_no=i+1
 
