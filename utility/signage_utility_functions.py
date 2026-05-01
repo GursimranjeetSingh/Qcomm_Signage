@@ -37,8 +37,8 @@ def send_otp_email(email,otp):
     user='d4b5fb3e640d1b7d4a92'
     pwd='myid7KJjplTVxN9YX8fC'
     server='pro.turbo-smtp.com'
-    port=587
-    smtp_use_ssl=False
+    port=465
+    smtp_use_ssl=True
     smtp_use_authentication=True
     smtp_use_tls=True
 
