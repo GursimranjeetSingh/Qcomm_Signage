@@ -1,5 +1,6 @@
 from email.message import EmailMessage
 import random
+import smtplib
 # import re
 import pandas as pd
 # from background_task.models import Task
