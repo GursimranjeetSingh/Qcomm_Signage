@@ -33,10 +33,10 @@ def send_otp_email(email,otp):
     #outlook
     #send otp to email
 
-    FROM = 'support@2binnovations.com'
-    user='support@2binnovations.com'
-    pwd=os.getenv('EMAIL_PASSWORD','')
-    server='smtp.office365.com'
+    FROM = 'noreply@qcomm.co'
+    user='noreply@qcomm.co'
+    pwd='1m!$s1CD7=}@4clr+'
+    server='pro.turbo-smtp.com'
     port=587
     smtp_use_ssl=False
     smtp_use_authentication=True

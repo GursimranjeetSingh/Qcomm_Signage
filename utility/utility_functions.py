@@ -926,10 +926,10 @@ def generate_otp():
 
 
 def send_otp_email(email, otp):
-    FROM = 'support@2binnovations.com'
-    user = 'support@2binnovations.com'
-    pwd='nrytjhrmwznjghlp'
-    server_address = 'smtp.office365.com'
+    FROM = 'noreply@qcomm.co'
+    user = 'noreply@qcomm.co'
+    pwd='1m!$s1CD7=}@4clr+'
+    server_address = 'pro.turbo-smtp.com'
     port = 587
     smtp_use_ssl = False
     smtp_use_authentication = True
