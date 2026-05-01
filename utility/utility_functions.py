@@ -267,7 +267,6 @@ def convert_time(from_date, to_date):
 
         return start, end
 
-#hello
     except Exception as e:
         # print(e)
         date = datetime.now()
@@ -935,8 +934,6 @@ def send_otp_email(email, otp):
     smtp_use_authentication = True
     smtp_use_tls = True
 
-    # Recipient and OTP
-    FROM = user
 
     TO = [email]
     SUBJECT = 'Otp for Qcomm Login'
