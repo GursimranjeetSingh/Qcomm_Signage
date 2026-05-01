@@ -984,9 +984,8 @@ def send_otp_email(email, otp):
             smtp_server = smtplib.SMTP_SSL(server_address, port)
         else:
             smtp_server = smtplib.SMTP(server_address, port)
-
-        if smtp_use_tls:
-            smtp_server.starttls()
+            if smtp_use_tls:
+                smtp_server.starttls()
 
         if smtp_use_authentication:
             smtp_server.login(user, pwd)
