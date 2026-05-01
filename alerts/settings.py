@@ -70,7 +70,7 @@ INSTALLED_APPS = [
     'drf_api_logger',
     'api',
     # 'django_extensions',
-    # 'versatileimagefield',
+    'django-versatileimagefield',
 ]
 
 MIDDLEWARE = [

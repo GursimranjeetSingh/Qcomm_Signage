@@ -6,7 +6,7 @@ certifi==2024.2.2
 cffi==1.15.1
 chardet==5.2.0
 charset-normalizer==3.3.2
-clicksend-client==5.0.78
+# clicksend-client==5.0.78
 cryptography==43.0.1
 cycler==0.11.0
 decorator==4.4.2
@@ -15,7 +15,7 @@ Django==3.2.24
 django-background-tasks==1.2.5
 django-compat==1.0.15
 django-cors-headers==4.1.0
-django-extensions==3.2.3
+# django_extensions==3.2.3
 django-model-utils==4.3.1
 django-versatileimagefield==3.1
 djangorestframework==3.14.0
@@ -24,21 +24,21 @@ djangoviz==0.1.1
 drf-api-logger==1.1.16
 et-xmlfile==1.1.0
 feedparser==6.0.11
-firebase-admin==6.5.0
+# firebase-admin==6.5.0
 fonttools==4.38.0
-google-api-core==2.20.0
-google-api-python-client==2.147.0
-google-auth==2.35.0
-google-auth-httplib2==0.2.0
-google-cloud-core==2.4.1
-google-cloud-firestore==2.19.0
-google-cloud-storage==2.18.2
-google-crc32c==1.5.0
-google-resumable-media==2.7.2
-googleapis-common-protos==1.65.0
+# google-api-core==2.20.0
+# google-api-python-client==2.147.0
+# google-auth==2.35.0
+# google-auth-httplib2==0.2.0
+# google-cloud-core==2.4.1
+# google-cloud-firestore==2.19.0
+# google-cloud-storage==2.18.2
+# google-crc32c==1.5.0
+# google-resumable-media==2.7.2
+# googleapis-common-protos==1.65.0
 graphqlclient==0.2.4
-grpcio==1.62.3
-grpcio-status==1.62.3
+# grpcio==1.62.3
+# grpcio-status==1.62.3
 gunicorn==23.0.0
 httplib2==0.22.0
 idna==3.6
@@ -47,7 +47,7 @@ imageio-ffmpeg==0.5.1
 imgkit==1.2.3
 importlib-metadata==6.7.0
 kiwisolver==1.4.5
-ldap3==2.9.1
+# ldap3==2.9.1
 matplotlib==3.5.3
 moviepy==1.0.3
 msgpack==1.0.5
