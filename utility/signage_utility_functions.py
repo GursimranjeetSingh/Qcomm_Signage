@@ -34,8 +34,8 @@ def send_otp_email(email,otp):
     #send otp to email
 
     FROM = 'noreply@qcomm.co'
-    user='noreply@qcomm.co'
-    pwd='1m!$s1CD7=}@4clr+'
+    user='d4b5fb3e640d1b7d4a92'
+    pwd='myid7KJjplTVxN9YX8fC'
     server='pro.turbo-smtp.com'
     port=587
     smtp_use_ssl=False
