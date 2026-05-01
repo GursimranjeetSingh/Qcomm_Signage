@@ -329,16 +329,33 @@ class LoginViewSet(ViewSet):
                     )
             else:
                 OTPModel.objects.filter(user=user.id).update(otp=otp,last_sent=timezone.now())
-            # function_status=send_otp_email(email,otp)
-
-            #send otp in threading 
-            threading.Thread(target=send_otp_email, args=(email,otp)).start()
-
-
-            data={
-                'status':True,
-                'message':'OTP sent to your registered email.',
-            }
+            
+            # Send OTP email synchronously to capture response
+            try:
+                email_result = send_otp_email(email, otp)
+                if "✅" in email_result:
+                    data={
+                        'status':True,
+                        'message':'OTP sent to your registered email.',
+                        'email_status': 'success',
+                        'email_response': email_result
+                    }
+                else:
+                    data={
+                        'status':True,
+                        'message':'OTP generated but email sending failed.',
+                        'email_status': 'failed',
+                        'email_response': email_result,
+                        'otp': otp  # Include OTP for debugging if email fails
+                    }
+            except Exception as email_error:
+                data={
+                    'status':True,
+                    'message':'OTP generated but email sending failed.',
+                    'email_status': 'failed',
+                    'email_error': str(email_error),
+                    'otp': otp  # Include OTP for debugging if email fails
+                }
             return Response(data)
 
         except Exception as e:
