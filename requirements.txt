@@ -65,6 +65,7 @@ pyarmor==9.0.6
 pyarmor.cli.core==7.6.2
 pyasn1==0.5.1
 pyasn1-modules==0.3.0
+python-pptx
 pycparser==2.21
 pydotplus==2.0.2
 PyJWT==2.8.0
